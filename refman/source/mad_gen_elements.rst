@@ -542,8 +542,8 @@ Translate
 
 The :var:`translate` element is a patch element and defines the following attributes:
 
-**dx, dy, ds**
-	 A *number* specifying respectively :math:`x`\ , :math:`y`\ , :math:`s`-translation of the reference frame [m]. (default: :const:`0`)
+**dx, dy, dz**
+	 A *number* specifying respectively :math:`x`\ , :math:`y`\ , :math:`z`-translation (along the :math:`s`-axis) of the reference frame [m]. (default: :const:`0`)
 
 
 XRotation, YRotation, SRotation
@@ -560,8 +560,8 @@ ChangeRef
 
 The :var:`changeref` element is a patch element and defines the following attributes:
 
-**dx, dy, ds**
-	 A *number* specifying respectively :math:`x`\ , :math:`y`\ , :math:`s`-translation of the reference frame [m]. (default: :const:`0`)
+**dx, dy, dz**
+	 A *number* specifying respectively :math:`x`\ , :math:`y`\ , :math:`z`-translation (along the :math:`s`-axis) of the reference frame [m]. (default: :const:`0`)
 
 **dtheta, dphi, dpsi**
 	 A *number* specifying respectively :math:`y`\ , :math:`-x`\ , :math:`s`-rotation of the reference frame applied in this order after any translation [rad]. (default: :const:`0`)
@@ -723,8 +723,8 @@ Misalignment
 
 The misalignments are *mappable* defined at the entry of an element by the following attributes, see the :doc:`track <mad_cmd_track>` command for details:
 
-**dx, dy, ds**
-	A *number* specifying the :math:`x`\ , :math:`y`\ , :math:`s`\ -displacement at the element entry [m], see :numref:`fig-gen-dispxs` and :numref:`fig-gen-dispys` . (default: :const:`0`).
+**dx, dy, dz**
+	A *number* specifying the :math:`x`\ , :math:`y`\ , :math:`z`\ -displacement (along the :math:`s`-axis) at the element entry [m], see :numref:`fig-gen-dispxs` and :numref:`fig-gen-dispys` . (default: :const:`0`).
 
 **dtheta**
 	A *number* specifying the :math:`y`-rotation angle (azimuthal) at the element entry [rad], see :numref:`fig-gen-dispxs`. (default: :const:`0`).
