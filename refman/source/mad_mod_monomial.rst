@@ -53,25 +53,25 @@ The optional argument :var:`r_` represents a destination placeholder for results
    
    - If :var:`ord` is a :type:`string` then all variable orders are set to the values given by :var:`ord`, where each character in the set :const:`[0-9A-Za-z]` is interpreted as a variable order in the `Basis 62 <https://en.wikipedia.org/wiki/Base62>`_, e.g. the string :const:`"Bc"` will be interpreted as a monomial with variable orders 11 and 38. Characters not in the set :const:`[0-9A-Za-z]` are not allowed and lead to an undefined behavior, meaning that orders :math:`\ge 62` cannot be safely specified through strings.
 
-.. function:: mono:min()
+.. function:: mono:min(n_, o_)
 
-   Return the minimum variable order of :var:`mono`.
+   Return the minimum variable order of :var:`mono`, restricted to the variables from index :var:`o_` (0-based, default 0) up to :var:`n_` excluded (default: the length of :var:`mono`).
 
-.. function:: mono:max()
+.. function:: mono:max(n_, o_)
 
-   Return the maximum variable order of :var:`mono`.
+   Return the maximum variable order of :var:`mono`, restricted to the variables from index :var:`o_` up to :var:`n_` excluded (same as :func:`mono:min`).
 
-.. function:: mono:ord()
+.. function:: mono:ord(n_, o_)
 
-   Return the order of :var:`mono`, that is the sum of all the variable orders.
+   Return the order of :var:`mono`, that is the sum of all the variable orders, restricted to the variables from index :var:`o_` up to :var:`n_` excluded (same as :func:`mono:min`).
 
-.. function:: mono:ordp(step_)
+.. function:: mono:ordp(n_, o_, step_)
 
-   Return the product of the variable orders of :var:`mono` at every :var:`step`. Default: :expr:`step_ = 1`.
+   Return the product of the variable orders of :var:`mono` at every :var:`step_`, restricted to the variables from index :var:`o_` up to :var:`n_` excluded (same as :func:`mono:min`). Default: :expr:`step_ = 1`.
 
-.. function:: mono:ordpf(step_)
+.. function:: mono:ordpf(n_, o_, step_)
 
-   Return the product of the factorial of the variable orders of :var:`mono` at every :var:`step`. Default: :expr:`step_ = 1`.
+   Return the product of the factorial of the variable orders of :var:`mono` at every :var:`step_`, restricted to the variables from index :var:`o_` up to :var:`n_` excluded (same as :func:`mono:min`). Default: :expr:`step_ = 1`.
 
 .. function:: mono:add(mono2, r_)
 

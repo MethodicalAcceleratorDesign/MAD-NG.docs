@@ -58,7 +58,7 @@ The :literal:`survey` command format is summarized in :numref:`fig.survey.synop`
 	 Example: :expr:`range = "S.DS.L8.B1/E.DS.R8.B1"`.
 
 **dir** 
-	 The :math:`s`-direction of the tracking: :const:`1` forward, :const:`-1` backward. (default: :const:`1`). 
+	 The :math:`s`-direction of the tracking: :const:`1` forward, :const:`-1` backward. (default: :const:`1`) This is the track direction *sdir*, see :ref:`Directions and misalignments <sec.elm.directions>`. 
 
 	 Example: :expr:`dir = -1`.
 

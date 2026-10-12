@@ -340,7 +340,7 @@ The following example shows how to access to the rows with the :literal:`:foreac
 
 .. code-block::
 	
-	local mtable in MAD
+	local mtable, range in MAD
 	local tbl = mtable { {'name'}, 'x', 'y' }
 	                   + { 'p11', 1.1, 1.2 }
 	                   + { 'p12', 2.1, 2.2 }
@@ -348,7 +348,7 @@ The following example shows how to access to the rows with the :literal:`:foreac
 	                   + { 'p11', 3.1, 4.2 }
 	
 	local act = \r -> print(r.name, r.y)
-	tbl:foreach(act, -2..2..-1)
+	tbl:foreach(act, range(-2, 2, -1))
 	-- display:  p13   3.2
 	!            p12   2.2
 	tbl:foreach(act, "p11[1]/p11[2]")

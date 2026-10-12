@@ -72,7 +72,7 @@ Command synopsis
     Example: :expr:`range = "S.DS.L8.B1/E.DS.R8.B1"`.
 
 **dir**
-    The :math:`s`-direction of the tracking: :const:`1` forward, :const:`-1` backward. (default: 1). 
+    The :math:`s`-direction of the tracking: :const:`1` forward, :const:`-1` backward. (default: 1) This is the track direction *sdir*, see :ref:`Directions and misalignments <sec.elm.directions>`. 
 
     Example: :expr:`dir = -1`.
 

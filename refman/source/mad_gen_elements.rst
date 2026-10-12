@@ -724,7 +724,7 @@ Misalignment
 The misalignments are *mappable* defined at the entry of an element by the following attributes, see the :doc:`track <mad_cmd_track>` command for details:
 
 **dx, dy, dz**
-	A *number* specifying the :math:`x`\ , :math:`y`\ , :math:`z`\ -displacement (along the :math:`s`-axis) at the element entry [m], see :numref:`fig-gen-dispxs` and :numref:`fig-gen-dispys` . (default: :const:`0`).
+	A *number* specifying the :math:`x`\ , :math:`y`\ , :math:`z`\ -displacement (along the :math:`s`-axis) at the element entry [m], see :numref:`fig-gen-dispxs` and :numref:`fig-gen-dispys` . (default: :const:`0`). The longitudinal displacement is named :var:`dz` (:var:`ds` in MAD-X); :var:`ds` is not a misalignment attribute, it is ignored with a warning.
 
 **dtheta**
 	A *number* specifying the :math:`y`-rotation angle (azimuthal) at the element entry [rad], see :numref:`fig-gen-dispxs`. (default: :const:`0`).
@@ -742,6 +742,29 @@ Two kinds of misalignments are available for a given element and summed beforeha
 *	The *relative* misalignments of the element versus a given sequence, and specified by the sequence *method* :meth:`:misalign`. These misalignments are held by the sequence for the elemen, and can be enabled or disabled by the command settings.
 
 The relative and absolute misalignments are applied in this order for the outward to inward direction.
+
+.. _sec.elm.directions:
+
+Directions and misalignments
+""""""""""""""""""""""""""""
+
+Four directions are involved when surveying or tracking through the elements of a sequence:
+
+**edir**
+	The *element* direction :math:`e = \pm1`, i.e. the attribute :var:`dir` of the sequence. It affects the curvatures (bending angles) and, through the beam direction, the strengths. Setting :math:`e=-1` expresses a sequence like LHCB2 in the same sense and frame as LHCB1.
+
+**sdir**
+	The *track* direction :math:`s = \pm1`, i.e. the attribute :var:`dir` of the :doc:`survey <mad_cmd_survey>` or :doc:`track <mad_cmd_track>` command. It affects the lengths.
+
+**tdir**
+	The *time* direction :math:`t = e\,s`. It affects the angles.
+
+**bdir**
+	The *beam* direction :math:`b = e\,s\,q`, where :math:`q` is the sign of the beam charge. It affects the strengths.
+
+The misalignments :var:`dx`, :var:`dy`, :var:`dz`, :var:`dtheta`, :var:`dphi` and :var:`dpsi` are physical placements in the common frame of the machine, hence they are **not** sensitive to :math:`e`, including for an assembly and its named lines: the same misalignments displace the element identically for :math:`e=\pm1`. Only the track direction :math:`s` acts on them, by inverting the transformation when the elements are traversed backward (:math:`s=-1`) so that the exit frame is recovered from the entry frame.
+
+On the contrary, the :var:`tilt` of an element is sensitive to :math:`e`: a quadrupole tilted by :math:`\pi/4` is a skew quadrupole whose sign follows the element direction. The patch elements :var:`translate`, :var:`changeref`, :var:`xrotation`, :var:`yrotation` and :var:`srotation` are sensitive to :math:`e` too: it multiplies their lengths (:var:`dx`, :var:`dy`) and their angles, and the transformation is inverted when tracking backward.
 
 .. figure:: fig/elm_dsplmnt_xs.jpg
 	:name: fig-gen-dispxs

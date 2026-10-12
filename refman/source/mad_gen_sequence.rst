@@ -20,7 +20,7 @@ The :var:`sequence` object provides the following attributes:
    A *number* specifying the length of the sequence :literal:`[m]`. A :const:`nil` will be replaced by the computed lattice length. A value greater or equal to the computed lattice length will be used to place the :literal:`$end` marker. Other values will raise an error. (default: :const:`nil`).
  
 **dir**
-   A *number* holding one of :const:`1` (forward) or :const:`-1` (backward) and specifying the direction of the sequence. [#f1]_ (default:~ :const:`1`)
+   A *number* holding one of :const:`1` (forward) or :const:`-1` (backward) and specifying the direction of the sequence, i.e. the element direction *edir* (see :ref:`Directions and misalignments <sec.elm.directions>`). [#f1]_ (default:~ :const:`1`)
 
 **refer** 
    A *string* holding one of :literal:`"entry"`, :literal:`"centre"` or :literal:`"exit"` to specify the default reference position in the elements to use for their placement. An element can override it with its :literal:`refpos` attribute, see `element positions`_ for details. (default: :const:`nil` :math:`\equiv` :literal:`"centre"`).
@@ -418,7 +418,7 @@ The method :literal:`:foreach` uses the iterator returned by :literal:`:iter` wi
 executing the action. The methods :literal:`:select`, :literal:`:deselect`, :literal:`:filter`, :literal:`:install`, :literal:`:replace`, :literal:`:remove`, :literal:`:move`, and :literal:`:misalign` are all based
 directly or indirectly on the :literal:`:foreach` method. Hence, to iterate backward over a sequence range, these methods have to use either its *list* form or a numerical range.
 For example the invocation :literal:`seq:foreach(\\e -> print(e.name), {2, 2, 'idx', -1)` will iterate backward over the entire sequence :literal:`seq` excluding the :literal:`$start`
-and :literal:`$end` markers, while the invocation :literal:`seq:foreach(\\e -> print(e.name), 5..2..-1)` will iterate backward over the elements with :math:`s`-positions sitting in the
+and :literal:`$end` markers, while the invocation :literal:`seq:foreach(\\e -> print(e.name), range(5, 2, -1))` will iterate backward over the elements with :math:`s`-positions sitting in the
 interval :math:`[2,5]` m.
 
 The tracking commands :literal:`survey` and :var:`track` use the iterator returned by :literal:`:siter` for their main loop, with their :literal:`range`, :literal:`nturn` and :literal:`dir` attributes as arguments. These commands also save the iterator states in their :literal:`mflw` to allow the users to run them :literal:`nstep` by :literal:`nstep`, see commands :doc:`survey <mad_cmd_survey>` and :doc:`track <mad_cmd_track>` for details.

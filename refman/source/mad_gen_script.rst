@@ -223,24 +223,24 @@ The deferred expressions hereabove have to be explicitly called to retrieve thei
 Ranges
 """"""
 
-The ranges are created from pairs or triplets of concatenated numbers: [#f6]_ 
+The ranges are created by the constructor :func:`range` from pairs or triplets of numbers:
 
 .. code-block::
 	
-	start..stop..step   -- order is the same as numerical 'for'
-	start..stop         -- default step is 1
-	3..4                -- spaces are not needed around concat operator
-	3..4..0.1           -- floating numbers are handled
-	4..3..-0.1          -- negative steps are handled
-	stop..start..-step  -- operator precedence
+	range(start, stop, step)  -- order is the same as numerical 'for'
+	range(start, stop)        -- default step is 1
+	range(3, 4)
+	range(3, 4, 0.1)          -- floating numbers are handled
+	range(4, 3, -0.1)         -- negative steps are handled
 
-The default value for unspecified :var:`step` is :const:`1`. The Lua syntax has been modified to accept concatenation operator without surrounding spaces for convenience.
+The default value for unspecified :var:`step` is :const:`1`. The concatenation operator applied to numbers does *not* create a range, e.g. :expr:`3..4` is the string :const:`"34"`, but the Lua syntax has been modified to accept the concatenation operator without surrounding spaces for convenience. A range is displayed and can be decoded from a string of the form :const:`"start..stop..step"` (see the function :func:`torange`).
 
 Ranges are *iterable* and *lengthable* so the following code excerpt is valid:
 
 .. code-block::
 	
-	local rng = 3..4..0.1
+	local range in MAD
+	local rng = range(3, 4, 0.1)
 	print(#rng) -- display: 11
 	for i,v in ipairs(rng) do print(i,v) end
 
@@ -395,7 +395,6 @@ Ecosystem
 .. [#f3] The :literal:`ENV` feature of Lua 5.2 is not supported and will never be according to M. Pall.
 .. [#f4] This primer was adapted from the blog "Learn Lua in 15 minutes" by T. Neylon.
 .. [#f5] This feature was introduced to ease the automatic translation of lattices from MAD-X to MAD-NG.
-.. [#f6] This is the only feature of MAD-NG that is incompatible with the semantic of Lua.
 .. [#f7] The Lua community uses the term *sequence* instead of *list*, which is confusing is the context of MAD-NG.
 .. [#f8] Here the term "object" is used in the Lua sense, not as an object from the object model of MAD-NG.
 .. [#f10] This *hidden* methods argument is named :literal:`self` in Lua and Python, or :literal:`this` in Java and C++.

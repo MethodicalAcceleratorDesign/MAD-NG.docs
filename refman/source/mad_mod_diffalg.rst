@@ -549,8 +549,10 @@ TPSA and CTPSA
 .. c:function:: void mad_tpsa_copy (const tpsa_t *t, tpsa_t *r)
                 void mad_ctpsa_copy (const ctpsa_t *t, ctpsa_t *r)
 
-.. c:function:: void mad_tpsa_sclord (const tpsa_t *t, tpsa_t *r, log_t inv)
-                void mad_ctpsa_sclord (const ctpsa_t *t, ctpsa_t *r, log_t inv)
+.. c:function:: void mad_tpsa_sclord (const tpsa_t *t, tpsa_t *r, log_t inv, log_t prm)
+                void mad_ctpsa_sclord (const ctpsa_t *t, ctpsa_t *r, log_t inv, log_t prm)
+
+   Scale the coefficients by their order (by one over their order if :var:`inv` is true). The parameters count in the order only if :var:`prm` is true; the coefficients of weight zero (monomials with parameters only) are cleared, also when :var:`inv` is true.
 
 .. c:function:: void mad_tpsa_getord (const tpsa_t *t, tpsa_t *r, ord_t ord)
                 void mad_ctpsa_getord (const ctpsa_t *t, ctpsa_t *r, ord_t ord)
