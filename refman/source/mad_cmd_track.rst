@@ -156,7 +156,7 @@ Command synopsis
     Example: :expr:`radiate = 'quantum'`.
 
 **totalpath** 
-    A *logical* indicating to use the totalpath for the fifth variable :literal:`'t'` instead of the local path. (default: :const:`false`). 
+    A *logical* indicating to use the totalpath for the fifth variable :literal:`'t'` instead of the local path, i.e. :math:`t=-cT` with :math:`T` the total time of flight (:math:`-s/\beta` for the reference particle), while the local path is :math:`t=s/\beta_0-cT`. (default: :const:`false`). 
 
     Example: :expr:`totalpath = true`.
 
