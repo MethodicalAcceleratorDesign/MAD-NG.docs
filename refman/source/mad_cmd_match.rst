@@ -78,7 +78,7 @@ The :literal:`match` command supports the following attributes:
 	Example: :expr:`objective = { method="LD_LMDIF", fmin=1e-10 }`.
 
 **maxcall**
-	A *number* specifying the maximum allowed calls of the :literal:`command` function or the :literal:`objective` function. (default: :const:`nil`).
+	A *number* specifying the maximum allowed calls of the :literal:`command` function or the :literal:`objective` function, including the calls for the derivatives, for all methods. (default: :const:`nil`).
 
 	Example: :expr:`maxcall = 100`.
 
@@ -252,10 +252,10 @@ The *variable-attributes* is a set of attributes that specify a single variable:
 
 	Example: :expr:`slope = -1`.
 
-**step** 
-	A small positive *number* used to approximate the derivatives using the :ref:`sec.match.der` method. If the value is not provided, the command will use some heuristic. (default: :const:`nil`). 
+**rstp** 
+	A small positive *number* specifying the step relative to the variable value used to approximate the derivatives using the :ref:`sec.match.der` method. If the value is not provided or the variable is zero, the command will use some heuristic. (default: :const:`nil`). 
 
-	Example: :expr:`step = 1e-6`.
+	Example: :expr:`rstp = 1e-6`.
 
 **tol** 
 	A *number* specifying the tolerance on the variable step. If an update is smaller than :literal:`tol`, the command will return the status :literal:`"XTOL"`. (default: :const:`0`). 
@@ -287,7 +287,7 @@ The *variables-attributes* is a set of attributes that specify all variables tog
 **slope**
 	 Idem :ref:`variable-attributes <par.match.var>`, but for all variables with no local override.
 
-**step**
+**rstp**
 	 Idem :ref:`variable-attributes <par.match.var>`, but for all variables with no local override.
 
 **tol**
@@ -527,22 +527,22 @@ The *objective-attributes* is a set of attributes that specify the objective to 
 		Example: :expr:`bisec = 9`.
 
 	**rcond** 
-		A *number* specifying ( :ref:`LSopt <sec.match.lsopt>` methods only) how to determine the effective rank of the Jacobian while solving the least squares system (see :literal:`ssolve` from the :doc:`Linear Algebra <mad_mod_linalg>` module). This attribute can be updated between iterations, e.g. through :literal:`env.objective.rcond`. (default: :literal:`eps` ). 
+		A *number* specifying ( :ref:`LSopt <sec.match.lsopt>` methods only) how to determine the effective rank of the Jacobian while solving the least squares system (see :literal:`ssolve` from the :doc:`Linear Algebra <mad_mod_linalg>` module). This attribute can be updated between iterations, e.g. through :literal:`env.objective.rcond`. (default: :const:`1e-12` ). 
 
 		Example: :expr:`rcond = 1e-14`.
 
 	**jtol**
-		A *number* specifying (:ref:`LSopt <sec.match.lsopt>` methods only) the tolerance on the norm of the Jacobian rows to reject useless constraints. This attribute can be updated between iterations, e.g. through :literal:`env.objective.jtol`. (default: :literal:`eps`). 
+		A *number* specifying (:ref:`LSopt <sec.match.lsopt>` methods only) the tolerance on the norm of the Jacobian rows to reject useless constraints. This attribute can be updated between iterations, e.g. through :literal:`env.objective.jtol`. (default: :const:`1e-10`). 
 
-		Example: :expr:`tol = 1e-14`.
+		Example: :expr:`jtol = 1e-14`.
 
 	**jiter**
-		A *number* specifying (:ref:`LSopt <sec.match.lsopt>` methods only) the maximum allowed attempts to solve the least squares system when variables are rejected, e.g. wrong slope or out-of-bound values. (default: :const:`10`). 
+		A *number* specifying (:literal:`LD_JACOBIAN` method only) the maximum allowed attempts to solve the least squares system when variables are rejected, e.g. wrong slope or out-of-bound values. (default: :const:`10`). 
 
 		Example: :expr:`jiter = 15`.
 
 	**jstra**
-		A *number* specifying (:ref:`LSopt <sec.match.lsopt>` methods only) the strategy to use for reducing the variables of the least squares system. (default: :const:`1`). 
+		A *number* specifying (:literal:`LD_JACOBIAN` method only, in :literal:`LD_LMDIF` the damping controls the steps) the strategy to use for reducing the variables of the least squares system. (default: :const:`1`). 
 
 		Example: :expr:`jstra = 3`. [#f4]_
 
@@ -810,7 +810,7 @@ The :literal:`match` command can be extended easily with new optimizer either fr
 LSopt
 """""
 
-The LSopt (Least Squares optimization) module implements custom variant of the Newton-Raphson and the Levenberg-Marquardt algorithms to solve least squares problems. Both support the options :literal:`rcond`, :literal:`bisec`, :literal:`jtol`, :literal:`jiter` and :literal:`jstra` described in the section :ref:`objective <sec.match.obj>`, with the same default values. :numref:`tbl.match.mthd` lists the names of the algorithms for the attribute :literal:`method`. These algorithms cannot be used with the attribute :literal:`submethod` for the augmented algorithms of the :ref:`NLopt <sec.match.nlopt>` module, which would not make sense as these methods support both equalities and inequalities.
+The LSopt (Least Squares optimization) module implements custom variant of the Newton-Raphson and the Levenberg-Marquardt algorithms to solve least squares problems. Both support the options :literal:`rcond`, :literal:`bisec` and :literal:`jtol`, and the Newton-Raphson method supports also :literal:`jiter` and :literal:`jstra`, described in the section :ref:`objective <sec.match.obj>`, with the same default values. :numref:`tbl.match.mthd` lists the names of the algorithms for the attribute :literal:`method`. These algorithms cannot be used with the attribute :literal:`submethod` for the augmented algorithms of the :ref:`NLopt <sec.match.nlopt>` module, which would not make sense as these methods support both equalities and inequalities.
 
 .. table:: List of supported least squares methods (:ref:`LSopt <sec.match.lsopt>`).
 	:name: tbl.match.mthd
