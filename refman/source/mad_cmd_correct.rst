@@ -98,7 +98,7 @@ The :var:`correct` command supports the following attributes:
 
 	Example: :expr:`tol = 1e-6`.
 
-**unit**
+**units**
 	A *number* specifying the unit of the :literal:`orbit` and :literal:`target` coordinates. (default: :const:`1` [m]). 
 
 	Example: :expr:`units = 1e-3` [m], i.e. [mm].

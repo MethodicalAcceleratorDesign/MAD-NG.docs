@@ -24,7 +24,6 @@ The :var:`track` command provides a simple interface to the *dynamic* tracking c
         mapdef=false,    -- setup for damap (or list of, true => {})
           method=2,      -- method or order for integration (1 to 8)
         model='TKT',     -- model for integration ('DKD' or 'TKT')
-        ptcmodel=nil,    -- use strict PTC thick model (override option)
         implicit=false,  -- slice implicit elements too (e.g. plots)
         misalign=false,  -- consider misalignments
         aperture=false,  -- default aperture
@@ -111,6 +110,11 @@ Command synopsis
 
     Example: :expr:`nslice = 5`.
 
+**secnmul**
+    A *number* specifying the number of degrees of the curved multipole fields of the bending elements, or a strategy: :const:`-1` (default) chooses the smallest number reaching the precision of the full series for the order of the damaps and the largest amplitude of the orbits in the element (truncation error :math:`\propto (hr)^n`), :const:`-2` uses the order of the damaps plus the number of multipoles. This attribute can be locally overridden by the element. (default: :const:`-1`).
+
+    Example: :expr:`secnmul = 8`.
+
 **mapdef** 
     A *logical* or a *damap* specification as defined by the :doc:`DAmap <mad_mod_diffmap>` module to track DA maps instead of particles coordinates. A value of :const:`true` is equivalent to invoke the *damap* constructor with :literal:`{}` as argument. This attribute allows to track DA maps instead of particles. (default: :const:`nil`). 
 
@@ -125,11 +129,6 @@ Command synopsis
     A *string* specifying the integration model, either :literal:`'DKD'` for *Drift-Kick-Drift* thin lens integration or :literal:`'TKT'` for *Thick-Kick-Thick* thick lens integration. [#f3]_ (default: :literal:`'TKT'`)  
 
     Example: :expr:`model = 'DKD'`.
-
-**ptcmodel** 
-    A *logical* indicating to use strict PTC model. [#f7]_ (default: :const:`nil`) 
-
-    Example: :expr:`ptcmodel = true`.
 
 **implicit**
     A *logical* indicating that implicit elements must be sliced too, e.g. for smooth plotting. (default: :const:`false`). 
@@ -381,7 +380,6 @@ Examples
 .. [#f1] MAD-NG implements only two tracking codes denominated the *geometric* and the *dynamic* tracking.
 .. [#f2] Initial coordinates :var:`X0` may override it by providing per particle or damap beam.
 .. [#f3] The :literal:`TKT` scheme (Yoshida) is automatically converted to the :literal:`MKM` scheme (Boole) when approriate.
-.. [#f7] In all cases, MAD-NG uses PTC setup :literal:`time=true, exact=true`.
 .. [#f4] The output of mtable in TFS files can be fully customized by the user.
 .. [#f5] This field is not saved in the TFS table by default.
 .. [#f6] Fields and columns starting with two underscores are protected data and never saved to TFS files.

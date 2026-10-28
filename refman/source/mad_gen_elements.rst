@@ -15,7 +15,7 @@ The classes defined by the :var:`element` module are organized according to the 
 	 The *thin* elements have zero-length and their physics does not depend on it, i.e. the attribute :var:`l` is discarded or forced to zero in the physics.
 
 **thick**
-	 The *thick* elements have a length and their physics depends on it. Elements like :var:`sbend`, :var:`rbend`, :var:`quadrupole`, :var:`solenoid`, and :var:`elseparator` trigger a runtime error if they have zero-length. Other thick elements will accept to have zero-length for compatibility with MAD-X [#f1]_ , but their physics will have to be adjusted. [#f2]_ 
+	 The *thick* elements have a length and their physics depends on it. Elements like :var:`sbend`, :var:`rbend`, :var:`quadrupole`, and :var:`solenoid` trigger a runtime error if they have zero-length. Other thick elements will accept to have zero-length for compatibility with MAD-X [#f1]_ , but their physics will have to be adjusted. [#f2]_ 
 
 **drift**
 	 The *drift* elements have a length with a :literal:`drift`-like physics if :math:`l\geq` :var:`minlen` [#f3]_ otherwise they are discarded or ignored. Any space between elements with a length :math:`l\geq` :var:`minlen` are represented by an :var:`implicit` drift created on need by the :math:`s`-iterator of sequences and discarded afterward.
@@ -184,7 +184,7 @@ The :var:`thick_element` *object* adds the following multipolar and fringe field
 **fringe**
 	 A *number* specifying the bitmask to activate fringe fields of the element, see :ref:`Flags <sec.elm.flgs>` for details. (default: :const:`0`).
 
-**fringemax**
+**frngmax**
 	 A *number* specifying the maximum order for multipolar fringe fields of the element. (default: :const:`2`).
 
 **kill_ent_fringe**
@@ -195,6 +195,9 @@ The :var:`thick_element` *object* adds the following multipolar and fringe field
 
 **f1, f2**
 	 A *number* specifying quadrupolar fringe field first and second parameter of SAD. (default: :const:`0`).
+
+**straight_field**
+	 A *logical* specifying if the field (and the coils) of the element are straight (:const:`true`) or follow the curved reference of its :var:`angle` (:const:`false`): a thick multipole with an :var:`angle` is tracked and surveyed as a straight :var:`rbend` or as a :var:`sbend` respectively, with its own strengths. (default: :const:`true`, :const:`false` for :var:`sbend`, :var:`true_rbend` for :var:`rbend`).
 
 
 Methods
@@ -318,8 +321,11 @@ The :var:`rbend` element is a rectangular bending magnet with a straight referen
 **fringe**
 	 Set to flag :literal:`fringe.bend` to activate the fringe fields by default, see :ref:`Flags <sec.elm.flgs>` for details.
 
+**straight_field**
+	 A *logical* specifying if this :var:`rbend` element behaves like (:const:`false`) a :var:`sbend` element with parallel pole faces, i.e. :math:`e_1=e_2=\alpha/2` in :numref:`figsbend` , or like (:const:`true`) a rectangular bending magnet with a straight field and a straight reference system as shown in :numref:`figrbend`. (default: the value of :var:`true_rbend`, i.e. :const:`false`). [#f6]_
+
 **true_rbend**
-	 A *logical* specifying if this :var:`rbend` element behaves like (:const:`false`) a :var:`sbend` element with parallel pole faces, i.e. :math:`e_1=e_2=\alpha/2` in :numref:`figsbend` , or like (:const:`true`) a rectangular bending magnet with a straight reference system as shown in :numref:`figrbend`. (default: :const:`false`). [#f6]_
+	 A *logical*, alias of :var:`straight_field` for the :var:`rbend` element (MAD-X, backward compatibility). (default: :const:`false`).
 
 .. figure:: fig/elm_refsys_rbend.jpg
 	:name: figrbend
@@ -411,7 +417,7 @@ The :var:`tkicker` element is the *root object* of kickers and defines or overri
 	 A *number* specifying the vertical strength of the element [m\ :math:`^{-1}`]. By convention, a kicker with a positive vertical strength kicks toward the reference orbit, e.g. :var:`vkick` :math:`\equiv` :expr:`ksl[1]`. (default: :const:`0`).
 
 **method**
-	 Set to :const:`2` if :literal:`ptcmodel` is not set to enforce pure momentum kick and avoid dipolar strength integration that would introduce dispersion.
+	 Set to :const:`2` to enforce pure momentum kick and avoid dipolar strength integration that would introduce dispersion.
 
 
 Kicker, HKicker, VKicker
@@ -419,7 +425,7 @@ Kicker, HKicker, VKicker
 
 The :var:`kicker` element inheriting from the :var:`tkicker` element, is the *root object* of kickers involved in the orbit correction and defines the following attributes:
 
-**chkick, cvkick**
+**chkck, cvkck**
 	 A *number* specifying respectively the horizontal and vertical correction strength of the element set by the :doc:`correct <mad_cmd_correct>` command [m\ :math:`^{-1}`]. (default: ).
 
 
@@ -489,6 +495,8 @@ The :var:`elseparator` element defines the following attributes:
 
 **exl, eyl**
 	 A *number* specifying respectively the integrated electric field :math:`x`\ , :math:`y`\ -strength of the element [MV]. (default: :const:`0`).
+
+The electric field :math:`(E_x, E_y)` pushes a positive charge along :math:`(x, y)` and is not sensitive to the element direction. With a zero length, :var:`exl` and :var:`eyl` define a thin electrostatic kick, the limit of the thick element at first order in the field.
 
 
 Wiggler
@@ -620,7 +628,7 @@ The :var:`element` module exposes the following flags through :literal:`MAD.elem
 	 Control the element fringe fields for bending fields.
 
 **mult**
-	 Control the element fringe fields for multipolar fields up to :literal:`fringemax` order.
+	 Control the element fringe fields for multipolar fields up to :literal:`frngmax` order.
 
 **rfcav**
 	 Control the element fringe fields for rfcavity fields.
@@ -764,7 +772,7 @@ Four directions are involved when surveying or tracking through the elements of 
 
 The misalignments :var:`dx`, :var:`dy`, :var:`dz`, :var:`dtheta`, :var:`dphi` and :var:`dpsi` are physical placements in the common frame of the machine, hence they are **not** sensitive to :math:`e`, including for an assembly and its named lines: the same misalignments displace the element identically for :math:`e=\pm1`. Only the track direction :math:`s` acts on them, by inverting the transformation when the elements are traversed backward (:math:`s=-1`) so that the exit frame is recovered from the entry frame.
 
-On the contrary, the :var:`tilt` of an element is sensitive to :math:`e`: a quadrupole tilted by :math:`\pi/4` is a skew quadrupole whose sign follows the element direction. The patch elements :var:`translate`, :var:`changeref`, :var:`xrotation`, :var:`yrotation` and :var:`srotation` are sensitive to :math:`e` too: it multiplies their lengths (:var:`dx`, :var:`dy`) and their angles, and the transformation is inverted when tracking backward.
+The transverse axes :math:`x` and :math:`y` are shared by both element directions: an element seen from the same side has a single :var:`tilt`, which is therefore **not** sensitive to :math:`e` (as with the MAD-X :literal:`bv` flag). Reversing the velocity reverses the magnetic force, through the beam direction, but not the electric force. For the same reason, the patch elements :var:`translate` (:var:`dx`, :var:`dy`, :var:`dz`) and :var:`srotation`, and the attributes :var:`dx`, :var:`dy`, :var:`dz` and :var:`dpsi` of :var:`changeref`, are not sensitive to :math:`e`, while the angles of :var:`xrotation`, :var:`yrotation` and the attributes :var:`dtheta` and :var:`dphi` of :var:`changeref`, which rotate the :math:`s` axis, are sensitive to :math:`e`. All the patches are inverted when tracking backward.
 
 .. figure:: fig/elm_dsplmnt_xs.jpg
 	:name: fig-gen-dispxs

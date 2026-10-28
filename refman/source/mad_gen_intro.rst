@@ -181,7 +181,6 @@ Complementary to the :literal:`help` function, the function :literal:`show` disp
 	madxenv            :boolean: false
 	nocharge           :boolean: false
 	numfmt             :string: % -.10g
-	ptcmodel           :boolean: false
 	strfmt             :string: % -25s
 
 

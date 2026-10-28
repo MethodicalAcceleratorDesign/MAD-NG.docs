@@ -27,7 +27,6 @@ Command synopsis
 		mapdef=true,  	-- setup for damap (or list of, true => {}) 
 		method=nil,  	-- method or order for integration (1 to 8) 
 		model=nil,  	-- model for integration ('DKD' or 'TKT') 
-		ptcmodel=nil,  	-- use strict PTC thick model (override option) 
 		implicit=nil,  	-- slice implicit elements too (e.g. plots) 
 		misalign=nil,  	-- consider misalignment 
 		fringe=nil,  	-- enable fringe fields (see element.flags.fringe) 
@@ -44,10 +43,10 @@ Command synopsis
 		ataper=nil,  	-- action called when checking for aperture 
 		atsave=nil,  	-- action called when saving in mtable 
 		atdebug=fnil,  	-- action called when debugging the element maps 
-		codiff=1e-10,	-- finite differences step for jacobian 
-		coiter=20,  	-- maximum number of iterations 
+		costp=1e-10,	-- finite differences step for jacobian 
+		coitr=20,  	-- maximum number of iterations 
 		cotol=1e-8,  	-- closed orbit tolerance (i.e.|dX|) 
-		X1=0,  		-- optional final coordinates translation 
+		O1=0,  		-- optional final coordinates translation 
 		info=nil,  	-- information level (output on terminal) 
 		debug=nil, 	-- debug information level (output on terminal) 
 		usrdef=nil,  	-- user defined data attached to the mflow 
@@ -129,11 +128,6 @@ The :var:`cofind` command supports the following attributes:
 
 	Example: :expr:`model = 'DKD'`.
 
-**ptcmodel**
-	A *logical* indicating to use strict PTC model. [#f3]_ (default: :const:`nil`) 
-
-	Example: :expr:`ptcmodel = true`.
-
 **implicit**
 	A *logical* indicating that implicit elements must be sliced too, e.g. for smooth plotting. (default: :const:`nil`). 
 
@@ -214,25 +208,25 @@ The :var:`cofind` command supports the following attributes:
 
 	Example: :expr:`atdebug = myaction`.
 
-**codiff**
-	A *number* specifying the finite difference step to approximate the Jacobian when damaps are disabled. If :literal:`codiff` is larger than :math:`100\times`\ :literal:`cotol`, it will be adjusted to :literal:`cotol` :math:`/100` and a warning will be emitted. (default: :const:`1e-8`). 
+**costp**
+	A *number* specifying the finite difference step to approximate the Jacobian when damaps are disabled. If :literal:`costp` is larger than :math:`100\times`\ :literal:`cotol`, it will be adjusted to :literal:`cotol` :math:`/100` and a warning will be emitted. (default: :const:`1e-8`). 
 
-	Example: :expr:`codiff = 1e-10`.
+	Example: :expr:`costp = 1e-10`.
 
-**coiter**
+**coitr**
 	A *number* specifying the maximum number of iteration. If this threshold is reached, all the remaining tracked objects are tagged as :literal:`"unstable"`. (default: 20). 
 
-	Example: :expr:`coiter = 5`.
+	Example: :expr:`coitr = 5`.
 
 **cotol**
 	A *number* specifying the closed orbit tolerance. If all coordinates update of a particle or a damap are smaller than :literal:`cotol`, then it is tagged as :literal:`"stable"`. (default: :const:`1e-8`). 
 
 	Example: :expr:`cotol = 1e-6`.
 
-**X1**
+**O1**
 	A *mappable* specifying the coordinates :literal:`{x,px,y,py,t,pt}` to *subtract* to the final coordinates of the particles or the damaps. (default: :const:`0`). 
 
-	Example: :expr:`X1 = { t=100, pt=10 }`.
+	Example: :expr:`O1 = { t=100, pt=10 }`.
 
 **info**
 	A *number* specifying the information level to control the verbosity of the output on the console. (default: :const:`nil`). 
@@ -275,4 +269,3 @@ TODO
 
 .. [#f1] Initial coordinates :var:`X0` may override it by providing a beam per particle or damap. 
 .. [#f2] The :literal:`TKT` scheme (Yoshida) is automatically converted to the :literal:`MKM` scheme (Boole) when appropriate.
-.. [#f3] In all cases, MAD-NG uses PTC setup :expr:`time=true, exact=true`.

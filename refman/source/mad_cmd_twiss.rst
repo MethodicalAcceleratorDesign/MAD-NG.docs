@@ -32,7 +32,6 @@ The :var:`twiss` command format is summarized in :numref:`fig-twiss-synop`, incl
 		mapdef=true,  	-- setup for damap (or list of, true => {}) 
 		method=nil,  	-- method or order for integration (1 to 8) 
 		model=nil,  	-- model for integration ('DKD' or 'TKT') 
-		ptcmodel=nil,  	-- use strict PTC thick model (override option) 
 		implicit=nil,  	-- slice implicit elements too (e.g. plots) 
 		misalign=nil,  	-- consider misalignment 
 		fringe=nil,  	-- enable fringe fields (see element.flags.fringe) 
@@ -49,10 +48,10 @@ The :var:`twiss` command format is summarized in :numref:`fig-twiss-synop`, incl
 		ataper=nil,  	-- action called when checking for aperture 
 		atsave=nil,  	-- action called when saving in mtable 
 		atdebug=fnil,  	-- action called when debugging the element maps 
-		codiff=nil,  	-- finite differences step for jacobian 
-		coiter=nil,  	-- maximum number of iterations 
+		costp=nil,  	-- finite differences step for jacobian 
+		coitr=nil,  	-- maximum number of iterations 
 		cotol=nil,  	-- closed orbit tolerance (i.e.|dX|) 
-		X1=nil,  	-- optional final coordinates translation 
+		O1=nil,  	-- optional final coordinates translation 
 		info=nil,  	-- information level (output on terminal) 
 		debug=nil, 	-- debug information level (output on terminal) 
 		usrdef=nil,  	-- user defined data attached to the mflow 
@@ -143,11 +142,6 @@ The :var:`twiss` command supports the following attributes:
 
 	Example: :expr:`model = 'DKD'`.
 
-**ptcmodel**
-	A *logical* indicating to use strict PTC model. [#f8]_ (default: :const:`nil`) 
-
-	Example: :expr:`ptcmodel = true`.
-
 **implicit**
 	A *logical* indicating that implicit elements must be sliced too, e.g. for smooth plotting. (default: :const:`nil`). 
 
@@ -228,25 +222,25 @@ The :var:`twiss` command supports the following attributes:
 
 	Example: :expr:`atdebug = myaction`.
 
-**codiff**
-	A *number* specifying the finite difference step to approximate the Jacobian when damaps are disabled. If :literal:`codiff` is larger than :math:`100\times`\ :literal:`cotol`, it will be adjusted to :literal:`cotol` :math:`/100` and a warning will be emitted. (default: :const:`1e-8`). 
+**costp**
+	A *number* specifying the finite difference step to approximate the Jacobian when damaps are disabled. If :literal:`costp` is larger than :math:`100\times`\ :literal:`cotol`, it will be adjusted to :literal:`cotol` :math:`/100` and a warning will be emitted. (default: :const:`1e-8`). 
 
-	Example: :expr:`codiff = 1e-10`.
+	Example: :expr:`costp = 1e-10`.
 
-**coiter**
+**coitr**
 	A *number* specifying the maximum number of iteration. If this threshold is reached, all the remaining tracked objects are tagged as :literal:`"unstable"`. (default: 20). 
 
-	Example: :expr:`coiter = 5`.
+	Example: :expr:`coitr = 5`.
 
 **cotol**
 	A *number* specifying the closed orbit tolerance. If all coordinates update of a particle or a damap are smaller than :literal:`cotol`, then it is tagged as :literal:`"stable"`. (default: :const:`1e-8`). 
 
 	Example: :expr:`cotol = 1e-6`.
 
-**X1**
+**O1**
 	A *mappable* specifying the coordinates :literal:`{x,px,y,py,t,pt}` to *subtract* to the final coordinates of the particles or the damaps. (default: :const:`0`). 
 
-	Example: :expr:`X1 = { t=100, pt=10 }`.
+	Example: :expr:`O1 = { t=100, pt=10 }`.
 
 **info**
 	A *number* specifying the information level to control the verbosity of the output on the console. (default: :const:`nil`). 
@@ -326,7 +320,7 @@ The header of the *mtable* contains the fields in the default order: [#f3]_
 **q2**
 	The tunes of mode 2.
 **q3**
-	The tunes of mode 3.
+	The tunes of mode 3. The sign of the tune of mode 3 follows PTC: positive above the transition energy, negative below.
 **alfap**
 	The momentum compaction factor :math:`\alpha_p`.
 **etap**
@@ -417,7 +411,7 @@ The core of the *mtable* contains the columns in the default order: [#f6]_
 **gama33**
 	The optical function :math:`\gamma` of mode 3 at the :math:`s`-position.
 **mu3**
-	The phase advance :math:`\mu` of mode 3 at the :math:`s`-position.
+	The phase advance :math:`\mu` of mode 3 at the :math:`s`-position, signed as the tune :literal:`q3`.
 **__map**
 	The damap at the :math:`s`-position. [#f5]_
 
@@ -435,9 +429,9 @@ The :literal:`chrom` attribute will add the following columns to the *mtable*:
 **dmu1**
 	The chromatic derivative of the phase advance of mode 1 at the :math:`s`-position.
 **ddx**
-	The chromatic derivative of the dispersion function of :math:`x` at the :math:`s`-position.
+	The second order dispersion of :math:`x` at the :math:`s`-position, i.e. the coefficient of :math:`\delta^2` in :math:`x(\delta) = d_x\delta + dd_x\delta^2`, half the chromatic derivative of the dispersion (as the column DDX of MAD-X).
 **ddpx**
-	The chromatic derivative of the dispersion function of :math:`p_x` at the :math:`s`-position.
+	The second order dispersion of :math:`p_x` at the :math:`s`-position (coefficient of :math:`\delta^2`, as :var:`ddx`).
 **wx**
 	The chromatic amplitude function of mode 1 at the :math:`s`-position.
 **phix**
@@ -445,9 +439,9 @@ The :literal:`chrom` attribute will add the following columns to the *mtable*:
 **dmu2**
 	The chromatic derivative of the phase advance of mode 2 at the :math:`s`-position.
 **ddy**
-	The chromatic derivative of the dispersion function of :math:`y` at the :math:`s`-position.
+	The second order dispersion of :math:`y` at the :math:`s`-position (coefficient of :math:`\delta^2`, as :var:`ddx`).
 **ddpy**
-	The chromatic derivative of the dispersion function of :math:`p_y` at the :math:`s`-position.
+	The second order dispersion of :math:`p_y` at the :math:`s`-position (coefficient of :math:`\delta^2`, as :var:`ddx`).
 **wy**
 	The chromatic amplitude function of mode 2 at the :math:`s`-position.
 **phiy**
@@ -493,6 +487,10 @@ The :literal:`coupling` attribute will add the following columns to the *mtable*
 	The optical function :math:`\gamma` of coupling mode 3-2 at the :math:`s`-position.
 
 
+.. rubric:: Exchange of the planes (mode flip)
+
+When the coupling is so strong that the modes exchange their planes (frame rotator :literal:`srotation` of 90 degrees, skew quadrupoles), the phase advances :literal:`mu1`, :literal:`mu2` and the coupled functions (:literal:`betx`, :literal:`bety`, :literal:`alfx`, :literal:`alfy`, :literal:`kpa`, :literal:`ev1`, :literal:`ev2`, :literal:`r11` to :literal:`r22`, :literal:`f1001`, :literal:`f1010`) follow the modes in the way of the *mode flip* of MAD-X: they are read in the planes rotated by a quarter of turn, :math:`(x,y) \to (y,-x)`, as soon as :math:`\kappa = 1-\det C` of Edwards-Teng is below 0.1. The same holds for the functions and the RDTs of the damaps (:literal:`trkopt`, :literal:`trkrdt`, :literal:`saveanf`). The Mais-Ripken functions (:literal:`beta11`, :literal:`beta12`, ...) and the orbit are always the ones of the planes :math:`x` and :math:`y` of the frame of the beam.
+
 Tracking linear normal form
 ---------------------------
 
@@ -508,7 +506,6 @@ TODO
 
 .. [#f1] Initial coordinates :var:`X0` may override it by providing a beam per particle or damap. 
 .. [#f7] The :literal:`TKT` scheme (Yoshida) is automatically converted to the :literal:`MKM` scheme (Boole) when appropriate.
-.. [#f8] In all cases, MAD-NG uses PTC setup :literal:`time=true, exact=true`.
 .. [#f2] The output of mtable in TFS files can be fully customized by the user.
 .. [#f3] The fields from :literal:`name` to :literal:`lost` are set by the :var:`track` command
 .. [#f4] This field is not saved in the TFS table by default.
