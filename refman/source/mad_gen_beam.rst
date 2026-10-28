@@ -104,7 +104,7 @@ The :var:`beam` *object* provides the following attributes:
 	 A *number* specifying the bunch length in :math:`c \sigma_t`. (default: :const:`1`).
 
 **sige**
-	 A *number* specifying the relative energy spread in :math:`\sigma_E/E` [GeV]. (default: :const:`1e-3`).
+	 A *number* specifying the relative energy spread :math:`\sigma_E/E`. (default: :const:`1e-3`).
 
 
 The :var:`beam` *object* also implements a special protect-and-update mechanism for its attributes to ensure consistency and precedence between the physical quantities stored internally:

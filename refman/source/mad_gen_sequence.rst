@@ -305,12 +305,12 @@ A sequence looks at the following attributes of an element, including sub-sequen
    A *number* holding the position in [m] of the element in the sequence relative to the position specified by the :literal:`from` attribute.
 
 **from**
-   A *string* holding one of :literal:`"start"`, :literal:`"prev"`, :literal:`"next"`, :literal:`"end"` or :literal:`"selected"`, or the (mangled) name of another element to use as the reference position,
+   A *string* holding one of :literal:`"start"`, :literal:`"prev"`, :literal:`"next"`, :literal:`"end"` or :literal:`"selected"`, or the (mangled) name of another element whose centre is the reference position (whatever :literal:`refer`, as MAD-X),
    or a *number* holding a position in [m] from the start of the sequence. (default: :literal:`"start"` if :literal:`at`:math:`\geq 0`, :literal:`"end"` if :literal:`at`:math:`<0`, and :literal:`"prev"` 
    otherwise)
 
 **refpos**
-   A *string* holding one of :literal:`"entry"`, :literal:`"centre"` or :literal:`"exit"`,  or the (mangled) name of a sequence sub-element to use as the reference position,
+   A *string* holding one of :literal:`"entry"`, :literal:`"centre"` or :literal:`"exit"`,  or the (mangled) name of a sequence sub-element whose centre is the reference position,
    or a *number* specifying a position [m] from the start of the element, all of them resulting in an offset to substract to the :literal:`at` attribute to find the 
    :math:`s`-position of the element entry. (default: :const:`nil` :math:`\equiv` :literal:`self.refer`).
 

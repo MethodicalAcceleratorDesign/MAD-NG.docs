@@ -721,7 +721,7 @@ The following example defines new classes with three different aperture definiti
 	local mqpoly = quadrupole 'mqpoly' { l=1,                       -- new class
 	  aperture = { kind='polygon', tilt=pi/2, xoff=1e-3, yoff=1e-3, -- attributes
 	               vx=vector{0.05, ...}, vy=vector{0, ...},         -- parameters
-	               aper={kind='circle', 0.05}                       -- 2nd aperture
+	               maper={kind='circle', 0.05}                      -- 2nd aperture
 	}
 
 .. _sec.elm.misalign:
