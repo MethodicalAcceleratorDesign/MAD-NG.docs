@@ -542,7 +542,7 @@ The *objective-attributes* is a set of attributes that specify the objective to 
 		Example: :expr:`jiter = 15`.
 
 	**jstra**
-		A *number* specifying (:literal:`LD_JACOBIAN` method only, in :literal:`LD_LMDIF` the damping controls the steps) the strategy to use for reducing the variables of the least squares system. (default: :const:`1`). 
+		A *number* specifying (:literal:`LD_JACOBIAN` method only) the strategy to use for reducing the variables of the least squares system. For an over determined system, only the variables at a bound and pushed outward, or with a bad slope, are removed (active set). :literal:`LD_LMDIF` always removes these variables, the damping controls the other steps. (default: :const:`1`). 
 
 		Example: :expr:`jstra = 3`. [#f4]_
 
