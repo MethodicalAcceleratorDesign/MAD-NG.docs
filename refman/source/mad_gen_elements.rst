@@ -392,6 +392,12 @@ The :var:`solenoid` element defines the following attributes:
 **ks, ksi**
 	 A *number* specifying respectively the strength [rad/m] and the integrated strength [rad] of the element. A positive value points toward positive :math:`s`. (default: :const:`0`).
 
+**new_fringe**
+	 A *logical* enabling the paraxial soft-edge fringe fields of T. Gorlov [#gorlov]_ (eqs 28, 29) at both ends of the body, otherwise the fringe fields are hard-edge. The transverse map is exact inverse backward and symplectic, the time :math:`t` is not changed. The length of the element is the effective length :math:`L = \int b(z)dz`. (default: :const:`false`).
+
+**m1, m2, p0, s0**
+	 A *number* specifying the soft-edge coefficients of the normalized field profile :math:`b(z)` used by :literal:`new_fringe` [m, m\ :math:`^2`, m\ :math:`^{-1}`, m\ :math:`^{-3}`], e.g. :math:`m_1 = R(\frac{1}{2}-\frac{3\pi}{32})`, :math:`m_2 = R^2(\frac{3}{4}-\frac{3\pi}{16})`, :math:`p_0 = \frac{45\pi}{256R}`, :math:`s_0 = \frac{1575\pi}{2048R^3}` for a current loop of radius :math:`R` and :math:`L=2R`. Zero coefficients give the hard-edge limit of the linear map with the leading order nonlinear terms. (default: :const:`0`).
+
 
 Multipole
 """""""""
@@ -649,7 +655,7 @@ The *element* :var:`thick_element` provides a dozen of attributes to parametrize
 Sub-elements
 ------------
 
-An element can have thin or thick sub-elements stored in its *list* part, hence the length operator :literal:`#` returns the number of them. The attribute :literal:`sat` of sub-elements, i.e. read :literal:`s`\ ub-\ :literal:`at`\ , is interpreted as their relative position from the entry of their enclosing main element, that is a fractional of its length. The positions of the sub-elements can be made absolute by dividing their :literal:`sat` attribute by the length of their main element using lambda expressions. The sub-elements are only considered and valid in the :literal:`drift_element` and :literal:`thick_element` kinds that implement the methods :literal:`:index_sat`, :literal:`:insert_sat`, :literal:`:remove_sat`, and :literal:`:replace_sat` to manage sub-elements from their :literal:`sat` attribute. The sequence method :literal:`:install` updates the :literal:`sat` attribute of the elements installed as sub-elements if the *logical* :literal:`elements.subelem` of the packed form is enabled, i.e. when the :math:`s`-position determined by the :literal:`at`, :literal:`from` and :literal:`refpos` attributes falls inside a non-zero length element already installed in the sequence that is not an *implicit* drift. The physics of thick sub-elements will shield the physics of their enclosing main element along their length, unless they combine their attributes with those of their main element using lambda expressions to select some combined function physics.
+An element can have thin or thick sub-elements stored in its *list* part, hence the length operator :literal:`#` returns the number of them. The attribute :literal:`sat` of sub-elements, i.e. read :literal:`s`\ ub-\ :literal:`at`\ , is interpreted as their relative position from the entry of their enclosing main element, that is a fractional of its length. The positions of the sub-elements can be made absolute by dividing their :literal:`sat` attribute by the length of their main element using lambda expressions. The sub-elements are only considered and valid in the :literal:`drift_element` and :literal:`thick_element` kinds that implement the methods :literal:`:index_sat`, :literal:`:insert_sat`, :literal:`:remove_sat`, and :literal:`:replace_sat` to manage sub-elements from their :literal:`sat` attribute. The sequence method :literal:`:install` updates the :literal:`sat` attribute of the elements installed as sub-elements if the *logical* :literal:`elements.subelem` of the packed form is enabled, i.e. when the :math:`s`-position determined by the :literal:`at`, :literal:`from` and :literal:`refpos` attributes falls inside a non-zero length element already installed in the sequence that is not an *implicit* drift. The physics of thick sub-elements will shield the physics of their enclosing main element along their length, unless they combine their attributes with those of their main element using lambda expressions to select some combined function physics. A sub-element that goes beyond the exit of its main element extends it, including its exit fringe fields, in the commands that track or survey the sequence: the next implicit drift is shortened accordingly and the following elements keep their positions, an overlap with the next element is an error.
 
 .. _sec.elm.aper:
 
@@ -808,4 +814,6 @@ The transverse axes :math:`x` and :math:`y` are shared by both element direction
 .. [#f9] This element allows to switch between sequences during tracking, kind of :expr:`if-then-else` for tracking.
 .. [#f10] Remember that flags are *not* inherited nor copied as they are qualifying the object itself.
 .. [#f11] Those flags are *not* object flags, but fringe fields flags.
+.. [#gorlov] T. Gorlov, *Paraxial optics of charged particles in solenoids*, Phys. Rev. Accel. Beams 23, 034001 (2020). The sign of the exponent :math:`e^{-k^2m_2/2}` in the factor of :math:`Q` of eq. (28) is negative, as required by :math:`T_{\text{entrance}}^{-1} = I\,T_{\text{exit}}\,I` (eq. 21).
+
 .. [#f12] It is the responsibility of the user to ensure that :var:`maper` defines a smaller aperture than the polygon aperture.
