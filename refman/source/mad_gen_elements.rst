@@ -392,11 +392,11 @@ The :var:`solenoid` element defines the following attributes:
 **ks, ksi**
 	 A *number* specifying respectively the strength [rad/m] and the integrated strength [rad] of the element. A positive value points toward positive :math:`s`. (default: :const:`0`).
 
-**new_fringe**
-	 A *logical* enabling the paraxial soft-edge fringe fields of T. Gorlov [#gorlov]_ (eqs 28, 29) at both ends of the body, otherwise the fringe fields are hard-edge. The transverse map is exact inverse backward and symplectic, the time :math:`t` is not changed. The length of the element is the effective length :math:`L = \int b(z)dz`. (default: :const:`false`).
+**sol_fringe**
+	 A *logical* enabling the paraxial soft-edge fringe fields of T. Gorlov [#gorlov]_ (eqs 28, 29) at both ends of the body. They are also enabled when one of the coefficients :literal:`m1`, :literal:`m2`, :literal:`p0`, :literal:`s0` is not zero, otherwise the fringe fields are hard-edge, i.e. identity in canonical coordinates. The transverse map is exact inverse backward and symplectic, the time :math:`t` is not changed. The length of the element is the effective length :math:`L = \int b(z)dz`. (default: :const:`false`).
 
 **m1, m2, p0, s0**
-	 A *number* specifying the soft-edge coefficients of the normalized field profile :math:`b(z)` used by :literal:`new_fringe` [m, m\ :math:`^2`, m\ :math:`^{-1}`, m\ :math:`^{-3}`], e.g. :math:`m_1 = R(\frac{1}{2}-\frac{3\pi}{32})`, :math:`m_2 = R^2(\frac{3}{4}-\frac{3\pi}{16})`, :math:`p_0 = \frac{45\pi}{256R}`, :math:`s_0 = \frac{1575\pi}{2048R^3}` for a current loop of radius :math:`R` and :math:`L=2R`. Zero coefficients give the hard-edge limit of the linear map with the leading order nonlinear terms. (default: :const:`0`).
+	 A *number* specifying the soft-edge coefficients of the normalized field profile :math:`b(z)` used by :literal:`sol_fringe` [m, m\ :math:`^2`, m\ :math:`^{-1}`, m\ :math:`^{-3}`], e.g. :math:`m_1 = R(\frac{1}{2}-\frac{3\pi}{32})`, :math:`m_2 = R^2(\frac{3}{4}-\frac{3\pi}{16})`, :math:`p_0 = \frac{45\pi}{256R}`, :math:`s_0 = \frac{1575\pi}{2048R^3}` for a current loop of radius :math:`R` and :math:`L=2R`. With :literal:`sol_fringe` enabled, zero coefficients give the hard-edge limit of the linear map with the leading order nonlinear terms (eq. 26). (default: :const:`0`).
 
 
 Multipole
