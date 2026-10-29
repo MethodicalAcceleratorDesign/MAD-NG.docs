@@ -910,11 +910,11 @@ The methods described is this section are based on the `FFTW <https://fftw.org>`
 
 .. function:: mat:nfft (p_, r_)
 
-   Return the complex vector, matrix or :var:`r` resulting from the 1D or 2D *Nonequispaced* `Fourier Transform <https://en.wikipedia.org/wiki/Fourier_transform>`_ of the real or complex vector or matrix :var:`mat` respectively at :var:`p` time nodes. 
+   Return the complex vector, matrix or :var:`r` resulting from the 1D or 2D *Nonequispaced* `Fourier Transform <https://en.wikipedia.org/wiki/Fourier_transform>`_ of the :math:`n_x` real or complex samples of :var:`mat` at the nodes :var:`p` in :math:`[-\frac{1}{2},\frac{1}{2})`. The shape of :var:`r` (default: the shape of :var:`mat`) selects the transform: a vector gives the 1D transform with :var:`p` of size :math:`n_x`, a :math:`[m \times n]` matrix gives the 2D transform on the :math:`m \times n` frequencies with :var:`p` of sizes :math:`[n_x \times 2]` (one node per row), both in the layout of :func:`mat:fft()`. The nodes can be omitted to reuse those of the previous plan of the same sizes.
 
 .. function:: mat:infft (p_, r_)
 
-   Return the complex vector, matrix or :var:`r` resulting from the 1D or 2D *Nonequispaced* inverse `Fourier Transform <https://en.wikipedia.org/wiki/Fourier_transform>`_ of the real or complex vector or matrix :var:`mat` respectively at :var:`p` frequency nodes.
+   Return the complex vector or :var:`r` resulting from the 1D or 2D *Nonequispaced* inverse `Fourier Transform <https://en.wikipedia.org/wiki/Fourier_transform>`_ of the complex frequencies :var:`mat` at the nodes :var:`p`, normalized by the number of samples :math:`n_r`. A vector :var:`mat` gives the 1D transform with :var:`p` of size :math:`n_r`, a :math:`[m \times n]` matrix gives the 2D transform with :var:`p` of sizes :math:`[n_r \times 2]`, i.e. the nodes of the forward transform.
 
 .. function:: mat:conv ([y_,] [d_], r_)
 
@@ -1554,14 +1554,14 @@ Matrix
 
    Fill the matrix :var:`r` of sizes :expr:`[m, n]` with the 1D *real* FFT inverse of the matrix :var:`x` of sizes :expr:`[m, n/2+1]`.
 
-.. c:function:: void mad_mat_nfft  (const num_t x[], const num_t x_node[], cpx_t r[], ssz_t m, ssz_t n, ssz_t nr)
-                void mad_cmat_nfft (const cpx_t x[], const num_t x_node[], cpx_t r[], ssz_t m, ssz_t n, ssz_t nr)
+.. c:function:: void mad_mat_nfft  (const num_t x[], const num_t x_node[], cpx_t r[], ssz_t m, ssz_t n, ssz_t nx)
+                void mad_cmat_nfft (const cpx_t x[], const num_t x_node[], cpx_t r[], ssz_t m, ssz_t n, ssz_t nx)
 
-   Fill the matrix :var:`r` of sizes :expr:`[m, nr]` with the 2D non-equispaced FFT of the matrices :var:`x` and :var:`x_node` of sizes :expr:`[m, n]`.
+   Fill the matrix :var:`r` of sizes :expr:`[m, n]` with the 2D non-equispaced FFT of the vector :var:`x` of size :var:`nx` at the nodes :var:`x_node` of sizes :expr:`[nx, 2]`.
 
-.. c:function:: void mad_cmat_infft (const cpx_t x[], const num_t r_node[], cpx_t r[], ssz_t m, ssz_t n, ssz_t nx)
+.. c:function:: void mad_cmat_infft (const cpx_t x[], const num_t r_node[], cpx_t r[], ssz_t m, ssz_t n, ssz_t nr)
 
-   Fill the matrix :var:`r` of sizes :expr:`[m, n]` with the 2D non-equispaced FFT inverse of the matrix :var:`x` of sizes :expr:`[m, nx]` and the matrix :var:`r_node` of sizes :expr:`[m, n]`. Note that :var:`r_node` here is the same matrix as :var:`x_node` in the 2D non-equispaced forward FFT.
+   Fill the vector :var:`r` of size :var:`nr` with the 2D non-equispaced FFT inverse of the matrix :var:`x` of sizes :expr:`[m, n]` at the nodes :var:`r_node` of sizes :expr:`[nr, 2]`. Note that :var:`r_node` here is the same matrix as :var:`x_node` in the 2D non-equispaced forward FFT.
 
 .. c:function:: void mad_mat_sympconj (const num_t x[], num_t r[], ssz_t n)
                 void mad_cmat_sympconj(const cpx_t x[], cpx_t r[], ssz_t n)
