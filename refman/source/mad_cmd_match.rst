@@ -257,6 +257,16 @@ The *variable-attributes* is a set of attributes that specify a single variable:
 
 	Example: :expr:`rstp = 1e-6`.
 
+**rxtr** 
+	A *number* :math:`\geq 1` specifying the relative extension of the bounds :literal:`min` and :literal:`max` allowed during the search, i.e. intermediate values can be outside the bounds, but the final result is always within the bounds. (default: :const:`1`). 
+
+	Example: :expr:`rxtr = 2`.
+
+**rmov** 
+	A *number* specifying (:literal:`LD_LMDIF` method only) a hint of the maximum move of the variable relative to its value when it is redundant and without effect (see :literal:`jpca`), i.e. it is fixed for the current step if it moves more. (default: :literal:`rmov` of the variables or :const:`1` if smaller). 
+
+	Example: :expr:`rmov = 1e-3`.
+
 **tol** 
 	A *number* specifying the tolerance on the variable step. If an update is smaller than :literal:`tol`, the command will return the status :literal:`"XTOL"`. (default: :const:`0`). 
 
@@ -290,6 +300,9 @@ The *variables-attributes* is a set of attributes that specify all variables tog
 **rstp**
 	 Idem :ref:`variable-attributes <par.match.var>`, but for all variables with no local override.
 
+**rxtr**
+	 Idem :ref:`variable-attributes <par.match.var>`, but for all variables with no local override.
+
 **tol**
 	 Idem :ref:`variable-attributes <par.match.var>`, but for all variables with no local override.
 
@@ -297,6 +310,11 @@ The *variables-attributes* is a set of attributes that specify all variables tog
 	A *number* specifying the relative tolerance on all variable steps. If an update is smaller than :literal:`rtol` relative to its variable value, the command will return the status :literal:`"XTOL"`\ . (default: :const:`eps`). 
 
 	Example: :expr:`tol = 1e-8`.
+
+**rmov** 
+	A *number* specifying the maximum move of the variables relative to their values, i.e. the step is scaled down if :math:`\|\Delta\vec{x}\| > \text{rmov}\,\|\vec{x}\|`. (default: :const:`inf`). 
+
+	Example: :expr:`rmov = 0.1`.
 
 **nvar**
 	A *number* specifying the number of variables of the problem. It is useful when the problem is made abstract with functions and it is not possible to deduce this count from single variable definitions, or one needs to override it. (default: :const:`nil`). 
@@ -490,7 +508,7 @@ The *objective-attributes* is a set of attributes that specify the objective to 
 		Example: :expr:`bstra = 0`. [#f3]_
 
 	**broyden** 
-		A *logical* allowing the Jacobian approximation by finite difference to update its columns with a *Broyden's rank one* estimates when the step of the corresponding variable is almost collinear with the variables step vector. This option may save some expensive calls to :literal:`command`, e.g. save Twiss calculations, when it does not degrade the rate of convergence of the selected method. (default: :const:`nil`).
+		A *logical* allowing (:ref:`LSopt <sec.match.lsopt>` methods only) the Jacobian approximation by finite difference to be replaced by a *Broyden's rank one* update when the linear model predicted very well the last step, i.e. its gain ratio is :math:`\geq 0.75`, for systems with no more constraints than variables. This option saves the expensive calls to :literal:`command` of the finite difference, e.g. Twiss calculations, during the final convergence. (default: :const:`nil`).
 
 		Example: :expr:`broyden = true`.
 
@@ -531,10 +549,25 @@ The *objective-attributes* is a set of attributes that specify the objective to 
 
 		Example: :expr:`rcond = 1e-14`.
 
+	**ncond** 
+		A *number* specifying ( :ref:`LSopt <sec.match.lsopt>` methods only) the number of smallest (positive) or largest (negative) singular values to discard while solving the least squares system (see :literal:`ssolve` from the :doc:`Linear Algebra <mad_mod_linalg>` module). (default: :const:`0` ). 
+
+		Example: :expr:`ncond = 1`.
+
 	**jtol**
 		A *number* specifying (:ref:`LSopt <sec.match.lsopt>` methods only) the tolerance on the norm of the Jacobian rows to reject useless constraints. This attribute can be updated between iterations, e.g. through :literal:`env.objective.jtol`. (default: :const:`1e-10`). 
 
 		Example: :expr:`jtol = 1e-14`.
+
+	**jpca**
+		A *number* specifying (:ref:`LSopt <sec.match.lsopt>` methods only) the relative threshold of the projections of the variables on the principal components of the Jacobian, :math:`P_j = \sum_k \sigma_k |V_{jk}|` with rows normalized by the constraints tolerances, below which redundant variables (in excess of the rank) are considered without effect for the current iteration: their columns are reused by the next finite difference approximation of the Jacobian, which saves calls to :literal:`command`. All columns are recomputed every :literal:`jrec` Jacobians or after a step that increased the objective function. :literal:`LD_LMDIF` fixes also these variables for the current step if it moves them by more than their :literal:`rmov` (100% by default), as the Marquardt scaling favors the variables without effect. The value :const:`false` disables this analysis. (default: :const:`1e-2`). 
+
+		Example: :expr:`jpca = false`.
+
+	**jrec**
+		A *number* specifying (:ref:`LSopt <sec.match.lsopt>` methods only) the period of the full recomputation of the Jacobian columns reused for variables without effect (see :literal:`jpca`). (default: :const:`5`). 
+
+		Example: :expr:`jrec = 3`.
 
 	**jiter**
 		A *number* specifying (:literal:`LD_JACOBIAN` method only) the maximum allowed attempts to solve the least squares system when variables are rejected, e.g. wrong slope or out-of-bound values. (default: :const:`10`). 
@@ -681,9 +714,9 @@ The derivatives are approximated by the finite difference methods when the selec
 Hence the approximation of the Jacobian will need an extra evaluation of the objective function per variable. If this evaluation has an heavy cost, e.g. like a :var:`twiss` command, it is possible to approximate the Jacobian evolution by a Broyden's rank-1 update with the :literal:`broyden` attribute:
 
 .. math:: 
-    \vec{J}_{k+1} = \vec{J}_{k} + \frac{\vec{f}(\vec{x}_{k}+\vec{h}_k) - \vec{f}(\vec{x}_{k}) - \vec{J}_{k}\,\vec{h}_{k}}{\|\vec{h}_{k}\|^2}\,\vec{h}^T_k
+    \vec{J}_{k+1} = \vec{J}_{k} + \frac{\vec{f}(\vec{x}_{k+1}) - \vec{f}(\vec{x}_{k}) - \vec{J}_{k}\,\vec{h}_{k}}{\|\vec{h}_{k}\|^2}\,\vec{h}^T_k \quad ; \quad \vec{h}_{k} = \vec{x}_{k+1}-\vec{x}_{k}
 
-The update of the :math:`i`-th column of the Jacobian by the Broyden approximation makes sense if the angle between :math:`\vec{h}` and :math:`\vec{e}_i` is small, that is when :math:`|\vec{h}^T\vec{e}_i| \geq \gamma\,\|\vec{h}\|`. The :literal:`match` command uses a rather pessimistic choice of :math:`\gamma = 0.8`, which gives good performance. Nevertheless, it is advised to always check if Broyden's update saves evaluations of the objective function for your study.
+The update replaces the finite difference only if the linear model predicted very well the last step, i.e. :math:`\rho = (\|\vec{f}_k\|^2-\|\vec{f}_{k+1}\|^2) / (\|\vec{f}_k\|^2-\|\vec{f}_k+\vec{J}_k\vec{h}_k\|^2) \geq 0.75`, the active set of the inequalities did not change, and the system has no more constraints than variables (the update is poor for least squares), like in the hybrid method of Powell. Otherwise the Jacobian is approximated by finite difference.
 
 .. _sec.match.conso:
 
