@@ -262,11 +262,6 @@ The *variable-attributes* is a set of attributes that specify a single variable:
 
 	Example: :expr:`rxtr = 2`.
 
-**rmov** 
-	A *number* specifying (:literal:`LD_LMDIF` method only) a hint of the maximum move of the variable relative to its value when it is redundant and without effect (see :literal:`jpca`), i.e. it is fixed for the current step if it moves more. (default: :literal:`rmov` of the variables or :const:`1` if smaller). 
-
-	Example: :expr:`rmov = 1e-3`.
-
 **tol** 
 	A *number* specifying the tolerance on the variable step. If an update is smaller than :literal:`tol`, the command will return the status :literal:`"XTOL"`. (default: :const:`0`). 
 
@@ -559,16 +554,6 @@ The *objective-attributes* is a set of attributes that specify the objective to 
 
 		Example: :expr:`jtol = 1e-14`.
 
-	**jpca**
-		A *number* specifying (:ref:`LSopt <sec.match.lsopt>` methods only) the relative threshold of the projections of the variables on the principal components of the Jacobian, :math:`P_j = \sum_k \sigma_k |V_{jk}|` with rows normalized by the constraints tolerances, below which redundant variables (in excess of the rank) are considered without effect for the current iteration: their columns are reused by the next finite difference approximation of the Jacobian, which saves calls to :literal:`command`. All columns are recomputed every :literal:`jrec` Jacobians or after a step that increased the objective function. :literal:`LD_LMDIF` fixes also these variables for the current step if it moves them by more than their :literal:`rmov` (100% by default), as the Marquardt scaling favors the variables without effect. The value :const:`false` disables this analysis. (default: :const:`1e-2`). 
-
-		Example: :expr:`jpca = false`.
-
-	**jrec**
-		A *number* specifying (:ref:`LSopt <sec.match.lsopt>` methods only) the period of the full recomputation of the Jacobian columns reused for variables without effect (see :literal:`jpca`). (default: :const:`5`). 
-
-		Example: :expr:`jrec = 3`.
-
 	**jiter**
 		A *number* specifying (:literal:`LD_JACOBIAN` method only) the maximum allowed attempts to solve the least squares system when variables are rejected, e.g. wrong slope or out-of-bound values. (default: :const:`10`). 
 
@@ -715,6 +700,8 @@ Hence the approximation of the Jacobian will need an extra evaluation of the obj
 
 .. math:: 
     \vec{J}_{k+1} = \vec{J}_{k} + \frac{\vec{f}(\vec{x}_{k+1}) - \vec{f}(\vec{x}_{k}) - \vec{J}_{k}\,\vec{h}_{k}}{\|\vec{h}_{k}\|^2}\,\vec{h}^T_k \quad ; \quad \vec{h}_{k} = \vec{x}_{k+1}-\vec{x}_{k}
+
+The columns of the redundant variables without effect, i.e. in excess of the rank of the Jacobian and with projections on its principal components :math:`P_j = \sum_k \sigma_k |V_{jk}|` (rows normalized by the constraints tolerances) below :math:`10^{-2}` of the largest, are also reused by the next finite difference approximation, all columns being recomputed every 5 Jacobians or after a step that increased the objective function. :literal:`LD_LMDIF` fixes these variables for the current step if it moves them by more than 100%, as the Marquardt scaling favors them.
 
 The update replaces the finite difference only if the linear model predicted very well the last step, i.e. :math:`\rho = (\|\vec{f}_k\|^2-\|\vec{f}_{k+1}\|^2) / (\|\vec{f}_k\|^2-\|\vec{f}_k+\vec{J}_k\vec{h}_k\|^2) \geq 0.75`, the active set of the inequalities did not change, and the system has no more constraints than variables (the update is poor for least squares), like in the hybrid method of Powell. Otherwise the Jacobian is approximated by finite difference.
 
