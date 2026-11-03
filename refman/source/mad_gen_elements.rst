@@ -671,9 +671,9 @@ All the apertures are *mappable* defined by the following attributes in the tilt
 	 A *number* specifying the tilt angle of the aperture [rad]. (default: :const:`0`).
 
 **xoff, yoff**
-	 A *number* specifying the transverse :math:`x,y`\ -offset of the aperture [m] in the aperture frame, i.e. after the rotation by :literal:`tilt`. (default: :const:`0`).
+	 A *number* specifying the transverse :math:`x,y`\ -offset of the aperture centre [m] in the frame of the element. (default: :const:`0`).
 
-The particle position :math:`(x,y)` in the tilted frame of the element is first rotated by :literal:`tilt`, then shifted by the offsets, before the check against the shape: :math:`x_a = x\cos(\text{tilt}) - y\sin(\text{tilt}) - \text{xoff}` and :math:`y_a = y\cos(\text{tilt}) + x\sin(\text{tilt}) - \text{yoff}`. When :literal:`tilt`, :literal:`xoff` or :literal:`yoff` are not set, the MAD-X element attributes :literal:`aper_tilt` and :literal:`aper_offset` (with the same signs) are used instead. These quantities do not depend on the directions :literal:`edir` and :literal:`sdir`.
+The aperture shape is rotated by :literal:`tilt` around its centre placed at the offsets, as in SixTrack and Xsuite, i.e. the particle position :math:`(x,y)` in the tilted frame of the element is first shifted by the offsets, then rotated by :literal:`-tilt`, before the check against the shape: :math:`x_a = (x-\text{xoff})\cos(\text{tilt}) + (y-\text{yoff})\sin(\text{tilt})` and :math:`y_a = (y-\text{yoff})\cos(\text{tilt}) - (x-\text{xoff})\sin(\text{tilt})`. When :literal:`tilt`, :literal:`xoff` or :literal:`yoff` are not set, the MAD-X element attributes :literal:`aper_tilt` and :literal:`aper_offset` (with the same signs) are used instead. These quantities do not depend on the directions :literal:`edir` and :literal:`sdir`.
 
 **maper**
 	 A *mappable* specifying a smaller aperture [#f12]_ than the :literal:`polygon` aperture to use before checking the polygon itself to speed up the test. The attributes :literal:`tilt`, :literal:`xoff` and :literal:`yoff` are ignored and superseded by the ones of the :literal:`polygon` aperture. (default: :const:`nil`).
