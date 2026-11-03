@@ -341,6 +341,10 @@ The header of the *mtable* contains the fields in the default order: [#f3]_
 	The sixth synchroton radiation integral.
 **synch_8**
 	The eighth synchroton radiation integral.
+**jx**
+	The horizontal damping partition number :math:`J_x = 1 - I_4/I_2` from the synchrotron radiation integrals (Sands), :const:`0` without bends.
+**je**
+	The longitudinal damping partition number :math:`J_\epsilon = 2 + I_4/I_2` from the synchrotron radiation integrals (Sands), :const:`0` without bends.
 **range**
 	The value of the command attribute :literal:`range`. [#f4]_ 
 **__seq**
