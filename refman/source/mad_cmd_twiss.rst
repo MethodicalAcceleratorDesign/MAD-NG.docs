@@ -26,6 +26,7 @@ The :var:`twiss` command format is summarized in :numref:`fig-twiss-synop`, incl
 		deltap=nil,  	-- initial deltap(s) 
 		chrom=false,  	-- compute chromatic functions by finite difference 
 		coupling=false, -- compute optical functions for non-diagonal modes 
+		beamsize=false, -- compute rms beam sizes from the emittances 
 		nturn=nil,  	-- number of turns to track 
 		nstep=nil,  	-- number of elements to track 
 		nslice=nil,  	-- number of slices (or weights) for each element 
@@ -111,6 +112,11 @@ The :var:`twiss` command supports the following attributes:
 	A *logical* specifying to calculate the optical functions for coupling terms in the normalized forms. (default: :const:`false`). 
 
 	Example: :expr:`chrom = true`.
+
+**beamsize**
+	A *logical* specifying to calculate the rms beam sizes from the emittances :literal:`ex`, :literal:`ey`, :literal:`et` of the header. (default: :const:`false`). 
+
+	Example: :expr:`beamsize = true`.
 
 **nturn**
 	A *number* specifying the number of turn to track. (default: :const:`nil`). 
@@ -491,6 +497,11 @@ The :literal:`coupling` attribute will add the following columns to the *mtable*
 	The optical function :math:`\beta` of coupling mode 3-2 at the :math:`s`-position.
 **gama32**
 	The optical function :math:`\gamma` of coupling mode 3-2 at the :math:`s`-position.
+
+The :literal:`beamsize` attribute will add the following columns to the *mtable*, with :math:`\sigma_r^2 = \sum_k \epsilon_k (A_{r,2k-1}^2 + A_{r,2k}^2)` for the normalizing map :math:`A` at the :math:`s`-position, the emittances :math:`\epsilon_k` of the header and, with :literal:`radiate`, the excitation since the start added to compensate the damping of :math:`A`. Without longitudinal mode (4D), the mode 3 is replaced by :math:`\langle t^2\rangle =` :literal:`sigt`:math:`^2` and :math:`\langle p_t^2\rangle = (`:literal:`sige`:math:`/\beta)^2` of the beam:
+
+**sigx**, **sigpx**, **sigy**, **sigpy**, **sigt**, **sigpt**
+	The rms beam sizes of :math:`x`, :math:`p_x`, :math:`y`, :math:`p_y`, :math:`t` and :math:`p_t` at the :math:`s`-position.
 
 
 .. rubric:: Exchange of the planes (mode flip)
