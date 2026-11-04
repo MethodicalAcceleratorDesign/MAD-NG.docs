@@ -345,6 +345,8 @@ The header of the *mtable* contains the fields in the default order: [#f3]_
 	The horizontal damping partition number :math:`J_x = 1 - I_4/I_2` from the synchrotron radiation integrals (Sands), :const:`0` without bends.
 **je**
 	The longitudinal damping partition number :math:`J_\epsilon = 2 + I_4/I_2` from the synchrotron radiation integrals (Sands), :const:`0` without bends.
+**ex**, **ey**, **et**
+	The emittances of the modes 1, 2 and 3. With :literal:`radiate`, the equilibrium emittances :math:`\epsilon_k = \sum \langle\Delta J_k\rangle / (1-|\lambda_k|^2)`, with :math:`\lambda_k` the eigenvalues of the radiating one-turn map and :math:`\langle\Delta J_k\rangle` the excitation of the invariants of the modes by the variance of the photons energy at each radiation kick of the tracking (as PTC with radiation and envelope), :const:`0` for an undamped mode. Otherwise the emittances of the beam.
 **range**
 	The value of the command attribute :literal:`range`. [#f4]_ 
 **__seq**
