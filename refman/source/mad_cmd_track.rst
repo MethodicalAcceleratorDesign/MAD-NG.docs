@@ -151,7 +151,7 @@ Command synopsis
     Example: :expr:`fringe = false`.
 
 **radiate**
-    A *logical* enabling or disabling the radiation or a *string* specifying the type of radiation: :literal:`'average'` or :literal:`'quantum'`. The value :const:`true` is equivalent to :literal:`'average'`. The value :literal:`'quantum+photon'` enables the tracking of emitted photons. (default: :const:`false`). 
+    A *logical* enabling or disabling the radiation or a *string* specifying the type of radiation: :literal:`'damping'` (or :literal:`'average'`) for the average energy loss, :literal:`'quantum'` for the photons drawn from the synchrotron spectrum, and :literal:`'photon'` for :literal:`'quantum'` with the tracking of the emitted photons. A trailing :literal:`'+'` (e.g. :literal:`'damping+'`) radiates at both ends of each slice. The value :const:`true` is equivalent to :literal:`'damping'`. The tapering (:literal:`taper`) uses :literal:`'damping'` and the damaps support only :literal:`'damping'`. (default: :const:`false`). 
 
     Example: :expr:`radiate = 'quantum'`.
 
