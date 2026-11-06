@@ -493,7 +493,7 @@ The *objective-attributes* is a set of attributes that specify the objective to 
 		Example: :expr:`tol = 1e-10`.
 
 	**rtol** 
-		A *number* specifying the relative tolerance on the objective function step. If an update is smaller than :literal:`rtol` relative to its step value, the command will return the status :literal:`"FTOL"` (default: :const:`0`). 
+		A *number* specifying the relative tolerance on the objective function step. If an update is smaller than :literal:`rtol` relative to its step value, the command will return the status :literal:`"FTOL"` (default: :const:`1e-12`). 
 
 		Example: :expr:`tol = 1e-8`.
 
