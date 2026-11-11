@@ -275,7 +275,7 @@ The *variable-attributes* is a set of attributes that specify a single variable:
 **set** 
 	A *callable* :literal:`(v, e)` updating the variable value with the *number* passed as first argument, optionally using the matching environment passed as second argument.This attribute is required if the variable is *local* or an *upvalue* to avoid a significant slowdown of the code. (default: :const:`nil`). 
 
-	Example: :expr:`set = \\v,e => lhcb1.mqxa_1l5.k1 = v*e.usrdef.xon end`.
+	Example: :expr:`set = \\v,e -> do lhcb1.mqxa_1l5.k1 = v*e.usrdef.xon end`.
 
 
 The *variables-attributes* is a set of attributes that specify all variables together, but with a lower precedence than the single variable specification of the same name unless otherwise specified:

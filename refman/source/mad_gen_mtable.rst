@@ -350,25 +350,25 @@ The following example shows how to access to the rows with the :literal:`:foreac
 	local act = \r -> print(r.name, r.y)
 	tbl:foreach(act, range(-2, 2, -1))
 	-- display:  p13   3.2
-	!            p12   2.2
+	--           p12   2.2
 	tbl:foreach(act, "p11[1]/p11[2]")
 	-- display:  p11   1.2
-	!            p12   2.2
-	!            p13   3.2
-	!            p11   4.2
+	--           p12   2.2
+	--           p13   3.2
+	--           p11   4.2
 	tbl:foreach{action=act, range="p11[1]/p13"}
 	-- display:  p11   1.2
-	!            p12   2.2
-	!            p13   3.2
+	--           p12   2.2
+	--           p13   3.2
 	tbl:foreach{action=act, pattern="[^1]$"}
 	-- display:  p12   2.2
-	!            p13   3.2
+	--           p13   3.2
 	local act = \r -> print(r.name, r.y, r.is_selected)
 	tbl:select{pattern="p.1"}:foreach{action=act, range="1/-1"}
 	-- display:  p11   1.2   true
-	!            p12   2.2   nil
-	!            p13   3.2   nil
-	!            p11   4.2   true
+	--           p12   2.2   nil
+	--           p13   3.2   nil
+	--           p11   4.2   true
 
 
 Examples
@@ -408,21 +408,21 @@ The following example shows how to extend the MTable created by a :var:`twiss` c
 	local tws = twiss { sequence=seq, method=4, cofind=true }
 	
 	local is_integer in MAD.typeid
-	tws:addcol('angle', \ri => -- add angle column
+	tws:addcol('angle', \ri -> do -- add angle column
 	      local idx = tws[ri].eidx
 	      return is_integer(idx) and tws.__seq[idx].angle or 0 end)
-	   :addcol('tilt', \ri => -- add tilt column
+	   :addcol('tilt', \ri -> do -- add tilt column
 	      local idx = tws[ri].eidx
 	      return is_integer(idx) and tws.__seq[idx].tilt or 0 end)
 	
 	for i=1,6 do -- add kil and kisl columns
-	tws:addcol('k'..i-1..'l', \ri =>
+	tws:addcol('k'..i-1..'l', \ri -> do
 	      local idx = tws[ri].eidx
 	      if not is_integer(idx) then return 0 end -- implicit drift
 	      local elm = tws.__seq[idx]
 	      return (elm['k'..i-1] or 0)*elm.l + ((elm.knl or {})[i] or 0)
 	    end)
-	   :addcol('k'..i-1..'sl', \ri =>
+	   :addcol('k'..i-1..'sl', \ri -> do
 	      local idx = tws[ri].eidx
 	      if not is_integer(idx) then return 0 end -- implicit drift
 	      local elm = tws.__seq[idx]

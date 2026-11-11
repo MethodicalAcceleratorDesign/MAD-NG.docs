@@ -79,17 +79,6 @@ Bending and extending a programming language like Lua to embed a DSL is more gen
 
 
 
-Line comment
-""""""""""""
-
-The line comment operator :literal:`!` is valid in MAD-NG, but does not exists in Lua:\ [#f5]_
-
-.. code-block::
-	
-	local a = 1     ! this remaining part is a comment
-	local b = 2     -- line comment in Lua
-
-
 Unary plus
 """"""""""
 
@@ -110,7 +99,7 @@ The local :literal:`in` table syntax provides a convenient way to retrieve value
 	
 	local sin, cos, tan in math      -- syntax error in Lua
 	local a, b, c in { a=1, b=2, c=3 }
-	! a, b, c in { a=1, b=2, c=3 }   -- invalid with global variables
+	-- a, b, c in { a=1, b=2, c=3 }   -- invalid with global variables
 
 which is strictly equivalent to the Lua code:
 
@@ -119,7 +108,7 @@ which is strictly equivalent to the Lua code:
 	local sin, cos, tan = math.sin, math.cos, math.tan
 	local tbl = { a=1, b=2, c=3 }
 	local a, b, c = tbl.a, tbl.b, tbl.c
-	! local sin, cos, tan = math.cos, math.sin, math.tan   -- nasty typo
+	-- local sin, cos, tan = math.cos, math.sin, math.tan   -- nasty typo
 
 The JIT has many kinds of optimization to improve a lot the execution speed of the code, and these work much better if variables are declared :literal:`local` with minimal lifespan.
 *This language extension is of first importance for writing fast clean code!*
@@ -166,11 +155,11 @@ Extra surrounding parentheses can also be added to disambiguate false multiple r
 	
 	local f = function(x,y) return (x+y)/2 end  -- Lua syntax
 	local f = \x,y -> ((x+y)/2)     -- disambiguation: single value returned
-	! local f = \x,y -> (x+y)/2     -- invalid syntax at '/'
+	-- local f = \x,y -> (x+y)/2    -- invalid syntax at '/'
 	
 	local f = function(x,y) return (x+y)*(x-y) end -- Lua syntax
 	local f = \x,y -> ((x+y)*(x-y)) -- disambiguation: single value returned
-	! local f = \x,y -> (x+y)*(x-y) -- invalid syntax at '*'
+	-- local f = \x,y -> (x+y)*(x-y) -- invalid syntax at '*'
 
 It is worth understanding the error message that invalid syntaxes above would report,
 
@@ -181,15 +170,15 @@ It is worth understanding the error message that invalid syntaxes above would re
 
 as it is a bit subtle and needs some explanations: the *lambda* is syntactically closed at the end of the returned expression :expr:`(x+y)`, and the following operations :literal:`/` or :literal:`*` are considered as being outside the *lambda* definition, that is applied to the freshly created function itself...
 
-Finally, the *lambda* function syntax supports full function syntax (for consistency) using the *fat* arrow operator :literal:`=>` in place of the arrow operator:
+Finally, the *lambda* function syntax supports full function syntax (for consistency) using the block :literal:`-> do ... end` in place of the returned expression:
 
 .. code-block::
 	
 	local c = 0
 	local f = function(x) c=c+1 return x^2 end   -- Lua syntax
-	local f = \x => c=c+1 return x^2 end         -- most compact form
+	local f = \x -> do c=c+1 return x^2 end     -- block form
 
-The fat arrow operator requires the :literal:`end` keyword to close syntactically the *lambda* function, and the :literal:`return` keyword to return values (if any), as in Lua functions definitions.
+The block form requires the :literal:`end` keyword to close syntactically the *lambda* function, and the :literal:`return` keyword to return values (if any), as in Lua functions definitions.
 
 .. _ssec.defexpr:
 
@@ -202,7 +191,7 @@ The deferred expression operator :literal:`:=` is semantically equivalent to a *
 	
 	local var = 10
 	local fun = \-> var
-	! local fun := var  -- invalid syntax outside table constructors
+	-- local fun := var  -- invalid syntax outside table constructors
 	local tbl = { v1 := var, v2 =\-> var, v3 = var }
 	print(tbl.v1(), tbl.v2(), tbl.v3, fun()) -- display: 10 10 10 10
 	var = 20
@@ -281,7 +270,7 @@ The *string* literals, *table* constructors, and *lambda* definitions can be com
 
 .. code-block::
 	
-	! with parentheses                  ! without parentheses
+	-- with parentheses                 -- without parentheses
 	func( 'hello world!' )              func  'hello world!'
 	func( "hello world!" )              func  "hello world!"
 	func( [[hello world!]] )            func  [[hello world!]]
