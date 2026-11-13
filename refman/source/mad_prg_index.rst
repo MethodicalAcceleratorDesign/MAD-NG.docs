@@ -10,7 +10,6 @@ PROGRAMMING
    /mad_prg_elements.rst
    /mad_prg_commands.rst
    /mad_prg_modules.rst
-   /mad_prg_cffi.rst
 
 
 

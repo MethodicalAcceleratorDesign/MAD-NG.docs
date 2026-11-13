@@ -60,7 +60,7 @@ All methods are also provided as functions from the module :mod:`MAD.gmath` for 
 .. function:: prng:randi ()
               randi (prng_)
 
-   Return a new pseudo-random number in the range of a :type:`u64_t` from the PRNG :obj:`prng` (:type:`u32_t` for the MAD-X PRNG), see C API below for details.
+   Return a new pseudo-random number in the range of a :type:`u64_t` from the PRNG :obj:`prng` (:type:`u32_t` for the MAD-X PRNG).
 
 .. function:: prng:randn ()
               randn (prng_)
@@ -86,42 +86,6 @@ Iterators
    :noindex:
 
    Return an :type:`ipairs` iterator suitable for generic :const:`for` loops. The generated values are those returned by :func:`prng:rand()`. 
-
-C API
-=====
-
-.. c:type:: prng_state_t
-            xrng_state_t
-
-   The Xoshiro256\*\* and the MAD-X PRNG types.
-
-.. c:function:: num_t mad_num_rand (prng_state_t*)
-
-   Return a pseudo-random double precision float in the range :const:`[0, 1)`. 
-
-.. c:function:: u64_t mad_num_randi (prng_state_t*)
-
-   Return a pseudo-random 64 bit unsigned integer in the range :const:`[0, ULLONG_MAX]`.
-
-.. c:function:: void mad_num_randseed (prng_state_t*, num_t seed)
-
-   Set the seed of the PRNG.
-
-.. c:function:: void mad_num_randjump (prng_state_t*)
-
-   Apply a jump to the PRNG as if :math:`2^{128}` pseudo-random numbers were generated. Hence PRNGs with different number of jumps will never overlap. This function is applied to new PRNGs with an incremental number of jumps. 
-
-.. c:function:: num_t mad_num_xrand (xrng_state_t*)
-
-   Return a pseudo-random double precision float in the range :const:`[0, 1)` from the MAD-X PRNG.
-
-.. c:function:: u32_t mad_num_xrandi (xrng_state_t*)
-
-   Return a pseudo-random 32 bit unsigned integer in the range :const:`[0, UINT_MAX]` from the MAD-X PRNG.
-
-.. c:function:: void mad_num_xrandseed (xrng_state_t*, u32_t seed)
-
-   Set the seed of the MAD-X PRNG.
 
 References
 ==========

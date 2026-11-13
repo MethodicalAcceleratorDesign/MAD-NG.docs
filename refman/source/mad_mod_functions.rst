@@ -19,22 +19,22 @@ Generic Real-like Functions
 
 Real-like generic functions forward the call to the method of the same name from the first argument when the latter is not a :type:`number`. The optional argument :var:`r_` represents a destination placeholder for results with reference semantic, i.e. avoiding memory allocation, which is ignored by results with value semantic. The C functions column lists the C implementation used when the argument is a :type:`number` and the implementation does not rely on the standard :code:`math` module but on functions provided with MAD-NG or by the standard math library described in the C Programming Language Standard [ISOC99]_.
 
-===============================  =======================================================  =============
-Functions                        Return values                                            C functions
-===============================  =======================================================  =============
+===============================  =======================================================
+Functions                        Return values
+===============================  =======================================================
 :func:`abs(x,r_)`                :math:`|x|`
 :func:`acos(x,r_)`               :math:`\cos^{-1} x`
-:func:`acosh(x,r_)`              :math:`\cosh^{-1} x`                                     :c:func:`acosh`
+:func:`acosh(x,r_)`              :math:`\cosh^{-1} x`
 :func:`acot(x,r_)`               :math:`\cot^{-1} x`
-:func:`acoth(x,r_)`              :math:`\coth^{-1} x`                                     :c:func:`atanh`
+:func:`acoth(x,r_)`              :math:`\coth^{-1} x`
 :func:`asin(x,r_)`               :math:`\sin^{-1} x`
-:func:`asinc(x,r_)`              :math:`\frac{\sin^{-1} x}{x}`                            :c:func:`mad_num_asinc`
-:func:`asinh(x,r_)`              :math:`\sinh^{-1} x`                                     :c:func:`asinh`
-:func:`asinhc(x,r_)`             :math:`\frac{\sinh^{-1} x}{x}`                           :c:func:`mad_num_asinhc`
+:func:`asinc(x,r_)`              :math:`\frac{\sin^{-1} x}{x}`
+:func:`asinh(x,r_)`              :math:`\sinh^{-1} x`
+:func:`asinhc(x,r_)`             :math:`\frac{\sinh^{-1} x}{x}`
 :func:`atan(x,r_)`               :math:`\tan^{-1} x`
 :func:`atan2(x,y,r_)`            :math:`\tan^{-1} \frac{x}{y}`
-:func:`atanh(x,r_)`              :math:`\tanh^{-1} x`                                     :c:func:`atanh`
-:func:`ceil(x,r_)`               :math:`\lceil x \rceil`                                  
+:func:`atanh(x,r_)`              :math:`\tanh^{-1} x`
+:func:`ceil(x,r_)`               :math:`\lceil x \rceil`
 :func:`cos(x,r_)`                :math:`\cos x`
 :func:`cosh(x,r_)`               :math:`\cosh x`
 :func:`cot(x,r_)`                :math:`\cot x`
@@ -42,28 +42,28 @@ Functions                        Return values                                  
 :func:`exp(x,r_)`                :math:`\exp x`
 :func:`floor(x,r_)`              :math:`\lfloor x \rfloor`
 :func:`frac(x,r_)`               :math:`x - \operatorname{trunc}(x)`
-:func:`hypot(x,y,r_)`            :math:`\sqrt{x^2+y^2}`                                   :c:func:`hypot`
-:func:`hypot3(x,y,z,r_)`         :math:`\sqrt{x^2+y^2+z^2}`                               :c:func:`hypot`
+:func:`hypot(x,y,r_)`            :math:`\sqrt{x^2+y^2}`
+:func:`hypot3(x,y,z,r_)`         :math:`\sqrt{x^2+y^2+z^2}`
 :func:`inv(x,v_,r_)` [#f2]_      :math:`\frac{v}{x}`
 :func:`invsqrt(x,v_,r_)` [#f2]_  :math:`\frac{v}{\sqrt x}`
-:func:`lgamma(x,tol_,r_)`        :math:`\ln|\Gamma(x)|`                                   :c:func:`lgamma`
+:func:`lgamma(x,tol_,r_)`        :math:`\ln|\Gamma(x)|`
 :func:`log(x,r_)`                :math:`\log x`
 :func:`log10(x,r_)`              :math:`\log_{10} x`
-:func:`powi(x,n,r_)`             :math:`x^n`                                              :c:func:`mad_num_powi`
-:func:`round(x,r_)`              :math:`\lfloor x \rceil`                                 :c:func:`round`
-:func:`sign(x)`                  :math:`-1, 0\text{ or }1`                                :c:func:`mad_num_sign`  [#f3]_
-:func:`sign1(x)`                 :math:`-1\text{ or }1`                                   :c:func:`mad_num_sign1` [#f3]_
+:func:`powi(x,n,r_)`             :math:`x^n`
+:func:`round(x,r_)`              :math:`\lfloor x \rceil`
+:func:`sign(x)`                  :math:`-1, 0\text{ or }1` [#f3]_
+:func:`sign1(x)`                 :math:`-1\text{ or }1` [#f3]_
 :func:`sin(x,r_)`                :math:`\sin x`
-:func:`sinc(x,r_)`               :math:`\frac{\sin x}{x}`                                 :c:func:`mad_num_sinc`
+:func:`sinc(x,r_)`               :math:`\frac{\sin x}{x}`
 :func:`sinh(x,r_)`               :math:`\sinh x`
-:func:`sinhc(x,r_)`              :math:`\frac{\sinh x}{x}`                                :c:func:`mad_num_sinhc`
+:func:`sinhc(x,r_)`              :math:`\frac{\sinh x}{x}`
 :func:`sqrt(x,r_)`               :math:`\sqrt{x}`
 :func:`tan(x,r_)`                :math:`\tan x`
 :func:`tanh(x,r_)`               :math:`\tanh x`
-:func:`tgamma(x,tol_,r_)`        :math:`\Gamma(x)`                                        :c:func:`tgamma`
+:func:`tgamma(x,tol_,r_)`        :math:`\Gamma(x)`
 :func:`trunc(x,r_)`              :math:`\lfloor x \rfloor, x\geq 0;\lceil x \rceil, x<0`
 :func:`unit(x,r_)`               :math:`\frac{x}{|x|}`
-===============================  =======================================================  =============
+===============================  =======================================================
 
 Generic Complex-like Functions
 ------------------------------
@@ -113,16 +113,16 @@ Generic Error-like Functions
 
 Error-like generic functions forward the call to the method of the same name from the first argument when the latter is not a :type:`number`, otherwise it calls C wrappers to the corresponding functions from the `Faddeeva library <http://ab-initio.mit.edu/wiki/index.php/Faddeeva_Package>`_ from the MIT (see :file:`mad_num.c`). The optional argument :var:`r_` represents a destination for results with reference semantic, i.e. avoiding memory allocation, which is ignored by results with value semantic.
 
-==========================  ==========================================================  ========================
-Functions                   Return values                                               C functions  
-==========================  ==========================================================  ========================
-:func:`erf(z,rtol_,r_)`     :math:`\frac{2}{\sqrt\pi}\int_0^z e^{-t^2} dt`              :c:func:`mad_num_erf`      
-:func:`erfc(z,rtol_,r_)`    :math:`1-\operatorname{erf}(z)`                             :c:func:`mad_num_erfc`     
-:func:`erfi(z,rtol_,r_)`    :math:`-i\operatorname{erf}(i z)`                           :c:func:`mad_num_erfi`     
-:func:`erfcx(z,rtol_,r_)`   :math:`e^{z^2}\operatorname{erfc}(z)`                       :c:func:`mad_num_erfcx`    
-:func:`wf(z,rtol_,r_)`      :math:`e^{-z^2}\operatorname{erfc}(-i z)`                   :c:func:`mad_num_wf`       
-:func:`dawson(z,rtol_,r_)`  :math:`\frac{-i\sqrt\pi}{2}e^{-z^2}\operatorname{erf}(iz)`  :c:func:`mad_num_dawson`
-==========================  ==========================================================  ========================
+==========================  ==========================================================
+Functions                   Return values
+==========================  ==========================================================
+:func:`erf(z,rtol_,r_)`     :math:`\frac{2}{\sqrt\pi}\int_0^z e^{-t^2} dt`
+:func:`erfc(z,rtol_,r_)`    :math:`1-\operatorname{erf}(z)`
+:func:`erfi(z,rtol_,r_)`    :math:`-i\operatorname{erf}(i z)`
+:func:`erfcx(z,rtol_,r_)`   :math:`e^{z^2}\operatorname{erfc}(z)`
+:func:`wf(z,rtol_,r_)`      :math:`e^{-z^2}\operatorname{erfc}(-i z)`
+:func:`dawson(z,rtol_,r_)`  :math:`\frac{-i\sqrt\pi}{2}e^{-z^2}\operatorname{erf}(iz)`
+==========================  ==========================================================
 
 Special Functions
 -----------------
@@ -131,12 +131,12 @@ The special function :func:`fact()` supports negative integers as input as it us
 
 The special function :func:`rangle()` adjust the angle :var:`a` versus the *previous* right angle :var:`r`, e.g. during phase advance accumulation, to ensure proper value when passing through the :math:`\pm 2k\pi` boundaries.
 
-===================  ================================================  =========================
-Functions            Return values                                     C functions
-===================  ================================================  =========================
-:func:`fact(n)`      :math:`n!`                                        :c:func:`mad_num_fact`
-:func:`rangle(a,r)`  :math:`a + 2\pi \lfloor \frac{r-a}{2\pi} \rceil`  :c:func:`round`
-===================  ================================================  =========================
+===================  ================================================
+Functions            Return values
+===================  ================================================
+:func:`fact(n)`      :math:`n!`
+:func:`rangle(a,r)`  :math:`a + 2\pi \lfloor \frac{r-a}{2\pi} \rceil`
+===================  ================================================
 
 Functions for Circular Sector
 -----------------------------
@@ -318,69 +318,6 @@ Functions               Return values
 :func:`swapv(a,b,...)`  Return first and second arguments swapped followed by the other arguments        
 :func:`echo(...)`       Return all arguments unchanged after echoing them on stdout       
 ======================  ====================================================
-
-C API
-=====
-
-These functions are provided for performance reason and compliance with the C API of other modules.
-
-.. c:function:: int mad_num_sign (num_t x)
-
-   Return an integer amongst :const:`{-1, 0, 1}` representing the sign of the :type:`number` :var:`x`.
-
-.. c:function:: int mad_num_sign1 (num_t x)
-
-   Return an integer amongst :const:`{-1, 1}` representing the sign of the :type:`number` :var:`x`.
-
-.. c:function:: num_t mad_num_fact (int n)
-
-   Return the extended factorial the :type:`number` :var:`x`.
-
-.. c:function:: num_t mad_num_powi (num_t x, int n)
-
-   Return the :type:`number` :var:`x` raised to the power of the :type:`integer` :var:`n` using a fast algorithm.
-
-.. c:function:: num_t mad_num_sinc (num_t x)
-
-   Return the sine cardinal of the :type:`number` :var:`x`.
-
-.. c:function:: num_t mad_num_sinhc (num_t x)
-
-   Return the hyperbolic sine cardinal of the :type:`number` :var:`x`.
-
-.. c:function:: num_t mad_num_asinc (num_t x)
-
-   Return the arc sine cardinal of the :type:`number` :var:`x`.
-
-.. c:function:: num_t mad_num_asinhc (num_t x)
-
-   Return the hyperbolic arc sine cardinal of the :type:`number` :var:`x`.
-
-.. c:function:: num_t mad_num_wf (num_t x, num_t relerr)
-
-   Return the Faddeeva function of the :type:`number` :var:`x`.
-
-.. c:function:: num_t mad_num_erf (num_t x, num_t relerr)
-
-   Return the error function of the :type:`number` :var:`x`.
-
-.. c:function:: num_t mad_num_erfc (num_t x, num_t relerr) 
-
-   Return the complementary error function of the :type:`number` :var:`x`.
-
-.. c:function:: num_t mad_num_erfcx (num_t x, num_t relerr)
-
-   Return the scaled complementary error function of the :type:`number` :var:`x`.
-
-.. c:function:: num_t mad_num_erfi (num_t x, num_t relerr)
-
-   Return the imaginary error function of the :type:`number` :var:`x`.
-
-.. c:function:: num_t mad_num_dawson (num_t x, num_t relerr)
-
-   Return the Dawson integral for the :type:`number` :var:`x`.
-
-.. ------------------------------------------------------------
 
 References
 ==========

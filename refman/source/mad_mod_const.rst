@@ -5,7 +5,7 @@
 Constants
 *********
 
-This chapter describes some constants uniquely defined as macros in the C header :file:`mad_cst.h` and available from modules :mod:`MAD.constant` and :mod:`MAD._C` (C API) as floating point double precision variables. 
+This chapter describes the constants available from the module :mod:`MAD.constant` as floating point double precision variables. 
 
 Numerical Constants
 ===================

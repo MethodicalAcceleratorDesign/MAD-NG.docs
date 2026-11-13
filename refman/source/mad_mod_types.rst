@@ -5,7 +5,7 @@
 Types
 *****
 
-This chapter describes some types identification and concepts setup defined by the module :mod:`MAD.typeid` and :mod:`MAD._C` (C API). The module :mod:`typeid` is extended by types from other modules on load like e.g. :type:`is_range`, :type:`is_complex`, :type:`is_matrix`, :type:`is_tpsa`, etc...   
+This chapter describes some types identification and concepts setup defined by the module :mod:`MAD.typeid`. The module :mod:`typeid` is extended by types from other modules on load like e.g. :type:`is_range`, :type:`is_complex`, :type:`is_matrix`, :type:`is_tpsa`, etc...   
 
 Typeids
 =======
@@ -184,54 +184,7 @@ Concepts                     Associated metamethods
 
    Return a proxy for :var:`a` which behaves like :var:`a` except that elements of type :type:`function` will be considered as deferred expressions and evaluated on read, i.e. returning their results in their stead.
 
-C Type Sizes
-============
-
-The following table lists the constants holding the size of the C types used by common :type:`cdata` like complex, matrices or TPSA. See section on `C API`_ for the description for those C types.
-
-====================  ================  
-C types sizes         C types            
-====================  ================  
-:const:`ctsz_log`     :c:type:`log_t`   
-:const:`ctsz_idx`     :c:type:`idx_t`   
-:const:`ctsz_ssz`     :c:type:`ssz_t`   
-:const:`ctsz_dbl`     :c:type:`num_t`   
-:const:`ctsz_cpx`     :c:type:`cpx_t`  
-:const:`ctsz_str`     :c:type:`str_t`   
-:const:`ctsz_ptr`     :c:type:`ptr_t`   
-====================  ================  
        
-C API
-=====
-
-.. c:type:: log_t
-
-   The :type:`logical` type aliasing :type:`_Bool`, i.e. boolean, that holds :const:`TRUE` or :const:`FALSE`.
-
-.. c:type:: idx_t
-
-   The :type:`index` type aliasing :type:`int32_t`, i.e. signed 32-bit integer, that holds signed indexes in the range :math:`[-2^{31}, 2^{31}-1]`.
-
-.. c:type:: ssz_t
-
-   The :type:`size` type aliasing :type:`int32_t`, i.e. signed 32-bit integer, that holds signed sizes in the range :math:`[-2^{31}, 2^{31}-1]`.
-
-.. c:type:: num_t
-
-   The :type:`number` type aliasing :type:`double`, i.e. double precision 64-bit floating point numbers, that holds double-precision normalized number in IEC 60559 in the approximative range :math:`\{-\infty\} \cup [-\text{huge}, -\text{tiny}] \cup \{0\} \cup [\text{tiny}, \text{huge}] \cup \{\infty\}` where :math:`\text{huge} \approx 10^{308}` and :math:`\text{tiny} \approx 10^{-308}`. See :const:`MAD.constant.huge` and :const:`MAD.constant.tiny` for precise values.
-
-.. c:type:: cpx_t
-
-   The :type:`complex` type aliasing :type:`double _Complex`, i.e. two double precision 64-bit floating point numbers, that holds double-precision normalized number in IEC 60559.
-
-.. c:type:: str_t
-
-   The :type:`string` type aliasing :type:`const char*`, i.e. pointer to a readonly null-terminated array of characters.
-
-.. c:type:: ptr_t
-
-   The :type:`pointer` type aliasing :type:`const void*`, i.e. pointer to readonly memory of unknown/any type.
-
 .. ------------------------------------------------------------
 
 .. rubric:: Footnotes
