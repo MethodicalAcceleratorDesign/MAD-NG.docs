@@ -67,7 +67,10 @@ The :var:`sequence` object provides the following methods:
    A *method* :literal:`(idx)` returning the length of the element stored at the positive index :literal:`idx` in the sequence, or :const:`nil`.
 
 **align**
-   A *method* :literal:`(idx)` returning a *set* specifying the misalignment of the element stored at the positive index :literal:`idx` in the sequence, or :const:`nil`.
+   A *method* :literal:`(idx)` returning a *set* specifying the permanent placement of the element stored at the positive index :literal:`idx` in the sequence (set by :literal:`seq:misalign('place', ...)`, always applied), or :const:`nil`.
+
+**ealign**
+   A *method* :literal:`(idx)` returning a *set* specifying the alignment errors of the element stored at the positive index :literal:`idx` in the sequence (set by :literal:`seq:misalign(...)` or the :literal:`errors` command, applied only with :literal:`misalign=true` in the commands), or :const:`nil`.
 
 **index**
    A *method* :literal:`(idx)` returning a positive index, or :const:`nil`. If :literal:`idx` is negative, it is reflected versus the size of the sequence, e.g. :const:`-1` 
@@ -197,6 +200,9 @@ The :var:`sequence` object provides the following methods:
    A *method* :literal:`(env, [keep])` returning the sequence after publishing all its elements in the environment :literal:`env`. If the *logical* :literal:`keep` is
    :const:`true`, the method will preserve existing elements from being overridden. This method is automatically invoked with :literal:`keep=true` when sequences
    are created within the :literal:`MADX` environment.
+
+**make_dict**
+   A *method* :literal:`()` rebuilding the index of the names of the elements of the sequence, e.g. after renaming elements. Returns the sequence.
 
 **copy**
    A *method* :literal:`([name], [owner])` returning a new sequence from a copy of :literal:`self`, with the optional :literal:`name` and the optional attribute :literal:`owner` set. 
