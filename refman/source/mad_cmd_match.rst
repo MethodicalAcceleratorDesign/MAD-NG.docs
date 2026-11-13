@@ -21,6 +21,7 @@ The :literal:`match` command format is summarized in :numref:`fig-match-synop`. 
 
 	status, fmin, ncall = match { 
 		command		= function or nil, 
+		jacobian	= function or nil, 
 		variables 	= { variables-attributes, 
 					{ variable-attributes }, 
 					..., more variable definitions, ... 
@@ -51,6 +52,11 @@ The :literal:`match` command supports the following attributes:
 	A *callable* :literal:`(e)` that will be invoked during the optimization process at each iteration. (default: :const:`nil`). 
 
 	Example: :expr:`command := twiss { twiss-attributes }`.
+
+:ref:`jacobian <sec.match.jac>`
+	A *callable* :literal:`(cres, fgrd, cjac, env)` filling the Jacobian of the constraints at the current point instead of the finite differences. (default: :const:`nil`). 
+
+	Example: :expr:`jacobian = myjacobian`.
 
 :ref:`variables <sec.match.var>`
 	An *mappable* of single :ref:`variable <sec.match.var>` specification that can be combined with a *set* of specifications for all variables. (no default, required). 
@@ -204,6 +210,39 @@ where the function :literal:`mchklost` surrounding the :var:`twiss` command chec
 
 The function :literal:`mchklost` [#f2]_ is useful to avoid that all constraints do the check individually.
 
+
+Jacobian
+--------
+.. _sec.match.jac:
+
+The attribute :literal:`jacobian` (default: :const:`nil`) can be a *callable* :literal:`(cres, fgrd, cjac, env)` filling the Jacobian :literal:`cjac` of the constraints (rows: equalities then inequalities, columns: variables) at the current point, e.g. from the damaps of :var:`twiss` with knobs (:literal:`trkopt`), instead of the finite differences, i.e. one call of :literal:`command` per iteration instead of :math:`n_{var}+1`. The Jacobian contains the raw derivatives of the residuals, :literal:`match` applies the weights of the constraints. It may return :literal:`{hessian={H1,...,Hm}}`, the raw second derivatives of each residual (:math:`n\times n`, unweighted).
+
+With a supplied Jacobian, the attribute :literal:`geodesic` of the :literal:`objective` selects the geodesic acceleration of the Levenberg-Marquardt step (:literal:`LD_LMDIF`) or of the full Newton step without rejected variables (:literal:`LD_JACOBIAN`): :literal:`'secant'` (default) estimates the Hessians of the residuals from the successive Jacobians (limited memory symmetric Broyden updates, equality systems with :math:`m \leq n` only, no extra call), :const:`true` uses the Hessians returned by :literal:`jacobian`, :const:`false` disables it. The acceleration is bounded relative to the Levenberg-Marquardt step and respects the bounds and the slopes. The finite differences, :literal:`objective.exec` and the inequalities keep the original path.
+
+.. code-block:: lua
+
+	local sequence, beam, damap, twiss, match in MAD
+	local quadrupole in MAD.element
+	local printf in MAD.utility
+	local x0 = damap { nv=6, mo=2, np=2, po=1, pn={'kf','kd'} }
+	local seq = sequence 'fodo' { l=10, refer='entry',
+	  quadrupole 'qf' { at=0, l=1, k1= 0.3+x0.kf },
+	  quadrupole 'qd' { at=5, l=1, k1=-0.3+x0.kd } }
+	seq.beam = beam { particle='proton', energy=450 }
+	local status, fmin, ncall = match {
+	  command := twiss { sequence=seq, X0=x0,
+	    trkopt={'mu1_10','mu1_01','mu2_10','mu2_01'} },
+	  variables = { {var='seq.qf.k1'}, {var='seq.qd.k1'} },
+	  equalities = { {expr=\t -> t.q1-.25}, {expr=\t -> t.q2-.20} },
+	  jacobian = function (t, _, J)
+	    local n = #t
+	    J:set(1,1,t.mu1_10[n]):set(1,2,t.mu1_01[n])
+	    J:set(2,1,t.mu2_10[n]):set(2,2,t.mu2_01[n])
+	  end,
+	  objective = {fmin=1e-12}, maxcall=100,
+	}
+	printf("%s %d %.6f %.6f\n", status, ncall,
+	        seq.qf.k1:get0(), seq.qd.k1:get0()) -- FMIN 4 0.295937 -0.264164
 
 Variables
 ---------
