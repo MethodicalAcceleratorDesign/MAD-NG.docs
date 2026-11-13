@@ -82,8 +82,8 @@ Return values
 The mtable of ktap if save is set (nil otherwise), with the columns:
 name, kind, s, l, ktap, and the generated column ename.
 
-Errors
-------
+Raised errors
+-------------
 
 taper triggers an error if the sequence is missing or invalid, or if the table
 of ktap has no column name.

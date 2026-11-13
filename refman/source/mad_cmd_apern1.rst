@@ -120,8 +120,8 @@ beta22, dx, dy, apertype, aper_1..aper_4, rtol, xtol, ytol,
 the header attributes n1min, n1name and n1s (minimum n1, its element and
 position), and the twiss mtable.
 
-Errors
-------
+Raised errors
+-------------
 
 aper_n1 triggers the errors of twiss, and an error for invalid aperture
 parameters, negative aper_tol, or nco that is not a positive integer. A
