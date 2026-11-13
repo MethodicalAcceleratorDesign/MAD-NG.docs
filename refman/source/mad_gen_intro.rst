@@ -128,44 +128,26 @@ where the scripts contains programs written in the MAD-NG programming language (
 Online Help
 -----------
 
-MAD-NG is equipped with an online help system\ [#f4]_ useful in interactive mode to quickly search for information displayed in the :literal:`man`-like Unix format :
+MAD-NG is equipped with an online help system\ [#f4]_ useful in interactive mode to quickly search for information displayed in the :literal:`man`-like Unix format. :literal:`help()` lists the main topics, :literal:`help 'topic'` displays a page and the list of its subtopics, :literal:`help 'topic subtopic'` a subtopic, and a name that is not a topic is searched as a pattern. In interactive mode, the help prompts for the subtopics to navigate (as gnuplot):
 
 .. code-block:: console
 
-
 	> help()
-    Related topics:
-    MADX, aperture, beam, cmatrix, cofind, command, complex, constant, correct,
-    ctpsa, cvector, dynmap, element, filesys, geomap, gfunc, gmath, gphys, gplot,
-    gutil, hook, lfun, linspace, logrange, logspace, match, matrix, mflow,
-    monomial, mtable, nlogrange, nrange, object, operator, plot, range, reflect,
-    regex, sequence, strict, survey, symint, symintc, tostring, totable, tpsa,
-    track, twiss, typeid, utest, utility, vector.
+	Topics (help 'topic' or help 'topic subtopic'):
+	  MAD, MADX, aper_n1, aperture, beam, beta0, bline, cdamap, checkglobal,
+	  cmatrix, cofind, command, complex, constant, correct, ctpsa, cvector, cvname,
+	  damap, dbg, dynmap, element, env, errors, export, filesys, geomap, gfunc,
+	  gmath, gphys, gplot, gtpsad, guide, gutil, help, imatrix, import, ivector,
+	  json, lfun, libmadx, linspace, logrange, logspace, match, matrix, monomial,
+	  mtable, nlogrange, normal, nrange, object, option, plot, profiler, pymad,
+	  range, reflect, regex, rkint, sequence, show, strict, survey, symint, synrad,
+	  taper, toboolean, tocomplex, torange, tostring, totable, tpsa, trace, track,
+	  twiss, typeid, utest, utility, vector, warn.
 
-    > help "MADX"
-    NAME
-    MADX environment to emulate MAD-X workspace.
+	> help 'twiss chrom'                -- subtopic chrom of twiss
+	> help 'rdt'                        -- topics containing rdt
 
-    SYNOPSIS
-    local lhcb1 in MADX
-
-    DESCRIPTION
-    This module provide the function 'load' that read MADX sequence and optics
-    files and load them in the MADX global variable. If it does not exist, it will
-    create the global MADX variable as an object and load into it all elements,
-    constants, and math functions compatible with MADX.
-
-    RETURN VALUES
-    The MADX global variable.
-
-    EXAMPLES
-    MADX:open()
-    -- inline definition
-    MADX:close()
-
-    SEE ALSO
-    element, object.
-
+The topic :literal:`help 'guide'` shows a complete workflow (see also the chapter :doc:`Guide <mad_gen_guide>`), and :literal:`help('**', 'madng-help.txt')` writes the whole help into a file as numbered sections (main topics and their subtopics), e.g. to read it at once or to give it to another program.
 
 Complementary to the :literal:`help` function, the function :literal:`show` displays the type and value of variables, and if they have attributes, the list of their names in the lexicographic order:
 
@@ -190,4 +172,4 @@ Complementary to the :literal:`help` function, the function :literal:`show` disp
 .. [#f5] MAD-NG has few thousands unit tests that do few millions checks, and it is constantly growing.
 .. [#f2] Note that sending :literal:`Crtl+D` twice from MAD-NG invite will quit both MAD-NG and its parent Shell...
 .. [#f3] A chunk is the unit of execution in Lua (see `Lua 5.2 <http://github.com/MethodicalAcceleratorDesign/MADdocs/blob/master/lua52-refman-madng.pdf>`_ §3.3.2).
-.. [#f4] The online help is far incomplete and will be completed, updated and revised as the application evolves.
+.. [#f4] The online help is completed, updated and revised as the application evolves, its examples run as is.
