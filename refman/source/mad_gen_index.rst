@@ -7,6 +7,7 @@ LANGUAGE
    :maxdepth: 2
 
    /mad_gen_intro.rst
+   /mad_gen_guide.rst
    /mad_gen_script.rst
    /mad_gen_object.rst
    /mad_gen_beam.rst
