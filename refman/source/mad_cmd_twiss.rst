@@ -24,13 +24,16 @@ The :var:`twiss` command format is summarized in :numref:`fig-twiss-synop`, incl
 		X0=nil,  	-- initial coordinates (or damap(s), or beta block(s)) 
 		O0=nil,  	-- initial coordinates of reference orbit 
 		deltap=nil,  	-- initial deltap(s) 
-		chrom=false,  	-- compute chromatic functions by finite difference 
+		chrom=false,  	-- "5D" (true or dp): chromatic functions, "56D", "6D": 6D dq 
 		coupling=false, -- compute optical functions for non-diagonal modes 
+		trkopt=false,  	-- list of parametric optical functions to track 
+		trkrdt=false,  	-- list of RDTs to track (names starting by 'f') 
 		beamsize=false, -- compute rms beam sizes from the emittances 
+		saveanf=nil,  	-- save the analysed normal forms in the column __nf 
 		nturn=nil,  	-- number of turns to track 
 		nstep=nil,  	-- number of elements to track 
 		nslice=nil,  	-- number of slices (or weights) for each element 
-		mapdef=true,  	-- setup for damap (or list of, true => {}) 
+		mapdef=2,  	-- setup for damap (true => {xy=1}, number => {xy=n}) 
 		method=nil,  	-- method or order for integration (1 to 8) 
 		model=nil,  	-- model for integration ('DKD' or 'TKT') 
 		implicit=nil,  	-- slice implicit elements too (e.g. plots) 
@@ -104,19 +107,40 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`s0 = 5000`.
 
 **chrom**
-	A *logical* specifying to calculate the chromatic functions by finite different using an extra :math:`\delta_p=` :const:`1e-6`. (default: :const:`false`). 
+	A *logical*, a *number* or a *string* specifying the chromatic analysis (:const:`nil` is converted to :const:`false`):
+
+	- :literal:`"5D"` (or :const:`true`, or a number :math:`\delta_p`) adds a second set of deltaps shifted by :const:`1e-6` (or :math:`\delta_p`) to compute by finite difference the chromatic functions (see the columns added below), the synchrotron radiation integrals and the damping partition numbers of the header. These extra rows are not saved. The differences are normalized by the actual :math:`p_t` interval of each pair, i.e. all the chromatic derivatives are with respect to :math:`p_t`. The chromaticities :literal:`dq1`, :literal:`dq2`, :literal:`dq3` come from the normal form for :literal:`mapdef` of order :math:`\geq 2` (default), or from :literal:`chrom` for order 1.
+	- :literal:`"56D"` adds no deltap. With cavities (6D), :literal:`dq1` and :literal:`dq2` are those of the one-turn map without cavities and radiation around the 6D closed orbit, equal to the 5D chromaticities when :math:`p_t` is closed; without :literal:`"56D"` or :literal:`"6D"` they are :const:`0` in 6D. Without cavities, :literal:`"56D"` gives the chromaticities of the normal form as :const:`false` does.
+	- :literal:`"6D"` needs a 6D map with RF (else a warning is emitted and the 5D chromaticities are given). :literal:`dq1` and :literal:`dq2` are the derivatives of the tunes with respect to the RF frequencies, all scaled by :math:`f(1\pm e)`, expressed versus :math:`p_t` of the 6D fixed point by the centred finite difference :math:`dQ/dp_t = (Q(e)-Q(-e))/(p_t(e)-p_t(-e))` with :math:`e = 10^{-6}` times the slip factor. This is the chromaticity measured by an RF frequency shift; it equals the :literal:`"56D"` chromaticity only in the adiabatic limit (small :literal:`q3`). It needs :literal:`mapdef` of order :math:`\geq 2`.
+
+	(default: :const:`false`). 
 
 	Example: :expr:`chrom = true`.
 
 **coupling**
 	A *logical* specifying to calculate the optical functions for coupling terms in the normalized forms. (default: :const:`false`). 
 
-	Example: :expr:`chrom = true`.
+	Example: :expr:`coupling = true`.
+
+**trkopt**
+	A *list* of *string* specifying the parametric optical functions to save as columns, computed as polynomials of the map and of its parameters (knobs, see :literal:`mapdef` and :doc:`DAmap <mad_mod_diffmap>`). The name is the function (:literal:`alfa`, :literal:`beta`, :literal:`gama`, :literal:`mu`, :literal:`dmu`, :literal:`dx`, :literal:`dpx`, :literal:`dy`, :literal:`dpy`, :literal:`wx`, :literal:`wxp`, :literal:`wy`, :literal:`wyp`, :literal:`alfx`, :literal:`betx`, :literal:`alfy`, :literal:`bety`, :literal:`kpa`, :literal:`ev`, :literal:`f`, :literal:`r`, :literal:`disp`) followed by its plane(s), then :literal:`'_'` and the exponents of the parameters (empty for the value), or :literal:`'-'` and the exponents of the variables and parameters, e.g. :literal:`'beta11_'` (value), :literal:`'beta11_1'` (:math:`\partial\beta_{11}/\partial k_1` for the first knob), :literal:`'mu1-000001'` (:math:`\partial\mu_1/\partial p_t` in 6D). The coefficients are partial derivatives, i.e. including the factorials of the repeated exponents. The damaps must be of order high enough, e.g. :literal:`mo=2` and :literal:`po=1` for the first derivatives of the linear optics with respect to a knob. (default: :const:`false`). 
+
+	Example: :expr:`trkopt = {'beta11_', 'beta11_1', 'mu1_1'}`.
+
+**trkrdt**
+	A *list* of *string* specifying the resonance driving terms to save as columns (*complex*), computed from the normal form analysis at each saved row, named :literal:`'f'` followed by the exponents :literal:`jklm` (4D) or :literal:`jklmnp` (6D) of the generating function, e.g. :literal:`'f3000'`, :literal:`'f2100'`, :literal:`'f4000'`. These are nonlinear terms of total degree :math:`\geq 3`, the linear coupling RDTs :literal:`f1001` and :literal:`f1010` are obtained with :literal:`coupling=true`. The damaps must be of order :math:`\geq` the total degree of the requested RDTs, e.g. :expr:`X0 = damap {nv=6, mo=4}` for RDTs up to order 4. With :literal:`observe=1`, only the observed elements (by default :literal:`$end`) are analysed, much faster for an optimization of the RDTs at one location. (default: :const:`false`). 
+
+	Example: :expr:`trkrdt = {'f3000', 'f2100', 'f1020', 'f4000'}`.
 
 **beamsize**
 	A *logical* specifying to calculate the rms beam sizes from the emittances :literal:`ex`, :literal:`ey`, :literal:`et` of the header. (default: :const:`false`). 
 
 	Example: :expr:`beamsize = true`.
+
+**saveanf**
+	A *logical* specifying to save the analysed normal forms in the column :literal:`__nf`, e.g. to compute other RDTs afterwards with :literal:`mtbl.__nf[i]:gnfu'0040'`. (default: :const:`nil`). 
+
+	Example: :expr:`saveanf = true`.
 
 **nturn**
 	A *number* specifying the number of turn to track. (default: :const:`nil`). 
@@ -134,7 +158,7 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`nslice = 5`.
 
 **mapdef** 
-	A *logical* or a *damap* specification as defined by the :doc:`DAmap <mad_mod_diffmap>` module to track DA maps instead of particles coordinates. A value of :const:`true` is equivalent to invoke the *damap* constructor with :literal:`{}` as argument. A value of :const:`false` or :const:`nil` will be internally forced to :const:`true` for the tracking of the normalized forms. (default: :const:`true`). 
+	A *logical* or a *damap* specification as defined by the :doc:`DAmap <mad_mod_diffmap>` module to track DA maps instead of particles coordinates. A value of :const:`true` is equivalent to invoke the *damap* constructor with :literal:`{}` as argument. A *number* :math:`n` is equivalent to :literal:`{xy=n}`, :const:`true` to :literal:`{xy=1}`, the value :const:`false` triggers an error. The default order 2 gives the chromaticities from the normal form. (default: :const:`2`). 
 
 	Example: :expr:`mapdef = { xy=2, pt=5 }`.
 

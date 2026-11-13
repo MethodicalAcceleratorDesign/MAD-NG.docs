@@ -25,6 +25,8 @@ The :literal:`survey` command provides a simple interface to the *geometric* tra
         save=true,      -- create mtable and save results 
         title=nil,      -- title of mtable (default seq.name) 
         observe=0,      -- save only in observed elements (every n turns) 
+        reserve=0,      -- preallocate n rows (0: guess) 
+        ccs=false,      -- add the columns of the CERN Coordinate System 
         savesel=fnil,   -- save selector (predicate) 
         savemap=false,  -- save the orientation matrix W in the column __map 
         atentry=fnil,   -- action called when entering an element 
@@ -116,6 +118,16 @@ The :literal:`survey` command format is summarized in :numref:`fig.survey.synop`
 	 A *number* specifying the observation points to consider for recording the tracking information. A zero value will consider all elements, while a positive value will consider selected elements only, checked with method :literal:`:is_observed`, every :literal:`observe` :math:`>0` turns. (default: :const:`0`). 
 
 	 Example: :expr:`observe = 1`.
+
+**reserve**
+    A *number* specifying the number of rows to preallocate in the mtable, :const:`0` lets the command guess it. (default: 0). 
+
+    Example: :expr:`reserve = 10000`.
+
+**ccs**
+    A *logical* adding to the mtable the generated columns of the CERN Coordinate System (CCS), the geodetic reference frame used by the surveyors at CERN, computed from the global frame of MAD: :math:`X_{ccs}=-x`, :math:`Y_{ccs}=z`, :math:`Z_{ccs}=y` [m], the horizontal bearing :math:`\text{Gisement}=-\theta\,400/(2\pi)` [gon], the slope :math:`\text{PenteZ}=-\phi` and the roll :math:`\text{TiltZ}=\psi` [rad]. To obtain the coordinates of a machine in the CCS, give the initial position :literal:`X0` and angles :literal:`A0` of its start in the global frame of MAD. (default: :const:`false`). 
+
+    Example: :expr:`ccs = true`.
 
 **savesel** 
 	 A *callable* :literal:`(elm, mflw, lw, islc)` acting as a predicate on selected elements for observation, i.e. the element is discarded if the predicate returns :const:`false`. The arguments are in order, the current element, the tracked map flow, the length weight of the slice and the slice index. (default: :literal:`fnil`) 

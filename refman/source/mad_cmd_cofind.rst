@@ -13,7 +13,7 @@ Command synopsis
 	:caption: Synopsis of the :var:`cofind` command with default setup.
 	:name: fig-cofind-synop
 
-	mtbl, mflw = cofind} { 
+	mtbl, mflw = cofind { 
 		sequence=sequ,	-- sequence (required) 
 		beam=nil, 	-- beam (or sequence.beam, required) 
 		range=nil,  	-- range of tracking (or sequence.range) 
@@ -43,8 +43,8 @@ Command synopsis
 		ataper=nil,  	-- action called when checking for aperture 
 		atsave=nil,  	-- action called when saving in mtable 
 		atdebug=fnil,  	-- action called when debugging the element maps 
-		costp=1e-10,	-- finite differences step for jacobian 
-		coitr=20,  	-- maximum number of iterations 
+		costp=1e-8,	-- relative finite differences step for jacobian 
+		coitr=25,  	-- maximum number of iterations 
 		cotol=1e-8,  	-- closed orbit tolerance (i.e.|dX|) 
 		O1=0,  		-- optional final coordinates translation 
 		info=nil,  	-- information level (output on terminal) 
@@ -209,12 +209,12 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`atdebug = myaction`.
 
 **costp**
-	A *number* specifying the finite difference step to approximate the Jacobian when damaps are disabled. If :literal:`costp` is larger than :math:`100\times`\ :literal:`cotol`, it will be adjusted to :literal:`cotol` :math:`/100` and a warning will be emitted. (default: :const:`1e-8`). 
+	A *number* specifying the relative finite difference step to approximate the Jacobian when damaps are disabled (:literal:`mapdef=false`), i.e. the step is :literal:`costp` times the norm of the coordinates, or :literal:`max(costp, cotol)` for null coordinates. (default: :const:`1e-8`). 
 
 	Example: :expr:`costp = 1e-10`.
 
 **coitr**
-	A *number* specifying the maximum number of iteration. If this threshold is reached, all the remaining tracked objects are tagged as :literal:`"unstable"`. (default: 20). 
+	A *number* specifying the maximum number of iteration. If this threshold is reached, all the remaining tracked objects are tagged as :literal:`"unstable"` and a warning is emitted. (default: 25). 
 
 	Example: :expr:`coitr = 5`.
 
@@ -224,7 +224,7 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`cotol = 1e-6`.
 
 **O1**
-	A *mappable* specifying the coordinates :literal:`{x,px,y,py,t,pt}` to *subtract* to the final coordinates of the particles or the damaps. (default: :const:`0`). 
+	A *mappable* specifying the coordinates :literal:`{x,px,y,py,t,pt}` to *subtract* to the final coordinates of the particles or the damaps, i.e. a translation forced at the end of the tracking before the closure, the orbit found satisfies :math:`X_1 = X_0 + O_1`. It allows e.g. to turn a linac into a ring. Each tracked object can hold its own :literal:`O1` and :literal:`rfdf`: with :literal:`rfdf` :math:`=e`, the orbit is the fixed point of the ring with all the RF frequencies scaled by :math:`1+e`, i.e. :literal:`t` is shifted per turn by :math:`\text{sdir}\,l/\beta\,e/(1+e)` with the relative time (:literal:`totalpath=false`), or closed modulo the RF period scaled by :math:`1/(1+e)` with the total path. (default: :const:`0`). 
 
 	Example: :expr:`O1 = { t=100, pt=10 }`.
 
