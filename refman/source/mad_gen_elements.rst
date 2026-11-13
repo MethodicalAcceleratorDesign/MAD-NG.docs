@@ -531,7 +531,7 @@ BeamBeam
 The :var:`beambeam` element is a thin element giving the kick of a Gaussian bunch of the opposite beam. It is tracked only if :literal:`enabled` is :const:`true` (it is a marker otherwise), and defines the following attributes:
 
 **enabled**
-	 A *logical* enabling the kick of the element. (default: :const:`nil`, i.e. disabled).
+	 A *logical* enabling the kick of the element. (default: :const:`false`).
 
 **sigx, sigy**
 	 A *number* specifying the rms sizes of the opposite bunch [m]. (default: :const:`1e-10`).
