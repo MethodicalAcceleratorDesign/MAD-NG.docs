@@ -508,12 +508,119 @@ The electric field :math:`(E_x, E_y)` pushes a positive charge along :math:`(x, 
 Wiggler
 """""""
 
-The :var:`wiggler` element defines the following attributes: NYI, TBD
+The :var:`wiggler` element is a single body of length :literal:`l` made of :literal:`npole` poles of length :literal:`l/npole` with an alternating dipolar field, and defines the following attributes:
+
+**hkick, vkick**
+	 A *number* specifying respectively the horizontal and vertical kicks of a full pole [rad]. The sign alternates from pole to pole. (default: :const:`0`).
+
+**npole**
+	 A *number* specifying the number of poles. (default: :const:`10`).
+
+**wpole**
+	 A *list* specifying the relative strengths of the first poles at both ends of the body (ramps), the other poles have the full strength. (default: :expr:`{0.25, 0.75}`).
+
+**knl, ksl**
+	 A *list* specifying the normal and skew integrated multipolar strengths of a pole, the same in all the poles (only the dipolar field has the ramps and the alternating sign). (default: :const:`{}`).
+
+**model, method, nslice**
+	 The integration model, method and number of slices of each pole. (default: :literal:`'DKD'`, :const:`2`, :const:`1`).
 
 BeamBeam
 """"""""
 
-The :var:`beambeam` element defines the following attributes: NYI, TBD
+The :var:`beambeam` element is a thin element giving the kick of a Gaussian bunch of the opposite beam. It is tracked only if :literal:`enabled` is :const:`true` (it is a marker otherwise), and defines the following attributes:
+
+**enabled**
+	 A *logical* enabling the kick of the element. (default: :const:`nil`, i.e. disabled).
+
+**sigx, sigy**
+	 A *number* specifying the rms sizes of the opposite bunch [m]. (default: :const:`1e-10`).
+
+**sigtol**
+	 A *number* specifying the relative tolerance below which the opposite bunch is considered round. (default: :const:`1e-12`).
+
+**xma, yma**
+	 A *number* specifying the transverse position of the opposite bunch [m]. (default: :const:`0`).
+
+**dpx, dpy**
+	 A *number* specifying the kicks subtracted to the beam-beam kick [rad], e.g. to compensate the orbit kick. (default: :const:`0`).
+
+**npart**
+	 A *number* specifying the number of particles of the opposite bunch, overridden by :literal:`bbeam`. (default: :const:`1`).
+
+**charge**
+	 A *number* specifying the charge of the particles of the opposite bunch, overridden by :literal:`bbeam`. (default: :const:`1`).
+
+**bbdir**
+	 A *number* specifying the direction of the opposite bunch, :const:`-1` for head-on collisions. (default: :const:`-1`).
+
+**bbeam**
+	 A *beam* of the opposite bunch, giving its :literal:`npart`, :literal:`charge` and velocity. (default: :const:`false`).
+
+**bb6D**
+	 A *logical* selecting the 6D (synchro-beam) kick, not yet implemented. (default: :const:`false`).
+
+**kckorbit**
+	 A *logical* enabling the orbit kick, i.e. the kick of the particles and the constant part of the kick of the damaps. Without it, the element changes only the optics of the damaps (e.g. the beam-beam tune shift). The global option :literal:`MAD.option.kckorbit` has the same effect for all the elements. (default: :const:`false`).
+
+Wire
+""""
+
+The :var:`wire` element gives the kick of a current carrying wire parallel to the beam, and defines the following attributes:
+
+**current**
+	 A *number* specifying the current of the wire [A]. (default: :const:`0`).
+
+**xma, yma**
+	 A *number* specifying the transverse position of the wire [m]. (default: :const:`0`).
+
+**l_phy, l_int**
+	 A *number* specifying respectively the physical length of the wire and its integration length [m]. (default: :const:`0`).
+
+**dpx, dpy**
+	 A *number* specifying the kicks subtracted to the wire kick [rad]. (default: :const:`0`).
+
+**kckorbit**
+	 A *logical* enabling the orbit kick as for the :var:`beambeam` element. (default: :const:`false`).
+
+ACKicker
+""""""""
+
+The :var:`ackicker` element is an AC dipole driving the beam at the tune :literal:`drv_q`, the elements :var:`hackicker` and :var:`vackicker` select the horizontal (:literal:`plane='x'`) and vertical (:literal:`plane='y'`) planes. It defines the following attributes:
+
+**volt, freq, lag**
+	 A *number* specifying respectively the amplitude, the frequency and the phase of the kick. (default: :const:`0`).
+
+**ramp**
+	 A *list* of four turn numbers :literal:`{t1, t2, t3, t4}` specifying the ramp of the amplitude: :const:`0` before :literal:`t1`, linear up to :literal:`t2`, flat up to :literal:`t3`, linear down to :literal:`t4`, and :const:`0` after. (default: :expr:`{0,0,0,0}`).
+
+**nat_q, drv_q**
+	 A *number* specifying respectively the natural tune of the plane and the driving tune. (default: :const:`0`).
+
+**ac_bet**
+	 A *number* specifying the beta function at the element to model the AC dipole by its equivalent quadrupole of gradient :math:`2(\cos 2\pi Q_d - \cos 2\pi Q)/(\beta \sin 2\pi Q)` (adiabatic driving), instead of the time dependent kick. (default: :const:`false`).
+
+NLLens
+""""""
+
+The :var:`nllens` element is the thin non-linear lens of IOTA, tracked only if :literal:`enabled` is :const:`true`, and defines the following attributes:
+
+**knll, cnll**
+	 A *number* specifying respectively the integrated strength and the dimensional parameter of the lens. (default: :const:`0`).
+
+**enabled**
+	 A *logical* enabling the kick of the element. (default: :const:`false`).
+
+LinMap
+""""""
+
+The :var:`linmap` element is the linear map between two sets of optical functions, and defines the following attributes:
+
+**bet0, bet1**
+	 A *beta0* block (or a *mappable* with :literal:`beta11`, :literal:`alfa11`, ... ) specifying the optical functions at the entry and the exit of the element, missing values are taken from the other block (default :literal:`beta=1`, :literal:`alfa=0`). (default: :const:`nil`).
+
+**update**
+	 A *callable* :literal:`(elm, mflw, lw, islc)` invoked before the map to update the element. (default: :const:`nil`).
 
 GenMap
 """"""
