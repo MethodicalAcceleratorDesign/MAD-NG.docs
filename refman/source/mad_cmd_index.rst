@@ -11,5 +11,7 @@ COMMANDS
    /mad_cmd_twiss.rst
    /mad_cmd_match.rst
    /mad_cmd_correct.rst
+   /mad_cmd_taper.rst
+   /mad_cmd_apern1.rst
    /mad_cmd_emit.rst
    /mad_cmd_plot.rst
