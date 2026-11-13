@@ -440,6 +440,9 @@ The root :literal:`object` provides the following methods:
 **var_get**
 	 A *method*	:literal:`(key)` returning the *value* of the attribute :var:`key` without *lambda* evaluation.
 
+**var_set**
+	 A *method*	:literal:`(key, val)` setting the attribute :var:`key` of the object to the *value* :var:`val` as :literal:`obj.key = val`, also for the keys starting by :literal:`__` already set. It raises an error if the object is readonly.
+
 **var_val**
 	 A *method*	:literal:`(key, val)` returning the *value* :var:`val` of the attribute :var:`key` with *lambda* evaluation. This method is the complementary of :literal:`var_get`, i.e. :literal:`__index` :math:`\equiv` :literal:`var_val` :math:`\circ` :literal:`var_get`.
 
