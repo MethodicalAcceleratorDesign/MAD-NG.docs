@@ -53,5 +53,858 @@ The :literal:`plot` command supports the following attributes:
 
 The :literal:`plot` command returns itself.
 
+plot
+----
+
+Plot tables, data and layouts of sequences with gnuplot.
+
+.. code-block:: lua
+
+    plot { table=tbl, x1y1={s={'beta11', 'beta22'}}, sequence=seq, ... }
+    plot { data={x=vec, y1=vec1}, x1y1={x='y1'}, output='file.pdf' }
+    local cmd = plot { ..., exec=false }    -- setup kept for later plots
+
+The command plot provides a high level interface to gnuplot (version 5 or
+later must be installed, see http://www.gnuplot.info): it generates a
+gnuplot script and sends it to a gnuplot instance managed by gplot.
+
+- The data come from the columns of an mtable (table, tablerange) or from
+  vectors or lists (data), the axes x1y1, x1y2, x2y1, x2y2 select the
+  columns to plot against the column of the x axis (see help 'plot axes').
+- The layout of a sequence (or of a list of sequences) is drawn above,
+  below or inside the plot (sequence, laypos, see help 'plot layout'),
+  laypos='in' draws the layout from the survey (X-Z plane by default).
+- The output is a window of the terminal term (default 'qt', windows
+  numbered by output) or a pdf file (output='file.pdf'), scrdump saves the
+  script (see help 'plot output').
+- The labels, ranges, styles, fonts and the gnuplot commands can be
+  customized, the title is interpolated with name, version, date and time
+  (see utility strinter).
+- The list of all attributes and their defaults is in help 'plot options',
+  each attribute has its subtopic (e.g. help 'plot laypos'). The unit tests
+  tests/utests/plot.mad contain many examples.
+
+.. rubric:: Return values
+
+The plot command (its instance when exec=false).
+
+.. rubric:: Raised errors
+
+plot triggers an error for invalid attributes (e.g. unknown columns, sid out
+of range, element kinds without shape) or if gnuplot cannot be started.
+
+.. rubric:: Examples
+
+.. code-block:: lua
+
+    local sequence, beam, twiss, plot in MAD
+    local quadrupole in MAD.element
+    local seq = sequence 'fodo' { l=10, refer='entry',
+      quadrupole 'qf' { at=0, l=1, k1= 0.3 },
+      quadrupole 'qd' { at=5, l=1, k1=-0.3 },
+    }
+    seq.beam = beam { particle='proton', energy=450 }
+    local tws = twiss { sequence=seq }
+    plot { table=tws, sequence=seq, x1y1={s={'beta11', 'beta22'}},
+           title='FODO', output='fodo.pdf' }    -- layout on top, betas below
+
+plot A0
+~~~~~~~
+
+.. code-block:: lua
+
+    plot.sequence
+    plot.range
+    plot.nturn
+    plot.s0
+    plot.X0
+    plot.A0
+    plot.W0
+
+The sequence attribute holds the sequence or a list of sequences to display in
+the layout part of the plot. The range attribute holds the sequence range or a
+list of ranges matching the list of sequences to restrict the layout for each
+sequences respectively. The attributes nturn, s0, X0, A0 and W0 are forwarded
+to the survey command run to build the layout when laypos is "in".
+
+.. rubric:: Usage
+
+.. code-block:: lua
+
+    The following example plots the survey of lhcb1 from IP2 to IP4 with X0 and A0
+    as initial survey conditions.
+
+    plot {
+      [...]
+      sequence = lhcb1,
+      laypos   = "in",
+      range    = { "IP2"   , "IP4"      },
+      X0       = { -1231.18, 0, 2970.46 },
+      A0       = { -pi/4   , 0, 0       },
+    }
+
+plot axes
+~~~~~~~~~
+
+.. code-block:: lua
+
+    plot.x1y1
+    plot.x1y2
+    plot.x2y1
+    plot.x2y2
+
+Those four parameters allow to select by name from data or table the columns
+to be plotted and along which main axes: x1 bottom, x2, top, y1 left and y2
+right (see gnuplot Axes). If no abscissa columns is provided (i.e. x1y1 =
+"y1") then row indexes are used as abscissa.
+
+.. rubric:: Usage
+
+.. code-block:: lua
+
+    This example will plot: y1 and y2 against x1, y3 against x2, y4 against row
+    indexes using x1y1 axis and y5 against x3 using x2y2 axis.
+
+    plot {
+      [...]
+      x1y1 = { x1 = {"y1", "y2"}, x2 = "y3", "y4" }
+      x2y2 = { x3 = "y5" }
+    }
+
+plot border
+~~~~~~~~~~~
+
+.. code-block:: lua
+
+    plot.font
+    plot.fontsize
+    plot.titlefont
+    plot.titlesize
+    plot.legendfont
+    plot.legendsize
+    plot.legendpos
+    plot.grid
+    plot.border
+
+The attributes font, titlefont, legendfont (resp. fontsize, titlesize and
+legendsize) specify the name (resp. the size) of the fonts of all (strings),
+title and legend. The attribute legendpos is the string specifying the
+position of the legend (see gnuplot manual). The attribute grid allows to
+set/unset the background grid. The attribute border allows to set the border
+only on the sides of interest by adding the code of each side (see gnuplot
+manual).
+
+.. rubric:: Usage
+
+.. code-block:: lua
+
+    The following example generates a plot that as fonts "Arial Black" and
+    "Aclonica"for title and legend with a size of 21 and 11 points respectively.
+    The legend will be placed at the bottom right corner of the plot, the grid
+    will not be drawn, and only the bottom and the right borders will be drawn.
+
+    plot {
+      [...]
+      titlefont  = "Arial Black",
+      titlesize  = 21,
+      legendfont = "Aclonica",
+      legendsize = 11,
+      legendpos  = "bottom right",
+      grid       = false,
+      border     = 3,
+    }
+
+plot closewin
+~~~~~~~~~~~~~
+
+.. code-block:: lua
+
+    plot.output
+    plot.scrdump
+
+The output attribute sets the output mode.
+
+- A number value will use the windows terminal set by the "term" parameter
+  and create a window with this number as id. A single gnuplot instance can
+  have multiple windows designated by the output number.
+- A string value will use the "pdfcairo" terminal and generate a pdf
+  file with this string as a name.
+
+The attribute scrdump holds the name of the file where the gnuplot script will
+be saved. A nil value means that the scrdump is not saved (default). The
+attribute closewin (default true) closes the plot windows at the exit of MAD.
+
+.. rubric:: Usage
+
+.. code-block:: lua
+
+    The following example creates a "qt" window with an id of 2 and does not save
+    the script.
+
+    plot {
+      [...]
+      output  = 2,
+      scrdump = nil,
+    }
+
+    The next example generates a pdf file named "plot.pdf" and save the script in
+    the file named "plot.gp".
+
+    plot {
+      [...]
+      output  = "plot.pdf",
+      scrdump = "plot.gp",
+    }
+
+plot colors
+~~~~~~~~~~~
+
+.. code-block:: lua
+
+    plot.styles
+    plot.colors
+    plot.dashtypes
+    plot.linewidths
+    plot.pointtypes
+    plot.pointsizes
+    plot.datastyles
+
+The attributes styles, colors, dashtypes, linewidths, pointtypes, pointsizes
+allow to set gnuplot line style for each selected column to plot, matching
+directly gnuplot styles (see gnuplot manual). The attribute datastyles does
+the same using grouped styles for each column (see below). The attribute
+smooths sets the gnuplot smoothing of each column (e.g. "csplines").
+
+.. rubric:: Usage
+
+.. code-block:: lua
+
+    The two following examples set all possible styles for 'y1' using the two
+    approach while generating the same result.
+
+    plot {
+      [...]
+      x1y1       = "y1",
+      datastyles = {
+        y1 = {
+          style     = "lines",
+          color     = "green",
+          dashtype  = "..-- ",
+          linewidth = 2.3,
+          pointtype = 2,
+          pointsize = 2.3,
+        }
+      }
+    }
+    plot {
+      [...]
+      x1y1       = "y1",
+      styles     = { y1 = "linespoints" },
+      colors     = { y1 = "green" },
+      dashtypes  = { y1 = "..-- " },
+      linewidths = { y1 = 2.3     },
+      pointtypes = { y1 = 2       },
+      pointsizes = { y1 = 2.3     },
+    }
+
+plot data
+~~~~~~~~~
+
+.. code-block:: lua
+
+    plot.data
+    plot.table
+    plot.tablerange
+
+Both data (i.e. a table) and table (i.e. a mtable) must contain the columns of
+data to be plotted. The columns to plot are selected by their names (i.e. see
+plot.x1y1) with higher precedence for data, and must be either arrays (i.e.
+tables) of numbers or vectors, both of correct length. The columns from table
+can be restricted by the attribute tablerange to match the correct length.
+
+.. rubric:: Examples
+
+.. code-block:: lua
+
+    local plot, linspace in MAD
+    local x = linspace(0, 2*math.pi, 50)
+    plot { data={x=x, s=x:sin(), c=x:cos()}, x1y1={x={'s', 'c'}},
+           styles={s='lines', c='points'}, colors={s='blue', c='red'},
+           xlabel='x [rad]', ylabel='f(x)', legend={s='sin', c='cos'},
+           yrange={-1.2, 1.2}, title='sin and cos', output='sincos.pdf' }
+
+.. rubric:: Usage
+
+.. code-block:: lua
+
+    The following example plots 'y1' against 'x1' and 'y2' against 'x2', where
+    'x1' is a vector and 'y2' is a table taken from data, and 'x2', 'y2' are
+    columns taken from the table mtbl restricted to values within tablerange.
+
+    local tbl = { [...] }
+    local vec = vector(#tbl):fill{ [...] }
+    plot {
+      [...]
+      table = mtbl,
+      tablerange = { 10, 110 },
+      data  = { x1 = vec , y2 = tbl  },
+      x1y1  = { x1 = 'y1', x2 = 'y2' },
+    }
+
+plot date
+~~~~~~~~~
+
+.. code-block:: lua
+
+    plot.title
+    plot.legend
+    plot.xlabel
+    plot.x2label
+    plot.ylabel
+    plot.y2label
+
+The attribute title is a string used for the plot title, interpolated with
+name, version, date and time (default: the name given to the plot command,
+e.g. plot 'myplot' {...}, else the name, date and time of the table). The
+legend must be a table matching the columns names used in axes selections
+(see plot.axes) or a string. The attributes xlabel, x2label, ylabel, y2label
+are the axis label strings.
+
+.. rubric:: Usage
+
+.. code-block:: lua
+
+    This example plots two lines and sets all labels, legend and title.
+
+    plot {
+      [...]
+      title   = "My plot Title"
+      x1y1    = { "y1", "y2" }
+      legend  = { y1 = "My legend1", y2 = "My legend 2" }
+      xlabel  = " X unit "
+      x2label = " X2 unit "
+      ylabel  = " Y unit "
+      y2label = " Y2 unit "
+    }
+
+plot elemname
+~~~~~~~~~~~~~
+
+.. code-block:: lua
+
+    plot.laypos
+    plot.laysize
+    plot.laydisty
+    plot.laydistx
+    plot.layshift
+    plot.layangle
+    plot.elemsel
+    plot.elemname
+    plot.elemwidth
+    plot.elemscale
+    plot.kindcolor
+
+The attribute laypos defines the position of the layout amongst "top",
+"bottom", "middle", "middle0" (at y=0) or "in". It can also be a number in
+the interval (0, 1) representing the relative position along the y-axis,
+using screen coordinates (see gnuplot manual). The special case "in" will
+draw the layout inside the plot using survey to place the elements of the
+sequence, projected by layproj ("XZ" by default, "-XZ", "X-Z", "-X-Z", "ZX",
+"-ZX", ... or a 3x3 matrix). The attribute laysize defines the total size
+taken by the layout along the y-axis in screen coordinates. The attributes
+laydisty (resp. laydistx) defines the vertical (resp. horizontal) positions
+of the 2..n sequences along the y-axis (resp. x-axis) relatively to the
+first sequence of the list. The attribute layshift shifts all sequences
+along the x-axis (similar to s0 for survey). The boolean attribute layangle
+enables the layangle flags of elements to take into account their angle in
+the layout. The attribute elemsel defines a predicate used to select (or
+filter out) elements to draw. The boolean attribute elemname enables the
+labeling of the elements (name and kind) displayed in interactive terminal
+(e.g. wxt) when the mouse is moved over the center of an element. The
+attributes elemwidth and elemscale are respectively the base width and its
+multiplier for the layout of elements. The attribute kindcolor allows to
+define the fillcolor and fillstyle (see gnuplot manual) for each element
+kind. Setting it to true will use default color and fillstyle. The boolean
+attribute elemshift (default true) shifts the elements above or below the
+line depending on the sign of their strength (e.g. focusing or defocusing
+quadrupoles). The boolean attribute layonly draws only the layout.
+
+.. rubric:: Examples
+
+.. code-block:: lua
+
+    local sequence, survey, plot in MAD
+    local quadrupole, sbend in MAD.element
+    local els = {}
+    for c=0,3 do
+      els[#els+1] = quadrupole('qf'..c) { at=10*c  , l=1, k1= 0.3 }
+      els[#els+1] = sbend     ('b'..c ) { at=10*c+3, l=4, angle=math.pi/4 }
+      els[#els+1] = quadrupole('qd'..c) { at=10*c+8, l=1, k1=-0.3 }
+    end
+    local seq = sequence 'ring' { l=40, refer='entry', els }
+    local srv = survey { sequence=seq }
+    plot { table=srv, sequence=seq, laypos='in', x1y1={z='x'},  -- x vs z
+           styles={x='lines'}, title='survey', output='ring.pdf' }
+
+.. rubric:: Usage
+
+.. code-block:: lua
+
+    The example hereafter plots the layout of the two lhc beams around IP5. The
+    laydisty attribute uses the mechanical separation to adjust the distance
+    between the two beams along the y-axis while the layshift attribute shifts the
+    two beams to the correct s-position (layout start at 0 by default).
+
+    plot {
+      [...]
+      sequence = { lhcb1, lhcb2 },
+      range    = { {"E.DS.L5.B1", "S.DS.R5.B1"}, {"E.DS.L5.B2", "S.DS.R5.B2"} },
+      laydisty = lhcb2["E.DS.L5.B2"].mech_sep,
+      layshift = lhcb1:spos(lhcb1:index_of("E.DS.L5.B1")),
+    }
+
+    The following example positions the layout of lhcb1 below the plot and covers
+    40% of the screen. It sets the elements name and kind labeling, as well as
+    their width and scale to 0.07 [m] and x1.5 respectively on the plot. The
+    element selector elemsel will filter out all elements shorter than 3m that are
+    not of kind sbend (colored in red) and quadrupole (colored in blue). Finally
+    the angle of flagged elements will be used to deflect the layout on the
+    bottom.
+
+    kndsel = {sbend=true, quadrupole=true}
+    plot {
+      [...]
+      sequence   = lhcb1
+      laypos     = "bottom",                   -- default is "top"
+      laysize    = 0.4,
+      elemname   = true,
+      elemwidth  = 0.07,
+      elemscale  = 1.5,
+      elemsel    = \e -> e.l >= 3 and kndsel[e.kind],
+      layangle   = true
+      kindcolor  = {
+        "quadrupole" = "blue",                 -- if not specified it is fillcolor
+        "sbend"      = { fillcolor = "red", fillstyle = "solid" }
+      }
+    }
+
+plot epilog
+~~~~~~~~~~~
+
+.. code-block:: lua
+
+    plot.prolog
+    plot.epilog
+    plot.plotcfg
+    plot.plotvar
+    plot.plotcmd
+
+These attributes are useful to customize the plot command or even replace the
+default gnuplot script generated for the plot itself (e.g. 3D plots). The
+structure of a script sent to gnuplot is as follow, where attributes
+surrounded by square brackets are optional user-defined attributes:
+
+::
+
+        [prolog]
+      setup
+      objects (layout)
+      data
+        [plotcfg]
+      defaultcmd [%plotvar] | plotcmd [%plotvar]
+        [epilog]
+
+The attribute plotcmd is a replacement string for the default gnuplot plot(s)
+command(s) and its attributes (see gnuplot manual). Both default and plotcmd
+strings will be interpolated by the optional plotvar table (see
+utility.strinterp). The plot command defines few variables that plotcmd can
+also use (see plot: interpolation).
+
+.. rubric:: Usage
+
+.. code-block:: lua
+
+    This example shows how to activate/deactivate gnuplot multiplot mode at the
+    beginning and the end of the script.
+
+    plot {
+      [...]
+      prolog = "set multiplot",
+      epilog = "unset multiplot",
+    }
+
+    This example uses the ${data1} variable generated by plot to contain the
+    name of the gnuplot datablock containing all columns data (here all the c*).
+    plot {
+      [...]
+      x1y1 = { c1 = {"c2", "c3", "c4", "c5", "c6"} },
+      plotcfg = "set pm3d map",
+      plotcmd = "splot ${data1} matrix",
+    }
+
+plot interpolation
+~~~~~~~~~~~~~~~~~~
+
+This section describes how the string interpolation of MAD can be used
+to customize the gnuplot plot(s) command(s) using plotcmd and plotvar.
+
+::
+
+      First let's see how the default gnuplot plot(s) command(s) are generated
+
+using the string interpolations facility. Each data set plotted has its own
+gnuplot 'plot' command that starts from the default plotcmd string hereafter:
+
+::
+
+      "${cmd${id}}${data${id}}${index${id}}${using${id}}with ${style${id}}
+       ${lines${id}}${points${id}}${color${id}}${title${id}}${axes${id}}"
+
+      Then we interpolate this string by replacing the ${id} by the index of the
+
+gnuplot plot command number, for instance the first command will look has
+follow:
+
+::
+
+      "${cmd1}${data1}${index1}${using1}with ${style1}${lines1}${points1}${color1}
+       ${title1}${axes1}"
+
+      After the first interpolation, a second interpolation replaces all gnuplot
+
+plot command (numbered) variables by the prepared variables for its index #,
+and held by the default plotvar table:
+
+::
+
+      cmd#, data#, index#, using#, style#, lines#, points#, color#, title#, axes#
+
+The final output of the gnuplot plot command will typically look like:
+
+plot '$MAD_DATA' index 0 using 1:2 with lines dashtype '..   ' linewidth 2.3 \\
+
+::
+
+            linecolor 'red' title 'y1' axes x1y1 ,\
+         ''          index 0 using 1:3 with points pointsize 2 pointtype 2 \
+            linecolor 'blue' title 'y3' axes x1y1 ,\
+         ''          index 0 using 1:4 with linespoints dashtype '--  ' \
+            linewidth 3.2 pointsize 4.1 pointtype 3 linecolor 'pink' title 'y4' \
+            axes x1y1 ,\
+
+An interesting application combines commands interpolation and data block (see
+gnuplot manual). If in the previous example we define for instance a variable
+data2='$MAD_DATA2' in plotvar and a named datablock $MAD_DATA2 (see gnuplot
+datablock) in the prolog or plotcfg of the command, then the second gnuplot
+plot command will have the same setup as the first one but a different data
+set.
+
+::
+
+      A full customization can be obtained by providing both, a customized plotcmd
+
+that uses a customized set of (numbered) variables.
+
+.. rubric:: Usage
+
+.. code-block:: lua
+
+    This example uses of both features, using a customized plotcmd string and
+    plotvar table to override color3.
+
+    plot {
+      [...]
+      x1y1       = { x1 = {"y1", "y3", "y4" } },
+      styles     = { y1 = "lines", y3 = "points", y4 = "linespoints" },
+      colors     = { y1 = "red"  , y3 = "blue"  , y4 = "green"       },
+      dashtypes  = { y1 = "..   ",                y4 = "--  "        },
+      linewidths = { y1 = 2.3    ,                y4 = 3.2           },
+      pointtypes = {               y3 = 2       , y4 = 3             },
+      pointsizes = {               y3 = 2.0     , y4 = 4.1           },
+      plotvar    = { color3 ="linecolor 'pink' " },
+      plotcmd    = "\z
+        ${cmd1}${data1}${index1}${using1}with ${style1}${lines1}${points1}${color1}${title1}${axes1},\\\n\z
+        ${cmd2}${data2}${index2}${using2}with ${style2}${lines2}${points2}${color2}${title2}${axes2},\\\n\z
+        ${cmd3}${data3}${index3}${using3}with ${style3}${lines3}${points3}${color3}${title3}${axes3},\\\n\z
+      "
+    }
+
+    This example shows how to handle multiple interpolations at the user level
+    using deferred expressions of MAD and the following simple lamda function T to
+    prefix strings that need to be interpolated more than once by plotvar.
+
+    T = \s\ctx -> s%ctx
+    plot {
+      [...]
+      plotvar = {
+        title2  = T"title '${mytitle}' ",
+        mytitle = T"title for command (${cmd1}) on axes (${axes2})",
+      }
+    }
+
+plot objshft
+~~~~~~~~~~~~
+
+.. code-block:: lua
+
+    plot.objshft
+
+It is most likely that you do not need to change objshft. The plot command
+uses gnuplot objects to represent the elements of a layout. Internally gnuplot
+uses indexes to reference objects, hence the plot command create objects with
+indexes starting at objshft (default 1000000). If you want to draw by yourself
+more than 1000000 objects before plotting the layout, you have to increase
+this attribute otherwise the plot command will override your objects with
+indexes above objshift.
+
+.. rubric:: Usage
+
+.. code-block:: lua
+
+    plot {
+      [...]
+      objshft = 1000000,
+    }
+
+plot options
+~~~~~~~~~~~~
+
+This section presents the list of all available plot attributes with their
+corresponding default values. On the right side, the comments describe the
+the accepted kind of values for each attributes.
+
+plot originx
+~~~~~~~~~~~~
+
+.. code-block:: lua
+
+    plot.originx
+    plot.originy
+    plot.psizex
+    plot.psizey
+
+The attributes originx, originy set the x and y positions of the plot origin
+in screen coordinate (see gnuplot manual). The attributes psizex, psizey
+define the size of the plot along the x and y axes in screen coordinate.
+
+.. rubric:: Usage
+
+.. code-block:: lua
+
+    The following example generates a plot that has its origin in the center of
+    the drawing and take a quarter of its surface (in the top right corner).
+
+    plot {
+      [...]
+      originx =  0.5,
+      originy =  0.5,
+      psizex  =  0.5,
+      psizey  =  0.5,
+    }
+
+plot sid
+~~~~~~~~
+
+.. code-block:: lua
+
+    plot.sid
+
+The sid is used by the plot command to configure the gplot object (see
+gplot.sid for details). You might want to use multiple gnuplot instances (i.e.
+subprocesses for many reasons but here are a few possibilities:
+
+- If you want to have multiple pdf open for creation, then use one sid per
+  pdf because changing the name of the output pdf will close the previous one
+  and once closed, it cannot be extended anymore.
+- If you want to have multiple interactive windows at the same time, then
+  you should use one sid per window because inside a same gnuplot instances
+  only the last one will be interactive.
+
+plot term
+~~~~~~~~~
+
+.. code-block:: lua
+
+    plot.term
+    plot.wsizex
+    plot.wsizey
+
+The term attribute holds the name of the gnuplot windows terminal used by the
+command. Its default value is "qt". The attributes wsizex and wsizey define
+the width and height of the graphical window in pixels.
+
+.. rubric:: Usage
+
+.. code-block:: lua
+
+    The following example shows how to use the wxt terminal with a window of
+    800x500 pixels.
+
+    plot {
+      [...]
+      term   = "wxt",
+      wsizex = 800,
+      wsizey = 500,
+    }
+
+plot x2range
+~~~~~~~~~~~~
+
+.. code-block:: lua
+
+    plot.xrange
+    plot.x2range
+    plot.yrange
+    plot.y2range
+
+These parameters set the ranges by providing the minimal and maximal values
+for each axis. If the second value is lower than the first value, the axis is
+reversed (e.g. negative x right). In gnuplot 'set xrange [max:min]' is
+equivalent to 'set xrange [min:max] reverse' except that the latter still
+allows for autoscale with 'set xrange [] reverse' (see gnuplot manual).
+
+.. rubric:: Usage
+
+.. code-block:: lua
+
+    This example sets the range of the x1y1 axis to a square between -1e2
+    and 1e2 reversed on x1 and the x2y2 axis to a square between -0.5 and 0.5.
+
+    plot {
+      [...]
+      xrange  = {  1e2, -1e2 }
+      yrange  = { -1e2,  1e2 }
+      x2range = { -0.5,  0.5  }
+      y2range = { -0.5,  0.5  }
+    }
+
+gplot
+-----
+
+.. code-block:: lua
+
+    my_gplot = gplot 'mygplot' {}
+
+The object gplot is used to manage gnuplot instances (i.e. processes) by
+creating and writing to its channel (i.e. pipe). Its unique state is the
+stream id (sid) of the instance it currently handles.
+
+.. rubric:: Return values
+
+An instance of the gplot object.
+
+.. rubric:: Usage
+
+.. code-block:: lua
+
+    gplot:set_sid(3)
+    gplot:write("reset")
+    gplot:printf("set xrange [%e:%e]", xmin, xmax)
+
+gplot clean_tmpfile
+~~~~~~~~~~~~~~~~~~~
+
+.. code-block:: lua
+
+    gplot:clean_tmpfile()
+
+The method clean_tmpfile removes the unused temporary files of the current
+MAD process, i.e. not the gnuplot scripts still to be processed by gnuplot,
+and the empty folders left by other MAD processes. Each MAD process writes its
+gnuplot scripts in its own folder "TMP_MAD_PLOT/p<tag>" of the current working
+directory, gnuplot removes each script after loading it. Folders left after a
+crash can be manually removed when no MAD process is running.
+
+.. rubric:: Return values
+
+None.
+
+gplot is_busy
+~~~~~~~~~~~~~
+
+.. code-block:: lua
+
+    gplot:is_busy()
+
+The method is_busy tells if the current gnuplot instance is still processing
+the script provided by a plot command. Note that this method does not take
+into account the gnuplot commands directly sent through gplot. It can be used
+to test if the previous plot command has been fully processed by the current
+instance of gnuplot before executing a new one. It never waits.
+
+.. rubric:: Return values
+
+It returns a boolean indicating if the current gnuplot instance is busy.
+
+.. rubric:: Usage
+
+.. code-block:: lua
+
+    gplot:is_busy()                       -- =false
+    plot { prolog = "pause 5" }           -- pause during 5 seconds
+    gplot:is_busy()                       -- =true
+
+gplot printf
+~~~~~~~~~~~~
+
+.. code-block:: lua
+
+    gplot:write(str)
+    gplot:printf(fmt, ...)
+
+The method write (resp. printf) writes the string argument (resp. the
+formatted variadic arguments) to the gnuplot instance currently managed by
+gplot (i.e. sid).
+
+.. rubric:: Return values
+
+None.
+
+gplot set_sid
+~~~~~~~~~~~~~
+
+.. code-block:: lua
+
+    gplot:set_sid(number)
+
+The method set_sid changes the sid number of the current gnuplot instance
+managed by the gplot object.
+
+.. rubric:: Return values
+
+None.
+
+.. rubric:: Raised errors
+
+set_sid triggers an error if the provided sid is not within the allowed range
+(currently 1 <= sid <= 25).
+
+.. rubric:: Usage
+
+.. code-block:: lua
+
+    gplot.sid          -- =1
+    gplot:set_sid(2)
+    gplot.sid          -- =2
+
+gplot sid
+~~~~~~~~~
+
+.. code-block:: lua
+
+    gplot.sid
+
+The attribute sid holds the number id of the gnuplot instance that the gplot
+object is currently managing.
+
+.. rubric:: Usage
+
+.. code-block:: lua
+
+    gplot.sid          -- 1
+    gplot:set_sid(2)
+    gplot.sid          -- 2
+
+
 .. rubric:: Footnotes
 
