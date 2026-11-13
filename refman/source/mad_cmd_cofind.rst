@@ -265,7 +265,23 @@ The :var:`cofind` command returns the :var:`track` *mtable* unmodified except fo
 Examples
 --------
 
-TODO
+The closed orbit of a FODO cell with a horizontal kicker:
+
+.. code-block:: lua
+
+    local sequence, beam, cofind in MAD
+    local quadrupole, hkicker in MAD.element
+    local printf in MAD.utility
+    local seq = sequence 'fodo' { l=10, refer='entry',
+      quadrupole 'qf' { at=0, l=1, k1= 0.3 },
+      hkicker    'hk' { at=2, kick=1e-4 },
+      quadrupole 'qd' { at=5, l=1, k1=-0.3 },
+    }
+    seq.beam = beam { particle='proton', energy=450 }
+    local _, mflw = cofind { sequence=seq }
+    local m = mflw[1]                                 -- damap of the closed orbit
+    printf("%s %.4e %.4e\n", m.status, m.x:get0(), m.px:get0())
+                                          -- stable 7.5523e-04 7.8578e-05
 
 .. [#f1] Initial coordinates :var:`X0` may override it by providing a beam per particle or damap. 
 .. [#f2] The :literal:`TKT` scheme (Yoshida) is automatically converted to the :literal:`MKM` scheme (Boole) when appropriate.

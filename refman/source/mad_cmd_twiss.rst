@@ -535,12 +535,35 @@ When the coupling is so strong that the modes exchange their planes (frame rotat
 Tracking linear normal form
 ---------------------------
 
-TODO
+The optical functions are computed by tracking the normalizing map of the one-turn map along the sequence, see the chapter :doc:`Generic Physics <mad_mod_gphys>` for the normal forms and the functions :literal:`map2bet` and :literal:`bet2map`.
 
 Examples
 --------
 
-TODO
+The optics of a ring of 8 FODO cells with the chromatic functions and a parametric optical function:
+
+.. code-block:: lua
+
+    local sequence, beam, twiss in MAD
+    local quadrupole, sbend in MAD.element
+    local printf in MAD.utility
+    local els, ang = {}, 2*math.pi/16
+    for c=0,7 do                                   -- 8 FODO cells of 10 m
+      els[#els+1] = quadrupole('qf'..c) { at=10*c    , l=1, k1= 0.3 }
+      els[#els+1] = sbend     ('ba'..c) { at=10*c+1.5, l=3, angle=ang }
+      els[#els+1] = quadrupole('qd'..c) { at=10*c+5  , l=1, k1=-0.3 }
+      els[#els+1] = sbend     ('bb'..c) { at=10*c+6.5, l=3, angle=ang }
+    end
+    local seq = sequence 'ring' { l=80, refer='entry', els }
+    seq.beam = beam { particle='positron', energy=1 }
+    local tws = twiss { sequence=seq, chrom=true, trkopt={'beta11-000001'} }
+    printf("%.6f %.6f %.6f %.6f\n", tws.q1, tws.q2, tws.dq1, tws.dq2)
+                                       -- 2.454994 1.967114 -1.628182 -1.730020
+    printf("%.6f %.4f\n", tws.alfap, tws.gammatr)       -- 0.197950 2.2476
+    printf("%.6f %.6f %.6f\n", tws.beta11[1], tws.dx[1], tws.Dx[1])
+                                       -- 14.022062 3.462279 3.462280
+    printf("%.6f\n", tws['beta11-000001'][1])            -- -17.849486
+    tws:write("twiss.tfs", {'name', 's', 'beta11', 'beta22', 'dx', 'mu1'})
 
 
 .. rubric:: Footnotes
