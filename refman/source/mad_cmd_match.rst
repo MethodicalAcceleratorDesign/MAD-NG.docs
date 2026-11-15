@@ -594,24 +594,9 @@ The *objective-attributes* is a set of attributes that specify the objective to 
 		Example: :expr:`jtol = 1e-14`.
 
 	**jiter**
-		A *number* specifying (:literal:`LD_JACOBIAN` method only) the maximum allowed attempts to solve the least squares system when variables are rejected, e.g. wrong slope or out-of-bound values. (default: :const:`10`). 
+		A *number* specifying (:literal:`LD_JACOBIAN` method only) the maximum allowed attempts to solve the least squares system when variables are rejected, e.g. wrong slope or out-of-bound values. The variables at a bound and pushed outward, or with a bad slope, are fixed on their bound and the others are solved again (active set, as :literal:`LD_LMDIF`). (default: :const:`10`). 
 
 		Example: :expr:`jiter = 15`.
-
-	**jstra**
-		A *number* specifying (:literal:`LD_JACOBIAN` method only) the strategy to use for reducing the variables of the least squares system. For an over determined system, only the variables at a bound and pushed outward, or with a bad slope, are removed (active set). :literal:`LD_LMDIF` always removes these variables, the damping controls the other steps. (default: :const:`1`). 
-
-		Example: :expr:`jstra = 3`. [#f4]_
-
-
-======== ========================================================================= 
-jstra    Strategy for reducing variables of least squares system.                 
-======== ========================================================================= 
-0        no variables reduction, constraints reduction is still active.           
-1        reduce system variables for bad slopes and out-of-bound values.          
-2        idem 1, but bad slopes reinitialize variables to their original state.   
-3        idem 2, but strategy switches definitely to 0 if :literal:`jiter` is reached.  
-======== ========================================================================= 
 
 .. _sec.match.algo:
 
@@ -675,7 +660,7 @@ The :literal:`match` command will stop the iteration of the algorithm and return
 		Check :math:`\max (|\Delta \vec{x}|-\vec{x}_{\text{tol}}) \leq 0` or :math:`\max (|\Delta \vec{x}|-\vec{x}_{\text{rtol}}\circ|\vec{x}|) \leq 0`, where :math:`\vec{x}` and :math:`\Delta\vec{x}` are the current values and steps of the variables. Note that these criteria are checked even for non feasible points, i.e. :math:`c_{\text{fail}} > 0`, as the algorithm can be trapped in a local minima that does not satisfy the constraints.
 
 	:literal:`ROUNDOFF`
-		Check :math:`\max (|\Delta \vec{x}|-\varepsilon\,|\vec{x}|) \leq 0` if :math:`\vec{x}_{\text{rtol}} < \varepsilon`, where :math:`\vec{x}` and :math:`\Delta\vec{x}` are the current values and steps of the variables. The :ref:`LSopt <sec.match.lsopt>` module returns also this status if the Jacobian is full of zeros, which is :literal:`jtol` dependent during its :literal:`jstra` reductions.
+		Check :math:`\max (|\Delta \vec{x}|-\varepsilon\,|\vec{x}|) \leq 0` if :math:`\vec{x}_{\text{rtol}} < \varepsilon`, where :math:`\vec{x}` and :math:`\Delta\vec{x}` are the current values and steps of the variables. The :ref:`LSopt <sec.match.lsopt>` module returns also this status if the Jacobian is full of zeros, which is :literal:`jtol` dependent during its variables reductions.
 
 	:literal:`MAXCALL`
 		Check :literal:`env.ncall >= maxcall` if :literal:`maxcall > 0`.
@@ -869,7 +854,7 @@ The :literal:`match` command can be extended easily with new optimizer either fr
 LSopt
 """""
 
-The LSopt (Least Squares optimization) module implements custom variant of the Newton-Raphson and the Levenberg-Marquardt algorithms to solve least squares problems. Both support the options :literal:`rcond`, :literal:`bisec` and :literal:`jtol`, and the Newton-Raphson method supports also :literal:`jiter` and :literal:`jstra`, described in the section :ref:`objective <sec.match.obj>`, with the same default values. :numref:`tbl.match.mthd` lists the names of the algorithms for the attribute :literal:`method`. These algorithms cannot be used with the attribute :literal:`submethod` for the augmented algorithms of the :ref:`NLopt <sec.match.nlopt>` module, which would not make sense as these methods support both equalities and inequalities.
+The LSopt (Least Squares optimization) module implements custom variant of the Newton-Raphson and the Levenberg-Marquardt algorithms to solve least squares problems. Both support the options :literal:`rcond`, :literal:`bisec` and :literal:`jtol`, and the Newton-Raphson method supports also :literal:`jiter`, described in the section :ref:`objective <sec.match.obj>`, with the same default values. :numref:`tbl.match.mthd` lists the names of the algorithms for the attribute :literal:`method`. These algorithms cannot be used with the attribute :literal:`submethod` for the augmented algorithms of the :ref:`NLopt <sec.match.nlopt>` module, which would not make sense as these methods support both equalities and inequalities.
 
 .. table:: List of supported least squares methods (:ref:`LSopt <sec.match.lsopt>`).
 	:name: tbl.match.mthd
@@ -1209,6 +1194,5 @@ This example can also be solved with least squares methods, where the :literal:`
 .. [#f1] Here, the function (i.e. the deferred expression) ignores the matching environment passed as first argument.
 .. [#f2] The function :literal:`mchklost` is provided by the :doc:`GPhys module. <mad_mod_gphys>` 
 .. [#f3] MAD-X matching corresponds to :literal:`bstra=0`.
-.. [#f4] MAD-X :literal:`JACOBIAN` with :literal:`strategy=3` corresponds to :literal:`jstra=3`.
 .. [#f5] The `LSopt <sec.match.lsopt>`_ module sets the values of valid inequalities to zero, i.e. :math:`\vec{c}^{\leq} = 0` if :math:`\vec{c}^{\leq} \leq\vec{c}^{\leq}_{\text{tol}}`.
 .. [#f6] This example is taken from the NLopt `documentation <https://nlopt.readthedocs.io/en/latest/NLopt_Tutorial>`_.
