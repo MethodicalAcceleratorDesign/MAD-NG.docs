@@ -9,7 +9,7 @@ The :var:`track` command provides a simple interface to the *dynamic* tracking c
     :caption: Synopsis of the :var:`track` command with default setup.
     :name: fig-track-synop
 
-    mtbl, mflw [, eidx] = track {
+    mtbl, mflw [, eidx, elm] = track {
         sequence=sequ,   -- sequence (required)
         beam=nil,        -- beam (or sequence.beam, required)
         range=nil,       -- range of tracking (or sequence.range)
@@ -22,22 +22,21 @@ The :var:`track` command provides a simple interface to the *dynamic* tracking c
         nstep=-1,        -- number of elements to track
         nslice=1,        -- number of slices (or weights) for each element
         secnmul=false,   -- maximum number of curved multipoles for sbends
-        mapdef=false,    -- setup for damap (or list of, true => {})
-          method=2,      -- method or order for integration (1 to 8)
+        mapdef=false,    -- setup for damap (or list of, true => {xy=1})
+        method=2,        -- method or order for integration (1 to 8)
         model='TKT',     -- model for integration ('DKD' or 'TKT')
         implicit=false,  -- slice implicit elements too (e.g. plots)
         misalign=false,  -- consider misalignments
         aperture=false,  -- default aperture
         fringe=true,     -- enable fringe fields (see element.flags.fringe)
         frngmax=2,       -- maximum multipole order of fringe fields
-        radiate=false,   -- radiate at slices
-        taper=false,     -- tapering compensation (or number of iterations)
+        radiate=false,   -- radiate at slices ('damping', 'quantum', 'photon')
+        taper=false,     -- tapering compensation (true => 3 passes)
         nocavity=false,  -- disable rfcavities (i.e. enforce 5D)
         totalpath=false, -- variable 't' is the totalpath
         cmap=true,       -- use the compiled maps when available
         save=true,       -- create mtable and save results
         aper=true,       -- check aperture (or slice selector name)
-        title=nil,       -- title of mtable (default seq.name)
         observe=1,       -- save only in observed elements (every n turns)
         reserve=0,       -- preallocate n rows (0: guess)
         savesel=fnil,    -- save selector (predicate)
@@ -93,27 +92,27 @@ Command synopsis
     Example: :expr:`s0 = 5000`.
 
 **X0** 
-    A *mappable* (or a list of *mappable*) specifying initial coordinates :literal:`{x,px,y,py,t,pt}`, damap, or beta block for each tracked object, i.e. particle or damap. The beta blocks are converted to damaps, while the coordinates are converted to damaps only if :literal:`mapdef` is specified, but both will use :literal:`mapdef` to setup the damap constructor. Each tracked object may also contain a :var:`beam` to override the reference beam, a *logical* :literal:`nosave` to discard this object from being saved in the mtable, a *logical* :literal:`nocopy` to track the object in place, a *number* :literal:`rfdf` to scale all the RF frequencies by :math:`1+\text{rfdf}` for this object (absolute RF phases kept), a final translation :literal:`O1` used by :var:`cofind`, and a *logical* :literal:`ref` to select the reference of the on-the-fly tapering (first tracked object by default). The objects receive an :literal:`id` (their order) and a :literal:`status`: :literal:`"Xset"` (coordinates), :literal:`"Mset"` (damap), :literal:`"Aset"` (beta block or normal form), then :literal:`"lost"` if they hit the aperture. (default: 0). 
+    A *mappable* (or a list of *mappable*) specifying initial coordinates :literal:`{x,px,y,py,t,pt}`, damap, beta block or normal form for each tracked object, i.e. particle or damap. The coordinates of :literal:`O0` are added to each object. The objects with a status :literal:`"unstable"`, :literal:`"singular"` or :literal:`"lost"` (e.g. from a previous command) are skipped. The damaps must have at least 6 variables. The beta blocks are converted to damaps, while the coordinates are converted to damaps only if :literal:`mapdef` is specified, but both will use :literal:`mapdef` to setup the damap constructor. Each tracked object may also contain a :var:`beam` to override the reference beam, a *logical* :literal:`nosave` to discard this object from being saved in the mtable, a *logical* :literal:`nocopy` to track the object in place, a *number* :literal:`rfdf` to scale all the RF frequencies by :math:`1+\text{rfdf}` for this object (absolute RF phases kept), a final translation :literal:`O1` used by :var:`cofind`, and a *logical* :literal:`ref` to select the reference of the on-the-fly tapering (first tracked object by default). The objects receive an :literal:`id` (their order) and a :literal:`status`: :literal:`"Xset"` (coordinates), :literal:`"Mset"` (damap), :literal:`"Aset"` (beta block or normal form), then :literal:`"lost"` if they hit the aperture. (default: 0). 
 
     Example: :expr:`X0 = { x=1e-3, px=-1e-5 }`.
 
 **O0**
-    A *mappable* specifying initial coordinates :literal:`{x,px,y,py,t,pt}` of the reference orbit around which X0 definitions take place. If it has the attribute :expr:`cofind == true`, it will be used as an initial guess to search for the reference closed orbit. (default: 0). 
+    A *mappable* (or a damap) specifying initial coordinates :literal:`{x,px,y,py,t,pt}` of the reference orbit around which X0 definitions take place. If it has the attribute :expr:`cofind == true`, it will be used as an initial guess to search for the reference closed orbit with :var:`cofind`, and a warning is emitted if the search fails. The value :const:`true` is equivalent to :expr:`{0,0,0,0,0,0, cofind=true}`. (default: 0). 
 
     Example: :expr:`O0 = { x=1e-4, px=-2e-5, y=-2e-4, py=1e-5 }`.
 
 **deltap**
-    A *number* (or list of *number*) specifying the initial :math:`\delta_p` to convert (using the beam) and add to the :literal:`pt` of each tracked particle or damap. Each :math:`\delta_p` of the list duplicates :literal:`X0`. (default: 0). 
+    A *number* (or an *iterable* of *number*, e.g. a list, a vector or a range) specifying the initial relative momentum deviation :math:`\delta_p` to convert into :math:`p_t` (using the beam of the object) and to add to the :literal:`pt` of each tracked particle or damap. Each :math:`\delta_p` of the list duplicates :literal:`X0`, i.e. :literal:`#X0*#deltap` objects are tracked. (default: 0). 
 
     Example: :expr:`deltap = {-1e-3, 0, 1e-3}`.
 
 **nturn**
-    A *number* specifying the number of turn to track. (default: 1). 
+    A *number* specifying the number of turns to track. (default: 1). 
 
     Example: :expr:`nturn = 2`.
 
 **nstep**
-    A *number* specifying the number of element to track. A negative value will track all elements. (default: -1). 
+    A *number* specifying the number of elements to track. A negative value will track all elements of the range for all the turns. When the command stops before the end, it returns the index of the last tracked element and the element, and the tracking can be resumed with the attribute :literal:`mflow`. (default: -1). 
 
     Example: :expr:`nstep = 1`.
 
@@ -123,19 +122,19 @@ Command synopsis
     Example: :expr:`nslice = 5`.
 
 **secnmul**
-    A *number* specifying the number of degrees of the curved multipole fields of the bending elements, or a strategy: :const:`-1` (default) chooses the smallest number reaching the precision of the full series for the order of the damaps and the largest amplitude of the orbits in the element (truncation error :math:`\propto (hr)^n`), :const:`-2` uses the order of the damaps plus the number of multipoles. This attribute can be locally overridden by the element. (default: :const:`false`, i.e. :const:`-1`).
+    A *number* specifying the number of degrees of the curved multipole fields of the bending elements, or a strategy: :const:`-1` (default) chooses the smallest number reaching the precision of the full series for the order of the damaps and the largest amplitude of the orbits in the element (truncation error :math:`\propto (hr)^n`), :const:`-2` uses the order of the damaps plus the number of multipoles plus one. The number is capped at 22. This attribute can be locally overridden by the element. (default: :const:`false`, i.e. :const:`-1`).
 
     Example: :expr:`secnmul = 8`.
 
 **mapdef** 
-    A *logical* or a *damap* specification as defined by the :doc:`DAmap <mad_mod_diffmap>` module to track DA maps instead of particles coordinates. A value of :const:`true` is equivalent to invoke the *damap* constructor with :literal:`{}` as argument. This attribute allows to track DA maps instead of particles. (default: :const:`nil`). 
+    A *logical*, a *number* or a *damap* specification as defined by the :doc:`DAmap <mad_mod_diffmap>` module to track DA maps instead of particles coordinates. A *number* :literal:`n` is equivalent to :expr:`{xy=n}`, i.e. the order of the damaps, and :const:`true` to :expr:`{xy=1}`. The coordinates of :literal:`X0` are then converted to damaps, while beta blocks are always converted to damaps. A list of specifications gives one specification per object of :literal:`X0`. (default: :const:`false`). 
 
     Example: :expr:`mapdef = { xy=2, pt=5 }`.
 
 **method** 
-    A *number* specifying the order of integration from 1 to 8, or a *string* specifying a special method of integration. Odd orders are rounded to the next even order to select the corresponding Yoshida or Boole integration schemes. The special methods are :literal:`simple` (equiv. to :literal:`DKD` order 2), :literal:`collim` (equiv. to :literal:`MKM` order 2), and :literal:`teapot` (Teapot splitting order 2). (default: 2). 
+    A *number* specifying the order of integration from 1 to 8, or a *string* specifying a special method of integration. Odd orders are rounded to the next even order to select the corresponding Yoshida integration schemes (orders 2, 4, 6, 8). The special methods are :literal:`'simple'` (Yoshida order 2), :literal:`'collim'` (:literal:`KMK` order 2, i.e. Boole's rule), and :literal:`'teapot2'`, :literal:`'teapot3'`, :literal:`'teapot4'` (Teapot splitting with 2, 3 or 4 kicks per slice). This attribute can be locally overridden by the element. (default: 2). 
 
-    Example: :expr:`method = 'teapot'`.
+    Example: :expr:`method = 'teapot2'`.
 
 **model** 
     A *string* specifying the integration model, either :literal:`'DKD'` for *Drift-Kick-Drift* thin lens integration or :literal:`'TKT'` for *Thick-Kick-Thick* thick lens integration. [#f3]_ (default: :literal:`'TKT'`)  
@@ -148,17 +147,17 @@ Command synopsis
     Example: :expr:`implicit = true`.
 
 **misalign**
-    A *logical* indicating that misalignment must be considered. (default: :const:`false`). 
+    A *logical* indicating that the misalignments of the elements (alignment errors) must be considered. (default: :const:`false`). 
 
     Example: :expr:`misalign = true`.
 
 **aperture**
-    A *mappable* specifying the default aperture to consider when it's missing at element level, e.g. in implicit drift. See also sequence default aperture. (default: :expr:`{kind='circle', 1}`). 
+    A *mappable* specifying the default aperture to consider when it is missing at element level, e.g. in implicit drifts. If it is not provided, the command uses the aperture of the sequence :literal:`seq.aperture`, or :expr:`{kind='circle', 1}` (radius 1 m) if the latter is also missing. (default: :const:`false`). 
 
     Example: :expr:`aperture = {kind='square', 10}`.
 
 **fringe**
-    A *logical* indicating that fringe fields must be considered or a *number* specifying a bit mask to apply to all elements fringe flags defined by the element module. The value :const:`true` is equivalent to the bit mask , i.e. allow all elements (default) fringe fields. (default: :const:`true`). 
+    A *logical* indicating that fringe fields must be considered or a *number* specifying a bit mask to apply to all elements fringe flags defined by the element module. The value :const:`true` is equivalent to the bit mask :const:`-1`, i.e. allow all the fringe fields enabled by the elements, and :const:`false` to :const:`0`, i.e. disable all the fringe fields. (default: :const:`true`). 
 
     Example: :expr:`fringe = false`.
 
@@ -168,12 +167,12 @@ Command synopsis
     Example: :expr:`frngmax = 4`.
 
 **radiate**
-    A *logical* enabling or disabling the radiation or a *string* specifying the type of radiation: :literal:`'damping'` (or :literal:`'average'`) for the average energy loss, :literal:`'quantum'` for the photons drawn from the synchrotron spectrum, and :literal:`'photon'` for :literal:`'quantum'` with the tracking of the emitted photons. A trailing :literal:`'+'` (e.g. :literal:`'damping+'`) radiates at both ends of each slice. The value :const:`true` is equivalent to :literal:`'damping'`. The tapering (:literal:`taper`) uses :literal:`'damping'` and the damaps support only :literal:`'damping'`. (default: :const:`false`). 
+    A *logical* enabling or disabling the radiation or a *string* specifying the type of radiation: :literal:`'damping'` (or :literal:`'average'`) for the average energy loss, :literal:`'quantum'` for the photons drawn from the synchrotron spectrum, and :literal:`'photon'` for :literal:`'quantum'` with the tracking of the emitted photons. A trailing :literal:`'+'` (e.g. :literal:`'damping+'`) radiates at both ends of each slice. The value :const:`true` is equivalent to :literal:`'damping'`. The tapering (:literal:`taper`) enforces :literal:`'damping'`, and the damaps support only :literal:`'damping'` (an error is raised otherwise). Any other string raises an error. The header :literal:`radiate` of the *mtable* records the final value. (default: :const:`false`). 
 
     Example: :expr:`radiate = 'quantum'`.
 
 **taper**
-    A *logical* or a *number* enabling the tapering compensation of the energy lost by radiation, i.e. the strengths of the elements are scaled on-the-fly by the relative momentum of the reference object (see :literal:`ref` in :literal:`X0`), a *number* specifying the number of iterations of the compensation. The tapering sets the :literal:`'damping'` radiation. (default: :const:`false`). 
+    A *logical* or a *number* enabling the tapering compensation of the energy lost by radiation. During the first :literal:`taper` turns, the attribute :literal:`ktap` of each radiating element is set on-the-fly to the mean relative momentum deviation of the reference object through the element (see :literal:`ref` in :literal:`X0`, the first object by default), and the strengths of the elements are scaled by :math:`1+\text{ktap}` while radiation is on. The value :const:`true` is equivalent to :const:`3` turns and :const:`false` to :const:`0`. The attributes :literal:`ktap` are kept in the elements after the command. The tapering enforces the :literal:`'damping'` radiation. See also the :doc:`taper <mad_cmd_taper>` command. (default: :const:`false`). 
 
     Example: :expr:`taper = 2`.
 
@@ -193,22 +192,17 @@ Command synopsis
     Example: :expr:`cmap = false`.
 
 **save** 
-    A *logical* specifying to create a *mtable* and record tracking information at the observation points. The :literal:`save` attribute can also be a *string* specifying saving positions in the observed elements: :literal:`"atentry"`, :literal:`"atslice"`, :literal:`"atexit"` (i.e. :const:`true`), :literal:`"atbound"` (i.e. entry and exit), :literal:`"atbody"` (i.e. slices and exit) and :literal:`"atall"`. (default: :const:`true`). 
+    A *logical* specifying to create a *mtable* and record tracking information at the observation points. The :literal:`save` attribute can also be a *string* naming a slice selector, see :ref:`slice selectors <sec.track.slcsel>`, specifying the saving positions in the observed elements, e.g. :literal:`"atentry"`, :literal:`"atslice"`, :literal:`"atexit"` (i.e. :const:`true`), :literal:`"atbound"` or :literal:`"atall"`. (default: :const:`true`). 
 
     Example: :expr:`save = false`.
 
-**title** 
-    A *string* specifying the title of the *mtable*. If no title is provided, the command looks for the name of the sequence, i.e. the attribute :literal:`seq.name`. (default: :const:`nil`). 
-
-    Example: :expr:`title = "track around IP5"`.
-
 **aper**
-    A *logical* or a *string* enabling the checks of the aperture of the elements, or the name of a slice selector (see :literal:`save`) specifying where the aperture is checked. The value :const:`true` means at the end of the element. The objects hitting the aperture get the status :literal:`"lost"` and are removed from the tracking. (default: :const:`true`). 
+    A *logical* or a *string* enabling the checks of the aperture of the elements, or the name of a slice selector (see :ref:`slice selectors <sec.track.slcsel>`) specifying where the aperture is checked. The value :const:`true` means at the end of the body of the element (selector :literal:`"atend"`, in the frame of the element), and at the exit for the markers. The objects hitting the aperture get the status :literal:`"lost"`, are saved in the *mtable* at the position of the loss, and are removed from the tracking. (default: :const:`true`). 
 
     Example: :expr:`aper = false`.
 
 **observe** 
-    A *number* specifying the observation points to consider for recording the tracking information. A zero value will consider all elements, while a positive value will consider selected elements only, checked with method :meth:`:is_observed`, every :literal:`observe` :math:`>0` turns. (default: :const:`1` ). 
+    A *number* specifying the observation points to consider for recording the tracking information. A zero value will consider all elements, while a positive value will consider the observed elements only, checked with method :meth:`:is_observed`, every :literal:`observe` :math:`>0` turns. By default, only the end marker :literal:`$end` of a sequence is observed, i.e. :expr:`observe=1` saves only the rows at the end of each turn, see :doc:`sequence <mad_gen_sequence>` to select observed elements. (default: :const:`1` ). 
 
     Example: :expr:`observe = 1`.
 
@@ -223,7 +217,7 @@ Command synopsis
     Example: :expr:`savesel = \\e -> mylist[e.name] ~= nil`.
 
 **savemap** 
-    A *logical* indicating to save the damap in the column :literal:`__map` of the *mtable*. (default: :const:`false`). 
+    A *logical* indicating to save a copy of the damap in the column :literal:`__map` of the *mtable*, or :const:`1` to save only its matrix (first order). (default: :const:`false`). 
 
     Example: :expr:`savemap = true`.
 
@@ -248,7 +242,7 @@ Command synopsis
     Example: :expr:`atexit = myaction`.
 
 **ataper** 
-    A *callable* :literal:`(elm, mflw, lw, islc)` invoked at element aperture checks, by default at last slice. The arguments are in order, the current element, the tracked map flow, the length weight of the slice and the slice index. If a particle or a damap hits the aperture, then its :literal:`status = "lost"` and it is removed from the list of tracked items. (default: :literal:`fnil`). 
+    A *callable* :literal:`(elm, mflw, lw, islc)` invoked at element aperture checks, by default at the end of the body (slice index :literal:`-4`). The arguments are in order, the current element, the tracked map flow, the length weight of the slice and the slice index. If a particle or a damap hits the aperture, then its :literal:`status = "lost"` and it is removed from the list of tracked items. (default: :literal:`fnil`). 
 
     Example: :expr:`ataper = myaction`.
 
@@ -263,7 +257,7 @@ Command synopsis
     Example: :expr:`atdebug = myaction`.
 
 **coitr**, **cotol**, **costp**, **O1**
-    The setup of the closed orbit search done by :var:`cofind` when :literal:`O0` has :literal:`cofind == true`, see :doc:`cofind <mad_cmd_cofind>` for their meaning. (default: :const:`nil`, i.e. the defaults of :var:`cofind`). 
+    The setup of the closed orbit search done by :var:`cofind` when :literal:`O0` has :literal:`cofind == true` (or :expr:`O0 = true`), see :doc:`cofind <mad_cmd_cofind>` for their meaning. (default: :const:`nil`, i.e. the defaults of :var:`cofind`). 
 
     Example: :expr:`cotol = 1e-10`.
 
@@ -297,7 +291,10 @@ The :var:`track` command returns the following objects in this order:
     An *mflow* corresponding to the map flow of the :var:`track` command.
 
 **eidx**
-    An optional *number* corresponding to the last tracked element index in the sequence when :literal:`nstep` was specified and stopped the command before the end of the :literal:`range`.
+    An optional *number* corresponding to the index in the sequence of the last element tracked when the command stopped before the end of the :literal:`range`, i.e. when :literal:`nstep` was reached or when all the objects were lost. (:const:`nil` otherwise).
+
+**elm**
+    An optional *element* corresponding to :literal:`eidx`. (:const:`nil` otherwise).
 
 
 Track mtable
@@ -309,19 +306,17 @@ The :var:`track` command returns a *mtable* where the information described here
 The header of the *mtable* contains the fields in the default order:
 
 **name**
-    The name of the command that created the *mtable*, e.g. :literal:`"track"`.
+    The name of the sequence, i.e. :literal:`seq.name`.
 **type**
     The type of the *mtable*, i.e. :literal:`"track"`.
-**title**
-    The value of the command attribute :literal:`title`.
 **origin**
-    The origin of the application that created the *mtable*, e.g. :literal:`"MAD 1.0.0 OSX 64"`.
+    The origin of the application that created the *mtable*, e.g. :literal:`"MAD 1.1.15 OSX 64"`.
 **date**
-    The date of the creation of the *mtable*, e.g. :literal:`"27/05/20"`.
+    The date of the creation of the *mtable*, e.g. :literal:`"16/11/26"`.
 **time**
     The time of the creation of the *mtable*, e.g. :literal:`"19:18:36"`.
 **refcol**
-    The reference *column* for the *mtable* dictionnary, e.g. :literal:`"name"`.
+    The reference *column* for the *mtable* dictionary, i.e. :literal:`"name"`.
 **direction**
     The value of the command attribute :literal:`dir`.
 **observe**
@@ -330,14 +325,18 @@ The header of the *mtable* contains the fields in the default order:
     The value of the command attribute :literal:`implicit`.
 **misalign**
     The value of the command attribute :literal:`misalign`.
+**radiate**
+    The type of radiation, i.e. :const:`false`, :literal:`"damping"`, :literal:`"quantum"` or :literal:`"photon"`, with a trailing :literal:`"+"` if requested, see the command attribute :literal:`radiate`.
+**particle**
+    The name of the particle of the reference beam, e.g. :literal:`"positron"`.
+**energy**
+    The energy of the reference beam [GeV].
 **deltap**
     The value of the command attribute :literal:`deltap`.
 **lost**
     The number of lost particle(s) or damap(s).
-**range**
-    The value of the command attribute :literal:`range`. [#f5]_ 
-**__seq**
-    The *sequence* from the command attribute :var:`sequence`. [#f6]_ :
+
+The *mtable* has also the attributes :literal:`range`, :literal:`taper` and :literal:`reserve` (the values of the command attributes, the latter possibly guessed), [#f5]_ and :literal:`__seq`, the *sequence* from the command attribute :var:`sequence`. [#f6]_
 
 The core of the *mtable* contains the columns in the default order:
 
@@ -346,43 +345,49 @@ The core of the *mtable* contains the columns in the default order:
 **kind**
     The kind of the element.
 **s**
-    The :math:`s`-position at the end of the element slice.
+    The :math:`s`-position of the row, i.e. at the position of the slice in the element, cumulated over the turns and offset by :literal:`s0` [m].
 **l**
-    The length from the start of the element to the end of the element slice.
+    The length from the start of the element to the position of the row [m], i.e. :const:`0` at entry and the length of the element at exit (signed by the :math:`s`-direction).
 **id**
-    The index of the particle or damap as provided in :var:`X0`.
+    The index of the particle or damap as provided in :var:`X0` (and :literal:`deltap`).
 **x**
-    The local coordinate :math:`x` at the :math:`s`-position.
+    The local coordinate :math:`x` at the :math:`s`-position [m].
 **px**
-    The local coordinate :math:`p_x` at the :math:`s`-position.
+    The local coordinate :math:`p_x` at the :math:`s`-position [1].
 **y**
-    The local coordinate :math:`y` at the :math:`s`-position.
+    The local coordinate :math:`y` at the :math:`s`-position [m].
 **py**
-    The local coordinate :math:`p_y` at the :math:`s`-position.
+    The local coordinate :math:`p_y` at the :math:`s`-position [1].
 **t**
-    The local coordinate :math:`t` at the :math:`s`-position.
+    The local coordinate :math:`t` at the :math:`s`-position [m].
 **pt**
-    The local coordinate :math:`p_t` at the :math:`s`-position.
+    The local coordinate :math:`p_t` at the :math:`s`-position [1].
 **pc**
-    The reference beam :math:`P_0c` in which :math:`p_t` is expressed.
+    The reference momentum :math:`P_0c` of the beam of the object, in which :math:`p_t` is expressed [GeV].
+**ktap**
+    The tapering factor :literal:`ktap` of the element, see the command attribute :literal:`taper`.
 **slc**
-    The slice index ranging from :literal:`-2` to :literal:`nslice`.
+    The slice index ranging from :literal:`-4` to :literal:`nslice`, see :ref:`slice selectors <sec.track.slcsel>`.
 **turn**
-    The turn number.
+    The turn number, starting at :const:`1`.
 **tdir**
-    The :math:`t`-direction of the tracking in the element.
+    The :math:`t`-direction of the tracking in the element, i.e. the product of the :math:`s`-direction :literal:`dir` and of the direction of the sequence :literal:`seq.dir`.
 **eidx**
-    The index of the element in the sequence.
+    The index of the element in the sequence, or this index plus (or minus) :const:`0.5` for an implicit drift following the element in the :math:`s`-direction.
+**sidx**
+    The index of the sub-element in the element, :const:`0` for the element itself.
 **status**
     The status of the particle or damap.
 **__map**
-    The damap at the :math:`s`-position. [#f6]_
+    The damap at the :math:`s`-position, only if :literal:`savemap` is set. [#f6]_
+
+The *mtable* has also the computed column :literal:`ename`, which returns the element of the sequence corresponding to the row.
 
 
 Dynamical tracking
 ------------------
 
-:numref:`fig track trkslc` presents the scheme of the dynamical tracking through an element sliced with :literal:`nslice=3`. The actions :literal:`atentry` (index :literal:`-1`), :literal:`atslice` (indexes :literal:`0..3`), and :literal:`atexit` (index :literal:`-2`) are reversed between the forward tracking (:literal:`dir=1` with increasing :math:`s`-position) and the backward tracking (:literal:`dir=-1` with decreasing :math:`s`-position). By default, the action :literal:`atsave` is attached to the exit slice and the action :literal:`ataper` is attached to the last slice just before exit, i.e. to the last :literal:`atslice` action in the tilted frame, and hence they are also both reversed in the backward tracking.
+:numref:`fig track trkslc` presents the scheme of the dynamical tracking through an element sliced with :literal:`nslice=3`. The actions :literal:`atentry` (index :literal:`-1` before the entry patches, index :literal:`-3` after the entry patches, i.e. at the beginning of the body), :literal:`atslice` (indexes :literal:`0..3` in the body), and :literal:`atexit` (index :literal:`-4` before the exit patches, i.e. at the end of the body, index :literal:`-2` after the exit patches) are reversed between the forward tracking (:literal:`dir=1` with increasing :math:`s`-position) and the backward tracking (:literal:`dir=-1` with decreasing :math:`s`-position). By default, the action :literal:`atsave` is attached to the exit (index :literal:`-2`) and the action :literal:`ataper` to the end of the body (index :literal:`-4`, in the frame of the element), and hence they are also both reversed in the backward tracking.
 
 .. _fig track trkslc:
 
@@ -406,11 +411,49 @@ The slicing can take three different forms:
 
 The surrounding :math:`P` and :math:`P^{-1}` maps represent the patches applied around the body of the element to change the frames, after the :literal:`atentry` and before the :literal:`atexit` actions:
 
-    *	 The misalignment of the element to move from the *global frame* to the *element frame* if the command attribute :literal:`misalign` is set to :const:`true`.
+    *	 The misalignment of the element to move from the *global frame* to the *element frame* if the command attribute :literal:`misalign` is set to :const:`true` and the element has alignment errors.
 
     *	 The tilt of the element to move from the element frame to the *titled frame* if the element attribute :literal:`tilt` is non-zero. The :literal:`atslice` actions take place in this frame.
 
 The *map frame* is specific to some maps while tracking through the body of the element. In principle, the map frame is not visible to the user, only to the integrator. For example, a quadrupole with both :literal:`k1` and :literal:`k1s` defined will have a *map frame* tilted by the angle :math:`\alpha=-\frac{1}{2}\tan^{-1}\frac{k1s}{k1}` attached to its thick map, i.e. the focusing matrix handling only :math:`\tilde{k}_1 = \sqrt{k1^2+k1s^2}`, but not to its thin map, i.e. the kick from all multipoles (minus :literal:`k1` and :literal:`k1s`) expressed in the *tilted frame*\ , during the integration steps.
+
+Slice selectors
+"""""""""""""""
+.. _sec.track.slcsel:
+
+The attributes :literal:`save` and :literal:`aper` accept the name of a slice selector of the module :literal:`MAD.symint.slcsel`, which selects the slice indexes where the action takes place (:literal:`nsl` is the number of slices of the element):
+
+======================  ======================================================================
+Selector                Slice indexes selected
+======================  ======================================================================
+:literal:`atentry`      :literal:`-1`, entry (before the entry patches)
+:literal:`atbegin`      :literal:`-3`, beginning of the body (after the entry patches)
+:literal:`atfirst`      :literal:`0`, first slice
+:literal:`atmid`        :literal:`ceil(nsl/2)`, middle slice
+:literal:`atlast`       :literal:`nsl`, last slice
+:literal:`atend`        :literal:`-4`, end of the body (before the exit patches)
+:literal:`atexit`       :literal:`-2`, exit (after the exit patches)
+:literal:`atenbeex`     :literal:`-1, -3, -4, -2`, entry, beginning, end and exit
+:literal:`atentex`      :literal:`-1, -2`, entry and exit
+:literal:`atpatch`      :literal:`-3, -4`, beginning and end
+:literal:`atslice`      :literal:`0..nsl`, all slices
+:literal:`atslicel`     :literal:`1..nsl`, all slices but the first
+:literal:`atslicer`     :literal:`0..nsl-1`, all slices but the last
+:literal:`atcore`       :literal:`1..nsl-1`, inner slices
+:literal:`atbody`       :literal:`1..nsl-1`, inner slices, or one slice if :literal:`nsl=1`
+:literal:`atborder`     :literal:`0, nsl`, first and last slices
+:literal:`atfront`      :literal:`-1, -3`, entry and beginning
+:literal:`atback`       :literal:`-4, -2`, end and exit
+:literal:`atfull`       :literal:`0..nsl, -2`, all slices and exit
+:literal:`atstd`        :literal:`1..nsl-1, -2`, inner slices and exit
+:literal:`atstd1`       as :literal:`atbody`, and exit
+:literal:`atbound`      :literal:`-4..0, nsl`, entry, beginning, end, exit, first and last slices
+:literal:`atsample`     as :literal:`atbound`, and the middle slice
+:literal:`atall`        all indexes
+:literal:`atnone`       no index
+======================  ======================================================================
+
+The selectors are predicates :literal:`(elm, mflw, lw, islc)` and can be combined with the functions :literal:`ochain` and :literal:`achain` to build user-defined selectors for :literal:`savesel` and :literal:`apersel`.
 
 Sub-elements
 """"""""""""
@@ -425,13 +468,34 @@ The :var:`track` command initializes the map flow with particles or damaps or bo
 Examples
 --------
 
+The following example tracks two particles over three turns through a small FODO cell, saving the coordinates at the exit of all the elements including the implicit drifts (:expr:`observe=0`), then tracks a damap of order 2 over one turn and prints its matrix, i.e. the one-turn transfer matrix:
 
+.. code-block:: lua
+
+    local sequence, beam, track in MAD
+    local quadrupole, sbend in MAD.element
+
+    local qf = quadrupole 'qf' { l=1, k1= 0.3 }
+    local qd = quadrupole 'qd' { l=1, k1=-0.3 }
+    local seq = sequence 'fodo' { l=10, refer='entry',
+      qf {at=0}, sbend 'b1' {at=2, l=2, angle=0.1},
+      qd {at=5}, sbend 'b2' {at=7, l=2, angle=0.1},
+    }
+    seq.beam = beam { particle='proton', energy=450 }
+
+    local mtbl = track { sequence=seq, X0={ {x=1e-3}, {y=1e-3} },
+                         nturn=3, observe=0 }
+    print(#mtbl, mtbl.lost) -- 60 0, i.e. 3 turns x 10 rows x 2 particles
+    mtbl:print{'name','s','id','turn','x','px','y','py'}
+
+    local _, mflw = track { sequence=seq, mapdef=2 }
+    mflw[1]:get1():print('M')
 
 .. rubric:: Footnotes
 
 .. [#f1] MAD-NG implements only two tracking codes denominated the *geometric* and the *dynamic* tracking.
 .. [#f2] Initial coordinates :var:`X0` may override it by providing per particle or damap beam.
-.. [#f3] The :literal:`TKT` scheme (Yoshida) is automatically converted to the :literal:`MKM` scheme (Boole) when approriate.
+.. [#f3] The electrostatic septa and the generic maps use the :literal:`KMK` schemes (Boole's rule) for both models, with the order given by :literal:`method`.
 .. [#f4] The output of mtable in TFS files can be fully customized by the user.
 .. [#f5] This field is not saved in the TFS table by default.
 .. [#f6] Fields and columns starting with two underscores are protected data and never saved to TFS files.
