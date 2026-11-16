@@ -77,7 +77,6 @@ Functions                Return values
 :func:`carg(z,r_)`       :math:`\arg z`
 :func:`conj(z,r_)`       :math:`z^*`
 :func:`cplx(x,y,r_)`     :math:`x+i\,y`
-:func:`fabs(z,r_)`       :math:`|\Re(z)|+i\,|\Im(z)|`
 :func:`imag(z,r_)`       :math:`\Im(z)`
 :func:`polar(z,r_)`      :math:`|z|\,e^{i \arg z}`
 :func:`proj(z,r_)`       :math:`\operatorname{proj}(z)`
@@ -127,7 +126,7 @@ Functions                   Return values
 Special Functions
 -----------------
 
-The special function :func:`fact()` supports negative integers as input as it uses extended factorial definition, and the values are cached to make its complexity in :math:`O(1)` after warmup.
+The special functions :func:`fact()` and :func:`fact2()` support negative integers as input, i.e. they return the factorial and the double factorial of :math:`|n|` with the sign of :math:`n`, and the values are cached to make their complexity in :math:`O(1)` after warmup. The function :func:`binom()` is exact up to :math:`2^{53}` and returns :const:`0` if :math:`k<0` or :math:`k>n`.
 
 The special function :func:`rangle()` adjust the angle :var:`a` versus the *previous* right angle :var:`r`, e.g. during phase advance accumulation, to ensure proper value when passing through the :math:`\pm 2k\pi` boundaries.
 
@@ -135,8 +134,55 @@ The special function :func:`rangle()` adjust the angle :var:`a` versus the *prev
 Functions            Return values
 ===================  ================================================
 :func:`fact(n)`      :math:`n!`
+:func:`fact2(n)`     :math:`n!!`
+:func:`binom(n,k)`   :math:`\binom{n}{k}`
 :func:`rangle(a,r)`  :math:`a + 2\pi \lfloor \frac{r-a}{2\pi} \rceil`
 ===================  ================================================
+
+Functions of square roots
+-------------------------
+
+The following functions are analytic in :math:`x`, i.e. defined for :math:`x<0` with the hyperbolic functions, and allow a single formula for the thick maps whatever the sign of the strength, e.g. :math:`x = k_1 l^2`. Their hyperbolic versions :func:`coshrt`, :func:`sinhcrt`, :func:`coshmrt` and :func:`sinhcmrt` are defined similarly.
+
+======================  ================================================
+Functions               Return values
+======================  ================================================
+:func:`cosrt(x,r_)`     :math:`\cos\sqrt{x}`
+:func:`sincrt(x,r_)`    :math:`\operatorname{sinc}\sqrt{x}`
+:func:`cosmrt(x,r_)`    :math:`(\cos\sqrt{x}-1)/x`
+:func:`sincmrt(x,r_)`   :math:`(\operatorname{sinc}\sqrt{x}-1)/x`
+:func:`coshrt(x,r_)`    :math:`\cosh\sqrt{x}`
+:func:`sinhcrt(x,r_)`   :math:`\operatorname{sinhc}\sqrt{x}`
+:func:`coshmrt(x,r_)`   :math:`(\cosh\sqrt{x}-1)/x`
+:func:`sinhcmrt(x,r_)`  :math:`(\operatorname{sinhc}\sqrt{x}-1)/x`
+======================  ================================================
+
+The following functions return pairs of values:
+
+=======================  ================================================
+Functions                Return values
+=======================  ================================================
+:func:`sincos(x)`        :math:`\sin x`, :math:`\cos x`
+:func:`sincosh(x)`       :math:`\sinh x`, :math:`\cosh x`
+:func:`sincosq(x)`       :func:`sincrt(x)`, :func:`cosrt(x)`
+:func:`sincosmq(x)`      :func:`sincmrt(x)`, :func:`cosmrt(x)`
+:func:`sincoshq(x)`      :func:`sinhcrt(x)`, :func:`coshrt(x)`
+:func:`sincoshmq(x)`     :func:`sinhcmrt(x)`, :func:`coshmrt(x)`
+=======================  ================================================
+
+Functions for TPSA
+------------------
+
+The following functions accept a *number* or a *tpsa* (or a *ctpsa*), and are useful to write code working with both:
+
+======================  ================================================
+Functions               Return values
+======================  ================================================
+:func:`fval(x)`         :literal:`x` for a *number*, the scalar part :literal:`x:get0()` otherwise
+:func:`fabs(x)`         :literal:`abs(fval(x))`
+:func:`fchk(x,v)`       :const:`true` if :math:`|x|>v` for a *number*, or if :literal:`x` is not null otherwise
+:func:`norm(x)`         :literal:`abs(x)` for a *number*, :literal:`x:norm()` otherwise
+======================  ================================================
 
 Functions for Circular Sector
 -----------------------------
@@ -210,8 +256,8 @@ Functions for logical operators are wrappers to associated logical operators.
 =================  ===============================================================  ===============
 Functions          Return values                                                    Operator string
 =================  ===============================================================  ===============
-:func:`lfalse()`   :const:`true`                                                    :const:`"T"`                                
-:func:`ltrue()`    :const:`false`                                                   :const:`"F"`                          
+:func:`lfalse()`   :const:`false`                                                   :const:`"F"`                                
+:func:`ltrue()`    :const:`true`                                                    :const:`"T"`                          
 :func:`lnot(x)`    :math:`\lnot x`                                                  :const:`"!"`                      
 :func:`lbool(x)`   :math:`\lnot\lnot x`                                             :const:`"!!"`                       
 :func:`land(x,y)`  :math:`x \land y`                                                :const:`"&&"`                       
@@ -314,6 +360,7 @@ Functions               Return values
 :func:`first(a)`        Return first argument and discard the others
 :func:`second(a,b)`     Return second argument and discard the others
 :func:`third(a,b,c)`    Return third argument and discard the others      
+:func:`fourth(...)`     Return fourth argument and discard the others
 :func:`swap(a,b)`       Return first and second arguments swapped and discard the other arguments   
 :func:`swapv(a,b,...)`  Return first and second arguments swapped followed by the other arguments        
 :func:`echo(...)`       Return all arguments unchanged after echoing them on stdout       
