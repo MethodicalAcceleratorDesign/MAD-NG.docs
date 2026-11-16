@@ -6,6 +6,8 @@ The :var:`element` object is the *root object* of all elements used to model par
 
 The :var:`element` module extends the :doc:`typeid <mad_mod_types>` module with the :func:`is_element` *function*, which returns :const:`true` if its argument is an :var:`element` object, :const:`false` otherwise.
 
+.. _sec.elm.taxonomy:
+
 Taxonomy
 --------
 
@@ -278,6 +280,16 @@ Elements
 --------
 
 Some elements define new attributes or override the default values provided by the *root object* :var:`element`. The following subsections describe the elements supported by MAD-NG.
+
+Marker
+""""""
+
+The :var:`marker` element is a special element of zero length that marks a place in the sequence, e.g. an observation point, without physics. Its aperture is checked at its exit when :literal:`aper=true`, and the sequences start and end with the markers :literal:`$start` and :literal:`$end`.
+
+Drift, Collimator, Instrument, Placeholder
+""""""""""""""""""""""""""""""""""""""""""
+
+The :var:`drift`, :var:`collimator`, :var:`instrument` and :var:`placeholder` elements are drift elements, i.e. they are tracked as exact drifts and their aperture is checked as for the other elements, the :var:`collimator` being the natural support of an aperture (:literal:`rcollimator` and :literal:`ecollimator` in MAD-X). They define no new attribute, and the monitors inherit from :var:`instrument`. The spaces between the elements are filled by implicit drifts, see :ref:`Taxonomy <sec.elm.taxonomy>`.
 
 SBend
 """""
