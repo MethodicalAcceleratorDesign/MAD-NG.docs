@@ -665,6 +665,11 @@ The :var:`slink` element defines the following attributes: [#f9]_
 	 A *callable* :literal:`(elm, mflw)` invoked before retrieving the other attributes when entering the element. (default: :const:`nil`)
 
 
+Assembly
+""""""""
+
+The :var:`assembly` element groups the elements of its *list* part (or of the *list* named by the sequence) to misalign them together as a rigid body with its attribute :literal:`misalign`. It requires a positive length :literal:`l`, and is inserted in the sequence before and after its content, the elements keeping their positions in the sequence, see :ref:`Assemblies <sec.phy.align.asm>` in the chapter :doc:`Misalignments <mad_phy_alignments>`.
+
 Translate
 """""""""
 

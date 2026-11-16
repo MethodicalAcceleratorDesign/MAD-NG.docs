@@ -23,6 +23,8 @@ Maps
 
 At the entry of the element, the misalignment moves the frame from the reference frame to the element frame by the translation :math:`(dx, dy, dz)` followed by the rotation :math:`R = R_y(\theta) R_x(-\phi) R_z(\psi)` of the angles :literal:`dtheta`, :literal:`dphi`, :literal:`dpsi`. At the exit, the inverse transformation is applied around the body of the element, i.e. taking into account its length and its curvature, such that the frame returns to the reference frame at the exit of the element in the sequence. The tilt of the element is applied inside the misaligned frame. The misalignments do not depend on the direction of the elements, and the backward tracking inverts the transformations, see :ref:`Directions and misalignments <sec.elm.directions>`. The survey applies the same transformations to the global frame, see :doc:`Geometric Maps <mad_phy_geomap>`, and the tracking applies the exact maps of the patches, see :doc:`Dynamic Maps <mad_phy_dynmap>`.
 
+.. _sec.phy.align.asm:
+
 Assemblies
 ----------
 
