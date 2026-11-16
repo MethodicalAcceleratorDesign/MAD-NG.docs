@@ -365,18 +365,6 @@ The concepts are natural extensions of types that concentrate more on behavior o
 	An object that can be called using the call operator :literal:`()`. Functions and functors are examples of *callable* objects.
 
 
-Ecosystem
----------
-
-:numref:`fig-gen-ecosys` shows a schematic representation of the ecosystem of MAD-NG, which should help the users to understand the relatioship between the different components of the application. The dashed lines are grouping the items (e.g. modules) by topics while the arrows are showing interdependencies between them and the colors their status.
-
-
-.. figure:: fig/madng-ecosys-crop.png
-	:name: fig-gen-ecosys
-	:align: center
-	
-	MAD-NG ecosystem and status.
-
 .. rubric:: Footnotes
 
 .. [#f1] This text is taken from the "What is Lua?" section of the Lua website.
