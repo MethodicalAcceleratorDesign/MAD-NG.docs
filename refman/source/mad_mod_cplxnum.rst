@@ -125,6 +125,8 @@ Functions                      Return values
 
 In methods :func:`inv()` and :func:`invsqrt()`, default is :expr:`v_ = 1`.
 
+The complex numbers have also the functions of square roots :func:`z:cosrt()`, :func:`z:sincrt()`, :func:`z:cosmrt()`, :func:`z:sincmrt()`, :func:`z:coshrt()`, :func:`z:sinhcrt()`, :func:`z:coshmrt()` and :func:`z:sinhcmrt()`, and the pairs :func:`z:sincos()`, :func:`z:sincosh()`, :func:`z:sincosq()`, :func:`z:sincosmq()`, :func:`z:sincoshq()` and :func:`z:sincoshmq()`, with the definitions given in :doc:`Functions <mad_mod_functions>`, and the method :func:`z:norm()` returning :math:`|z|`.
+
 Complex-like Methods
 --------------------
 

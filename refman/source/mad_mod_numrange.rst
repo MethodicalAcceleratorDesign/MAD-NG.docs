@@ -217,4 +217,4 @@ Iterators
 .. function:: ipairs(rng)
    :noindex:
 
-   Return an :type:`ipairs` iterator suitable for generic :const:`for` loops. The generated values are those returned by :func:`rng:value(i)`. 
+   Return an :type:`ipairs` iterator suitable for generic :const:`for` loops, equivalent to the method :func:`rng:iter()`. The generated values are those returned by :func:`rng:value(i)`. 
