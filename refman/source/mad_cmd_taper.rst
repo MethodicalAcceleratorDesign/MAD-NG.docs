@@ -21,6 +21,7 @@ Command synopsis
       save=false,       -- save ktap in a mtable (or file name)
       compact=false,    -- do not save the elements without ktap
       info=0,           -- information level (output on terminal)
+      debug=0,          -- debugging information level (output on terminal)
       -- all the other attributes of track with the same meaning
     }
 
@@ -51,12 +52,17 @@ The :var:`taper` command supports the following attributes:
     Do not save the elements without ktap. (default: :literal:`false`).
 
 **info**
-    Information level (output on terminal). (default: :literal:`0`).
+    Information level (output on terminal), e.g. :const:`1` prints the passes and their maximum change of ktap, :const:`2` prints the ktap of each element. (default: :literal:`0`).
+
+**debug**
+    Debugging information level (output on terminal). (default: :literal:`0`).
+
+The other attributes of :var:`track` are passed to the tracking of the reference particle, e.g. :literal:`X0` or :literal:`beam`, with :literal:`radiate=true` and :literal:`O0=0` enforced.
 
 Description
 -----------
 
-The command taper sets the attribute ktap of the elements, i.e. the relative
+The command taper sets the attribute ktap of the elements that have one (the thin and thick elements, default :const:`0`), i.e. the relative
 change of their strengths (scaled by 1+ktap) compensating the energy sawtooth
 due to the radiation losses, in the order: clear, compute, load, save.
 
