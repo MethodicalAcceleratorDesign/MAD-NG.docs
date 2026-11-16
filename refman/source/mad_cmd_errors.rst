@@ -23,6 +23,8 @@ Command synopsis
       fadd=false,       -- add field errors to the existing ones (or replace)
       save=false,       -- save the errors in a mtable (or file name)
       compact=false,    -- do not save the elements without errors
+      info=nil,         -- information level (output on terminal)
+      debug=nil,        -- debugging information level (output on terminal)
     }
 
 The :var:`errors` command supports the following attributes:
@@ -43,13 +45,13 @@ The :var:`errors` command supports the following attributes:
     Mtable (or file name) of errors to load. (default: :literal:`false`).
 
 **align**
-    Alignment errors {dx, dy, dz, dphi, dtheta, dpsi}. (default: :literal:`false`).
+    Alignment errors {dx, dy, dz [m], dphi, dtheta, dpsi [rad]}, see Misalignments below. (default: :literal:`false`).
 
 **fcomp**
     Field errors {dknl={...}, dksl={...}}. (default: :literal:`false`).
 
 **mrerr**
-    Monitor read errors {mredx, mredy, mresx, mresy}. (default: :literal:`false`).
+    Monitor read errors {mredx, mredy [m] (offsets), mresx, mresy [1] (relative scalings)}. (default: :literal:`false`).
 
 **fadd**
     Add field errors to the existing ones (or replace). (default: :literal:`false`).
@@ -59,6 +61,12 @@ The :var:`errors` command supports the following attributes:
 
 **compact**
     Do not save the elements without errors. (default: :literal:`false`).
+
+**info**
+    Information level (output on terminal). (default: :literal:`nil`).
+
+**debug**
+    Debugging information level (output on terminal). (default: :literal:`nil`).
 
 Description
 -----------
