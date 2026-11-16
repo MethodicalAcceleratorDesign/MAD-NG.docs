@@ -10,7 +10,7 @@ The :literal:`survey` command provides a simple interface to the *geometric* tra
     :caption: Synopsis of the :literal:`survey` command with default setup.
     :name: fig-surv-synop
 
-    mtbl, mflw [, eidx] = survey { 
+    mtbl, mflw [, eidx, elm] = survey { 
         sequence=sequ,  -- sequence (required) 
         range=nil,      -- range of tracking (or sequence.range) 
         dir=1,          -- s-direction of tracking (1 or -1) 
@@ -23,7 +23,6 @@ The :literal:`survey` command provides a simple interface to the *geometric* tra
         implicit=false, -- slice implicit elements too (e.g. plots) 
         misalign=false, -- consider misalignment 
         save=true,      -- create mtable and save results 
-        title=nil,      -- title of mtable (default seq.name) 
         observe=0,      -- save only in observed elements (every n turns) 
         reserve=0,      -- preallocate n rows (0: guess) 
         ccs=false,      -- add the columns of the CERN Coordinate System 
@@ -55,7 +54,7 @@ The :literal:`survey` command format is summarized in :numref:`fig.survey.synop`
 	 Example: :expr:`sequence = lhcb1`.
 
 **range** 
-	 A *range* specifying the span of the sequence survey. If no range is provided, the command looks for a range attached to the sequence, i.e. the attribute . (default: :const:`nil`). 
+	 A *range* specifying the span of the sequence survey. If no range is provided, the command looks for a range attached to the sequence, i.e. the attribute :literal:`seq.range`. (default: :const:`nil`). 
 	 
 	 Example: :expr:`range = "S.DS.L8.B1/E.DS.R8.B1"`.
 
@@ -70,22 +69,22 @@ The :literal:`survey` command format is summarized in :numref:`fig.survey.synop`
 	 Example: :expr:`s0 = 5000`.
 
 **X0** 
-	 A *mappable* specifying the initial coordinates :literal:`{x,y,z}`. (default: :const:`0` [m]). 
+	 A *mappable* specifying the initial global coordinates :literal:`{x,y,z}` [m], given by keys or by position. (default: :const:`0`). 
 
 	 Example: :expr:`X0 = { x=100, y=-50 }`
 
 **A0** 
-	 A *mappable* specifying the initial angles :literal:`theta`, :literal:`phi` and :literal:`psi` or an orientation *matrix* :literal:`W0`. [#f2]_ (default: :const:`0` [rad]). 
+	 A *mappable* specifying the initial global angles :literal:`{theta,phi,psi}` [rad], given by keys or by position, or a 3x3 orientation *matrix* :literal:`W0`. [#f2]_ (default: :const:`0`). 
 
 	 Example: :expr:`A0 = { theta=deg2rad(30) }`
 
 **nturn** 
-	 A *number* specifying the number of turn to track. (default: :literal:`1`). 
+	 A *number* specifying the number of turns to track. (default: :literal:`1`). 
 
 	 Example: :expr:`nturn = 2`.
 
 **nstep** 
-	 A *number* specifying the number of element to track. A negative value will track all elements. (default: :const:`-1`). 
+	 A *number* specifying the number of elements to track. A negative value will track all elements of the range for all the turns. When the command stops before the end, it returns the index of the last element and the element, and the survey can be resumed with the attribute :literal:`mflow`. (default: :const:`-1`). 
 
 	 Example: :expr:`nstep = 1`.
 
@@ -100,22 +99,17 @@ The :literal:`survey` command format is summarized in :numref:`fig.survey.synop`
 	 Example: :expr:`implicit = true`.
 
 **misalign** 
-	 A *logical* indicating that misalignment must be considered. (default: :const:`false`). 
+	 A *logical* indicating that the misalignments of the elements (alignment errors) must be considered. (default: :const:`false`). 
 
-	 Example: :expr:`implicit = true`.
+	 Example: :expr:`misalign = true`.
 
 **save** 
-	 A *logical* specifying to create a *mtable* and record tracking information at the observation points. The :literal:`save` attribute can also be a *string* specifying saving positions in the observed elements: :literal:`"atentry"`, :literal:`"atslice"`, :literal:`"atexit"` (i.e. :const:`true`), :literal:`"atbound"` (i.e. entry and exit), :literal:`"atbody"` (i.e. slices and exit) and :literal:`"atall"`. (default: :const:`true`). 
+	 A *logical* specifying to create a *mtable* and record tracking information at the observation points. The :literal:`save` attribute can also be a *string* naming a slice selector, see the :ref:`slice selectors <sec.track.slcsel>` of the :var:`track` command, specifying the saving positions in the observed elements, e.g. :literal:`"atentry"`, :literal:`"atslice"`, :literal:`"atexit"` (i.e. :const:`true`), :literal:`"atbound"` or :literal:`"atall"`. (default: :const:`true`). 
 
 	 Example: :expr:`save = false`.
 
-**title** 
-	 A *string* specifying the title of the *mtable*. If no title is provided, the command looks for the name of the sequence, i.e. the attribute :literal:`seq.name`. (default: :const:`nil`). 
-
-	 Example: :expr:`title = "Survey around IP5"`.
-
 **observe** 
-	 A *number* specifying the observation points to consider for recording the tracking information. A zero value will consider all elements, while a positive value will consider selected elements only, checked with method :literal:`:is_observed`, every :literal:`observe` :math:`>0` turns. (default: :const:`0`). 
+	 A *number* specifying the observation points to consider for recording the tracking information. A zero value will consider all elements, while a positive value will consider the observed elements only, checked with method :literal:`:is_observed`, every :literal:`observe` :math:`>0` turns. (default: :const:`0`). 
 
 	 Example: :expr:`observe = 1`.
 
@@ -135,7 +129,7 @@ The :literal:`survey` command format is summarized in :numref:`fig.survey.synop`
 	 Example: :expr:`savesel = \\e -> mylist[e.name] ~= nil`.
 
 **savemap** 
-	 A *logical* indicating to save the orientation matrix :literal:`W` in the column :literal:`__map` of the *mtable*. (default: :const:`false`). 
+	 A *logical* indicating to save a copy of the orientation matrix :literal:`W` in the column :literal:`__map` of the *mtable*. (default: :const:`false`). 
 
 	 Example: :expr:`savemap = true`.
 
@@ -194,7 +188,10 @@ The :literal:`survey` command returns the following objects in this order:
 	A *mflow* corresponding to the map flow of the :literal:`survey` command.
 
 **eidx**
-	 An optional *number* corresponding to the last surveyed element index in the sequence when :literal:`nstep` was specified and stopped the command before the end of the :literal:`range`.
+	 An optional *number* corresponding to the index in the sequence of the last element surveyed when :literal:`nstep` stopped the command before the end of the :literal:`range`. (:const:`nil` otherwise).
+
+**elm**
+	 An optional *element* corresponding to the last element surveyed, e.g. an implicit drift. (:const:`nil` otherwise).
 
 
 Survey mtable
@@ -206,19 +203,17 @@ The :literal:`survey` command returns a *mtable* where the information described
 The header of the *mtable* contains the fields in the default order:
 
 **name**
-	 The name of the command that created the *mtable*, e.g. :literal:`"survey"`.
+	 The name of the sequence, i.e. :literal:`seq.name`.
 **type**
 	 The type of the *mtable*, i.e. :literal:`"survey"`.
-**title**
-	 The value of the command attribute :literal:`title`.
 **origin**
-	 The origin of the application that created the *mtable*, e.g. :literal:`"MAD 1.0.0 OSX 64"`.
+	 The origin of the application that created the *mtable*, e.g. :literal:`"MAD 1.1.15 OSX 64"`.
 **date**
-	 The date of the creation of the *mtable*, e.g. :literal:`"27/05/20"`.
+	 The date of the creation of the *mtable*, e.g. :literal:`"16/11/26"`.
 **time**
 	 The time of the creation of the *mtable*, e.g. :literal:`"19:18:36"`.
 **refcol**
-	 The reference *column* for the *mtable* dictionnary, e.g. :literal:`"name"`.
+	 The reference *column* for the *mtable* dictionary, i.e. :literal:`"name"`.
 **direction**
 	 The value of the command attribute :literal:`dir`.
 **observe**
@@ -227,10 +222,8 @@ The header of the *mtable* contains the fields in the default order:
 	 The value of the command attribute :literal:`implicit`.
 **misalign**
 	 The value of the command attribute :literal:`misalign`.
-**range**
-	 The value of the command attribute :literal:`range`. [#f4]_ 
-**__seq**
-	 The *sequence* from the command attribute :var:`sequence`. [#f5]_
+
+The *mtable* has also the attributes :literal:`range` and :literal:`reserve`, [#f4]_ and :literal:`__seq`, the *sequence* from the command attribute :var:`sequence`. [#f5]_
 
 The core of the *mtable* contains the columns in the default order:
 
@@ -239,41 +232,45 @@ The core of the *mtable* contains the columns in the default order:
 **kind**
 	 The kind of the element.
 **s**
-	 The :math:`s`-position at the end of the element slice.
+	 The :math:`s`-position of the row, i.e. at the position of the slice in the element, cumulated over the turns and offset by :literal:`s0` [m].
 **l**
-	 The length from the start of the element to the end of the element slice.
+	 The length from the start of the element to the position of the row [m], i.e. :const:`0` at entry and the length of the element at exit (signed by the :math:`s`-direction).
 **angle**
-	 The angle from the start of the element to the end of the element slice.
+	 The bending angle from the start of the element to the position of the row [rad].
 **tilt**
-	 The tilt of the element.
+	 The tilt of the element [rad].
 **x**
-	 The global coordinate :math:`x` at the :math:`s`-position.
+	 The global coordinate :math:`x` at the :math:`s`-position [m].
 **y**
-	 The global coordinate :math:`y` at the :math:`s`-position.
+	 The global coordinate :math:`y` at the :math:`s`-position [m].
 **z**
-	 The global coordinate :math:`z` at the :math:`s`-position.
+	 The global coordinate :math:`z` at the :math:`s`-position [m].
 **theta**
-	 The global angle :math:`\theta` at the :math:`s`-position.
+	 The global angle :math:`\theta` at the :math:`s`-position [rad].
 **phi**
-	 The global angle :math:`\phi` at the :math:`s`-position.
+	 The global angle :math:`\phi` at the :math:`s`-position [rad].
 **psi**
-	 The global angle :math:`\psi` at the :math:`s`-position.
+	 The global angle :math:`\psi` at the :math:`s`-position [rad].
 **slc**
-	 The slice number ranging from :literal:`-2` to :literal:`nslice`.
+	 The slice index ranging from :literal:`-4` to :literal:`nslice`, see the :ref:`slice selectors <sec.track.slcsel>` of the :var:`track` command.
 **turn**
-	 The turn number.
+	 The turn number, starting at :const:`1`.
 **tdir**
-	 The :math:`t`-direction of the tracking in the element.
+	 The :math:`t`-direction of the tracking in the element, i.e. the product of the :math:`s`-direction :literal:`dir` and of the direction of the sequence :literal:`seq.dir`.
 **eidx**
-	 The index of the element in the sequence.
+	 The index of the element in the sequence, or this index plus (or minus) :const:`0.5` for an implicit drift following the element in the :math:`s`-direction.
+**sidx**
+	 The index of the sub-element in the element, :const:`0` for the element itself.
 **__map**
-	 The orientation *matrix* at the :math:`s`-position. [#f5]_
+	 The orientation *matrix* at the :math:`s`-position, only if :literal:`savemap` is set. [#f5]_
+
+The angles :math:`\theta` and :math:`\psi` are continuous along the survey, i.e. they are not wrapped to :math:`[-\pi,\pi]` and can exceed :math:`2\pi` for a ring. The *mtable* has also the computed column :literal:`ename`, which returns the element of the sequence corresponding to the row, and the computed columns of the CERN Coordinate System if :literal:`ccs` is set: :literal:`Xccs`, :literal:`Yccs`, :literal:`Zccs`, :literal:`PenteZ`, :literal:`TiltZ` and :literal:`Gisement`.
 
 
 Geometrical tracking
 --------------------
 
-:numref:`fig.survey.trkslc` presents the scheme of the geometrical tracking through an element sliced with :literal:`nslice=3`. The actions :literal:`atentry` (index :literal:`-1`), :literal:`atslice` (indexes :literal:`0..3`), and :literal:`atexit` (index :literal:`-2`) are reversed between the forward tracking (:literal:`dir=1` with increasing :math:`s`-position) and the backward tracking (:literal:`dir=-1` with decreasing :math:`s`-position). By default, the action :literal:`atsave` is attached to the exit slice, and hence it is also reversed in the backward tracking.
+:numref:`fig.survey.trkslc` presents the scheme of the geometrical tracking through an element sliced with :literal:`nslice=3`. The actions :literal:`atentry` (index :literal:`-1` before the entry patches, index :literal:`-3` after the entry patches), :literal:`atslice` (indexes :literal:`0..3` in the body), and :literal:`atexit` (index :literal:`-4` before the exit patches, index :literal:`-2` after the exit patches) are reversed between the forward tracking (:literal:`dir=1` with increasing :math:`s`-position) and the backward tracking (:literal:`dir=-1` with decreasing :math:`s`-position). By default, the action :literal:`atsave` is attached to the exit slice, and hence it is also reversed in the backward tracking.
 
 
 .. _fig.survey.trkslc:
@@ -309,7 +306,27 @@ The :literal:`survey` command takes sub-elements into account, mainly for compat
 Examples
 --------
 
+The following example builds a ring of 8 cells with 16 bending magnets of angle :math:`2\pi/16`, surveys it, checks that it closes, and writes some columns of the *mtable* into the TFS file :literal:`ring_survey.tfs`:
 
+.. code-block:: lua
+
+    local sequence, survey in MAD
+    local sbend, quadrupole in MAD.element
+    local pi in MAD.constant
+
+    local b  = sbend      'b'  { l=2, angle=2*pi/16 }
+    local qf = quadrupole 'qf' { l=1 }
+    local qd = quadrupole 'qd' { l=1 }
+    local cell = sequence 'cell' { l=10, refer='entry',
+      qf {at=0}, b {at=2}, qd {at=5}, b {at=7} }
+    local ring = sequence 'ring' { 8*cell }
+
+    local mtbl = survey { sequence=ring }
+    local n = #mtbl -- 66 rows
+    print(mtbl.x[n], mtbl.z[n], mtbl.theta[n]/(2*pi)) -- ~0 ~0 -1
+    mtbl:write('ring_survey', {'name','s','x','z','theta'})
+
+A positive bending angle decreases :math:`\theta`, hence the final value :math:`-2\pi` (the angles are not wrapped).
 
 .. rubric:: Footnotes
 
