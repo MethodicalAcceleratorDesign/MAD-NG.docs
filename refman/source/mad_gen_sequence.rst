@@ -29,10 +29,10 @@ The :var:`sequence` object provides the following attributes:
 ..     A *logical* specifying if an *empty* sequence is a view with no data (:expr:`owner~=true`), or a sequence holding data (:expr:`owner==true`). (default: :const:`nil`)
 
 **minlen**
-   A *number* specifying the minimal length :literal:`[m]` when checking for negative drifts or when generating *implicit* drifts between elements in :math:`s`-iterators returned by the method :literal:`:siter`. This attribute is automatically set to :math:`10^{-6}` m when a sequence is created within the MADX environment. (default: :math:`10^{-6}`)
+   A *number* specifying the minimal length :literal:`[m]` when checking for negative drifts or when generating *implicit* drifts between elements in :math:`s`-iterators returned by the method :literal:`:siter`. This attribute is automatically set to :math:`10^{-6}` m when a sequence is created within the MADX environment. (default: :const:`nil`, i.e. :literal:`minlen` of the :doc:`constant <mad_mod_const>` module, :math:`10^{-10}` m)
 
 **aperture**
-    A *mappable* specifying the default aperture to consider when it's missing at element level, e.g. in implicit drift. See Track command for default aperture. 
+    A *mappable* specifying the default aperture to consider when it is missing at element level, e.g. in implicit drifts, see the attribute :literal:`aperture` of the :doc:`track <mad_cmd_track>` command. (default: :const:`nil`).
 
     Example: :expr:`aperture = {kind='square', 10}`.
 
@@ -46,6 +46,8 @@ The :var:`sequence` object provides the following attributes:
 
 **__cycle**
    A *reference* to the element registered with the :literal:`:cycle` method. (default: :const:`nil`)
+
+Elements can also be accessed by indexing the sequence: :literal:`seq[i]` returns the element at the index :literal:`i`, and :literal:`seq.name` (or :literal:`seq[name]`) the element of that name if no attribute has this name, or an *iterable* on the elements with the same name when the name is not unique. [#f4]_ Writing an element by index or by name raises the error :literal:`"invalid sequence write access (use replace method)"`. The length operator :literal:`#seq` returns the number of elements, including the :literal:`$start` and :literal:`$end` markers.
 
 
 Methods
@@ -108,14 +110,13 @@ The :var:`sequence` object provides the following methods:
 **iter**
    A *method* :literal:`([rng], [ntrn], [dir])` returning an iterator over the sequence elements. The optional range is determined by 
    :meth:`:range_of(rng, [dir])`, optionally including :literal:`ntrn` turns (default: :const:`0`). The optional direction :literal:`dir` specifies the forward :const:`1` 
-   or the backward :const:`-1` direction of the iterator. If :literal:`rng` is not provided and the mtable is cycled, the *start* and *end* indexes are 
-   determined by :literal:`:index_of(self.__cycle)`. When used with a generic :literal:`for` loop, the iterator returns at each element: its index, 
+   or the backward :const:`-1` direction of the iterator. The iterator ignores the element set by :literal:`:cycle`. When used with a generic :literal:`for` loop, the iterator returns at each element: its index, 
    the element itself, its :math:`s`-position over the running loop and its signed length depending on the direction.
 
 **siter**
    A *method* :literal:`([rng], [ntrn], [dir])` returning an :math:`s`-iterator over the sequence elements. The optional range is determined by 
    :literal:`:range_of([rng], nil, [dir])`, optionally including :literal:`ntrn` turns (default: :const:`0`). The optional direction :literal:`dir` specifies the 
-   forward :const:`1` or the backward :const:`-1` direction of the iterator. When used with a generic :literal:`for` loop, the iterator returns at each 
+   forward :const:`1` or the backward :const:`-1` direction of the iterator. If :literal:`rng` is not provided and the sequence is cycled, the iterator starts (and stops) at the element set by :literal:`:cycle`, as in the commands :var:`survey`, :var:`track` and :var:`plot`. When used with a generic :literal:`for` loop, the iterator returns at each 
    iteration: its index, the element itself or an *implicit* :literal:`drift`, its :math:`s`-position over the running loop and its signed length 
    depending on the direction. Each *implicit* drift is built on-the-fly by the iterator with a length equal to the gap between the elements 
    surrounding it and a half-integer index equal to the average of their indexes. The length of *implicit* drifts is bounded by the maximum 
@@ -125,11 +126,12 @@ The :var:`sequence` object provides the following methods:
    A *method* :literal:`(act, [rng], [sel], [not])` returning the sequence itself after applying the action :literal:`act` on the selected elements. If :literal:`act` 
    is a *set* representing the arguments in the packed form, the missing arguments will be extracted from the attributes :literal:`action`, 
    :literal:`range`, :literal:`select` and :literal:`default`. The action :literal:`act` must be a *callable* :literal:`(elm, idx, [midx])` applied to an element passed as 
-   first argument and its index as second argument, the optional third argument being the index of the main element in case :literal:`elm` is a sub-element. 
+   first argument and its index as second argument, the optional third argument being the index of the main element in case :literal:`elm` is a sub-element (the second argument is then the index of the sub-element in its main element). 
    The optional range is used to generate the loop iterator :literal:`:iter([rng])`. The optional selector :literal:`sel` is a *callable* :literal:`(elm, idx, [midx])`
    predicate selecting eligible elements for the action using the same arguments. The selector :literal:`sel` can be specified in other ways, 
    see `element selections`_ for details. The optional *logical* :literal:`not` (default: :const:`false`) indicates how to interpret default selection, as 
    *all* or *none*, depending on the semantic of the action. [#f2]_
+
 **select**
    A *method* :literal:`([flg], [rng], [sel], [not])` returning the sequence itself after applying the action :literal:`:select([flg])` to the elements using
    :literal:`:foreach(act, [rng], [sel], [not])`. By default sequence have all their elements deselected with only the :literal:`$end` marker :literal:`observed`.
@@ -140,9 +142,7 @@ The :var:`sequence` object provides the following methods:
 
 **filter**
    A *method* :literal:`([rng], [sel], [not])` returning a *list* containing the positive indexes of the elements determined by :literal:`:foreach(filt_act, [rng], [sel], [not])`,
-   and its size. The *logical* :literal:`sel.subelem` specifies to select sub-elements too, and the *list* may contain non-integer indexes encoding their main element 
-   index added to their relative position, i.e. :literal:`midx.sat`. The builtin *function* :literal:`math.modf(num)` allows to retrieve easily the main element :literal:`midx` and
-   the sub-element :literal:`sat`, e.g. :literal:`midx,sat = math.modf(val)`.
+   its size, and a second *list* with the indexes of the sub-elements in their main element (:const:`0` for the elements themselves). The *logical* :literal:`sel.subelem` specifies to select sub-elements too, then the first *list* contains the index of their main element.
 
 **install**
    A *method* :literal:`(elm, [rng], [sel], [cmp])` returning the sequence itself after installing the elements in the *list* :literal:`elm` at their 
@@ -173,17 +173,16 @@ The :var:`sequence` object provides the following methods:
    A *method* :literal:`()` returning the sequence itself after recomputing the positions of all elements.
 
 **misalign**
-   A *method* :literal:`(algn, [rng], [sel])` returning the sequence itself after setting the :ref:`element misalignments <sec.elm.misalign>` from 
-   :literal:`algn` at the indexes determined by :literal:`:filter([rng], [sel], true)`. If :literal:`algn` is a *mappable*, it will be used to misalign the filtered elements. 
-   If :literal:`algn` is a *iterable*, it will be accessed using the filtered elements indexes to retrieve their specific misalignment. 
-   If :literal:`algn` is a *callable* :literal:`(idx)`, it will be invoked for each filtered element with their index as solely argument to retrieve their specific misalignment.
+   A *method* :literal:`([kind], algn, [rng], [sel])` returning the sequence itself after setting the :ref:`element misalignments <sec.elm.misalign>` from 
+   :literal:`algn` at the indexes determined by :literal:`:filter([rng], [sel])`. The optional *string* :literal:`kind` selects the alignment errors (:literal:`'error'`, default), read by :literal:`:ealign` and used only with :literal:`misalign=true` in the commands, or the permanent placements (:literal:`'place'`), read by :literal:`:align` and always used. If :literal:`algn` is a *mappable* without *list* part, it will be used to misalign all the filtered elements. 
+   If :literal:`algn` has a *list* part, it will be accessed using the filtered elements indexes to retrieve their specific misalignment. 
+   If :literal:`algn` is a *callable* :literal:`(idx)`, it will be invoked for each filtered element with their index as solely argument to retrieve their specific misalignment. If :literal:`algn` is :const:`nil`, the misalignments of the filtered elements are cleared. The argument :literal:`rng` can also be an element of the sequence. The markers :literal:`$start` and :literal:`$end` and the sub-elements are skipped, and the entry and exit of an assembly share the same misalignment. Only the attributes :literal:`dx`, :literal:`dy`, :literal:`dz`, :literal:`dtheta`, :literal:`dphi` and :literal:`dpsi` are kept, and :literal:`ds` is ignored with a warning.
 
 **reflect**
    A *method* :literal:`([name])` returning a new sequence from the sequence reversed, and named from the optional *string* :literal:`name` (default: :literal:`self.name..'_rev'`).
 
 **cycle**
-   A *method* :literal:`(a)` returning the sequence itself after checking that :literal:`a` is a valid reference using :literal:`:index_of(a)`, and storing it in the :literal:`__cycle` attribute, 
-   itself erased by the methods editing the sequence like :literal:`:install`, :literal:`:replace`, :literal:`:remove`, :literal:`:share`, and :literal:`:unique`.
+   A *method* :literal:`([a])` returning the sequence itself after checking that :literal:`a` is a valid reference using :literal:`:index_of(a)` to a marker or a zero-length drift-like element without sub-elements, and storing it in the :literal:`__cycle` attribute. The cycle defines the start of the commands :var:`survey`, :var:`track` and :var:`plot` (through :literal:`:siter`) when no range is given, and it is ignored by :literal:`:iter`, :literal:`:spos` and the other indexing methods. Without argument, the cycle is cleared.
 
 **share**
    A *method* :literal:`(seq2)` returning the *list* of elements removed from the :literal:`seq2` and the *list* of their respective indexes, and replaced by the elements from the
@@ -205,11 +204,7 @@ The :var:`sequence` object provides the following methods:
    A *method* :literal:`()` rebuilding the index of the names of the elements of the sequence, e.g. after renaming elements. Returns the sequence.
 
 **copy**
-   A *method* :literal:`([name], [owner])` returning a new sequence from a copy of :literal:`self`, with the optional :literal:`name` and the optional attribute :literal:`owner` set. 
-   If the sequence is a view, so will be the copy unless :literal:`owner == true`.
-
-**set_readonly**
-   Set the sequence as read-only, including its columns.
+   A *method* :literal:`([name])` returning a new sequence from a copy of :literal:`self` with the optional :literal:`name`, sharing the same elements.
 
 **save_flags**
    A *method* :literal:`([flgs])` saving the flags of all the elements to the optional *iterable* :literal:`flgs` (default: :literal:`{}`) and return it.
@@ -225,40 +220,8 @@ The :var:`sequence` object provides the following methods:
 **check_sequ**
    A *method* () checking the integrity of the sequence and its dictionary, for debugging purpose only.
 
+The methods :literal:`read` and :literal:`write` are not yet implemented and raise an error, and the methods :literal:`is_selected`, :literal:`insert`, :literal:`sort`, :literal:`bsearch`, :literal:`lsearch` and :literal:`clear_array` inherited from :var:`object` are disabled, i.e. raise an error.
 
-Metamethods
-===========
-
-The :var:`sequence` object provides the following metamethods:
-
-**__len** 
-   A *metamethod* () called by the length operator :literal:`#` to return the size of the sequence, i.e. the number of elements stored including the :literal:`"\$start"` and 
-   :literal:`"\$end"` markers.
-
-**__index** 
-   A *metamethod* :literal:`(key)` called by the indexing operator :literal:`[key]` to return the *value* of an attribute determined by *key*. The *key* is interpreted differently depending on its type with the following precedence:
-
-   #. A *number* is interpreted as an element index and returns the element or :const:`nil`.
-   #. Other *key* types are interpreted as *object* attributes subject to object model lookup.
-   #. If the *value* associated with *key* is :const:`nil`, then *key* is interpreted as an element name and returns either the element or an *iterable* on the elements with the same name. [#f4]_
-   #. Otherwise returns :const:`nil`.
-
-**__newindex**
-   A *metamethod* :literal:`(key, val)` called by the assignment operator :literal:`[key]=val` to create new attributes for the pairs (*key*, *value*). 
-   If *key* is a *number* specifying the index or a *string* specifying the name of an existing element, the following error is raised:
-   
-   :literal:`"invalid sequence write access (use replace method)"`
-
-
-**__init**
-   A *metamethod* () called by the constructor to compute the elements positions. [#f5]_
-
-**__copy**
-   A *metamethod* () similar to the :meth:`:copy` *method*.
-
-The following attribute is stored with metamethods in the metatable, but has different purpose:
-
-**__sequ** A unique private *reference* that characterizes sequences.
 
 Sequences creation
 ==================
@@ -267,7 +230,7 @@ During its creation as an *object*, a sequence can defined its attributes as any
 *sequence* of increasing :math:`s`-positions. When subsequences are part of this *list*, they are replaced by their respective elements as a 
 sequence *element* cannot be present inside other sequences. If the length of the sequence is not provided, it will be computed and set automatically. 
 During their creation, sequences compute the :math:`s`-positions of their elements as described in the section `element positions`_, and check for overlapping
-elements that would raise a "negative drift" runtime error.
+elements that would raise a "negative drift" runtime error. [#f5]_
 
 The following example shows how to create a sequence form a *list* of elements and subsequences:
 
@@ -500,19 +463,19 @@ Display:
 .. code-block:: text
 
    sequence: fodo, l=9
-   idx  kind          name          l          dl       spos       upos    uds
-   001  marker        $start  0.000       0       0.000      0.000   0.000
-   002  marker        mkf     0.000       0       0.000      0.000   0.000
-   003  quadrupole    qf      1.000       0       0.000      0.000   0.000
-   004  sextupole     sf      0.300       0       1.000      1.000   0.000
-   005  hkicker       hk      0.200       0       1.300      1.300   0.000
-   006  sbend         mb      2.000       0       2.000      2.000   0.000
-   007  quadrupole    qd      1.000       0       5.000      5.000   0.000
-   008  sextupole     sd      0.300       0       6.000      6.000   0.000
-   009  vkicker       vk      0.200       0       6.300      6.300   0.000
-   010  sbend         mb      2.000       0       7.000      7.000   0.000
-   011  marker        $end    0.000       0       9.000      9.000   0.000
-   marker : 'mkf' 0x01015310e8	marker: 'mkf' 0x01015310e8 -- same marker
+   idx  kind           flg name                    l           dl      spos       upos    uds
+   0001 marker         0   $start                  0.000        0      0.000      0.000   0.000
+   0002 marker         0   mkf                     0.000        0      0.000      0.000   0.000
+   0003 quadrupole     0   qf                      1.000        0      0.000      0.000   0.000
+   0004 sextupole      0   sf                      0.300        0      1.000      1.000   0.000
+   0005 hkicker        0   hk                      0.200        0      1.300      1.300   0.000
+   0006 sbend          0   mb                      2.000        0      2.000      2.000   0.000
+   0007 quadrupole     0   qd                      1.000        0      5.000      5.000   0.000
+   0008 sextupole      0   sd                      0.300        0      6.000      6.000   0.000
+   0009 vkicker        0   vk                      0.200        0      6.300      6.300   0.000
+   0010 sbend          0   mb                      2.000        0      7.000      7.000   0.000
+   0011 marker         4   $end                    0.000        0      9.000      9.000   0.000
+   marker: 'mkf' 0x01015310e8	marker: 'mkf' 0x01015310e8 -- same marker
 
 
 SPS compact description
@@ -579,23 +542,25 @@ Display:
 .. code-block:: text
 
    sequence: seq, l=16
-   idx  kind          name       l          dl       spos       upos    uds
-   001  marker        $start*    0.000       0       0.000      0.000   0.000
-   002  drift         df1        1.000       0       1.000      1.000   0.000
-   003  drift         df1'       1.000       0       4.000      4.000   0.000
-   004  drift         df2'       1.000       0       6.000      6.000   0.000
-   005  drift         df3'       0.000       0       7.000      7.000   0.000
-   006  drift         df1''      1.000       0      10.000     10.000   0.000
-   007  drift         df2''      1.000       0      12.000     12.000   0.000
-   008  drift         df3''      0.000       0      13.000     13.000   0.000
-   009  drift         df2        1.000       0      15.000     15.000   0.000
-   010  marker        $end       0.000       0      16.000     16.000   0.000
+   idx  kind           flg name                    l           dl      spos       upos    uds
+   0001 marker         0   $start                  0.000        0      0.000      0.000   0.000
+   0002 drift          0   df1                     1.000        0      1.000      1.000   0.000
+   0003 drift          0   df1'                    1.000        0      4.000      4.000   0.000
+   0004 drift          0   df2'                    1.000        0      6.000      6.000   0.000
+   0005 drift          0   df3'                    0.000        0      7.000      7.000   0.000
+   0006 drift          0   df1''                   1.000        0     10.000     10.000   0.000
+   0007 drift          0   df2''                   1.000        0     12.000     12.000   0.000
+   0008 drift          0   df3''                   0.000        0     13.000     13.000   0.000
+   0009 drift          0   df2                     1.000        0     15.000     15.000   0.000
+   0010 marker         4   $end                    0.000        0     16.000     16.000   0.000
+
 
 Installing elements II
 ----------------------
 
 The following more complex example shows how to install elements and subsequences in a sequence using a selection and the packed form for arguments::
 
+   local sequence, drift, marker in MAD.element
    local mk   = marker   "mk"  { }
    local seq  = sequence "seq" { l = 10, refer="entry",
    mk "mk1" { at = 2 },
@@ -625,25 +590,25 @@ Display:
 .. code-block:: text
    
    sequence: seq, l=10
-   idx  kind          name      l          dl       spos       upos    uds
-   001  marker        $start    0.000       0       0.000      0.000   0.000
-   002  marker        mk1       0.000       0       2.000      2.000   0.000
-   003  drift         df1       0.100       0       2.100      2.100   0.000
-   004  drift         df2       0.100       0       2.200      2.200   0.000
-   005  drift         df3       0.100       0       2.300      2.300   0.000
-   006  marker        mk2       0.000       0       4.000      4.000   0.000
-   007  drift         df1       0.100       0       4.100      4.100   0.000
-   008  drift         df2       0.100       0       4.200      4.200   0.000
-   009  drift         df3       0.100       0       4.300      4.300   0.000
-   010  drift         df1'      1.000       0       5.000      5.000   0.000
-   011  drift         df2'      1.000       0       6.000      6.000   0.000
-   012  drift         df3'      1.000       0       7.000      7.000   0.000
-   013  marker        mk3       0.000       0       8.000      8.000   0.000
-   014  drift         df1       0.100       0       8.100      8.100   0.000
-   015  drift         df2       0.100       0       8.200      8.200   0.000
-   016  drift         df3       0.100       0       8.300      8.300   0.000
-   017  drift         df4       1.000       0       9.000      9.000   0.000
-   018  marker        $end      0.000       0      10.000     10.000   0.000
+   idx  kind           flg name                    l           dl      spos       upos    uds
+   0001 marker         0   $start                  0.000        0      0.000      0.000   0.000
+   0002 marker         0   mk1                     0.000        0      2.000      2.000   0.000
+   0003 drift          0   df1                     0.100        0      2.100      2.100   0.000
+   0004 drift          0   df2                     0.100        0      2.200      2.200   0.000
+   0005 drift          0   df3                     0.100        0      2.300      2.300   0.000
+   0006 marker         0   mk2                     0.000        0      4.000      4.000   0.000
+   0007 drift          0   df1                     0.100        0      4.100      4.100   0.000
+   0008 drift          0   df2                     0.100        0      4.200      4.200   0.000
+   0009 drift          0   df3                     0.100        0      4.300      4.300   0.000
+   0010 drift          0   df1'                    1.000        0      5.000      5.000   0.000
+   0011 drift          0   df2'                    1.000        0      6.000      6.000   0.000
+   0012 drift          0   df3'                    1.000        0      7.000      7.000   0.000
+   0013 marker         0   mk3                     0.000        0      8.000      8.000   0.000
+   0014 drift          0   df1                     0.100        0      8.100      8.100   0.000
+   0015 drift          0   df2                     0.100        0      8.200      8.200   0.000
+   0016 drift          0   df3                     0.100        0      8.300      8.300   0.000
+   0017 drift          0   df4                     1.000        0      9.000      9.000   0.000
+   0018 marker         4   $end                    0.000        0     10.000     10.000   0.000
 
 
 .. rubric:: Footnotes
