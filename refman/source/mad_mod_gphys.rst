@@ -150,7 +150,7 @@ trigger an error for invalid orders or monomials.
                                                    -- 0.245889 -0.309930 0.913150
     printf("%.6f %.6f\n", nf:anhx{1,0}, nf:anhy{0,1}) -- 12.255690 12.385333
     nf:analyse()
-    print(nf:gnfu '3000')          -- 0.18948732362517+0.081823690509225i
+    print(nf:gnfu '3000')          -- 0.18948732362517+0.081823690509226i
 
 normal analyse
 ~~~~~~~~~~~~~~

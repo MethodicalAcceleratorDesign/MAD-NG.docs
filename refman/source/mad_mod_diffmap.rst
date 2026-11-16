@@ -99,6 +99,14 @@ Lie operators of the damaps.
   factor_map([dir]) (factorization m = l exp(f.grad) or exp(f.grad) l),
   vec2fld(f [,s] [,r\_]) and fld2vec([f] [,s]) (vector field <-> generating
   function).
+- liebra(g [,r\_]) returns the Lie bracket <f,g> of the vector fields f (the
+  damap itself) and g, as used by logpb.
+- bchpb(g [,n] [,r\_]) returns the Baker-Campbell-Hausdorff combination of the
+  vector fields f and g with at most n nested brackets (default 3), i.e.
+  f + g + 1/2 <f,g> + 1/12 (<f,<f,g>> - <g,<f,g>>) - 1/24 <g,<f,<f,g>>>,
+  equal to (I:exppb(g)*I:exppb(f)):logpb() up to the degree n+1 in (f, g).
+- For both, r\_ = 'in' computes in place, and the damaps must share the
+  descriptor and the length. The operator -m (method unm) negates the damap.
 
 A vector-field argument gives the derivatives of the coordinates with
 respect to the integration variable. A Hamiltonian argument is converted

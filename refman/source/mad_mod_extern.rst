@@ -24,6 +24,20 @@ reducing (foldl, reduce, length, totable, sum, product, min, max, all,
 any), transformations (map, enumerate, intersperse), compositions (zip,
 cycle, chain) and operators.
 
+The complete list of the functions of lfun, with their aliases in parentheses, is:
+
+- iterators: :literal:`iter`, :literal:`wrap`, :literal:`each` (:literal:`for_each`, :literal:`foreach`);
+- generators: :literal:`range`, :literal:`duplicate` (:literal:`xrepeat`, :literal:`replicate`), :literal:`tabulate`, :literal:`zeros`, :literal:`ones`, :literal:`rands`;
+- slicing: :literal:`nth`, :literal:`head` (:literal:`car`), :literal:`tail` (:literal:`cdr`), :literal:`take_n`, :literal:`take_while`, :literal:`take`, :literal:`drop_n`, :literal:`drop_while`, :literal:`drop`, :literal:`span` (:literal:`split`, :literal:`split_at`);
+- indexing: :literal:`index` (:literal:`index_of`, :literal:`elem_index`), :literal:`indexes` (:literal:`indices`, :literal:`elem_indexes`, :literal:`elem_indices`);
+- filtering: :literal:`filter` (:literal:`remove_if`), :literal:`grep`, :literal:`partition`;
+- reducing: :literal:`foldl` (:literal:`reduce`), :literal:`length`, :literal:`totable`, :literal:`tomap`, :literal:`is_prefix_of`, :literal:`is_null`, :literal:`all` (:literal:`every`), :literal:`any` (:literal:`some`), :literal:`sum`, :literal:`product`, :literal:`min` (:literal:`minimum`), :literal:`min_by` (:literal:`minimum_by`), :literal:`max` (:literal:`maximum`), :literal:`max_by` (:literal:`maximum_by`);
+- transformations: :literal:`map`, :literal:`enumerate`, :literal:`intersperse`;
+- compositions: :literal:`zip`, :literal:`cycle`, :literal:`chain`;
+- operators: :literal:`operator` (:literal:`op`), the table of the operators as functions.
+
+Their semantic is the one of Lua Fun, see its documentation.
+
 .. rubric:: Return values
 
 The module lfun.
@@ -56,7 +70,8 @@ Regular expressions (lpeg re).
 The module regex is the module re of LPeg (R. Ierusalimschy), i.e. regular
 expressions with the syntax of the Parsing Expression Grammars, see
 http://www.inf.puc-rio.br/~roberto/lpeg/re.html. Captures are given by {},
-classes by [...] and %a, %d, %l, %s, %w, etc.
+classes by [...] and %a, %d, %l, %s, %w, etc. The function
+regex.updatelocale() updates the predefined classes to the current locale.
 
 .. rubric:: Return values
 
@@ -136,7 +151,7 @@ The module filesys is the library LuaFileSystem (lfs), see
 https://keplerproject.github.io/luafilesystem/manual.html. It provides the
 directory functions currentdir, chdir, mkdir, rmdir, dir (iterator), the
 file attributes attributes, symlinkattributes, touch, link, and lock, unlock,
-setmode.
+lock_dir (lock file of a directory), setmode.
 
 .. rubric:: Return values
 
@@ -245,6 +260,7 @@ The module reflect is the LuaJIT FFI reflection library of P. Cawley, see
 https://corsix.github.io/ffi-reflect/. It describes the C types: what (kind,
 e.g. 'int', 'struct', 'array', 'ptr', 'func'), name, size, alignment,
 element_type, and iterators members, arguments, values.
+reflect.getmetatable(ctype) returns the metatable associated to the C type.
 
 .. rubric:: Return values
 
@@ -286,6 +302,15 @@ the error. dbg.dbghook(mode, count) prints the events of the debug hook
 (calls), 'r' (returns), 'l' (lines) or a combination (default 'cr'),
 count the instruction count, and dbghook('off') stops the trace. The
 profiler is described in help 'profiler'.
+
+The behavior of the debugger can be tuned with dbg.auto_where (number of
+source lines displayed at each stop, default false, i.e. none),
+dbg.auto_eval (evaluate the commands that are not recognized, default
+false), dbg.pretty_depth (depth of the pretty printing, default 3) and
+dbg.use_color(true|false) (colored output), and
+dbg.msgh is a message handler for xpcall that breaks into the debugger.
+dbg.exit(code) exits from the application, dbg.write and dbg.writeln write
+to the debugger output.
 
 .. rubric:: Return values
 
