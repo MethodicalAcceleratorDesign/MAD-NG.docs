@@ -343,7 +343,7 @@ The *variables-attributes* is a set of attributes that specify all variables tog
 **rtol** 
 	A *number* specifying the relative tolerance on all variable steps. If an update is smaller than :literal:`rtol` relative to its variable value, the command will return the status :literal:`"XTOL"`\ . (default: :const:`eps`). 
 
-	Example: :expr:`tol = 1e-8`.
+	Example: :expr:`rtol = 1e-8`.
 
 **rmov** 
 	A *number* specifying the maximum move of the variables relative to their values, i.e. the step is scaled down if :math:`\|\Delta\vec{x}\| > \text{rmov}\,\|\vec{x}\|`. (default: :const:`inf`). 
@@ -476,9 +476,9 @@ Example: :expr:`weights = { q1=100, q2=100, mykind=3 }`.
 	+---------------+-------------+-------------+-------------+-------------+-------------+----------------+
 	|:var:`ddpx`    |:const:`100` |:var:`ddpy`  |:const:`100` |:var:`ddpt`  |:const:`100` |:var:`ddp`      |   
 	+---------------+-------------+-------------+-------------+-------------+-------------+----------------+
-	|:var:`wx`      |:const:`1`   |:var:`wy`    |:const:`1`   |:var:`wz`    |:const:`1`   |:var:`w`        |   
+	|:var:`wx`      |:const:`1`   |:var:`wy`    |:const:`1`   |             |             |                |   
 	+---------------+-------------+-------------+-------------+-------------+-------------+----------------+
-	|:var:`phix`    |:const:`1`   |:var:`phiy`  |:const:`1`   |:var:`phiz`  |:const:`1`   |:var:`phi`      |   
+	|:var:`wxp`     |:const:`1`   |:var:`wyp`   |:const:`1`   |             |             |                |   
 	+---------------+-------------+-------------+-------------+-------------+-------------+----------------+
 	|:var:`betx`    |:const:`1`   |:var:`bety`  |:const:`1`   |:var:`betz`  |:const:`1`   |:var:`beta`     |   
 	+---------------+-------------+-------------+-------------+-------------+-------------+----------------+
@@ -534,10 +534,10 @@ The *objective-attributes* is a set of attributes that specify the objective to 
 	**rtol** 
 		A *number* specifying the relative tolerance on the objective function step. If an update is smaller than :literal:`rtol` relative to its step value, the command will return the status :literal:`"FTOL"` (default: :const:`1e-12`). 
 
-		Example: :expr:`tol = 1e-8`.
+		Example: :expr:`rtol = 1e-8`.
 
 	**bstra** 
-		A *number* specifying the strategy to select the *best case* of the :ref:`objective <sec.match.fun>` function. (default: :const:`nil`). 
+		A *number* specifying the strategy to select the *best case* of the :ref:`objective <sec.match.fun>` function: :const:`0` keeps the smallest objective value, :const:`1` keeps the smallest objective value with no more violated constraints than the current best, and any other value (default) keeps the case with the fewest violated constraints, then the smallest objective value. With :expr:`bstra=0`, the stopping criteria on the objective apply without checking the constraints. (default: :const:`nil`). 
 
 		Example: :expr:`bstra = 0`. [#f3]_
 
@@ -592,6 +592,11 @@ The *objective-attributes* is a set of attributes that specify the objective to 
 		A *number* specifying (:ref:`LSopt <sec.match.lsopt>` methods only) the tolerance on the norm of the Jacobian rows to reject useless constraints. This attribute can be updated between iterations, e.g. through :literal:`env.objective.jtol`. (default: :const:`1e-10`). 
 
 		Example: :expr:`jtol = 1e-14`.
+
+	**jtau**
+		A *number* specifying (:literal:`LD_LMDIF` method only) the initial damping factor :math:`\tau` of the Levenberg-Marquardt algorithm, i.e. the initial damping parameter is :math:`\mu_0 = \tau \max(\text{diag}(J^TJ))/\|J\|^2`, then the damping is scaled by the ratio of the current to the initial norms of the residuals. A small value starts close to the Gauss-Newton step. (default: :const:`1e-3`). 
+
+		Example: :expr:`jtau = 1e-6`.
 
 	**jiter**
 		A *number* specifying (:literal:`LD_JACOBIAN` method only) the maximum allowed attempts to solve the least squares system when variables are rejected, e.g. wrong slope or out-of-bound values. The variables at a bound and pushed outward, or with a bad slope, are fixed on their bound and the others are solved again (active set, as :literal:`LD_LMDIF`). (default: :const:`10`). 
@@ -651,16 +656,16 @@ The :literal:`match` command will stop the iteration of the algorithm and return
 		Check :literal:`env.stop == true`, i.e. termination forced by a user-defined function.
 
 	:literal:`FMIN`
-		Check :math:`f\leq f_{\min}` if :math:`c_{\text{fail}} = 0` or :literal:`bstra == 0`, where :math:`f` is the current value of the objective function, and :math:`c_{\text{fail}}` is the number of failed constraints (i.e. feasible point).
+		Check :math:`f\leq f_{\min}` if :math:`c_{\text{fail}} = 0` or :literal:`bstra == 0`, and if the variables are within their bounds :literal:`min` and :literal:`max` (not extended by :literal:`rxtr`), where :math:`f` is the current value of the objective function, and :math:`c_{\text{fail}}` is the number of failed constraints (i.e. feasible point).
 
 	:literal:`FTOL` 
-		Check :math:`|\Delta f| \leq f_{\text{tol}}` or :math:`|\Delta f| \leq f_{\text{rtol}}\,|f|` if :math:`c_{\text{fail}} = 0`, where :math:`f` and :math:`\Delta f` are the current value and step of the objective function, and :math:`c_{\text{fail}}` the number of failed constraints (i.e. feasible point).
+		Check :math:`|\Delta f| \leq f_{\text{tol}}` or :math:`|\Delta f| \leq f_{\text{rtol}}\,(|f|+\varepsilon)` under the same conditions as :literal:`FMIN`, where :math:`f` and :math:`\Delta f` are the current value and step of the objective function, and :math:`c_{\text{fail}}` the number of failed constraints (i.e. feasible point).
 
 	:literal:`XTOL`
-		Check :math:`\max (|\Delta \vec{x}|-\vec{x}_{\text{tol}}) \leq 0` or :math:`\max (|\Delta \vec{x}|-\vec{x}_{\text{rtol}}\circ|\vec{x}|) \leq 0`, where :math:`\vec{x}` and :math:`\Delta\vec{x}` are the current values and steps of the variables. Note that these criteria are checked even for non feasible points, i.e. :math:`c_{\text{fail}} > 0`, as the algorithm can be trapped in a local minima that does not satisfy the constraints.
+		Check :math:`\max (|\Delta \vec{x}|-\vec{x}_{\text{tol}}) \leq 0` or :math:`\max (|\Delta \vec{x}|-x_{\text{rtol}}(|\vec{x}|+\varepsilon)) \leq 0` after the first call, if a tolerance :literal:`tol` or :literal:`rtol` is positive, where :math:`\vec{x}` and :math:`\Delta\vec{x}` are the current values and steps of the variables. Note that these criteria are checked even for non feasible points, i.e. :math:`c_{\text{fail}} > 0`, as the algorithm can be trapped in a local minima that does not satisfy the constraints.
 
 	:literal:`ROUNDOFF`
-		Check :math:`\max (|\Delta \vec{x}|-\varepsilon\,|\vec{x}|) \leq 0` if :math:`\vec{x}_{\text{rtol}} < \varepsilon`, where :math:`\vec{x}` and :math:`\Delta\vec{x}` are the current values and steps of the variables. The :ref:`LSopt <sec.match.lsopt>` module returns also this status if the Jacobian is full of zeros, which is :literal:`jtol` dependent during its variables reductions.
+		Check :math:`\max (|\Delta \vec{x}|-\varepsilon\,(|\vec{x}|+\varepsilon)) \leq 0` if :math:`x_{\text{rtol}} < \varepsilon`, where :math:`\vec{x}` and :math:`\Delta\vec{x}` are the current values and steps of the variables, or three successive steps :math:`|\Delta\vec{x}| \leq \sqrt{\varepsilon}\,(|\vec{x}|+\varepsilon)` without a better case (noise level). The :ref:`LSopt <sec.match.lsopt>` module returns also this status if the Jacobian is full of zeros, which is :literal:`jtol` dependent during its variables reductions.
 
 	:literal:`MAXCALL`
 		Check :literal:`env.ncall >= maxcall` if :literal:`maxcall > 0`.
@@ -706,19 +711,19 @@ The objective function is the key point of the :literal:`match` command, special
 Derivatives
 """""""""""
 
-The derivatives are approximated by the finite difference methods when the selected algorithm requires them (:literal:`D`) and the function :literal:`objective.exec` is undefined or the attribute :literal:`grad=false`. The difficulty of the finite difference methods is to choose the small step :math:`h` for the difference. The :literal:`match` command uses the *forward difference method* with a step :math:`h = 10^{-4}\,\|\vec{h}\|`, where :math:`\vec{h}` is the last :ref:`iteration steps <ref.iteration.step>`, unless it is overridden by the user with the variable attribute :literal:`step`. In order to avoid zero step size, which would be problematic for the calculation of the Jacobian, the choice of :math:`h` is a bit more subtle:
-
+The derivatives are approximated by the finite difference methods when the selected algorithm requires them (:literal:`D`) and the function :literal:`objective.exec` is undefined or the attribute :literal:`grad=false`. The difficulty of the finite difference methods is to choose the small step :math:`h_i` for the difference. The :literal:`match` command uses the *forward difference method* for each variable :math:`x_i` with the step :math:`h_i = \text{rstp}_i\,x_i` if the variable attribute :literal:`rstp` is provided and :math:`x_i \not= 0`, otherwise with a step estimated from the last move :math:`\Delta x_i` of the variable (:ref:`iteration steps <ref.iteration.step>`), its value, the norm of the weighted residuals :math:`\|\vec{c}\|` and the norm :math:`\|J_i\|` of the column of the previous Jacobian:
 
 .. math:: 
 
-    \frac{\partial f_j}{\partial x_i} \approx \frac{f_j(\vec{x}+h\vec{e_i}) - f_j(\vec{x})}{h}\quad ; \quad
-    h =     
+    \frac{\partial c_j}{\partial x_i} \approx \frac{c_j(\vec{x}+h_i\vec{e_i}) - c_j(\vec{x})}{h_i}\quad ; \quad
+    h_i = \max\left(d_i, \min\left(\sqrt{\varepsilon}\,|x_i|, 10^{-4}\frac{\|\vec{c}\|}{\|J_i\|}\right)\right) \quad ; \quad
+    d_i =     
     \begin{cases}
-    10^{-4}\,\|\vec{h}\| & \text{if } \|\vec{h}\| \not= 0 \\
-    10^{-8}\,\|\vec{x}\| & \text{if } \|\vec{h}\| = 0 \text{ and }  \|\vec{x}\| \not= 0 \\
-    10^{-10} & \text{otherwise.}
+    \max(10^{-4}\,|\Delta x_i|, 10^{-8}\,|x_i|) & \text{if not zero} \\
+    \sqrt{\varepsilon} & \text{otherwise,}
     \end{cases}
 
+where the :math:`\min` term is used only if :math:`\|J_i\| > 0` (:math:`h_i = d_i` otherwise), and :math:`h_i \geq \sqrt{\varepsilon}` for :math:`x_i = 0`. The step is reversed if the probe falls outside the bounds of the variable or against its :literal:`slope`, and shortened if both sides are outside the bounds.
 
 Hence the approximation of the Jacobian will need an extra evaluation of the objective function per variable. If this evaluation has an heavy cost, e.g. like a :var:`twiss` command, it is possible to approximate the Jacobian evolution by a Broyden's rank-1 update with the :literal:`broyden` attribute:
 
@@ -873,7 +878,7 @@ The LSopt (Least Squares optimization) module implements custom variant of the N
 NLopt
 """""
 
-The NLopt (Non-Linear optimization) module provides a simple interface to the algorithms implemented in the embedded `NLopt <https://nlopt.readthedocs.io/en/latest/>`_ library. :numref:`tbl.match.lmthd` and :numref:`tbl.match.gmthd` list the names of the local and global algorithms respectively for the attribute :literal:`method`. The methods that do not support equalities (column Equ) or inequalities (column Iqu) can still be used with constraints by specifying them as the :literal:`submethod` of the AUGmented LAGrangian :literal:`method`. For details about these algorithms, please refer to the `Algorithms <https://nlopt.readthedocs.io/en/latest/NLopt_Algorithms/>`_ section of its `online documentation <https://nlopt.readthedocs.io/en/latest>`_.
+The NLopt (Non-Linear optimization) module provides a simple interface to the algorithms implemented in the embedded `NLopt <https://nlopt.readthedocs.io/en/latest/>`_ library. :numref:`tbl.match.lmthd` and :numref:`tbl.match.gmthd` list the names of the local and global algorithms respectively for the attribute :literal:`method`. The methods that do not support equalities (column Equ) or inequalities (column Iqu) can still be used with constraints by specifying them as the :literal:`submethod` of the AUGmented LAGrangian :literal:`method`. The methods :literal:`GN_AGS`, :literal:`GD_STOGO`, :literal:`GD_STOGO_RAND` and :literal:`LD_LBFGS_NOCEDAL` of the NLopt library are not available in MAD-NG and raise an error. For details about these algorithms, please refer to the `Algorithms <https://nlopt.readthedocs.io/en/latest/NLopt_Algorithms/>`_ section of its `online documentation <https://nlopt.readthedocs.io/en/latest>`_.
 
 .. table:: List of non-linear local methods (:ref:`NLopt <sec.match.nlopt>`)
 	:name: tbl.match.lmthd
@@ -886,7 +891,7 @@ The NLopt (Non-Linear optimization) module provides a simple interface to the al
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
 	| :var:`LN_BOBYQA`                                | n   | n   | Bound-constrained Optimization BY Quadratic Approximations algorithm.         |
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
-	| :var:`LN_COBYLA`                                | y   | y   | Bound Constrained Optimization BY Linear Approximations algorithm.            |
+	| :var:`LN_COBYLA`                                | y   | y   | Constrained Optimization BY Linear Approximations algorithm.                  |
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
 	| :var:`LN_NELDERMEAD`                            | n   | n   | Original Nelder-Mead algorithm.                                               |
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
@@ -898,13 +903,15 @@ The NLopt (Non-Linear optimization) module provides a simple interface to the al
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
 	| :var:`LN_SBPLX`                                 | n   | n   | Subplex algorithm, variant of Nelder-Mead.                                    |
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
+	| :var:`LN_AUGLAG`                                | y   | y   | Augmented Lagrangian algorithm with the local method :var:`LN_COBYLA`.        |
+	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
+	| :var:`LN_AUGLAG_EQ`                             | y   | y   | Idem :var:`LN_AUGLAG` for equalities, inequalities passed to the local method.|
+	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
 	| *Local optimizers with derivative* (:var:`LD_`)                                                                                             |
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
 	| :var:`LD_CCSAQ`                                 | n   | y   | Conservative Convex Separable Approximation with Quatratic penalty.           |
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
 	| :var:`LD_LBFGS`                                 | n   | n   | BFGS algorithm with low memory footprint.                                     |
-	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
-	| :var:`LD_LBFGS_NOCEDAL`                         | n   | n   | Variant from J. Nocedal of :var:`LD_LBFGS`.                                   |
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
 	| :var:`LD_MMA`                                   | n   | y   | Method of Moving Asymptotes algorithm.                                        |
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
@@ -921,6 +928,10 @@ The NLopt (Non-Linear optimization) module provides a simple interface to the al
 	| :var:`LD_VAR1`                                  | n   | n   | Shifted limited-memory VARiable-metric rank-1 algorithm.                      |
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
 	| :var:`LD_VAR2`                                  | n   | n   | Shifted limited-memory VARiable-metric rank-2 algorithm.                      |
+	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
+	| :var:`LD_AUGLAG`                                | y   | y   | Augmented Lagrangian algorithm with the local method :var:`LD_MMA`.           |
+	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
+	| :var:`LD_AUGLAG_EQ`                             | y   | y   | Idem :var:`LD_AUGLAG` for equalities, inequalities passed to the local method.|
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
 
 
@@ -952,19 +963,19 @@ The NLopt (Non-Linear optimization) module provides a simple interface to the al
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
 	| :var:`GN_MLSL_LDS`        | n   | n   | Idem :var:`GN_MLSL` with low-discrepancy scan sequence.                                                                    |
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
+	| :var:`GN_ORIG_DIRECT`     | n   | y   | Original implementation of :var:`GN_DIRECT` supporting inequalities.                                                       |
+	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
+	| :var:`GN_ORIG_DIRECT_L`   | n   | y   | Original implementation of :var:`GN_DIRECT_L` supporting inequalities.                                                     |
+	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
 	| *Global optimizers with derivative* (:var:`GD_`)                                                                                                                   | 
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
 	| :var:`GD_MLSL`            | n   | n   | Multi-Level Single-Linkage algorithm (stochastic method).                                                                  |
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
-	| :var:`GD_MLSL_LDS`        | n   | n   | Idem :var:`GL_MLSL` with low-discrepancy scan sequence.                                                                    |
-	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
-	| :var:`GD_STOGO`           | n   | n   | Branch-and-bound algorithm (deterministic method).                                                                         |
-	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
-	| :var:`GD_STOGO_RAND`      | n   | n   | Variant of :var:`GD_STOGO` (deterministic and stochastic method).                                                          |
+	| :var:`GD_MLSL_LDS`        | n   | n   | Idem :var:`GD_MLSL` with low-discrepancy scan sequence.                                                                    |
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
 	| :var:`AUGLAG`             | y   | y   | Augmented Lagrangian algorithm, combines objective function and nonlinear constraints into a single "penalty" function.    |
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
-	| :var:`AUGLAG_EQ`          | y   | n   | Idem :var:`AUGLAG` but handles only equality constraints and pass inequality constraints to :var:`submethod`.              |
+	| :var:`AUGLAG_EQ`          | y   | y   | Idem :var:`AUGLAG` but handles only equality constraints and pass inequality constraints to :var:`submethod`.              |
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
 	| :var:`G_MLSL`             | n   | n   | MLSL with user-specified local algorithm using :var:`submethod`.                                                           |
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
