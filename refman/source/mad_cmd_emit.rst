@@ -7,9 +7,9 @@ There is no dedicated command to compute the equilibrium emittances: the :var:`t
 Equilibrium emittances
 ----------------------
 
-With :literal:`radiate=true`, the header attributes :literal:`ex`, :literal:`ey` and :literal:`et` of the *mtable* returned by :var:`twiss` are the equilibrium emittances of the modes 1, 2 and 3, i.e. :math:`\epsilon_k = \sum \langle\Delta J_k\rangle / (1-|\lambda_k|^2)` with :math:`\lambda_k` the eigenvalues of the radiating one-turn map and :math:`\langle\Delta J_k\rangle` the excitation of the invariants of the modes by the variance of the photons energy at each radiation kick of the tracking (as PTC with radiation and envelope). They are :const:`0` for an undamped mode. The RF cavities must be present (6D) for the longitudinal emittance :literal:`et`. The radiating one-turn map is not symplectic and :var:`twiss` prints its symplectic deviation.
+With :literal:`radiate=true`, the header attributes :literal:`ex`, :literal:`ey` and :literal:`et` of the *mtable* returned by :var:`twiss` are the equilibrium emittances of the modes 1, 2 and 3, i.e. :math:`\epsilon_k = \lambda_k^2\langle\Delta J_k\rangle / (1-\lambda_k^2)` [m] with :math:`\lambda_k^2` the squared moduli of the eigenvalues of the mode :math:`k` of the radiating one-turn map (the damping per turn) and :math:`\langle\Delta J_k\rangle` the excitation of the invariant of the mode accumulated over one turn by the variance of the photons energy at each radiation kick of the tracking. They are :const:`0` for an undamped mode. Any value of :literal:`radiate` considered as true selects the :literal:`'damping'` radiation of the damaps, the quantum excitation being computed separately. The RF cavities must be present (6D) for the longitudinal emittance :literal:`et`. The radiating one-turn map is not symplectic and its symplectic deviation is printed when its normal form is computed.
 
-The attribute :literal:`chrom=true` adds the synchrotron radiation integrals :literal:`synch_1` to :literal:`synch_6` and :literal:`synch_8`, and the damping partition numbers :math:`J_x = 1 - I_4/I_2` and :math:`J_\epsilon = 2 + I_4/I_2` (header attributes :literal:`jx` and :literal:`je`) computed from the optics.
+The attribute :literal:`chrom=true` adds the synchrotron radiation integrals :literal:`synch_1` to :literal:`synch_6` and :literal:`synch_8`, and the damping partition numbers :math:`J_x = 1 - I_4/I_2` and :math:`J_\epsilon = 2 + I_4/I_2` (header attributes :literal:`jx` and :literal:`je`) computed from the optics. With RF cavities (6D), :literal:`chrom=true` emits a warning because the shifted orbits close at the RF fixed point, so the chromatic functions need :literal:`nocavity=true`, while the radiation integrals and the damping partition numbers are computed from the optics of the reference orbit.
 
 Beam sizes
 ----------
@@ -23,6 +23,8 @@ The strengths of the elements can be scaled to compensate the energy sawtooth du
 
 Examples
 --------
+
+The following example computes the equilibrium emittances, the damping partition numbers and the beam sizes of a small electron ring with an RF cavity. It prints the warning on the chromatic functions explained above and twice the symplectic deviation of the radiating one-turn map:
 
 .. code-block:: lua
 
