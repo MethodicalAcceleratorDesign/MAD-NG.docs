@@ -161,7 +161,7 @@ fcomp=\\e -> {dknl={0, 1e-3\*e.k1}} a relative quadrupole error. Use
 randseed or a dedicated generator (see gmath random) for reproducible
 errors, randtn for truncated gaussian distributions.
 
-.. code-block:: lua
+.. code-block:: mad
 
     local sequence, errors in MAD
     local quadrupole in MAD.element

@@ -46,7 +46,7 @@ Tunes and chromaticities
 
 The tunes are matched with the two families of quadrupoles and the chromaticities with the two families of sextupoles, all together. The :literal:`command` is a deferred expression called at each iteration, its result is passed to the constraints. The matching converges in 33 calls of :var:`twiss`.
 
-.. code-block:: lua
+.. code-block:: mad
 
     local status, fmin, ncall = match {
       command := twiss { sequence=ring, chrom=true },
@@ -65,7 +65,7 @@ Resonance driving terms
 
 The RDTs of order 3 and 4 are computed from the normal form of the one-turn map of order 4, i.e. :literal:`X0` is a damap of order 4 and :literal:`trkrdt` lists the names of the RDTs. With :literal:`observe=1`, only the end of the ring is analysed, which is ten times faster than all the elements and enough to optimize the RDTs at one location. The RDTs are minimized in the least squares sense with the harmonic sextupoles, the octupoles and the chromatic sextupoles, keeping the chromaticities: the residuals of the RDTs have a tolerance :literal:`tol=1` to be always fulfilled (i.e. minimized only), while the chromaticities have a strong weight and a small tolerance. Here the order 3 RDTs are dominated by the chromatic sextupoles and cannot be reduced with these knobs, while the order 4 RDTs are reduced, e.g. :literal:`f2002` from 0.248 to 0.179.
 
-.. code-block:: lua
+.. code-block:: mad
 
     local rdt = { 'f3000', 'f2100', 'f1020', 'f1002', 'f4000', 'f3100', 'f2020', 'f2002', 'f0040' }
     local function twrdt () -- order 4 maps, only $end analysed (observe=1)

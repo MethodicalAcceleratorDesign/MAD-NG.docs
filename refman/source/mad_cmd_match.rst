@@ -219,7 +219,7 @@ The attribute :literal:`jacobian` (default: :const:`nil`) can be a *callable* :l
 
 With a supplied Jacobian, the attribute :literal:`geodesic` of the :literal:`objective` selects the geodesic acceleration of the Levenberg-Marquardt step (:literal:`LD_LMDIF`) or of the full Newton step without rejected variables (:literal:`LD_JACOBIAN`): :literal:`'secant'` (default) estimates the Hessians of the residuals from the successive Jacobians (limited memory symmetric Broyden updates, equality systems with :math:`m \leq n` only, no extra call), :const:`true` uses the Hessians returned by :literal:`jacobian`, :const:`false` disables it. The acceleration is bounded relative to the Levenberg-Marquardt step and respects the bounds and the slopes. The finite differences, :literal:`objective.exec` and the inequalities keep the original path.
 
-.. code-block:: lua
+.. code-block:: mad
 
 	local sequence, beam, damap, twiss, match in MAD
 	local quadrupole in MAD.element

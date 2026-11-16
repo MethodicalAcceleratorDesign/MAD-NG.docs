@@ -534,7 +534,7 @@ quadrupoles). The boolean attribute layonly draws only the layout.
 
 .. rubric:: Usage
 
-.. code-block:: lua
+.. code-block:: mad
 
     The example hereafter plots the layout of the two lhc beams around IP5. The
     laydisty attribute uses the mechanical separation to adjust the distance
@@ -608,7 +608,7 @@ also use (see plot: interpolation).
 
 .. rubric:: Usage
 
-.. code-block:: lua
+.. code-block:: mad
 
     This example shows how to activate/deactivate gnuplot multiplot mode at the
     beginning and the end of the script.
@@ -693,7 +693,7 @@ that uses a customized set of (numbered) variables.
 
 .. rubric:: Usage
 
-.. code-block:: lua
+.. code-block:: mad
 
     This example uses of both features, using a customized plotcmd string and
     plotvar table to override color3.

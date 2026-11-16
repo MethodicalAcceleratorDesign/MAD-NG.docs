@@ -30,7 +30,7 @@ The module lfun.
 
 .. rubric:: Examples
 
-.. code-block:: lua
+.. code-block:: mad
 
     local lfun in MAD
     local range, map, filter, sum, totable in lfun
