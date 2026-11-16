@@ -2,7 +2,7 @@ Guide
 =====
 .. _ch.gen.guide:
 
-This chapter chains the commands of MAD-NG on a small electron ring to show the usual workflow of the design of a ring: build a stable lattice, match its tunes and chromaticities, compute and reduce its resonance driving terms up to order 4, add RF cavities, and compute its optics with radiation. The five parts below form one script that runs as is (about 15 s), the outputs are given in comments. The details of each command are in the chapters :doc:`Elements <mad_gen_elements>`, :doc:`Sequences <mad_gen_sequence>`, :doc:`Twiss <mad_cmd_twiss>`, :doc:`Match <mad_cmd_match>` and :doc:`Taper <mad_cmd_taper>`, and in the online help, e.g. :expr:`help 'twiss'` or :expr:`help('**', 'madng-help.txt')` to write the whole help into a file.
+This chapter chains the commands of MAD-NG on a small electron ring to show the usual workflow of the design of a ring: build a stable lattice, match its tunes and chromaticities, compute and reduce its resonance driving terms up to order 4, add RF cavities, and compute its optics with radiation. The five parts below form one script that runs as is (a few seconds), the outputs are given in comments. The details of each command are in the chapters :doc:`Elements <mad_gen_elements>`, :doc:`Sequences <mad_gen_sequence>`, :doc:`Twiss <mad_cmd_twiss>`, :doc:`Match <mad_cmd_match>` and :doc:`Taper <mad_cmd_taper>`, and in the online help, e.g. :expr:`help 'twiss'` or :expr:`help('**', 'madng-help.txt')` to write the whole help into a file.
 
 Lattice
 -------

@@ -137,7 +137,7 @@ The following examples show *lambda* functions with multiple formal parameters:
 .. code-block::
 	
 	local f = function(x,y) return x+y end  -- Lua syntax
-	local f = \x x+y                        -- most compact form
+	local f = \x,y x+y                      -- most compact form
 	local f = \x,y -> x+y                   -- most common form
 	local f = \x, y -> x + y                -- aerial style
 
@@ -317,10 +317,10 @@ MAD-NG is based on Lua, a dynamically typed programming language that provides t
 	 The type of coroutines, see `Lua 5.2`_ §2.6 for details.
 
 *userdata*
-	The type of raw pointers with memory managed by Lua, and its companion *lightuserdata* with memory managed by the host language, usually C. They are mainly useful for interfacing Lua with its C API, but MAD-NG favors the faster FFI [#f11]_ extension of LuaJIT.
+	The type of raw data managed by the host language, not used by the MAD-NG user API.
 
 *cdata* 
-	The type of C data structures that can be defined, created and manipulated directly from Lua as part of the FFI [#f11]_ extension of LuaJIT. The numeric ranges, the complex numbers, the (complex) matrices, and the (complex) GTPSA are *cdata* fully compatible with the embedded C code that operates them.
+	The type returned by the function :literal:`type` for the numeric ranges, the complex numbers, the (complex) matrices and vectors, and the (complex) GTPSA of MAD-NG. The functions of the :doc:`typeid <mad_mod_types>` module, e.g. :literal:`is_complex`, :literal:`is_matrix` or :literal:`is_range`, identify them.
 
 
 This textbook uses also some extra terms in place of types:
@@ -387,6 +387,5 @@ Ecosystem
 .. [#f7] The Lua community uses the term *sequence* instead of *list*, which is confusing is the context of MAD-NG.
 .. [#f8] Here the term "object" is used in the Lua sense, not as an object from the object model of MAD-NG.
 .. [#f10] This *hidden* methods argument is named :literal:`self` in Lua and Python, or :literal:`this` in Java and C++.
-.. [#f11] FFI stands for Foreign Function Interface, an acronym well known in high-level languages communities.
 .. [#f12] References semantic in Lua is similar to pointers semantic in C, see ISO/IEC 9899:1999 §6.2.5.
 .. [#f13] Local variables and upvalues of functions can be modified using the :literal:`debug` module.
