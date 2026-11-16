@@ -3,8 +3,8 @@ Python
 
 Within MAD, there is a low level communication process that allows transfer of data between MAD and python. Most of the work between sending and receiving data must be performed by the user, however this is a robust and flexible way to communicate between the two languages. For a higher level way of communication, you can use the `pymadng <https://pypi.org/project/pymadng/>`_ package on PyPI.
 
-Preqrequisites
---------------
+Prerequisites
+-------------
 
 - Python 3.6 or higher
 - NumPy 1.11.0 or higher
@@ -165,6 +165,19 @@ If you give the wrong name for the object in the environment, you will create a 
     # Create a mad_ref object with the wrong name
     py_obj = mad_ref(mad, "wrong_name")
     print(py_obj.a) # -> Error
+
+MAD-NG side
+-----------
+
+On the MAD-NG side, the process started by Python runs a loop that receives strings from Python, compiles them as MAD-NG scripts and runs them in an environment where the object :literal:`py` (named after the communication object, :literal:`py` by default) is defined. The errors raised by the scripts are written on the standard error stream of MAD-NG, and also sent to Python if the error handling is enabled. The object :literal:`py` provides the following methods:
+
+**send**
+	A *method* :literal:`(a, [dat])` sending the value :literal:`a` to Python and returning :literal:`py`, i.e. the calls can be chained. The supported types are :const:`nil`, *boolean*, *string*, *number* (sent as an integer if it is a 32-bit integer), *complex*, *matrix*, *cmatrix*, *imatrix*, *range* (or integer range), *logrange*, *monomial*, *tpsa* and *ctpsa*. A *table* is sent by reference, unless :literal:`dat` is :const:`true`, then it is sent by value as a *list* (or a *dict* if it has non-integer keys), with a deep copy of its items. The *objects* (e.g. elements, sequences, mtables), the *functions* and the tables with a metatable are always sent by reference. Other types raise the error :literal:`"unsupported data type"`.
+
+**recv**
+	A *method* :literal:`()` returning the next value received from Python, with the same types as :literal:`send`. A reference received from Python is evaluated in the environment of the communication object.
+
+For example, :expr:`py:send(tbl, true)` sends the content of the *table* :literal:`tbl`, while :expr:`py:send(tbl)` sends a reference to it, which can be used from Python to access its content as for objects.
 
 Receiving Variables
 -------------------
