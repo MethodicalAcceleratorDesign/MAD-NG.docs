@@ -28,6 +28,7 @@ The :var:`twiss` command proceeds in four phases: the search of the closed orbit
 		deltap=nil,     -- initial deltap(s)
 		chrom=false,    -- "5D" (true or dp): chromatic functions, "56D", "6D": 6D dq
 		coupling=false, -- compute optical functions for non-diagonal modes
+		radint=false,   -- synchrotron radiation integrals and partition numbers
 		trkopt=false,   -- list of parametric optical functions to track
 		trkrdt=false,   -- list of RDTs to track (names starting by 'f' or 'h')
 		beamsize=false, -- compute rms beam sizes from the emittances
@@ -117,7 +118,7 @@ The :var:`twiss` command supports the following attributes:
 **chrom**
 	A *logical*, a *number* or a *string* specifying the chromatic analysis (:const:`nil` is converted to :const:`false`):
 
-	- :literal:`"5D"` (or :const:`true`, or a number :math:`\delta_p`) adds a second set of deltaps shifted by :const:`1e-6` (or :math:`\delta_p`) to compute by finite difference the chromatic functions (see the columns added below), the synchrotron radiation integrals and the damping partition numbers of the header. These extra rows are not saved. The differences are normalized by the actual :math:`p_t` interval of each pair, i.e. all the chromatic derivatives are with respect to :math:`p_t`. The chromaticities :literal:`dq1`, :literal:`dq2`, :literal:`dq3` come then from these finite differences of the tunes. Without :literal:`"5D"`, they come from the normal form for :literal:`mapdef` of order :math:`\geq 2` (default), and are :const:`0` for order 1. The :literal:`"5D"` analysis needs :literal:`save=true`.
+	- :literal:`"5D"` (or :const:`true`, or a number :math:`\delta_p`) adds a second set of deltaps shifted by :const:`1e-6` (or :math:`\delta_p`) to compute by finite difference the chromatic functions (see the columns added below), for verification and debugging. These extra rows are not saved. The differences are normalized by the actual :math:`p_t` interval of each pair, i.e. all the chromatic derivatives are with respect to :math:`p_t`. The chromaticities :literal:`dq1`, :literal:`dq2`, :literal:`dq3` come then from these finite differences of the tunes. Without :literal:`"5D"`, they come from the normal form for :literal:`mapdef` of order :math:`\geq 2` (default), and are :const:`0` for order 1. The :literal:`"5D"` analysis needs :literal:`save=true`.
 	- :literal:`"56D"` adds no deltap. With cavities (6D), :literal:`dq1` and :literal:`dq2` are those of the one-turn map without cavities and radiation around the 6D closed orbit, equal to the 5D chromaticities when :math:`p_t` is closed; without :literal:`"56D"` or :literal:`"6D"` they are :const:`0` in 6D. Without cavities, :literal:`"56D"` gives the chromaticities of the normal form as :const:`false` does.
 	- :literal:`"6D"` needs a 6D map with RF (else a warning is emitted and the 5D chromaticities are given). :literal:`dq1` and :literal:`dq2` are the derivatives of the tunes with respect to the RF frequencies, all scaled by :math:`f(1\pm e)`, expressed versus :math:`p_t` of the 6D fixed point by the centred finite difference :math:`dQ/dp_t = (Q(e)-Q(-e))/(p_t(e)-p_t(-e))` with :math:`e = 10^{-6}` times the slip factor. This is the chromaticity measured by an RF frequency shift; it equals the :literal:`"56D"` chromaticity only in the adiabatic limit (small :literal:`q3`). It needs :literal:`mapdef` of order :math:`\geq 2`.
 
@@ -129,6 +130,11 @@ The :var:`twiss` command supports the following attributes:
 	A *logical* specifying to calculate the optical functions for coupling terms in the normalized forms. (default: :const:`false`). 
 
 	Example: :expr:`coupling = true`.
+
+**radint**
+	A *logical* specifying to compute the synchrotron radiation integrals :math:`I_1` to :math:`I_6` and :math:`I_8` from the optics in the bending elements, and the damping partition numbers :math:`J_x` and :math:`J_\epsilon` of the header, independently of :literal:`radiate` and :literal:`chrom`. (default: :const:`false`).
+
+	Example: :expr:`radint = true`.
 
 **trkopt**
 	A *list* of *string* specifying the parametric optical functions to save as columns, computed as polynomials of the map and of its parameters (knobs, see :literal:`mapdef` and :doc:`DAmap <mad_mod_diffmap>`). The name is the function (:literal:`alfa`, :literal:`beta`, :literal:`gama`, :literal:`mu`, :literal:`dmu`, :literal:`dx`, :literal:`dpx`, :literal:`dy`, :literal:`dpy`, :literal:`wx`, :literal:`wxp`, :literal:`wy`, :literal:`wyp`, :literal:`alfx`, :literal:`betx`, :literal:`alfy`, :literal:`bety`, :literal:`kpa`, :literal:`ev`, :literal:`f`, :literal:`r`, :literal:`disp`) followed by its plane(s), then :literal:`'_'` and the exponents of the parameters (empty for the value), or :literal:`'-'` and the exponents of the variables and parameters, e.g. :literal:`'beta11_'` (value), :literal:`'beta11_1'` (:math:`\partial\beta_{11}/\partial k_1` for the first knob), :literal:`'mu1-000001'` (:math:`\partial\mu_1/\partial p_t` in 6D). The coefficients are partial derivatives, i.e. including the factorials of the repeated exponents. The damaps must be of order high enough, e.g. :literal:`mo=2` and :literal:`po=1` for the first derivatives of the linear optics with respect to a knob. (default: :const:`false`). 
@@ -320,6 +326,8 @@ The header of the *mtable* contains the fields of the :ref:`track mtable <sec.tr
 	The value of the command attribute :literal:`chrom`, i.e. :const:`false`, :literal:`"5D"`, :literal:`"56D"` or :literal:`"6D"`.
 **coupling**
 	The value of the command attribute :literal:`coupling`.
+**radint**
+	The value of the command attribute :literal:`radint`.
 **trkopt**
 	The value of the command attribute :literal:`trkopt`.
 **trkrdt**
@@ -337,11 +345,11 @@ The header of the *mtable* contains the fields of the :ref:`track mtable <sec.tr
 **gammatr**
 	The gamma of transition :math:`\gamma_{\text{tr}} = \text{sign}(\alpha_p)/\sqrt{|\alpha_p|}`, i.e. negative for a negative momentum compaction.
 **synch_1**, ..., **synch_6**, **synch_8**
-	The synchrotron radiation integrals :math:`I_1` to :math:`I_6` and :math:`I_8`, computed from the optics with :literal:`chrom="5D"` (or :const:`true`), :const:`0` otherwise.
+	The synchrotron radiation integrals :math:`I_1` to :math:`I_6` and :math:`I_8`, computed from the optics with :literal:`radint=true`, :const:`0` otherwise.
 **jx**
-	The horizontal damping partition number :math:`J_x = 1 - I_4/I_2` from the synchrotron radiation integrals (Sands), :const:`0` without bends or without :literal:`chrom="5D"`.
+	The horizontal damping partition number :math:`J_x = 1 - I_4/I_2` from the synchrotron radiation integrals (Sands), :const:`0` without bends or without :literal:`radint=true`.
 **je**
-	The longitudinal damping partition number :math:`J_\epsilon = 2 + I_4/I_2` from the synchrotron radiation integrals (Sands), :const:`0` without bends or without :literal:`chrom="5D"`.
+	The longitudinal damping partition number :math:`J_\epsilon = 2 + I_4/I_2` from the synchrotron radiation integrals (Sands), :const:`0` without bends or without :literal:`radint=true`.
 **ex**, **ey**, **et**
 	The emittances of the modes 1, 2 and 3 [m]. With :literal:`radiate`, the equilibrium emittances :math:`\epsilon_k = \lambda_k^2\langle\Delta J_k\rangle / (1-\lambda_k^2)`, with :math:`\lambda_k^2` the squared moduli of the eigenvalues of the radiating one-turn map and :math:`\langle\Delta J_k\rangle` the excitation of the invariants of the modes by the variance of the photons energy at each radiation kick of the tracking, :const:`0` for an undamped mode. Otherwise the emittances of the beam.
 
