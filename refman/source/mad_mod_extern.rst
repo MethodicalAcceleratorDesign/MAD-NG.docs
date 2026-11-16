@@ -2,14 +2,12 @@ External modules
 ================
 .. _ch.mod.extrn:
 
-This chapter describes the external modules embedded in MAD-NG and available from the module :mod:`MAD` (functional programming, regular expressions, JSON, file system, strict mode, unit tests, reflection, debugger and profiler), from the online help.
+This chapter describes the external modules embedded in MAD-NG and available from the module :mod:`MAD` (functional programming, regular expressions, JSON, file system, strict mode, unit tests, reflection of C types, debugger and profiler). Each module is retrieved from :mod:`MAD`, e.g. :expr:`local lfun, json in MAD`, and keeps the semantic of its original library, whose documentation is referenced.
 
-lfun
-----
+Functional programming (lfun)
+-----------------------------
 
-Functional programming.
-
-.. code-block:: lua
+.. code-block:: mad
 
     local lfun in MAD
     local range, map, filter, reduce, sum, totable, iter in lfun
@@ -38,11 +36,7 @@ The complete list of the functions of lfun, with their aliases in parentheses, i
 
 Their semantic is the one of Lua Fun, see its documentation.
 
-.. rubric:: Return values
-
-The module lfun.
-
-.. rubric:: Examples
+Example:
 
 .. code-block:: mad
 
@@ -54,12 +48,10 @@ The module lfun.
     local s = lfun.iter{1,2,3}:map(\x -> 2*x):reduce(\a,x -> a+x, 0)
     print(s)                                                    -- 12
 
-regex
------
+Regular expressions (regex)
+---------------------------
 
-Regular expressions (lpeg re).
-
-.. code-block:: lua
+.. code-block:: mad
 
     local regex in MAD
     regex.match(str, pat [, init])      -- captures or position after the match
@@ -73,13 +65,9 @@ http://www.inf.puc-rio.br/~roberto/lpeg/re.html. Captures are given by {},
 classes by [...] and %a, %d, %l, %s, %w, etc. The function
 regex.updatelocale() updates the predefined classes to the current locale.
 
-.. rubric:: Return values
+Example:
 
-The module regex.
-
-.. rubric:: Examples
-
-.. code-block:: lua
+.. code-block:: mad
 
     local regex in MAD
     print(regex.match("x = 12.5", "{[%a]+} %s* '=' %s* {[%d.]+}")) -- x 12.5
@@ -88,12 +76,10 @@ The module regex.
     local name = regex.compile "{[%l]+} '.' {[%w]+}"
     print(name:match "mq.a12")                                       -- mq a12
 
-json
-----
+JSON (json)
+-----------
 
-Json encode and decode.
-
-.. code-block:: lua
+.. code-block:: mad
 
     local json in MAD
     local str = json.encode(val)        -- Lua value to JSON string
@@ -116,19 +102,15 @@ standard output for write or standard input for read. print writes to
 standard output. write encodes the value before opening the destination,
 preserving an existing file if the value cannot be encoded.
 
-.. rubric:: Return values
-
 encode returns a string, decode and read return the decoded Lua value.
 write and print return no value.
-
-.. rubric:: Raised errors
 
 decode triggers an error for invalid JSON strings, encode for unsupported
 values (e.g. functions, sparse arrays, nan).
 
-.. rubric:: Examples
+Example:
 
-.. code-block:: lua
+.. code-block:: mad
 
     local json in MAD
     local s = json.encode { name='qf', k1=0.3, at={1, 2} }
@@ -136,12 +118,10 @@ values (e.g. functions, sparse arrays, nan).
     print(t.name, t.k1, t.at[2])          -- qf 0.3 2
     print(json.encode { 1, 2, 3 })        -- [1,2,3]
 
-filesys
--------
+File system (filesys)
+---------------------
 
-Utilities for portable file and directory management.
-
-.. code-block:: lua
+.. code-block:: mad
 
     local filesys in MAD
     filesys.currentdir(), filesys.chdir(path), filesys.mkdir(path)
@@ -153,13 +133,9 @@ directory functions currentdir, chdir, mkdir, rmdir, dir (iterator), the
 file attributes attributes, symlinkattributes, touch, link, and lock, unlock,
 lock_dir (lock file of a directory), setmode.
 
-.. rubric:: Return values
+Example:
 
-The module filesys (lfs).
-
-.. rubric:: Examples
-
-.. code-block:: lua
+.. code-block:: mad
 
     local filesys in MAD
     local dir = filesys.currentdir()      -- current directory
@@ -168,12 +144,10 @@ The module filesys (lfs).
     for f in filesys.dir('tmp_lfs') do io.write(f, ' ') end print() -- . ..
     print(filesys.rmdir('tmp_lfs'))       -- true
 
-strict
-------
+Strict mode (strict)
+--------------------
 
-Protect the global environment from reading and writing.
-
-.. code-block:: lua
+.. code-block:: mad
 
     local strict in MAD
     strict(true|extra)                  -- enable (extra: names allowed to write)
@@ -186,17 +160,13 @@ global variables (except the names in the table extra), as discussed in
 http://www.lua.org/pil/14.2.html. MAD runs the scripts in strict mode. The
 function returns the previous mode.
 
-.. rubric:: Return values
-
 The previous strict mode (boolean).
-
-.. rubric:: Raised errors
 
 strict triggers an error if _G has a metatable not set by strict.
 
-.. rubric:: Examples
+Example:
 
-.. code-block:: lua
+.. code-block:: mad
 
     local strict in MAD
     print(strict'status')                 -- true (MAD scripts run in strict mode)
@@ -205,12 +175,10 @@ strict triggers an error if _G has a metatable not set by strict.
     strict(true)                          -- enable the checks again
     print(strict'status', undeclared)     -- true 1
 
-utest
------
+Unit tests (utest)
+------------------
 
-Utilities for writing unit tests and test suites.
-
-.. code-block:: lua
+.. code-block:: mad
 
     local utest in MAD
     local assertEquals, assertAlmostEquals, assertTrue, ... in utest
@@ -223,15 +191,13 @@ LuaUnit.run(options) for the global tables (e.g. -o text, -p pattern,
 -v verbose), or by runSuiteByInstances for explicit tables. The unit tests
 of MAD use utest (tests/utests).
 
-.. rubric:: Return values
-
 The module utest with the assertions (assertEquals, assertAlmostEquals,
 assertTrue, assertFalse, assertNil, assertError, assertErrorMsgContains,
 assertStrContains, ...) and LuaUnit.
 
-.. rubric:: Examples
+Example:
 
-.. code-block:: lua
+.. code-block:: mad
 
     local utest in MAD
     local assertEquals, assertAlmostEquals, assertTrue in utest
@@ -245,12 +211,10 @@ assertStrContains, ...) and LuaUnit.
     lu:setOutputType('text')
     lu:runSuiteByInstances { {'TestDemo', TestDemo} } -- 1 success, 0 failures
 
-reflect
--------
+Reflection (reflect)
+--------------------
 
-Utilities for c types introspection.
-
-.. code-block:: lua
+.. code-block:: mad
 
     local reflect in MAD
     local rt = reflect.typeof(ctype|cdata)   -- reflected type
@@ -262,13 +226,9 @@ e.g. 'int', 'struct', 'array', 'ptr', 'func'), name, size, alignment,
 element_type, and iterators members, arguments, values.
 reflect.getmetatable(ctype) returns the metatable associated to the C type.
 
-.. rubric:: Return values
+Example:
 
-The module reflect.
-
-.. rubric:: Examples
-
-.. code-block:: lua
+.. code-block:: mad
 
     local reflect in MAD
     ffi.cdef "typedef struct { int n; double v[4]; } myvec_t;"
@@ -278,12 +238,10 @@ The module reflect.
                                           -- v array 8
     print(reflect.typeof(ffi.new('double[3]')).size) -- 24
 
-dbg
----
+Debugger (dbg)
+--------------
 
-Standalone embedded debugger using the debug library.
-
-.. code-block:: lua
+.. code-block:: mad
 
     local dbg in MAD
     dbg()                               -- break into the debugger here
@@ -312,24 +270,18 @@ dbg.msgh is a message handler for xpcall that breaks into the debugger.
 dbg.exit(code) exits from the application, dbg.write and dbg.writeln write
 to the debugger output.
 
-.. rubric:: Return values
+Example:
 
-The module dbg (callable).
-
-.. rubric:: Examples
-
-.. code-block:: lua
+.. code-block:: mad
 
     local dbg in MAD
     dbg.pp { a=1 }                        -- pretty print: {"a" = 1}
     print(dbg.pretty({1, {2}}, 1))        -- {1 = 1, 2 = table: 0x...}
 
-profiler
---------
+Profiler (profiler)
+-------------------
 
-Profiling of the scripts with the profiler of luajit.
-
-.. code-block:: lua
+.. code-block:: mad
 
     mad -jp[=mode[,file]] script.mad      -- profile the whole script
     local prof = require 'ljit_p'           -- profile a part of a script
@@ -365,9 +317,9 @@ levels of the stack. The zone module pushes (zone 'name') and pops
 The option -jv prints the traces compiled or aborted by the JIT compiler, useful
 to find the code that stays interpreted (e.g. NYI functions).
 
-.. rubric:: Examples
+Example:
 
-.. code-block:: lua
+.. code-block:: mad
 
     local prof = require 'ljit_p'
     prof.start 'f'                         -- function names
