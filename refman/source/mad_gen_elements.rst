@@ -133,32 +133,38 @@ The :var:`element` *object* provides the following attributes:
 	 A *number* specifying the physical tilt of the element [rad]. All the physical quantities defined by the element are in the tilted frame, except :var:`misalign` that comes first when tracking through an element, see the :doc:`track <mad_cmd_track>` command for details. (default: :const:`0`).
 
 **model**
-	 A *string* specifying the integration model :literal:`"DKD"` or :literal:`"TKT"` to use when tracking through the element and overriding the command attribute, see the :doc:`track <mad_cmd_track>` command for details. (default: :literal:`cmd.model`).
+	 A *string* specifying the integration model :literal:`"DKD"` or :literal:`"TKT"` to use when tracking through the element and overriding the command attribute, see the :doc:`track <mad_cmd_track>` command for details. (default: :const:`false`, i.e. :literal:`cmd.model`).
 
 **method**
-	 A *number* specifying the integration order 2, 4, 6, or 8 to use when tracking through the element and overriding the command attribute, see the :doc:`track <mad_cmd_track>` command for details. (default: :literal:`cmd.method`).
+	 A *number* specifying the integration order 1 to 8 (odd orders rounded to the next even order), or a *string* specifying a special method, to use when tracking through the element and overriding the command attribute, see the :doc:`track <mad_cmd_track>` command for details. (default: :const:`false`, i.e. :literal:`cmd.method`).
 
 **nslice**
-	 A *number* specifying the number of slices or a *list* of increasing relative positions or a *callable* :literal:`(elm, mflw, lw)` returning one of the two previous kind of positions specification to use when tracking through the element and overriding the command attribute, see the :doc:`survey <mad_cmd_survey>` or the :doc:`track <mad_cmd_track>` commands for details. (default: :literal:`cmd.nslice`).
+	 A *number* specifying the number of slices or a *list* of increasing relative positions or a *callable* :literal:`(elm, mflw, lw)` returning one of the two previous kind of positions specification to use when tracking through the element and overriding the command attribute, see the :doc:`survey <mad_cmd_survey>` or the :doc:`track <mad_cmd_track>` commands for details. (default: :const:`false`, i.e. :literal:`cmd.nslice`).
+
+**secnmul**
+	 A *number* specifying the number of curved multipoles of the bending elements or a strategy (:const:`-1` or :const:`-2`), overriding the command attribute, see the :doc:`track <mad_cmd_track>` command for details. (default: :const:`false`, i.e. :literal:`cmd.secnmul`).
+
+**frngmax**
+	 A *number* specifying the maximum multipole order of the fringe fields, overriding the command attribute. (default: :const:`false`, i.e. :literal:`cmd.frngmax`, :const:`2` for the thick elements).
 
 **refpos**
 	 A *string* holding one of :literal:`"entry"`, :literal:`"centre"` or :literal:`"exit"`, or a *number* specifying a position in [m] from the start of the element, all of them resulting in an offset to substract to the :literal:`at` attribute to find the :math:`s`-position of the element entry when inserted in a sequence, see :ref:`element positions <elpos>` for details. (default: :const:`nil` :math:`\equiv` :literal:`seq.refer`).
 
 **aperture**
 	 A *mappable* specifying aperture attributes, see :ref:`Aperture <sec.elm.aper>` for details. 
-	 (default: :expr:`{kind='circle', 1}`).
+	 (default: :const:`false`, i.e. the default aperture of the command, :expr:`{kind='circle', 1}` for :var:`track`).
 
 **apertype**
 	 A *string* specifying the aperture type, see :ref:`Aperture <sec.elm.aper>` for details. 
-	 (default: :expr:`\\s -> s.aperture.kind or 'circle'`). [#f4]_ 
+	 (default: :expr:`\\s -> (s.aperture or {}).kind`). [#f4]_ 
 
 **misalign**
 	 A *mappable* specifying misalignment attributes, see :ref:`Misalignment <sec.elm.misalign>` for details. 
-	 (default: :const:`nil`)
+	 (default: :const:`false`)
 
 
 
-The :var:`thick_element` *object* adds the following multipolar and fringe fields attributes:
+The :var:`drift_element`, :var:`patch_element`, :var:`extrn_element` and :var:`specl_element` *objects* set :literal:`lrad` to :const:`0`. The :var:`thin_element` *object* adds the attributes :literal:`knl`, :literal:`ksl`, :literal:`dknl`, :literal:`dksl` and :literal:`ktap` described below. The :var:`thick_element` *object* adds the following multipolar and fringe fields attributes:
 
 **knl, ksl**
 	 A *list* specifying respectively the **multipolar** and skew integrated strengths of the element [m\ :math:`^{-i+1}`]. (default: :const:`{}`).
@@ -179,7 +185,7 @@ The :var:`thick_element` *object* adds the following multipolar and fringe field
 	 A *number* specifying the fringe field integral at entrance of the element. (default: :const:`0`).
 
 **fintx**
-	 A *number* specifying the fringe field integral at exit of the element. (default: :literal:`fint`).
+	 A *number* specifying the fringe field integral at exit of the element, :const:`false` meaning :literal:`fint`. (default: :const:`false`).
 
 **fringe**
 	 A *number* specifying the bitmask to activate fringe fields of the element, see :ref:`Flags <sec.elm.flgs>` for details. (default: :const:`0`).
@@ -191,7 +197,13 @@ The :var:`thick_element` *object* adds the following multipolar and fringe field
 	 A *logical* specifying to kill the entry fringe fields of the element. (default: :const:`false`).
 
 **kill_exi_fringe**
-	 A *logical* specifying to kill the entry fringe fields of the element. (default: :const:`false`).
+	 A *logical* specifying to kill the exit fringe fields of the element. (default: :const:`false`).
+
+**kill_body**
+	 A *logical* specifying to skip the body of the element when tracking, i.e. only the frame changes and the fringe fields are applied. (default: :const:`false`).
+
+**ktap**
+	 A *number* specifying the tapering factor of the element, i.e. its strengths are scaled by :math:`1+\text{ktap}` when the radiation is on, see the :doc:`taper <mad_cmd_taper>` command. (default: :const:`0`).
 
 **f1, f2**
 	 A *number* specifying quadrupolar fringe field first and second parameter of SAD. (default: :const:`0`).
@@ -239,33 +251,27 @@ The :var:`drift_element` and :var:`thick_element` objects provide the following 
 	 A *method*	:literal:`(sat)` returning the removed sub-element found at the index determined by :literal:`:index_sat(sat)`, or :const:`nil`.
 
 
-Metamethods
------------
+Operators
+---------
 
-The :var:`element` object provides the following metamethods:
+The :var:`element` object provides the following operators:
 
-**__len**
-	 A *metamethod*	:literal:`()` overloading the length operator :literal:`#` to return the number of subelements in the *list* part of the element.
+**#elm**
+	 The length operator returns the number of sub-elements in the *list* part of the element.
 
-**__add**
-	 A *metamethod*	:literal:`(obj)` overloading the binary operator :literal:`+` to build a :var:`bline` object from the juxtaposition of two elements.
+**elm1 + elm2**
+	 The binary operator :literal:`+` builds a :var:`bline` object from the juxtaposition of two elements.
 
-**__mul**
-	 A *metamethod*	:literal:`(n)` overloading the binary operator :literal:`*` to build a :var:`bline` object from the repetition of an element :var:`n` times, i.e. one of the two operands must be a *number*.
+**n * elm**, **elm * n**
+	 The binary operator :literal:`*` builds a :var:`bline` object from the repetition of an element :var:`n` times, i.e. one of the two operands must be a *number*. A negative :var:`n` also reflects the element.
 
-**__unm**
-	 A *metamethod*	:literal:`(n)` overloading the unary operator :literal:`-` to build a :var:`bline` object from the turning of an element, i.e. reflect the element.
+**-elm**
+	 The unary operator :literal:`-` builds a :var:`bline` object from the reflection of an element, i.e. reverses its orientation.
 
-**__tostring**
-	 A *metamethod*	:literal:`()` returning a *string* built from the element information, e.g. :literal:`print(monitor 'bpm' {})` display the *string* :literal:`":monitor: 'bpm' memory-address"`.
-
+**tostring(elm)**
+	 The function :literal:`tostring` returns a *string* built from the element information, e.g. :literal:`print(monitor 'bpm' {})` displays the *string* :literal:`"monitor: 'bpm' memory-address"`.
 
 The operators overloading of elements allows to unify sequence and beamline definitions in a consistent and simple way, noting that :var:`sequence` and :var:`bline` are (external) elements too.
-
-The following attribute is stored with metamethods in the metatable, but has different purpose:
-
-**__elem**
-	 A unique private *reference* that characterizes elements.
 
 
 Elements
@@ -410,6 +416,9 @@ The :var:`multipole` element is a thin element and defines the following attribu
 **dknl, dksl**
 	 A *list* specifying respectively the multipolar and skew integrated strengths errors of the element [m\ :math:`^{-i+1}`]. (default: :literal:`{}`).
 
+**ksi**
+	 A *number* specifying the integrated strength of a thin solenoid [rad]. (default: :const:`0`).
+
 
 TKicker
 """""""
@@ -417,13 +426,10 @@ TKicker
 The :var:`tkicker` element is the *root object* of kickers and defines or overrides the following attributes:
 
 **hkick**
-	 A *number* specifying the horizontal strength of the element [m\ :math:`^{-1}`]. By convention, a kicker with a positive horizontal strength kicks in the direction of the reference orbit, e.g. :var:`hkick` :math:`\equiv` :expr:`- knl[1]`. (default: :const:`0`).
+	 A *number* specifying the horizontal kick of the element [rad]. By convention, a kicker with a positive horizontal strength kicks in the direction of the reference orbit, e.g. :var:`hkick` :math:`\equiv` :expr:`- knl[1]`. (default: :const:`0`).
 
 **vkick**
-	 A *number* specifying the vertical strength of the element [m\ :math:`^{-1}`]. By convention, a kicker with a positive vertical strength kicks toward the reference orbit, e.g. :var:`vkick` :math:`\equiv` :expr:`ksl[1]`. (default: :const:`0`).
-
-**method**
-	 Set to :const:`2` to enforce pure momentum kick and avoid dipolar strength integration that would introduce dispersion.
+	 A *number* specifying the vertical kick of the element [rad]. By convention, a kicker with a positive vertical strength kicks toward the reference orbit, e.g. :var:`vkick` :math:`\equiv` :expr:`ksl[1]`. (default: :const:`0`).
 
 
 Kicker, HKicker, VKicker
@@ -432,19 +438,22 @@ Kicker, HKicker, VKicker
 The :var:`kicker` element inheriting from the :var:`tkicker` element, is the *root object* of kickers involved in the orbit correction and defines the following attributes:
 
 **chkck, cvkck**
-	 A *number* specifying respectively the horizontal and vertical correction strength of the element set by the :doc:`correct <mad_cmd_correct>` command [m\ :math:`^{-1}`]. (default: ).
+	 A *number* specifying respectively the horizontal and vertical correction kicks of the element set by the :doc:`correct <mad_cmd_correct>` command [rad], added to :literal:`hkick` and :literal:`vkick` by the tracking. (default: :const:`0`).
 
 
 The :var:`hkicker` (horizontal kicker) and :var:`vkicker` (vertical kicker) elements define the following attribute:
 
 **kick**
-	 A *number* specifying the strength of the element in its main direction [m\ :math:`^{-1}`]. (default: ).
+	 A *number* specifying the kick of the element in its main direction [rad], i.e. :literal:`hkick` of the :var:`hkicker` and :literal:`vkick` of the :var:`vkicker` are deferred to :literal:`kick`. (default: :const:`0`).
 
 
 Monitor, HMonitor, VMonitor
 """""""""""""""""""""""""""
 
-The :var:`monitor` element is the root object of monitors involved in the orbit correction and defines the following attributes:
+The :var:`monitor` element is the root object of monitors involved in the orbit correction, tracked as a drift, and defines the following attribute:
+
+**merr**
+	 A *mappable* specifying the reading errors of the monitor with the following fields, used by the :doc:`correct <mad_cmd_correct>` command with :literal:`monerr` and set by the :doc:`errors <mad_cmd_errors>` command with :literal:`mrerr`. (default: :const:`false`).
 
 **mredx, mredy**
 	 A *number* specifying respectively the readout :math:`x`\ , :math:`y`\ -offset error of the element [m]. The offset is added to the beam position during orbit correction (after scaling). (default: :const:`0`).
@@ -475,20 +484,18 @@ The :var:`rfcavity` element defines the following attributes:
 **n_bessel**
 	 A *number* specifying the transverse focussing effects order of the element. (default: :const:`0`).
 
-**totalpath**
-	 A *logical* specifying if the totalpath must be used in the element. (default: :const:`true`).
+**no_cavity_totalpath**
+	 A *logical* specifying the time used inside the body of the element. By default, the body uses the total path, with the RF phase :literal:`lag` referred to the time of the reference particle at the center of the element, and :const:`true` uses the time of the tracking instead. (default: :const:`false`).
+
+The frequency is :math:`f = \text{harmon}\, c\beta/L` when :literal:`freq` is zero, with :math:`L` the length of the sequence, and a non-zero voltage with a non-positive frequency raises an error. The multipolar strengths :literal:`knl` and :literal:`ksl` of the element, if any, are modulated by the RF phase, see :var:`rfmultipole`.
 
 
 RFMultipole
 """""""""""
 
-The :var:`rfmultipole` element defines the following attributes:
+The :var:`rfmultipole` element inherits from the :var:`rfcavity` element, and its multipolar strengths :literal:`knl` and :literal:`ksl` (plus :literal:`dknl` and :literal:`dksl`) give transverse kicks proportional to :math:`\cos\varphi` and the corresponding longitudinal kick proportional to :math:`\sin\varphi`, with the RF phase :math:`\varphi` of the cavity, i.e. the same phase :literal:`lag` for all the orders. The strengths are integrated voltages divided by :math:`10^3`, i.e. in [GV m\ :math:`^{-i+1}`], as they are divided by the reference momentum :math:`P_0c` [GeV].
 
-**pnl, psl**
-	 A *list* specifying respectively the multipolar and skew phases of the element [rad]. (default: :literal:`{}`).
-
-**dpnl, dpsl**
-	 A *list* specifying respectively the multipolar and skew phases errors of the element [rad]. (default: :literal:`{}`).
+The :var:`crabcavity` element inherits from the :var:`rfmultipole` element, and its voltage :literal:`volt` [MV] gives a horizontal dipolar kick (added to :literal:`knl[1]`) with the RF phase shifted by :math:`-\pi/2` and no accelerating voltage, i.e. with :expr:`lag=0` a kick proportional to :math:`\sin(\omega t)` that vanishes for the reference particle.
 
 
 ElSeparator
@@ -724,7 +731,10 @@ The :var:`element` module exposes the following *object* flags through :literal:
 **implicit**
 	 Set if the element is implicit, like the temporary *implicit* drifts created on-the-fly by the :var:`sequence` :math:`s`-iterator with indexes at half integers. This flag is used by commands with the :literal:`implicit` attribute.
 
-**playout**
+**rbarclen**
+	 Set if the length of the element has been converted from the chord to the arc length (option :literal:`rbarc` of the MADX environment), to avoid a second conversion.
+
+**layangle**
 	 Set if the element :var:`angle` must be used by layout plot. This flag is useful to plot multiple sequence layouts around interaction points, like :literal:`lhcb1` and :literal:`lhcb2` around :literal:`IP1` and :literal:`IP5`.
 
 .. _sec.elm.frng:
@@ -746,6 +756,9 @@ The :var:`element` module exposes the following flags through :literal:`MAD.elem
 **rfcav**
 	 Control the element fringe fields for rfcavity fields.
 
+**solen**
+	 Control the element fringe fields for solenoid fields.
+
 **qsad**
 	 Control the element fringe fields for multipolar fields with extra terms for quadrupolar fields for compatibility with SAD.
 
@@ -755,6 +768,11 @@ The :var:`element` module exposes the following flags through :literal:`MAD.elem
 **combqs**
 	 Control the element fringe fields for combined bending and multipolar fields with extra terms for quadrupolar fields for compatibility with SAD.
 
+**mad8**
+	 The value :const:`true` selecting the special MAD8 mode of the fringe fields.
+
+The default value of the attribute :literal:`fringe` is :literal:`bend` for :var:`sbend` and :var:`rbend`, :literal:`solen` for :var:`solenoid`, and :const:`0` for the other thick elements.
+
 The *element* :var:`thick_element` provides a dozen of attributes to parametrize the aforementionned fringe fields. Note that in some future, part of these attributes may be grouped into a *mappable* to ensure a better consistency of their parametrization.
 
 .. _sec.elm.subelm:
@@ -762,7 +780,7 @@ The *element* :var:`thick_element` provides a dozen of attributes to parametrize
 Sub-elements
 ------------
 
-An element can have thin or thick sub-elements stored in its *list* part, hence the length operator :literal:`#` returns the number of them. The attribute :literal:`sat` of sub-elements, i.e. read :literal:`s`\ ub-\ :literal:`at`\ , is interpreted as their relative position from the entry of their enclosing main element, that is a fractional of its length. The positions of the sub-elements can be made absolute by dividing their :literal:`sat` attribute by the length of their main element using lambda expressions. The sub-elements are only considered and valid in the :literal:`drift_element` and :literal:`thick_element` kinds that implement the methods :literal:`:index_sat`, :literal:`:insert_sat`, :literal:`:remove_sat`, and :literal:`:replace_sat` to manage sub-elements from their :literal:`sat` attribute. The sequence method :literal:`:install` updates the :literal:`sat` attribute of the elements installed as sub-elements if the *logical* :literal:`elements.subelem` of the packed form is enabled, i.e. when the :math:`s`-position determined by the :literal:`at`, :literal:`from` and :literal:`refpos` attributes falls inside a non-zero length element already installed in the sequence that is not an *implicit* drift. The physics of thick sub-elements will shield the physics of their enclosing main element along their length, unless they combine their attributes with those of their main element using lambda expressions to select some combined function physics. A sub-element that goes beyond the exit of its main element extends it, including its exit fringe fields, in the commands that track or survey the sequence: the next implicit drift is shortened accordingly and the following elements keep their positions, an overlap with the next element is an error.
+An element can have thin or thick sub-elements stored in its *list* part, hence the length operator :literal:`#` returns the number of them. The attribute :literal:`sat` of sub-elements, i.e. read :literal:`s`\ ub-\ :literal:`at`\ , is interpreted as their relative position from the entry of their enclosing main element, that is a fractional of its length. The positions of the sub-elements can be made absolute by dividing their :literal:`sat` attribute by the length of their main element using lambda expressions. The sub-elements are only considered and valid in the :literal:`drift_element` and :literal:`thick_element` kinds that implement the methods :literal:`:index_sat`, :literal:`:insert_sat`, :literal:`:remove_sat`, and :literal:`:replace_sat` to manage sub-elements from their :literal:`sat` attribute. The sequence method :literal:`:install` updates the :literal:`sat` attribute of the elements installed as sub-elements if the *logical* :literal:`elements.subelem` of the packed form is enabled, i.e. when the :math:`s`-position determined by the :literal:`at`, :literal:`from` and :literal:`refpos` attributes falls inside a non-zero length element already installed in the sequence that is not an *implicit* drift. The physics of thick sub-elements will shield the physics of their enclosing main element along their length, unless they combine their attributes with those of their main element using lambda expressions to select some combined function physics. Each sub-element must fit entirely in its main element, and the declaration order must follow the physical traversal: backward positions and overlapping intervals raise an error, while consecutive thin sub-elements may share the same position. Nested sub-elements are not supported. These bounds are checked when a sequence is built or updated, and before tracking or surveying a main element with sub-elements, including after attribute or knob changes.
 
 .. _sec.elm.aper:
 
@@ -789,19 +807,19 @@ The aperture shape is rotated by :literal:`tilt` around its centre placed at the
 The supported aperture shapes are listed hereafter. The parameters defining the shapes are expected to be in the *list* part of the apertures and defines the top-right sector shape, except for the :literal:`polygon`:
 
 **square**
-	 A square shape with one parameter defining the side half-length. It is the default aperture check with limits set to :const:`1`.
+	 A square shape with one parameter defining the side half-length.
 
 **rectangle**
-	 A rectangular shape with two parameters defining the :math:`x`\ , :math:`y`\ -half lengths (default: :const:`1` [m]).
+	 A rectangular shape with two parameters defining the :math:`x`\ , :math:`y`\ -half lengths.
 
 **circle**
 	 A circular shape with one parameter defining the radius.
 
 **ellipse**
-	 A elliptical shape with two parameters defining the :math:`x`\ , :math:`y`\ -radii. (default: :const:`1` [m]).
+	 A elliptical shape with two parameters defining the :math:`x`\ , :math:`y`\ -radii.
 
 **rectcircle**
-	 A rectangular shape intersected with a circular shape with three parameters defining the :math:`x`\ , :math:`y`\ -half lengths and the radius. (default: :const:`1` [m]).
+	 A rectangular shape intersected with a circular shape with three parameters defining the :math:`x`\ , :math:`y`\ -half lengths and the radius.
 
 **rectellipse**
 	 A rectangular shape intersected with an elliptical shape with four parameters defining the :math:`x`\ , :math:`y`\ -half lengths and the :math:`x`\ , :math:`y`\ -radii.
@@ -818,6 +836,8 @@ The supported aperture shapes are listed hereafter. The parameters defining the 
 **bbox**
 	 A 6D bounding box with six parameters defining the upper limits of the absolute values of the six coordinates.
 
+
+All the parameters are in [m]. As in MAD-X, the extents of the shapes :literal:`square`, :literal:`rectangle`, :literal:`ellipse`, :literal:`rectcircle`, :literal:`rectellipse`, :literal:`racetrack` and :literal:`octagon` that are zero or missing do not limit the aperture. An aperture without :literal:`kind` is a :literal:`circle`, and a circle of radius zero means an undefined aperture, i.e. the default aperture of the command is used instead (see the attribute :literal:`aperture` of :doc:`track <mad_cmd_track>`).
 
 The following example defines new classes with three different aperture definitions:
 
