@@ -30,6 +30,8 @@ Download the binary corresponding to your platform from the `releases repository
 	  --        Stop handling options.
 	  -         Execute stdin and stop handling options.
 
+The option :literal:`-h` lists the options of LuaJIT, and MAD adds the options :literal:`-M` (do not load the MAD environment), :literal:`-Mt[=n]` (set the trace level to :literal:`n`, default :const:`1`) and :literal:`-MT[=n]` (idem with the location of the traces), see :doc:`MAD environment <mad_prg_mad>`.
+
 Releases version
 """"""""""""""""
 
