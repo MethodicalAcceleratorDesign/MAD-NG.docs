@@ -71,12 +71,12 @@ All methods are also provided as functions from the module :mod:`MAD.gmath` for 
               randtn ([prng_,] cut_)
 
    Return a new truncated pseudo-random gaussian number in the range :const:`[-cut_, +cut_]` from the PRNG :obj:`prng` by using iteratively the method :func:`prng:randn()`. This simple algorithm is actually used for compatibility with MAD-X.
-   Default: :expr:`cut_ = +inf`.
+   The cut is taken in absolute value and must be nonzero. Default: :expr:`cut_ = +inf`.
 
 .. function:: prng:randp (lmb_)
               randp ([prng_,] lmb_)
 
-   Return a new pseudo-random poisson number in the range :const:`[0, +inf]` from the PRNG :obj:`prng` with parameter :math:`\lambda > 0` by using the *inverse transform sampling* method on peuso-random numbers.
+   Return a new pseudo-random poisson number in the range :const:`[0, +inf]` from the PRNG :obj:`prng` with parameter :math:`\lambda > 0` by using the *inverse transform sampling* method on pseudo-random numbers for :math:`\lambda \leq 128`, and the normal approximation :math:`\lfloor \sqrt{\lambda}\,n + \lambda + 0.5 \rfloor` (with :math:`n` gaussian) above.
    Default: :expr:`lmb_ = 1`.
 
 Iterators
