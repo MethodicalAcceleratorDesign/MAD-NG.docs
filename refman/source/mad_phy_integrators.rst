@@ -24,8 +24,8 @@ the actions and the save and aper attributes of the commands.
   maps thick and kick of dynmap called as map(elm, mflw, slw, stp) for each
   integration step, and the action mflw.atslice called after each slice.
 - The schemes by order (method 1..8) are the Yoshida schemes DKD (2, 4, 6,
-  8) for the models DKD and TKT, and the schemes KMK (2..12) for the second
-  order thick maps; named schemes are simple, collim, teapot2, teapot3 and
+  8) for the models DKD and TKT, and the schemes KMK (2..12, Boole's rule)
+  used by the electrostatic septa and the generic maps; named schemes are simple, collim, teapot2, teapot3 and
   teapot4 (e.g. method='teapot2').
 - nslice (of the element or of the command) is a positive integer, a list of
   length weights, or a generator returning the weights slc(elm, mflw, elw).
@@ -76,7 +76,7 @@ predicates sel(elm, mflw, lw, islc) selecting:
 ::
 
       atentry  -1         atbegin  -3         atend    -4         atexit   -2
-      atfirst  0          atmid    nsl/2      atlast   nsl
+      atfirst  0          atmid    ceil(nsl/2) atlast  nsl
       atenbeex <0 (entry, begin, end, exit)   atentex  -1, -2
       atpatch  -3, -4                         atslice  0..nsl
       atslicel 1..nsl     atslicer 0..nsl-1   atcore   1..nsl-1
@@ -84,7 +84,7 @@ predicates sel(elm, mflw, lw, islc) selecting:
       atborder 0, nsl     atfront  -1, -3     atback   -2, -4
       atfull   0..nsl, -2 (slices and exit)   atstd    1..nsl-1, -2
       atstd1   atbody, -2                     atbound  <=0, nsl
-      atsample <=0, nsl/2, nsl                atall    all       atnone none
+      atsample <=0, ceil(nsl/2), nsl          atall    all       atnone none
 
 save, aper and the actions (atentry, atslice, atexit, ...) of the commands
 accept these names, e.g. save='atbody' saves the inner slices of the

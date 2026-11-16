@@ -350,7 +350,7 @@ The values of the fields from :literal:`q1` to :literal:`et` are lists with one 
 The core of the *mtable* contains the columns of the :ref:`track mtable <sec.track.mtable>` (from :literal:`name` to :literal:`status`), followed by the columns in the default order: [#f6]_
 
 **alfa11**, **beta11**, **gama11**
-	The optical functions :math:`\alpha` [1], :math:`\beta` [m] and :math:`\gamma` [1/m] of the mode 1 in the plane :math:`x` (Mais-Ripken) at the :math:`s`-position.
+	The optical functions :math:`\alpha` [1], :math:`\beta` [m] and :math:`\gamma` [1/m] of the mode 1 in the plane :math:`x` (Mais-Ripken) at the :math:`s`-position, see :doc:`Optics <mad_phy_optics>`.
 **mu1**
 	The phase advance :math:`\mu` of mode 1 at the :math:`s`-position, in units of :math:`2\pi`.
 **dx**, **dpx**
@@ -386,13 +386,13 @@ The :literal:`chrom` attribute (:literal:`"5D"`) adds the following columns to t
 The :literal:`coupling` attribute adds the following columns to the *mtable*:
 
 **alfa12**, **beta12**, **gama12**, **alfa13**, **beta13**, **gama13**
-	The optical functions :math:`\alpha`, :math:`\beta` and :math:`\gamma` of the mode 1 in the planes :math:`y` and :math:`t` (Mais-Ripken) at the :math:`s`-position.
+	The optical functions :math:`\alpha`, :math:`\beta` and :math:`\gamma` of the modes 2 and 3 in the plane :math:`x` (Mais-Ripken, :literal:`betaij` is the function of the mode :math:`j` in the plane :math:`i`) at the :math:`s`-position, see :doc:`Optics <mad_phy_optics>`.
 **alfa21**, **beta21**, **gama21**, **alfa23**, **beta23**, **gama23**
-	The optical functions of the mode 2 in the planes :math:`x` and :math:`t` at the :math:`s`-position.
+	The optical functions of the modes 1 and 3 in the plane :math:`y` at the :math:`s`-position.
 **alfa31**, **beta31**, **gama31**, **alfa32**, **beta32**, **gama32**
-	The optical functions of the mode 3 in the planes :math:`x` and :math:`y` at the :math:`s`-position.
+	The optical functions of the modes 1 and 2 in the plane :math:`t` at the :math:`s`-position.
 **betx**, **bety**, **alfx**, **alfy**
-	The optical functions of the modes in the Edwards-Teng parametrization, i.e. :math:`\beta_{11}/\kappa`, :math:`\beta_{22}/\kappa`, etc.
+	The optical functions of the modes in the Edwards-Teng parametrization, i.e. :math:`\beta_{11}(1+\delta)/\kappa`, :math:`\beta_{22}(1+\delta)/\kappa`, :math:`\alpha_{11}/\kappa` and :math:`\alpha_{22}/\kappa`, with :math:`\delta` the relative momentum deviation of the orbit, see :doc:`Optics <mad_phy_optics>`.
 **kpa**
 	The Edwards-Teng parameter :math:`\kappa = 1-\det C`, :const:`1` without coupling.
 **ev1**, **ev2**

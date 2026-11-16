@@ -30,7 +30,7 @@ The :var:`beta0` *object* provides the following attributes, with the same names
 	 The *numbers* specifying the optical functions :math:`\gamma` of the modes 1, 2 and 3 in their planes [1/m], computed from :math:`\beta` and :math:`\alpha` if not given. (default: :const:`false`).
 
 **betaij**, **alfaij**, **gamaij**
-	 The *numbers* specifying the optical functions of the mode :math:`i` in the plane :math:`j \not= i` (Mais-Ripken), e.g. :literal:`beta12`, :literal:`alfa21`, :literal:`gama13`. (default: :const:`0` for :literal:`beta` and :literal:`alfa`, :const:`false` for :literal:`gama`).
+	 The *numbers* specifying the optical functions of the mode :math:`j` in the plane :math:`i \not= j` (Mais-Ripken), e.g. :literal:`beta12` (mode 2 in the plane :math:`x`), :literal:`alfa21`, :literal:`gama13`. (default: :const:`0` for :literal:`beta` and :literal:`alfa`, :const:`false` for :literal:`gama`).
 
 **dx**, **dpx**, **dy**, **dpy**
 	 The *numbers* specifying the dispersion functions [m, 1, m, 1]. (default: :const:`0`).
