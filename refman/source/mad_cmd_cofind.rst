@@ -13,47 +13,53 @@ Command synopsis
 	:caption: Synopsis of the :var:`cofind` command with default setup.
 	:name: fig-cofind-synop
 
-	mtbl, mflw = cofind { 
-		sequence=sequ,	-- sequence (required) 
-		beam=nil, 	-- beam (or sequence.beam, required) 
-		range=nil,  	-- range of tracking (or sequence.range) 
-		dir=nil,  	-- s-direction of tracking (1 or -1) 
-		s0=nil,  	-- initial s-position offset [m]
-		X0=nil,  	-- initial coordinates (or damap, or beta block) 
-		O0=nil,  	-- initial coordinates of reference orbit 
-		deltap=nil,  	-- initial deltap(s) 
-		nturn=nil,  	-- number of turns to track 
-		nslice=nil,  	-- number of slices (or weights) for each element 
-		mapdef=true,  	-- setup for damap (or list of, true => {}) 
-		method=nil,  	-- method or order for integration (1 to 8) 
-		model=nil,  	-- model for integration ('DKD' or 'TKT') 
-		implicit=nil,  	-- slice implicit elements too (e.g. plots) 
-		misalign=nil,  	-- consider misalignment 
-		fringe=nil,  	-- enable fringe fields (see element.flags.fringe) 
-		radiate=nil,  	-- radiate at slices 
-		totalpath=nil,  -- variable 't' is the totalpath 
-		save=false,  	-- create mtable and save results 
-		title=nil,  	-- title of mtable (default seq.name) 
-		observe=nil,  	-- save only in observed elements (every n turns) 
-		savesel=nil,  	-- save selector (predicate) 
-		savemap=nil,  	-- save damap in the column __map 
-		atentry=nil,  	-- action called when entering an element 
-		atslice=nil,  	-- action called after each element slices 
-		atexit=nil,  	-- action called when exiting an element 
-		ataper=nil,  	-- action called when checking for aperture 
-		atsave=nil,  	-- action called when saving in mtable 
-		atdebug=fnil,  	-- action called when debugging the element maps 
-		costp=1e-8,	-- relative finite differences step for jacobian 
-		coitr=25,  	-- maximum number of iterations 
-		cotol=1e-8,  	-- closed orbit tolerance (i.e.|dX|) 
-		O1=0,  		-- optional final coordinates translation 
-		info=nil,  	-- information level (output on terminal) 
-		debug=nil, 	-- debug information level (output on terminal) 
-		usrdef=nil,  	-- user defined data attached to the mflow 
-		mflow=nil,  	-- mflow, exclusive with other attributes 
+	mtbl, mflw = cofind {
+		sequence=sequ,  -- sequence (required)
+		beam=nil,       -- beam (or sequence.beam, required)
+		range=nil,      -- range of tracking (or sequence.range)
+		dir=nil,        -- s-direction of tracking (1 or -1)
+		s0=nil,         -- initial s-position offset [m]
+		X0=nil,         -- initial coordinates (or damap, or beta block)
+		O0=nil,         -- initial coordinates of reference orbit
+		deltap=nil,     -- initial deltap(s)
+		nturn=nil,      -- number of turns to track
+		nslice=nil,     -- number of slices (or weights) for each element
+		method=nil,     -- method or order for integration (1 to 8)
+		model=nil,      -- model for integration ('DKD' or 'TKT')
+		mapdef=true,    -- setup for damap (or list of, true => {xy=1})
+		secnmul=nil,    -- maximum number of curved multipoles for bends
+		implicit=nil,   -- slice implicit elements too (e.g. plots)
+		misalign=nil,   -- consider misalignment
+		aperture=nil,   -- default aperture
+		fringe=nil,     -- enable fringe fields (see element.flags.fringe)
+		frngmax=nil,    -- maximum multipole fringe field
+		radiate=nil,    -- radiate at slices (always 'damping')
+		nocavity=nil,   -- disable rfcavities
+		totalpath=nil,  -- variable 't' is the totalpath
+		cmap=nil,       -- use the compiled maps when available
+		save=false,     -- create mtable and save results
+		aper=nil,       -- check aperture (or slice selector name)
+		observe=nil,    -- save only in observed elements (every n turns)
+		savemap=nil,    -- save damap in the column __map
+		atentry=nil,    -- action called when entering an element
+		atslice=nil,    -- action called after each element slices
+		atexit=nil,     -- action called when exiting an element
+		ataper=nil,     -- action called when checking for aperture
+		atsave=nil,     -- action called when saving in mtable
+		atdebug=nil,    -- action called when debugging the element maps
+		savesel=nil,    -- save selector (predicate)
+		apersel=nil,    -- aperture selector (predicate)
+		coitr=25,       -- maximum number of iterations
+		cotol=1e-8,     -- closed orbit tolerance (i.e. max |dX|)
+		costp=1e-8,     -- relative finite differences step for jacobian
+		O1=0,           -- optional final coordinates translation
+		info=nil,       -- information level (output on terminal)
+		debug=nil,      -- debug information level (output on terminal)
+		usrdef=nil,     -- user defined data attached to the mflow
+		mflow=nil,      -- mflow, exclusive with other attributes
 	}
 
-The :var:`cofind` command format is summarized in :numref:`fig-cofind-synop`, including the default setup of the attributes. Most of these attributes are set to :const:`nil` by default, meaning that :var:`cofind` relies on the :var:`track` command defaults.
+The :var:`cofind` command format is summarized in :numref:`fig-cofind-synop`, including the default setup of the attributes. Most of these attributes are set to :const:`nil` by default, meaning that :var:`cofind` relies on the :var:`track` command defaults, and their full description is given in the :doc:`track <mad_cmd_track>` command. The other attributes of :var:`track` not listed here (e.g. :literal:`taper`, :literal:`reserve`) are also accepted and passed to :var:`track`.
 The :var:`cofind` command supports the following attributes:
 
 .. _cofind.attr:
@@ -84,7 +90,7 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`s0 = 5000`.
 
 **X0**
-	A *mappable* (or a list of *mappable*) specifying initial coordinates :literal:`{x,px,y,py, t,pt}`, damap, or beta block for each tracked object, i.e. particle or damap. The beta blocks are converted to damaps, while the coordinates are converted to damaps only if :literal:`mapdef` is specified, but both will use :literal:`mapdef` to setup the damap constructor. Each tracked object may also contain a :var:`beam` to override the reference beam, and a *logical* :literal:`nosave` to discard this object from being saved in the mtable. (default: :const:`nil`). 
+	A *mappable* (or a list of *mappable*) specifying initial coordinates :literal:`{x,px,y,py, t,pt}`, damap, or beta block for each tracked object, i.e. particle or damap. The beta blocks are converted to damaps, while the coordinates are converted to damaps only if :literal:`mapdef` is specified, but both will use :literal:`mapdef` to setup the damap constructor. Each tracked object may also contain a :var:`beam` to override the reference beam, a *logical* :literal:`nosave` to discard this object from being saved in the mtable, and its own :literal:`O1` and :literal:`rfdf` (see :literal:`O1`). Each object is a guess of a closed orbit to search. (default: :const:`nil`, i.e. the origin). 
 
 	Example: :expr:`X0 = { x=1e-3, px=-1e-5 }`.
 
@@ -94,19 +100,14 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`O0 = { x=1e-4, px=-2e-5, y=-2e-4, py=1e-5 }`.
 
 **deltap**
-	A *number* (or list of *number*) specifying the initial :math:`\delta_p` to convert (using the beam) and add to the :literal:`pt` of each tracked particle or damap. (default::const:`nil`). 
+	A *number* (or an *iterable* of *number*) specifying the initial :math:`\delta_p` to convert (using the beam) and add to the :literal:`pt` of each tracked particle or damap, i.e. one closed orbit is searched per :math:`\delta_p` and per object of :literal:`X0`. (default: :const:`nil`). 
 
-	Example: :expr:`s0 = 5000`.
+	Example: :expr:`deltap = {-1e-3, 0, 1e-3}`.
 
 **nturn**
 	A *number* specifying the number of turn to track. (default: :const:`nil`). 
 
 	Example: :expr:`nturn = 2`.
-
-**nstep**
-	A *number* specifying the number of element to track. A negative value will track all elements. (default: :const:`nil`). 
-
-	Example: :expr:`nstep = 1`.
 
 **nslice**
 	A *number* specifying the number of slices or an *iterable* of increasing relative positions or a *callable* :literal:`(elm, mflw, lw)` returning one of the two previous kind of positions to track in the elements. The arguments of the callable are in order, the current element, the tracked map flow, and the length weight of the step. This attribute can be locally overridden by the element. (default: :const:`nil`). 
@@ -114,14 +115,14 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`nslice = 5`.
 
 **mapdef**
-	A *logical* or a *damap* specification as defined by the :doc:`DAmap <mad_mod_diffmap>` module to track DA maps instead of particles coordinates. A value of :const:`true` is equivalent to invoke the *damap* constructor with :literal:`{}` as argument. A value of :const:`false` or :const:`nil` disable the use of damaps and force :var:`cofind` to replace each particles or damaps by seven particles to approximate their Jacobian by finite difference. (default: :const:`true`). 
+	A *logical*, a *number* or a *damap* specification as defined by the :doc:`DAmap <mad_mod_diffmap>` module to track DA maps instead of particles coordinates, see :doc:`track <mad_cmd_track>`. A value of :const:`true` is equivalent to :expr:`{xy=1}`, and the damaps are always truncated to the first order during the search. A value of :const:`false` or :const:`nil` disables the use of damaps and forces :var:`cofind` to replace each particle by seven particles (the particle and six shifted copies) to approximate its Jacobian by finite differences. (default: :const:`true`). 
 
 	Example: :expr:`mapdef = { xy=2, pt=5 }`.
 
 **method**
-	A *number* specifying the order of integration from 1 to 8, or a *string* specifying a special method of integration. Odd orders are rounded to the next even order to select the corresponding Yoshida or Boole integration schemes. The special methods are :literal:`simple` (equiv. to :literal:`DKD` order 2), :literal:`collim` (equiv. to :literal:`MKM` order 2), and :literal:`teapot` (Teapot splitting order 2). (default: :const:`nil`). 
+	A *number* specifying the order of integration from 1 to 8, or a *string* specifying a special method of integration, see :doc:`track <mad_cmd_track>`. (default: :const:`nil`). 
 
-	Example: :expr:`method = 'teapot'`.
+	Example: :expr:`method = 'teapot2'`.
 
 **model**
 	A *string* specifying the integration model, either :literal:`'DKD'` for *Drift-Kick-Drift* thin lens integration or :literal:`'TKT'` for *Thick-Kick-Thick* thick lens integration. [#f2]_ (default: :const:`nil`) 
@@ -139,12 +140,12 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`misalign = true`.
 
 **fringe**
-	A *logical* indicating that fringe fields must be considered or a *number* specifying a bit mask to apply to all elements fringe flags defined by the element module. The value :const:`true` is equivalent to the bit mask , i.e. allow all elements (default) fringe fields. (default: :const:`nil`). 
+	A *logical* indicating that fringe fields must be considered or a *number* specifying a bit mask to apply to all elements fringe flags defined by the element module. The value :const:`true` is equivalent to the bit mask :const:`-1`, i.e. allow all the fringe fields enabled by the elements. (default: :const:`nil`). 
 
 	Example: :expr:`fringe = false`.
 
 **radiate**
-	A *logical* enabling or disabling the radiation or the *string* specifying the :literal:`'average'` type of radiation. The value :const:`true` is equivalent to :literal:`'average'` and the value :literal:`'quantum'` is converted to :literal:`'average'`. (default: :const:`nil`). 
+	A *logical* enabling or disabling the radiation. Any value considered as true (e.g. :const:`true`, :literal:`'quantum'` or :literal:`'photon'`) is converted to :const:`true`, i.e. the :literal:`'damping'` radiation, as the closed orbit is defined with the average energy loss only. (default: :const:`nil`). 
 
 	Example: :expr:`radiate = 'average'`.
 
@@ -154,14 +155,9 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`totalpath = true`.
 
 **save**
-	A *logical* specifying to create a *mtable* and record tracking information at the observation points. The :literal:`save` attribute can also be a *string* specifying saving positions in the observed elements: :literal:`"atentry"`, :literal:`"atslice"`, :literal:`"atexit"` (i.e. :const:`true`), :literal:`"atbound"` (i.e. entry and exit), :literal:`"atbody"` (i.e. slices and exit) and :literal:`"atall"`. (default: :const:`false`). 
+	A *logical* specifying to create a *mtable* and record tracking information at the observation points. The :literal:`save` attribute can also be a *string* naming a :ref:`slice selector <sec.track.slcsel>`. (default: :const:`false`, i.e. no *mtable*). 
 
-	Example: :expr:`save = false`.
-
-**title**
-	A *string* specifying the title of the *mtable*. If no title is provided, the command looks for the name of the sequence, i.e. the attribute :literal:`seq.name`. (default: :const:`nil`). 
-
-	Example: :expr:`title = "track around IP5"`.
+	Example: :expr:`save = true`.
 
 **observe**
 	A *number* specifying the observation points to consider for recording the tracking information. A zero value will consider all elements, while a positive value will consider selected elements only, checked with method :meth:`:is_observed`, every :literal:`observe`\ :math:`>0` turns. (default: :const:`nil`). 
@@ -189,12 +185,12 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`atslice = myaction`.
 
 **atexit** 
-	A *callable* :literal:`(elm, mflw, 0, -2)` invoked at element exit. The arguments are in order, the current element, the tracked map flow, zero length and the slice index . (default: :const:`nil`). 
+	A *callable* :literal:`(elm, mflw, 0, -2)` invoked at element exit. The arguments are in order, the current element, the tracked map flow, zero length and the slice index :const:`-2`. (default: :const:`nil`). 
 
 	Example: :expr:`atexit = myaction`.
 
 **ataper**
-	A *callable* :literal:`(elm, mflw, lw, islc)` invoked at element aperture checks, by default at last slice. The arguments are in order, the current element, the tracked map flow, the length weight of the slice and the slice index. If a particle or a damap hits the aperture, then its :expr:`status="lost"` and it is removed from the list of tracked items. (default: :const:`fnil`). 
+	A *callable* :literal:`(elm, mflw, lw, islc)` invoked at element aperture checks, by default at the end of the body (slice index :const:`-4`). The arguments are in order, the current element, the tracked map flow, the length weight of the slice and the slice index. If a particle or a damap hits the aperture, then its :expr:`status="lost"` and it is removed from the list of tracked items. (default: :const:`nil`). 
 
 	Example: :expr:`ataper = myaction`.
 
@@ -204,12 +200,12 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`atsave = myaction`.
 
 **atdebug**
-	A *callable* :literal:`(elm, mflw, lw, [msg], [...])` invoked at the entry and exit of element maps during the integration steps, i.e. within the slices. The arguments are in order, the current element, the tracked map flow, the length weight of the integration step and a *string* specifying a debugging message, e.g. :literal:`"map_name:0"` for entry and :literal:`":1"` for exit. If the level :literal:`debug` :math:`\geq 4` and :literal:`atdebug` is not specified, the default *function* :literal:`mdump` is used. In some cases, extra arguments could be passed to the method. (default: :const:`fnil`). 
+	A *callable* :literal:`(elm, mflw, lw, [msg], [...])` invoked at the entry and exit of element maps during the integration steps, i.e. within the slices. The arguments are in order, the current element, the tracked map flow, the length weight of the integration step and a *string* specifying a debugging message, e.g. :literal:`"map_name:0"` for entry and :literal:`":1"` for exit. If the level :literal:`debug` :math:`\geq 4` and :literal:`atdebug` is not specified, the default *function* :literal:`mdump` is used. In some cases, extra arguments could be passed to the method. (default: :const:`nil`). 
 
 	Example: :expr:`atdebug = myaction`.
 
 **costp**
-	A *number* specifying the relative finite difference step to approximate the Jacobian when damaps are disabled (:literal:`mapdef=false`), i.e. the step is :literal:`costp` times the norm of the coordinates, or :literal:`max(costp, cotol)` for null coordinates. (default: :const:`1e-8`). 
+	A *number* specifying the relative finite difference step to approximate the Jacobian when damaps are disabled (:literal:`mapdef=false`), i.e. the step is :literal:`costp` times the norm of the coordinates of the current orbit, or :literal:`max(costp, cotol)` for null coordinates. (default: :const:`1e-8`). 
 
 	Example: :expr:`costp = 1e-10`.
 
@@ -219,7 +215,7 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`coitr = 5`.
 
 **cotol**
-	A *number* specifying the closed orbit tolerance. If all coordinates update of a particle or a damap are smaller than :literal:`cotol`, then it is tagged as :literal:`"stable"`. (default: :const:`1e-8`). 
+	A *number* specifying the closed orbit tolerance. If all the coordinates of the Newton step of a particle or a damap are smaller than :literal:`cotol` in absolute value, then it is tagged as :literal:`"stable"` (the last step is applied). If the Jacobian :math:`R-I` is singular, the object is tagged as :literal:`"stable"` if the residual :math:`X_1-X_0` is smaller than :literal:`cotol`, otherwise as :literal:`"singular"` with a warning. (default: :const:`1e-8`). 
 
 	Example: :expr:`cotol = 1e-6`.
 
@@ -244,17 +240,17 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`usrdef = { myvar=somevalue }`.
 
 **mflow** 
-	A *mflow* containing the current state of a :var:`track` command. If a map flow is provided, all attributes are discarded except :literal:`nstep`, :literal:`info` and :literal:`debug`, as the command was already set up upon its creation. (default: :const:`nil`). 
+	A *mflow* containing the current state of a :var:`cofind` command. If a map flow is provided, all attributes are discarded except :literal:`info` and :literal:`debug`, as the command was already set up upon its creation. (default: :const:`nil`). 
 
 	Example: :expr:`mflow = mflow0`.
 
-The :var:`cofind` command stops when all particles or damap are tagged as :literal:`"stable"`, :literal:`"unstable"`, :literal:`"singular"` or :literal:`"lost"`. The :var:`cofind` command returns the following objects in this order:
+The search is done in 6D (:math:`x, p_x, y, p_y, t, p_t`) if the final :math:`p_t` of the one-turn map depends on the initial coordinates, i.e. its row of the Jacobian differs from the identity, e.g. with RF cavities, and in 4D (:math:`x, p_x, y, p_y`, with :math:`t` and :math:`p_t` unchanged) otherwise. With :literal:`totalpath=true` in 6D, :math:`t` is closed modulo the RF period. The :var:`cofind` command stops when all particles or damaps are tagged as :literal:`"stable"`, :literal:`"unstable"` (with a warning after :literal:`coitr` iterations), :literal:`"singular"` or :literal:`"lost"` (with a warning). The :var:`cofind` command returns the following objects in this order:
 
 **mtbl**
-	A *mtable* corresponding to the TFS table of the :var:`track` command where the :literal:`status` column may also contain the new values :literal:`"stable"`, :literal:`"unstable"` or :literal:`"singular"`.
+	A *mtable* (only if :literal:`save` is set, :const:`nil` otherwise) corresponding to the TFS table of the :var:`track` command where the :literal:`status` column may also contain the new values :literal:`"stable"`, :literal:`"unstable"` or :literal:`"singular"`.
 
 **mflw**
-	A *mflow* corresponding to the map flow of the :var:`track` command. The particles or damaps :literal:`status` are tagged and ordered by :literal:`"stable"`, :literal:`"unstable"`, :literal:`"singular"`, :literal:`"lost"` and :literal:`id`.
+	A *mflow* corresponding to the map flow of the :var:`track` command. The particles or damaps :literal:`status` are tagged and ordered by :literal:`"stable"`, :literal:`"unstable"`, :literal:`"singular"`, :literal:`"lost"` and :literal:`id`. Each object also receives the attributes :literal:`coitr` (the number of iterations) and, if :literal:`"stable"` or :literal:`"singular"`, :literal:`rank` (the rank of the Jacobian).
 
 Cofind mtable
 -------------
@@ -280,8 +276,13 @@ The closed orbit of a FODO cell with a horizontal kicker:
     seq.beam = beam { particle='proton', energy=450 }
     local _, mflw = cofind { sequence=seq }
     local m = mflw[1]                                 -- damap of the closed orbit
-    printf("%s %.4e %.4e\n", m.status, m.x:get0(), m.px:get0())
+    printf("%s %.4e %.4e %d\n", m.status, m.x:get0(), m.px:get0(), m.coitr)
+                                          -- stable 7.5523e-04 7.8578e-05 2
+
+    -- same search with finite differences (7 particles)
+    local _, mflw = cofind { sequence=seq, mapdef=false }
+    printf("%s %.4e %.4e\n", mflw[1].status, mflw[1].x, mflw[1].px)
                                           -- stable 7.5523e-04 7.8578e-05
 
 .. [#f1] Initial coordinates :var:`X0` may override it by providing a beam per particle or damap. 
-.. [#f2] The :literal:`TKT` scheme (Yoshida) is automatically converted to the :literal:`MKM` scheme (Boole) when appropriate.
+.. [#f2] The electrostatic septa and the generic maps use the :literal:`KMK` schemes (Boole's rule) for both models.
