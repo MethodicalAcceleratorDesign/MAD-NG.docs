@@ -12,44 +12,129 @@ Command synopsis
 	:name: fig-plot-synop
 	:caption: Synopsis of the :literal:`plot` command with default setup.
 
-	cmd = plot { 
-		sid			= 1,	 -- stream id 1 <= n <= 25 (Gnuplot instances)
-		data		= nil, 	 -- { x=tbl.x, y=vec } (precedence over table) 
-		table		= nil, 	 -- mtable 
-		tablerange	= nil, 	 -- mtable range (default table.range) 
-		sequence	= nil, 	 -- seq | { seq1, seq2, ...,} | "keep" 
-		range		= nil, 	 -- sequence range (default sequence.range) 
-		name		= nil, 	 -- (default table.title) 
-		date		= nil,   -- (default table.date) 
-		time		= nil,   -- (default table.time) 
-		output		= nil, 	 -- "filename" -> pdf | number -> wid 
-		scrdump		= nil, 	 -- "filename" 
-		survey-attributes,
-		windows-attributes,
-		layout-attributes,
-		labels-attributes,
-		axis-attributes,
-		ranges-attributes,
-		data-attributes,
-		plots-attributes,
-		custom-attributes,
-		info		=nil,  	-- information level (output on terminal) 
-		debug		=nil, 	-- debug information level (output on terminal) 
+	cmd = plot {
+	  -- stream id
+	  sid         = 1,          -- 1 <= n <= 25
+
+	  -- windows setup
+	  term        = "qt",
+	  wsizex      = 800,        -- x > 0
+	  wsizey      = 500,        -- y > 0
+
+	  -- output
+	  output      = nil,        -- ("filename") -> pdf | number -> wid
+	  closewin    = true,       -- boolean, close all plots windows on exit or not
+	  scrdump     = nil,        -- ("filename")
+
+	  -- title
+	  name       = nil,         -- default: table.name
+	  date       = nil,         -- default: table.date
+	  time       = nil,         -- default: table.time
+
+	  -- table or data input
+	  data        = nil,        -- { x=tbl.x, y=vec } (precedence over table)
+	  table       = nil,        -- mtable
+	  tablerange  = nil,        -- compatible table range
+
+	  -- sequence and survey input
+	  sequence    = nil,        -- seq | { seq1, seq2, ... } | "keep"
+	  range       = nil,        -- sequence iterator range
+	  nturn       = 1,          -- sequence iterator nturn, n >= 1
+	  misalign    = nil,        -- survey misalign level
+	  s0          = nil,        -- s0                | {s0, s0, ...}
+	  X0          = {0, 0, 0},  -- {x, y, z }        | { {...}, {...}, ...}
+	  A0          = nil,        -- {theta, phi, psi} | { {...}, {...}, ...}
+	  W0          = nil,        -- W0                | {W0, W0, ...}
+
+	  -- layout style
+	  laypos      = "top",      -- "top" | "bottom" | "middle" | "middle0" | "in" | 0 < y < 1
+	  laysize     = nil,        -- 0 < y < 1
+	  layonly     = nil,        -- boolean
+	  laydisty    = 0,          -- y >= 0 | { y1, y2, ... }
+	  laydistx    = 0,          -- x >= 0 | { x1, x2, ... }
+	  layshift    = 0,          -- x >= 0
+	  layproj     = nil,        -- custom matrix or string (only XZ or ZX so far) 
+	  layangle    = true,       -- boolean
+	  elemsel     = ftrue,      -- element selector (i.e. predicate)
+	  elemname    = true,       -- boolean
+	  elemwidth   = nil,        -- unsigned size of element before elemscale
+	  elemscale   = 1,          -- multiplier or default size
+	  elemshift   = true,       -- boolean (shift element based on strength (quadrupole etc.))
+	  kindcolor   = true,       -- {
+	                            --   quadrupole = "blue",
+	                            --   sbend = {
+	                            --     fillcolor = "red",
+	                            --     fillstyle = "solid",
+	                            --     linecolor = "green",
+	                            --     dashtype  = "..  ",
+	                            --   }
+	                            -- }
+	                            -- true  -> use default
+	                            -- false -> no color
+
+	  -- axis selection (and names)
+	  x1y1        = nil,        -- x1y1 = { x1 = {"y1", "y2"}, x2 = {"y3", "y4"}}
+	  x1y2        = nil,        -- x1y1 = { x1 = {"y1", "y2"}, x2 = "y3"}
+	  x2y1        = nil,        -- x1y1 = { x2 = {"y1", "y2"}, "y3"},
+	  x2y2        = nil,        -- x1y1 = { x1 = {"y1", "y2"}},
+	                            -- x1y1 = { x2 = "y1", "y2"},
+	                            -- x1y1 = { x1 = "y1"},
+	                            -- x1y1 = {"y1", "y2"},
+	                            -- x1y1 = "y1",
+
+	  -- labels
+	  title       = "${name} MAD ${version} ${date} ${time}",
+	  legend      = nil,        -- { y = "distance" }
+	  xlabel      = nil,        -- strings
+	  ylabel      = nil,        -- strings
+	  x2label     = nil,        -- strings
+	  y2label     = nil,        -- strings
+
+	  -- axis ranges
+	  xrange      = nil,        -- { min, max }
+	  yrange      = nil,        -- { min, max }
+	  x2range     = nil,        -- { min, max }
+	  y2range     = nil,        -- { min, max }
+
+	  -- plot customization
+	  prolog      = nil,        -- string
+	  epilog      = nil,        -- string
+	  plotcfg     = nil,        -- string
+	  plotcmd     = nil,        -- string
+	  plotvar     = nil,        -- table
+
+	  -- plot style
+	  originx     = nil,        -- 0 < x < 1
+	  originy     = nil,        -- 0 < y < 1
+	  psizex      = nil,        -- 0 < x < 1
+	  psizey      = nil,        -- 0 < y < 1
+
+	  -- data style
+	  smooths     = nil,        -- { y = "csplines" }
+	  styles      = nil,        -- { y = "lines"    }
+	  colors      = nil,        -- { y = "green"    }
+	  dashtypes   = nil,        -- { y = "..-- "    }
+	  linewidths  = nil,        -- { y = 2.3        }
+	  pointtypes  = nil,        -- { y = 2          }
+	  pointsizes  = nil,        -- { y = 2.3        }
+	  datastyles  = { },        -- { y = { style = "lines", color = "blue"} }
+
+	  -- decoration
+	  font        = nil,        -- string
+	  fontsize    = nil,        -- n > 0
+	  titlefont   = nil,        -- string
+	  titlesize   = nil,        -- n > 0
+	  legendfont  = nil,        -- string
+	  legendsize  = nil,        -- n > 0
+	  legendpos   = "left top", -- string
+	  grid        = nil,        -- string
+	  border      = nil,        -- 0 <= n <= 15
+
+	  -- object shift
+	  objshft     = 1000000,    -- n >= 0
 	}
 
-
-The :literal:`plot` command format is summarized in :numref:`fig-plot-synop`, including the default setup of the attributes.
-The :literal:`plot` command supports the following attributes:
-
-.. _plot.attr:
-
-**info**
-	A *number* specifying the information level to control the verbosity of the output on the console. (default: :const:`nil`). 
-	Example: :expr:`info = 2`.
-
-**debug**
-	A *number* specifying the debug level to perform extra assertions and to control the verbosity of the output on the console. (default: :const:`nil`). 
-	Example: :expr:`debug = 2`.
+The :literal:`plot` command format is summarized in :numref:`fig-plot-synop`, including the default setup of the attributes, which are described in the sections below. The default title :literal:`"${name} MAD ${version} ${date} ${time}"` uses the name, date and time of the table if not given. A plot created with :expr:`exec=false` is not executed and keeps its setup for later plots by inheritance.
 
 The :literal:`plot` command returns itself.
 
@@ -124,8 +209,9 @@ plot A0
 The sequence attribute holds the sequence or a list of sequences to display in
 the layout part of the plot. The range attribute holds the sequence range or a
 list of ranges matching the list of sequences to restrict the layout for each
-sequences respectively. The attributes nturn, s0, X0, A0 and W0 are forwarded
-to the survey command run to build the layout when laypos is "in".
+sequences respectively. The attributes nturn, s0, X0, A0, W0 and misalign are forwarded
+to the survey command run to build the layout when laypos is "in". The survey uses A0
+for the initial orientation (angles or orientation matrix) and ignores W0.
 
 .. rubric:: Usage
 
