@@ -2,51 +2,135 @@ Integrators
 ===========
 .. _ch.phy.intrg:
 
-The symplectic integrators of the thick elements and the selectors of the slices.
+The commands :doc:`survey <mad_cmd_survey>` and :doc:`track <mad_cmd_track>` (and hence :doc:`cofind <mad_cmd_cofind>` and :doc:`twiss <mad_cmd_twiss>`) integrate the body of each element by slices, each slice being integrated by a *scheme* that composes the *thick* map of the element (e.g. a drift, an exact bend, a thick quadrupole, see :doc:`Dynamic Maps <mad_phy_dynmap>`) with its *thin* map (the kick of the multipoles not included in the thick map). The patches around the body (misalignment, tilt) and the fringe fields are applied outside the integration, see the figure of the dynamical tracking in :doc:`track <mad_cmd_track>`.
 
-symint
+The integration is controlled by three attributes of the commands, which can be overridden per element by the element attributes of the same names (default: :const:`false`, i.e. the value of the command is used):
+
+**model**
+	A *string* specifying the integration model, :literal:`'TKT'` (thick-kick-thick) or :literal:`'DKD'` (drift-kick-drift). The model :literal:`'TKT'` uses the thick maps of the elements that have one (bending magnets, quadrupoles, solenoids), while the model :literal:`'DKD'` uses exact drifts (straight or curved) and puts all the fields in the kicks. (default of :var:`track`: :literal:`'TKT'`).
+
+**method**
+	A *number* :math:`1 \leq n \leq 8` specifying the order of the scheme, where odd orders are rounded up to the next even order, or a *string* naming a scheme among :literal:`'simple'`, :literal:`'collim'`, :literal:`'teapot2'`, :literal:`'teapot3'` and :literal:`'teapot4'`. (default of :var:`track`: :const:`2`).
+
+**nslice**
+	A *number*, an *iterable* of length weights or a *callable* specifying the slicing of the elements, see :ref:`Slices <sec.phy.intrg.slc>`. (default of :var:`track` and :var:`survey`: :const:`1`).
+
+Schemes
+-------
+
+A scheme integrates one slice of length :math:`l` by a symmetric sequence of thick maps of lengths :math:`d_i l` and kicks of strengths :math:`k_i l` with :math:`\sum d_i = \sum k_i = 1`, which keeps the symplecticity of the maps and gives the order of the scheme. The schemes available are:
+
+**Yoshida**
+	The symmetric compositions of H. Yoshida (1990) selected by the order :literal:`method`: :const:`2` (1 kick, 2 thick maps, i.e. the classical drift-kick-drift), :const:`4` (3 kicks, solution A), :const:`6` (7 kicks, solution A) and :const:`8` (15 kicks, solution D). These schemes are used by the models :literal:`'DKD'` and :literal:`'TKT'`. The name :literal:`'simple'` is the scheme of order :const:`2`.
+
+**Boole**
+	The Newton-Cotes (Boole's rule) schemes with kicks at both ends of the thick maps, i.e. kick-thick-kick, of orders :const:`2` to :const:`12` (M. Abramowitz and I. Stegun, 25.4), used by the elements whose thick map is of order 2, i.e. the electrostatic separators and the generic maps. The name :literal:`'collim'` is the scheme of order :const:`2`, i.e. two half kicks at the ends of the slice.
+
+**Teapot**
+	The schemes of the TEAPOT code (H. Burkhardt et al., IPAC 2013) with :const:`2`, :const:`3` and :const:`4` equally spaced kicks per slice, named :literal:`'teapot2'`, :literal:`'teapot3'` and :literal:`'teapot4'`, where the outer thick maps are shorter than the inner ones (e.g. :math:`1/6, 4/6, 1/6` for :literal:`'teapot2'`).
+
+The elements without thick map or without kick use single step schemes: a single kick (thin elements and patches), or one thick map per slice (drifts, pure dipoles in the model :literal:`'TKT'`, elements without field).
+
+Elements
+--------
+
+The scheme and the maps of an element depend on its kind, its attributes and the model:
+
+**sbend**, **rbend**
+	The model :literal:`'TKT'` uses the exact map of the bending magnet (curved for :var:`sbend`, straight for :var:`rbend` with :literal:`straight_field=true`) with the Yoshida scheme and the multipoles as kicks, or one thick map per slice if the element has only its dipole field. The model :literal:`'DKD'` uses the exact curved (resp. straight) drift and puts the dipole field and the multipoles in the kicks. If :literal:`k0` is too small or the curvature :math:`|h| < 10^{-6}`, the model :literal:`'DKD'` is used with an order of at least :const:`4`. An :var:`sbend` with a zero :literal:`angle` is a straight magnet, and an :var:`rbend` without :literal:`straight_field` is tracked as an :var:`sbend` with the pole faces :literal:`e1+angle/2` and :literal:`e2+angle/2`.
+
+**quadrupole**
+	The model :literal:`'TKT'` uses the thick map of the quadrupole with the Yoshida scheme: normal (:literal:`k1`), skew (:literal:`k1` and :literal:`k1s` in the frame rotated by :math:`-\frac{1}{2}\tan^{-1}(k1s/k1)`) or combined function (with :literal:`angle`). The model :literal:`'DKD'`, or a quadrupole without :literal:`k1`, :literal:`k1s` and :literal:`angle`, uses the straight drift and the kicks. A quadrupole with :literal:`angle` is tracked as a bending magnet in the model :literal:`'DKD'`, for :literal:`straight_field=true`, for :literal:`fastmap=false`, or for damaps of order :math:`> 2`.
+
+**sextupole**, **octupole**, **decapole**, **dodecapole**
+	The straight drift and the kicks with the Yoshida scheme, where an order :literal:`method` given by the command is raised to :const:`4` (the :literal:`method` of the element is kept). With a non-zero :literal:`angle`, they are tracked as bending magnets.
+
+**kicker**, **hkicker**, **vkicker**, **tkicker**
+	The straight drift and the kicks with the Yoshida scheme.
+
+**solenoid**
+	The exact map of the solenoid (or the straight drift if :literal:`ks` is zero) with the Yoshida scheme and the multipoles as kicks. A solenoid of zero length with :literal:`lrad>0` is a thin solenoid in the model :literal:`'DKD'`, an error otherwise.
+
+**rfcavity**, **crabcavity**
+	The straight drift and the kicks of the RF field and of the multipoles with the Yoshida scheme, or a single kick for a zero length.
+
+**elseparator**
+	The thick map of the electrostatic separator with the Boole scheme and the multipoles as kicks, one thick map per slice without multipoles, or a single kick for a zero length.
+
+**genmap**
+	The generic map with the Boole scheme and the multipoles as kicks (curved for a non-zero :literal:`angle`), or one map per slice without multipoles.
+
+**wiggler**, **wire**, **ackicker**
+	The straight drift and the kicks with the Yoshida scheme (element defaults :literal:`model='DKD'`, :literal:`method=2`, :literal:`nslice=1`), a single kick for a zero length, or a drift without strength. The poles of a wiggler alternate along its body, with the ramps of the field given by :literal:`wpole`.
+
+**multipole**, **beambeam**, **nllens**, **linmap**
+	A single kick.
+
+**drift**
+	One drift per slice, or a single drift for a zero length or for the implicit drifts unless :literal:`implicit=true`.
+
+**patches** (:literal:`translate`, :literal:`xrotation`, :literal:`yrotation`, :literal:`srotation`, :literal:`changeref`, :literal:`changedir`, :literal:`changenrj`)
+	A single step without slices.
+
+The :var:`survey` command uses one exact geometric map per slice (straight or curved), a single rotation for thin bending elements (e.g. a :var:`multipole` with an :literal:`angle`), and a single step for the patches, see :doc:`Geometric Maps <mad_phy_geomap>`.
+
+.. _sec.phy.intrg.slc:
+
+Slices
 ------
 
-Symplectic integrators and slices selectors.
+The number of slices :literal:`nsl` of an element is given by its attribute :literal:`nslice` if it is set, otherwise by the attribute :literal:`nslice` of the command, where:
 
-.. code-block:: lua
+-	a *number* :math:`N` gives :math:`N` slices of equal lengths, and an element :literal:`nslice` given as a number is raised to the number of slices of the command, i.e. the command sets the minimum number of slices of all the elements;
+-	an *iterable* :literal:`{lw_1, ..., lw_N}` of length weights with :math:`\sum_i lw_i = 1` gives :math:`N` slices of lengths :math:`lw_i\, l`;
+-	a *callable* :literal:`(elm, mflw, lw)` returns one of the two previous forms for each element, where :literal:`lw` is the length weight of the part of the element to integrate (e.g. between sub-elements).
 
-    track { ..., method=4, model='TKT', nslice=n }   -- order, model, slices
-    track { ..., nslice={0.1, 0.4, 0.4, 0.1} }        -- weights of the slices
-    track { ..., save='atbody' }                      -- save at selected slices
-    local atmid, atbody in MAD.symint.slcsel          -- slices selectors
+With sub-elements, the slicing applies between consecutive sub-elements, e.g. 3 slices with 2 sub-elements give 9 slices. The slices of an element have the indexes :literal:`0..nsl` (:literal:`0` before the first step), and the patches have the negative indexes :literal:`-1` (entry, before the entry patches), :literal:`-3` (beginning of the body, after the entry patches), :literal:`-4` (end of the body, before the exit patches) and :literal:`-2` (exit, after the exit patches). These indexes are reversed for the backward tracking.
 
-The module symint provides the catalog of symplectic integrators from 1st to
-8th order used by track and survey, and the selectors of the slices used by
-the actions and the save and aper attributes of the commands.
+Slice selectors
+---------------
+.. _sec.track.slcsel:
 
-- Integrators are called as integrate(elm, mflw, elw, thick, kick) with the
-  maps thick and kick of dynmap called as map(elm, mflw, slw, stp) for each
-  integration step, and the action mflw.atslice called after each slice.
-- The schemes by order (method 1..8) are the Yoshida schemes DKD (2, 4, 6,
-  8) for the models DKD and TKT, and the schemes KMK (2..12, Boole's rule)
-  used by the electrostatic septa and the generic maps; named schemes are simple, collim, teapot2, teapot3 and
-  teapot4 (e.g. method='teapot2').
-- nslice (of the element or of the command) is a positive integer, a list of
-  length weights, or a generator returning the weights slc(elm, mflw, elw).
-- The slices indexes islc are: -1 entry, -3 begin, 0..nsl slices, -4 end,
-  -2 exit. The selectors in slcsel are predicates sel(elm, mflw, lw, islc):
-  atentry, atbegin, atfirst, atmid, atlast, atend, atexit (single),
-  atenbeex, atentex, atpatch, atslice, atslicel, atslicer, atcore,
-  atbody, atborder (multiple), atfront, atback, atfull, atstd, atstd1,
-  atbound, atsample (composed), atall, atnone.
-- actionat(act, sel) and action(act) build actions calling mflw[act] at the
-  selected slices, redo and noredo select the slices repeated (radiation).
+The attributes :literal:`save` and :literal:`aper` of the commands accept the name of a slice selector of the module :literal:`MAD.symint.slcsel`, which selects the slice indexes where the action takes place (:literal:`nsl` is the number of slices of the element):
 
-.. rubric:: Return values
+======================  ======================================================================
+Selector                Slice indexes selected
+======================  ======================================================================
+:literal:`atentry`      :literal:`-1`, entry (before the entry patches)
+:literal:`atbegin`      :literal:`-3`, beginning of the body (after the entry patches)
+:literal:`atfirst`      :literal:`0`, first slice
+:literal:`atmid`        :literal:`ceil(nsl/2)`, middle slice
+:literal:`atlast`       :literal:`nsl`, last slice
+:literal:`atend`        :literal:`-4`, end of the body (before the exit patches)
+:literal:`atexit`       :literal:`-2`, exit (after the exit patches)
+:literal:`atenbeex`     :literal:`-1, -3, -4, -2`, entry, beginning, end and exit
+:literal:`atentex`      :literal:`-1, -2`, entry and exit
+:literal:`atpatch`      :literal:`-3, -4`, beginning and end
+:literal:`atslice`      :literal:`0..nsl`, all slices
+:literal:`atslicel`     :literal:`1..nsl`, all slices but the first
+:literal:`atslicer`     :literal:`0..nsl-1`, all slices but the last
+:literal:`atcore`       :literal:`1..nsl-1`, inner slices
+:literal:`atbody`       :literal:`1..nsl-1`, inner slices, or one slice if :literal:`nsl=1`
+:literal:`atborder`     :literal:`0, nsl`, first and last slices
+:literal:`atfront`      :literal:`-1, -3`, entry and beginning
+:literal:`atback`       :literal:`-4, -2`, end and exit
+:literal:`atfull`       :literal:`0..nsl, -2`, all slices and exit
+:literal:`atstd`        :literal:`1..nsl-1, -2`, inner slices and exit
+:literal:`atstd1`       as :literal:`atbody`, and exit
+:literal:`atbound`      :literal:`-4..0, nsl`, entry, beginning, end, exit, first and last slices
+:literal:`atsample`     as :literal:`atbound`, and the middle slice
+:literal:`atall`        all indexes
+:literal:`atnone`       no index
+======================  ======================================================================
 
-The module symint with the schemes DKD, TKT, KMK, thinonly, driftonly,
-thickonly, the selectors slcsel, their bits slcbit and getslcbit, and the
-helpers get_slicing, actionat, action, redo, noredo.
+The selectors are predicates :literal:`(elm, mflw, lw, islc)` and can be combined with the functions :literal:`ochain` and :literal:`achain` to build user-defined selectors for the attributes :literal:`savesel` and :literal:`apersel` of the commands.
 
-.. rubric:: Examples
+Examples
+--------
 
-.. code-block:: lua
+The following example saves the slices of a quadrupole sliced in 4, then only its middle slice with 3 slices:
+
+.. code-block:: mad
 
     local sequence, beam, track in MAD
     local quadrupole in MAD.element
@@ -60,33 +144,22 @@ helpers get_slicing, actionat, action, redo, noredo.
     local t = track { sequence=seq, X0={x=1e-3}, nslice=3, savesel=atmid,
                       observe=0 }
     print(#t, t[1].slc, t.s[1])                   -- 2 2 0.66666666666667
-                                       -- (q and the next implicit drift)
+                                                  -- (q and the next implicit drift)
 
-symint selectors
-~~~~~~~~~~~~~~~~
+The following example compares the kick of a thick sextupole tracked with the schemes of order 2 and 4 and the TEAPOT scheme with 3 kicks:
 
-Selectors of the slices (save, aper, actions).
+.. code-block:: mad
 
-An element is tracked by steps identified by the slice index islc: -1 entry
-(before the misalignment and the tilt), -3 begin (after them), 0, 1, ...,
-nsl slices of the body (0 before the first step), -4 end (before the inverse
-tilt and misalignment), -2 exit. The selectors of MAD.symint.slcsel are
-predicates sel(elm, mflw, lw, islc) selecting:
-
-::
-
-      atentry  -1         atbegin  -3         atend    -4         atexit   -2
-      atfirst  0          atmid    ceil(nsl/2) atlast  nsl
-      atenbeex <0 (entry, begin, end, exit)   atentex  -1, -2
-      atpatch  -3, -4                         atslice  0..nsl
-      atslicel 1..nsl     atslicer 0..nsl-1   atcore   1..nsl-1
-      atbody   1..nsl-1 (or the single slice of nsl=1)
-      atborder 0, nsl     atfront  -1, -3     atback   -2, -4
-      atfull   0..nsl, -2 (slices and exit)   atstd    1..nsl-1, -2
-      atstd1   atbody, -2                     atbound  <=0, nsl
-      atsample <=0, ceil(nsl/2), nsl          atall    all       atnone none
-
-save, aper and the actions (atentry, atslice, atexit, ...) of the commands
-accept these names, e.g. save='atbody' saves the inner slices of the
-elements, aper='atfull' checks the aperture at all slices and at the exit.
-
+    local sequence, beam, track in MAD
+    local sextupole in MAD.element
+    local printf in MAD.utility
+    local seq = sequence 'line' { l=1, refer='entry',
+      sextupole 's' { at=0, l=1, k2=50 } }
+    seq.beam = beam { particle='proton', energy=1 }
+    for _,m in ipairs{2, 4, 'teapot3'} do
+      seq.s.method = m
+      local t = track { sequence=seq, X0={x=1e-2} }
+      printf("%-8s % .10e\n", m, t.px[#t])
+    end                       -- 2        -2.5000000000e-03
+                              -- 4        -2.2190928179e-03
+                              -- teapot3  -2.3027115536e-03

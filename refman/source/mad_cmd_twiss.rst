@@ -167,7 +167,7 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`nstep = 1`.
 
 **nslice**
-	A *number* specifying the number of slices or an *iterable* of increasing relative positions or a *callable* :literal:`(elm, mflw, lw)` returning one of the two previous kind of positions to track in the elements. The arguments of the callable are in order, the current element, the tracked map flow, and the length weight of the step. This attribute can be locally overridden by the element. (default: :const:`nil`). 
+	A *number* specifying the number of slices or an *iterable* of length weights or a *callable* :literal:`(elm, mflw, lw)` returning one of the two previous forms, see :doc:`Integrators <mad_phy_integrators>`. The arguments of the callable are in order, the current element, the tracked map flow, and the length weight of the step. This attribute can be locally overridden by the element. (default: :const:`nil`). 
 
 	Example: :expr:`nslice = 5`.
 
@@ -177,7 +177,7 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`mapdef = { xy=2, pt=5 }`.
 
 **method**
-	A *number* specifying the order of integration from 1 to 8, or a *string* specifying a special method of integration, see :doc:`track <mad_cmd_track>`. (default: :const:`nil`). 
+	A *number* specifying the order of integration from 1 to 8, or a *string* specifying a special method of integration, see :doc:`Integrators <mad_phy_integrators>`. (default: :const:`nil`). 
 
 	Example: :expr:`method = 'teapot2'`.
 
@@ -459,7 +459,7 @@ The optics of a ring of 8 FODO cells with the chromatic functions and a parametr
 .. rubric:: Footnotes
 
 .. [#f1] Initial coordinates :var:`X0` may override it by providing a beam per particle or damap. 
-.. [#f7] The electrostatic septa and the generic maps use the :literal:`KMK` schemes (Boole's rule) for both models.
+.. [#f7] The maps and the schemes used by each kind of element are described in the chapter :doc:`Integrators <mad_phy_integrators>`.
 .. [#f2] The output of mtable in TFS files can be fully customized by the user.
 .. [#f3] The fields from :literal:`name` to :literal:`lost` are set by the :var:`track` command.
 .. [#f4] This field is not saved in the TFS table by default.

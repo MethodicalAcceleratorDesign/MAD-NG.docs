@@ -95,7 +95,7 @@ The :literal:`survey` command format is summarized in :numref:`fig.survey.synop`
 	 Example: :expr:`nstep = 1`.
 
 **nslice** 
-	 A *number* specifying the number of slices or an *iterable* of increasing relative positions or a *callable* :literal:`(elm, mflw, lw)` returning one of the two previous kind of positions to track in the elements. The arguments of the callable are in order, the current element, the tracked map flow, and the length weight of the step. This attribute can be locally overridden by the element. (default: :const:`1`). 
+	 A *number* specifying the number of slices or an *iterable* of length weights or a *callable* :literal:`(elm, mflw, lw)` returning one of the two previous forms, see :doc:`Integrators <mad_phy_integrators>`. The arguments of the callable are in order, the current element, the tracked map flow, and the length weight of the step. This attribute can be locally overridden by the element. (default: :const:`1`). 
 
 	 Example: :expr:`nslice = 5`.
 

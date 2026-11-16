@@ -110,7 +110,7 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`nturn = 2`.
 
 **nslice**
-	A *number* specifying the number of slices or an *iterable* of increasing relative positions or a *callable* :literal:`(elm, mflw, lw)` returning one of the two previous kind of positions to track in the elements. The arguments of the callable are in order, the current element, the tracked map flow, and the length weight of the step. This attribute can be locally overridden by the element. (default: :const:`nil`). 
+	A *number* specifying the number of slices or an *iterable* of length weights or a *callable* :literal:`(elm, mflw, lw)` returning one of the two previous forms, see :doc:`Integrators <mad_phy_integrators>`. The arguments of the callable are in order, the current element, the tracked map flow, and the length weight of the step. This attribute can be locally overridden by the element. (default: :const:`nil`). 
 
 	Example: :expr:`nslice = 5`.
 
@@ -120,7 +120,7 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`mapdef = { xy=2, pt=5 }`.
 
 **method**
-	A *number* specifying the order of integration from 1 to 8, or a *string* specifying a special method of integration, see :doc:`track <mad_cmd_track>`. (default: :const:`nil`). 
+	A *number* specifying the order of integration from 1 to 8, or a *string* specifying a special method of integration, see :doc:`Integrators <mad_phy_integrators>`. (default: :const:`nil`). 
 
 	Example: :expr:`method = 'teapot2'`.
 
@@ -285,4 +285,4 @@ The closed orbit of a FODO cell with a horizontal kicker:
                                           -- stable 7.5523e-04 7.8578e-05
 
 .. [#f1] Initial coordinates :var:`X0` may override it by providing a beam per particle or damap. 
-.. [#f2] The electrostatic septa and the generic maps use the :literal:`KMK` schemes (Boole's rule) for both models.
+.. [#f2] The maps and the schemes used by each kind of element are described in the chapter :doc:`Integrators <mad_phy_integrators>`.

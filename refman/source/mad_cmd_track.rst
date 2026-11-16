@@ -117,7 +117,7 @@ Command synopsis
     Example: :expr:`nstep = 1`.
 
 **nslice** 
-    A *number* specifying the number of slices or an *iterable* of increasing relative positions or a *callable* :literal:`(elm, mflw, lw)` returning one of the two previous kind of positions to track in the elements. The arguments of the callable are in order, the current element, the tracked map flow, and the length weight of the step. This attribute can be locally overridden by the element. (default: 1). 
+    A *number* specifying the number of slices or an *iterable* of length weights or a *callable* :literal:`(elm, mflw, lw)` returning one of the two previous forms, see :doc:`Integrators <mad_phy_integrators>`. The arguments of the callable are in order, the current element, the tracked map flow, and the length weight of the step. This attribute can be locally overridden by the element. (default: 1). 
 
     Example: :expr:`nslice = 5`.
 
@@ -132,7 +132,7 @@ Command synopsis
     Example: :expr:`mapdef = { xy=2, pt=5 }`.
 
 **method** 
-    A *number* specifying the order of integration from 1 to 8, or a *string* specifying a special method of integration. Odd orders are rounded to the next even order to select the corresponding Yoshida integration schemes (orders 2, 4, 6, 8). The special methods are :literal:`'simple'` (Yoshida order 2), :literal:`'collim'` (:literal:`KMK` order 2, i.e. Boole's rule), and :literal:`'teapot2'`, :literal:`'teapot3'`, :literal:`'teapot4'` (Teapot splitting with 2, 3 or 4 kicks per slice). This attribute can be locally overridden by the element. (default: 2). 
+    A *number* specifying the order of integration from 1 to 8, or a *string* specifying a special method of integration. Odd orders are rounded to the next even order to select the corresponding Yoshida integration schemes (orders 2, 4, 6, 8). The special methods are :literal:`'simple'` (Yoshida order 2), :literal:`'collim'` (:literal:`KMK` order 2, i.e. Boole's rule), and :literal:`'teapot2'`, :literal:`'teapot3'`, :literal:`'teapot4'` (Teapot splitting with 2, 3 or 4 kicks per slice), see :doc:`Integrators <mad_phy_integrators>`. This attribute can be locally overridden by the element. (default: 2). 
 
     Example: :expr:`method = 'teapot2'`.
 
@@ -419,41 +419,8 @@ The *map frame* is specific to some maps while tracking through the body of the 
 
 Slice selectors
 """""""""""""""
-.. _sec.track.slcsel:
 
-The attributes :literal:`save` and :literal:`aper` accept the name of a slice selector of the module :literal:`MAD.symint.slcsel`, which selects the slice indexes where the action takes place (:literal:`nsl` is the number of slices of the element):
-
-======================  ======================================================================
-Selector                Slice indexes selected
-======================  ======================================================================
-:literal:`atentry`      :literal:`-1`, entry (before the entry patches)
-:literal:`atbegin`      :literal:`-3`, beginning of the body (after the entry patches)
-:literal:`atfirst`      :literal:`0`, first slice
-:literal:`atmid`        :literal:`ceil(nsl/2)`, middle slice
-:literal:`atlast`       :literal:`nsl`, last slice
-:literal:`atend`        :literal:`-4`, end of the body (before the exit patches)
-:literal:`atexit`       :literal:`-2`, exit (after the exit patches)
-:literal:`atenbeex`     :literal:`-1, -3, -4, -2`, entry, beginning, end and exit
-:literal:`atentex`      :literal:`-1, -2`, entry and exit
-:literal:`atpatch`      :literal:`-3, -4`, beginning and end
-:literal:`atslice`      :literal:`0..nsl`, all slices
-:literal:`atslicel`     :literal:`1..nsl`, all slices but the first
-:literal:`atslicer`     :literal:`0..nsl-1`, all slices but the last
-:literal:`atcore`       :literal:`1..nsl-1`, inner slices
-:literal:`atbody`       :literal:`1..nsl-1`, inner slices, or one slice if :literal:`nsl=1`
-:literal:`atborder`     :literal:`0, nsl`, first and last slices
-:literal:`atfront`      :literal:`-1, -3`, entry and beginning
-:literal:`atback`       :literal:`-4, -2`, end and exit
-:literal:`atfull`       :literal:`0..nsl, -2`, all slices and exit
-:literal:`atstd`        :literal:`1..nsl-1, -2`, inner slices and exit
-:literal:`atstd1`       as :literal:`atbody`, and exit
-:literal:`atbound`      :literal:`-4..0, nsl`, entry, beginning, end, exit, first and last slices
-:literal:`atsample`     as :literal:`atbound`, and the middle slice
-:literal:`atall`        all indexes
-:literal:`atnone`       no index
-======================  ======================================================================
-
-The selectors are predicates :literal:`(elm, mflw, lw, islc)` and can be combined with the functions :literal:`ochain` and :literal:`achain` to build user-defined selectors for :literal:`savesel` and :literal:`apersel`.
+The attributes :literal:`save` and :literal:`aper` accept the names of the slice selectors described in :ref:`Slice selectors <sec.track.slcsel>` of the chapter :doc:`Integrators <mad_phy_integrators>`, and the attributes :literal:`savesel` and :literal:`apersel` any predicate :literal:`(elm, mflw, lw, islc)`.
 
 Sub-elements
 """"""""""""
@@ -495,7 +462,7 @@ The following example tracks two particles over three turns through a small FODO
 
 .. [#f1] MAD-NG implements only two tracking codes denominated the *geometric* and the *dynamic* tracking.
 .. [#f2] Initial coordinates :var:`X0` may override it by providing per particle or damap beam.
-.. [#f3] The electrostatic septa and the generic maps use the :literal:`KMK` schemes (Boole's rule) for both models, with the order given by :literal:`method`.
+.. [#f3] The maps and the schemes used by each kind of element are described in the chapter :doc:`Integrators <mad_phy_integrators>`.
 .. [#f4] The output of mtable in TFS files can be fully customized by the user.
 .. [#f5] This field is not saved in the TFS table by default.
 .. [#f6] Fields and columns starting with two underscores are protected data and never saved to TFS files.
