@@ -2,7 +2,7 @@ Taper
 =====
 .. _ch.cmd.taper:
 
-The :var:`taper` command is used to compute, load, clear or save the tapering of the elements.
+The :var:`taper` command computes, clears, loads or saves the tapering of the elements, i.e. their attribute :literal:`ktap` that scales their strengths by :math:`1+k_{\text{tap}}` to compensate the energy sawtooth due to the radiation losses. The attribute :literal:`ktap` belongs to the thin and thick elements (default: :const:`0`), and the elements shared in the sequence (e.g. repeated by a :var:`bline`) share their :literal:`ktap`. The tapering can also be computed on the fly by the :var:`track` command with its attribute :literal:`taper`, see :doc:`Emittances <mad_cmd_emit>`.
 
 Command synopsis
 ----------------
@@ -28,76 +28,57 @@ Command synopsis
 The :var:`taper` command supports the following attributes:
 
 **sequence**
-    Sequence. (no default, required).
+    The *sequence* of the elements to taper. (no default, required).
 
 **range**
-    Range of the sequence (or of the table). (default: :literal:`nil`).
+    A *range* restricting the elements of the sequence to clear, to save and to track, or the rows of the table to load, see the :literal:`foreach` methods of the :doc:`sequences <mad_gen_sequence>` and the :doc:`mtables <mad_gen_mtable>`. (default: :const:`nil`).
 
 **select**
-    Selector of the elements (see sequence:foreach). (default: :literal:`nil`).
+    A *selector* of the elements of the sequence (or of the rows of the table) to clear, to save or to load, see the :literal:`foreach` methods. (default: :const:`nil`).
 
 **clear**
-    Clear ktap first (true: nil, other: 0). (default: :literal:`false`).
+    A *logical* or a *number* specifying to clear :literal:`ktap` first, set to :const:`nil` (i.e. the default :const:`0` of the element class) for :const:`true`, or to :const:`0` otherwise. (default: :const:`false`).
 
 **taper**
-    Compute ktap: true up to the fix point, n passes. (default: :literal:`false`).
+    A *logical* or a *number* specifying to compute :literal:`ktap`: :const:`true` repeats the passes up to the fixed point, i.e. a maximum change of :literal:`ktap` below :math:`10^{-15}` with at most 20 passes, as the losses depend on :literal:`ktap`, and a *number* sets the number of passes. (default: :const:`false`).
 
 **table**
-    Mtable (or file name) of ktap to load. (default: :literal:`false`).
+    An *mtable* or the name of a TFS file with the columns :literal:`name` (required) and :literal:`ktap` (:const:`0` if missing) to load in the elements of the same names. (default: :const:`false`).
 
 **save**
-    Save ktap in a mtable (or file name). (default: :literal:`false`).
+    A *logical* or the name of a TFS file specifying to save :literal:`ktap` in a returned *mtable*, also written in the file if a name is given. (default: :const:`false`).
 
 **compact**
-    Do not save the elements without ktap. (default: :literal:`false`).
+    A *logical* specifying to save only the elements with a non-zero :literal:`ktap`. (default: :const:`false`).
 
 **info**
-    Information level (output on terminal), e.g. :const:`1` prints the passes and their maximum change of ktap, :const:`2` prints the ktap of each element. (default: :literal:`0`).
+    A *number* specifying the information level, e.g. :const:`1` prints the passes and their maximum change of :literal:`ktap`, :const:`2` prints the :literal:`ktap` of each element. (default: :const:`0`).
 
 **debug**
-    Debugging information level (output on terminal). (default: :literal:`0`).
+    A *number* specifying the debugging information level. (default: :const:`0`).
 
-The other attributes of :var:`track` are passed to the tracking of the reference particle, e.g. :literal:`X0` or :literal:`beam`, with :literal:`radiate=true` and :literal:`O0=0` enforced.
+The other attributes of :var:`track` are passed to the tracking of the reference particle, e.g. :literal:`X0` or :literal:`beam`, with :literal:`radiate=true` and :literal:`O0=0` enforced. The operations take place in the order: clear, compute, load and save.
 
-Description
------------
+Taper mtable
+------------
 
-The command taper sets the attribute ktap of the elements that have one (the thin and thick elements, default :const:`0`), i.e. the relative
-change of their strengths (scaled by 1+ktap) compensating the energy sawtooth
-due to the radiation losses, in the order: clear, compute, load, save.
+The :var:`taper` command returns an *mtable* if :literal:`save` is set (:const:`nil` otherwise), named after the sequence, of type :literal:`"taper"`, with the columns :literal:`name`, :literal:`kind`, :literal:`s` (position of the entry of the element [m]), :literal:`l` (length [m]), :literal:`ktap`, and the generated column :literal:`ename` (the name of the element). The markers :literal:`$start` and :literal:`$end` are not saved.
 
-- The tapering is computed by tracking the reference particle with damping
-  radiation on the design orbit (transverse coordinates reset after each
-  element): ktap is the mean of the relative momentum deviations at the entry
-  and the exit of the element.
-- taper=true repeats the passes up to the fix point (max change of ktap
-  1e-15, at most 20 passes) as the losses depend on ktap, a number sets the
-  number of passes.
-- Elements shared in the sequence (e.g. repeated by a bline) share their ktap.
-- Table rows with the same name follow the sequence occurrence order; an
-  explicit name such as MQ[2] addresses that occurrence directly. A table
-  range or selection keeps the occurrence ranks of the complete table.
-  Partial saves decorate names when needed to preserve those ranks.
-- track with taper=n (true: 3) computes ktap on the fly during the n first
-  turns, using the X0 object marked ref=true (first tracked object by
-  default). If this reference is lost, ktap is no longer updated.
+The rows with the same name follow the order of the occurrences in the sequence, and an explicit name such as :literal:`MQ[2]` addresses the second occurrence directly. A range or a selection of the table keeps the ranks of the occurrences of the complete table, and the partial saves decorate the names when needed to preserve these ranks. The elements of the table not found in the sequence are ignored with a warning if their :literal:`ktap` is not zero.
 
-Return values
--------------
+Tapering
+--------
 
-The mtable of ktap if save is set (nil otherwise), with the columns:
-name, kind, s, l, ktap, and the generated column ename.
+The tapering is computed by tracking the reference particle (the first object of :literal:`X0`) through the sequence with the damping radiation on the design orbit, i.e. its transverse coordinates are reset to zero at the entry of each element. The :literal:`ktap` of each element is the mean of the relative momentum deviations :math:`\delta_p` of the particle at its entry and at its exit. A warning is emitted if the reference particle is unstable, singular or lost.
 
-Raised errors
--------------
-
-taper triggers an error if the sequence is missing or invalid, or if the table
-of ktap has no column name.
+The :var:`track` command with :literal:`taper=n` (:const:`true` means 3) computes :literal:`ktap` on the fly during the :math:`n` first turns from the object of :literal:`X0` marked :literal:`ref=true` (the first tracked object by default), and stops updating :literal:`ktap` if this reference is lost.
 
 Examples
 --------
 
-.. code-block:: lua
+The following example tapers a small electron ring with an RF cavity and saves the non-zero values of :literal:`ktap`:
+
+.. code-block:: mad
 
     local sequence, beam, taper in MAD
     local quadrupole, sbend, rfcavity in MAD.element
