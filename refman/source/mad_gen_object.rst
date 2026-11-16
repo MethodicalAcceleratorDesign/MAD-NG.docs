@@ -2,7 +2,7 @@ Objects
 =======
 .. _ch.gen.obj:
 
-The object model is of key importance as it implements many features used extensively by objects like :var:`beam`, :var:`sequence`, :literal:`mtable`, all the commands, all the elements, and the :literal:`MADX` environment. The aim of the object model is to extend the scripting language with concepts like objects, inheritance, methods, metamethods, deferred expressions, commands and more.
+The object model is of key importance as it implements many features used extensively by objects like :var:`beam`, :var:`sequence`, :literal:`mtable`, all the commands, all the elements, and the :literal:`MADX` environment. The aim of the object model is to extend the scripting language with concepts like objects, inheritance, methods, operators, deferred expressions, commands and more.
 
 In computer science, the object model of MAD-NG is said to implement the concepts of prototypical objects, single inheritance and dynamic lookup of attributes:
 
@@ -109,7 +109,7 @@ depending on the kind of access.
 Classes
 """""""
 
-An object used as a prototype to create new objects becomes a *class*, and a class cannot change, add, remove or override its methods and metamethods. This restriction ensures the behavioral consistency between the children after their creation. An object qualified as *final* cannot create instances and therefore cannot become a class.
+An object used as a prototype to create new objects becomes a *class*, and a class cannot change, add, remove or override its methods and operators. This restriction ensures the behavioral consistency between the children after their creation. An object qualified as *final* cannot create instances and therefore cannot become a class.
 
 Identification
 """"""""""""""
@@ -133,7 +133,7 @@ It is possible to know the objects qualifiers using the appropriate methods:
 Customizing creation
 """"""""""""""""""""
 
-During the creation process of objects, the metamethod :literal:`__init(self)` is invoked if it exists, with the newly created object as its sole argument to let the parent finalize or customize its initialization *before* it is returned. This mechanism is used by commands to run their :meth:`:exec()` *method* during their creation.
+During the creation process of objects, the special method :literal:`__init(self)` of the parent is invoked if it exists, with the newly created object as its sole argument to let the parent finalize or customize its initialization *before* it is returned. This mechanism is used by commands to run their :meth:`:exec()` *method* during their creation.
 
 Inheritance
 -----------
@@ -266,32 +266,13 @@ New attributes can be added to objects using the dot operator :literal:`.` or th
 The root :literal:`object` provides the following attributes:
 
 **name**
-	 A *lambda* returning the *string* :literal:`__id`.
+	 A *lambda* returning the name of the object, i.e. the *string* given at its creation (or :const:`nil`).
 
 **parent**
 	 A *lambda* returning a *reference* to the parent *object*.
 
 
-**Warning**: the following private and read-only attributes are present in all objects as part of the object model and should *never be used, set or changed*; breaking this rule would lead to an *undefined behavior*:
-
-**__id**
-	 A *string* holding the object's name set during its creation.
-
-**__par**
-	 A *reference* holding the object's parent set during its creation.
-
-**__flg**
-	 A *number* holding the object's flags.
-
-**__var**
-	 A *table* holding the object's variables, i.e. pairs of (*key*, *value*).
-
-**__env**
-	 A *table* holding the object's environment.
-
-**__index**
-	 A *reference* to the object's parent variables.
-
+**Warning**: the private and read-only attributes with names starting by two underscores, present in all objects as part of the object model, should *never be used, set or changed*; breaking this rule would lead to an *undefined behavior*.
 
 Methods
 -------
@@ -381,7 +362,7 @@ The root :literal:`object` provides the following methods:
 	 A *method*	:literal:`(set, [override])` returning :literal:`self` with the methods set to the pairs (*key*, *value*) contained in :literal:`set`, where *key* must be a *string* (the method's name) and *value* must be a *callable* (the method itself). If :literal:`override ~= true`, the read-only methods (with *key* starting by :literal:`"__"`) cannot be updated. Classes cannot update their methods.
 
 **set_metamethods**
-	 A *method*	:literal:`(set, [override])` returning :literal:`self` with the attributes set to the pairs (*key*, *value*) contained in :literal:`set`, where *key* must be a *string* (the metamethod's name) and *value* must be a *callable*\ (the metamethod itself). If :literal:`override == false`, the metamethods cannot be updated. Classes cannot update their metamethods.
+	 A *method*	:literal:`(set, [override])` returning :literal:`self` with the operators set to the pairs (*key*, *value*) contained in :literal:`set`, where *key* must be a *string* (the name of the operator, e.g. :literal:`__len`) and *value* must be a *callable*, see :ref:`Operators <ch.gen.obj>`. If :literal:`override == false`, the operators cannot be updated. Classes cannot update their operators.
 
 **insert**
 	 A *method*	:literal:`([idx], a)` returning :literal:`self` after inserting :literal:`a` at the position :literal:`idx` (default: :literal:`#self+1`) and shifting up the items at positions :literal:`idx..`.
@@ -450,63 +431,30 @@ The root :literal:`object` provides the following methods:
 	 A *method*	:literal:`([fname], [cls], [patt], [noeval])` return :literal:`self` after dumping its non-private attributes in file :literal:`fname` (default: :literal:`stdout`) in a hierarchical form down to :literal:`cls`. If the *string* :literal:`patt` is provided, it filters the names of the attributes to dump. If :literal:`fname == '-'`, the dump is returned as a *string* in place of :literal:`self`. The *logical* :literal:`noeval` prevents the evaluatation the deferred expressions and reports the functions addresses instead. In the output, :literal:`self` and its parents are displayed indented according to their inheritance level, and preceeded by a :literal:`+` sign. The attributes overridden through the inheritance are tagged with :math:`n` :literal:`*` signs, where :math:`n` corresponds to the number of overrides since the first definition.
 
 
-Metamethods
------------
+Operators
+---------
 
-New metamethods can be added to objects but not classes, using the :meth:`:set_metamethods(set)` *method* with :literal:`set` being the *set* of metamethods to add as in the following example:
+The root :literal:`object` defines the behavior of the following operators and functions for all objects:
 
-.. code-block::
-	
-	sequence :set_metamethods {
-	  __len      = len_mm,
-	  __index    = index_mm,
-	  __newindex = newindex_mm,
-	  ...
-	}
+**#obj**
+	 The length operator returns the size of the *list* part of the object.
 
-where the keys are the names of the added metamethods and their values must be a *callable* accepting the object itself, i.e. ``self``, as their first argument. Classes cannot set new metamethods.
+**obj([name], tbl)**
+	 The call operator creates an instance of the object from the optional *string* :literal:`name` and the *table* :literal:`tbl`, i.e. the object is used as a constructor, see :ref:`Creation <ch.gen.obj>`. The parent may finalize the new instance before it is returned, e.g. the commands run their :meth:`:exec()` *method*.
 
-The root :literal:`object` provides the following metamethods:
+**obj[key]**
+	 The indexing operator returns the *value* of the attribute :literal:`key` after the inheritance lookup and the evaluation of the functions, see :ref:`Reading attributes <ch.gen.obj>`.
 
-**__init**
-	 A *metamethod*	:literal:`()` called to finalize :literal:`self` before returning from the constructor.
+**obj[key] = val**
+	 The assignment operator sets the attribute :literal:`key` to :literal:`val` in the object itself, see :ref:`Writing attributes <ch.gen.obj>`.
 
-**__same**
-	 A *metamethod*	:literal:`()` similar to the *method* :literal:`same`.
+**pairs(obj)**, **ipairs(obj)**
+	 The functions :literal:`pairs` and :literal:`ipairs` iterate over the non-private attributes of the object and over its *list* part, respectively.
 
-**__copy**
-	 A *metamethod*	:literal:`()` similar to the *method* :literal:`copy`.
+**tostring(obj)**
+	 The function :literal:`tostring` returns a *string* describing succinctly the object, e.g. its name, the name of its parent and its address.
 
-**__len**
-	 A *metamethod*	:literal:`()` called by the length operator :literal:`#` to return the size of the *list* part of :literal:`self`.
-
-**__call**
-	 A *metamethod*	:literal:`([name], tbl)` called by the call operator :literal:`()` to return an instance of :literal:`self` created from :literal:`name` and :literal:`tbl`, i.e. using :literal:`self` as a constructor.
-
-**__index**
-	 A *metamethod*	:literal:`(key)` called by the indexing operator :literal:`[key]` to return the *value* of an attribute determined by *key* after having performed *lambda* evaluation and inheritance lookup.
-
-**__newindex**
-	 A *metamethod*	:literal:`(key, val)` called by the assignment operator :literal:`[key]=val` to create new attributes for the pairs (*key*, *value*).
-
-**__pairs**
-	 A *metamethod*	:literal:`()` called by the :literal:`pairs` *function* to return an iterator over the non-private attributes of :literal:`self`.
-
-**__ipairs**
-	 A *metamethod*	:literal:`()` called by the :literal:`ipairs` *function* to return an iterator over the *list* part of :literal:`self`.
-
-**__tostring**
-	 A *metamethod*	:literal:`()` called by the :literal:`tostring` *function* to return a *string* describing succinctly :literal:`self`.
-
-
-The following attributes are stored with metamethods in the metatable, but have different purposes:
-
-**__obj**
-	 A unique private *reference* that characterizes objects.
-
-**__metatable**
-	 A *reference* to the metatable itself protecting against modifications.
-
+New objects can define or extend the behavior of operators with the method :meth:`:set_metamethods`, where the keys are the names of the operators prefixed by two underscores, e.g. :literal:`__len`, :literal:`__tostring`, :literal:`__add`, and their values must be a *callable* accepting the object itself, i.e. ``self``, as their first argument. Classes cannot set new operators.
 
 Flags
 -----
