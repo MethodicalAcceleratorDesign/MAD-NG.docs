@@ -16,22 +16,19 @@ Download the binary corresponding to your platform from the `releases repository
 
 .. code-block:: console
 	
-	$ ./mad - h 
-	usage: ./mad [options]... [script [args]...]. 
-	Available options are: 
-		- e chunk  	Execute string 'chunk'.
-		- l name   	Require library 'name'.
-		- b ...    	Save or list bytecode.
-		- j cmd    	Perform JIT control command.
-		- O[opt]   	Control JIT optimizations.
-		- i        	Enter interactive mode after executing 'script'.
-		- q        	Do not show version information.
-		- M        	Do not load MAD environment.
-		- Mt[=num] 	Set initial MAD trace level to 'num'.
-		- MT[=num] 	Set initial MAD trace level to 'num' and location.
-		- E        	Ignore environment variables.
-		--        	 Stop handling options.
-		-         	 Execute stdin and stop handling options.
+	$ ./mad -h
+	usage: ./mad [options]... [script [args]...].
+	Available options are:
+	  -e chunk  Execute string 'chunk'.
+	  -i        Enter interactive mode.
+	  -q        Do not display MAD header.
+	  -l name   Require library 'name'.
+	  -b ...    Save or list bytecode.
+	  -j cmd    Perform JIT control command.
+	  -O[opt]   Control JIT optimizations.
+	  -E        Ignore environment variables.
+	  --        Stop handling options.
+	  -         Execute stdin and stop handling options.
 
 Releases version
 """"""""""""""""
@@ -53,12 +50,12 @@ To run MAD-NG in interactive mode, just typewrite its name on the Shell invite l
 
   $ rlwrap ./mad
      ____  __   ______    ______     |   Methodical Accelerator Design
-      /  \/  \   /  _  \   /  _  \   |   release: 0.9.0 (OSX 64)
-     /  __   /  /  /_/ /  /  /_/ /   |   support: http://cern.ch/mad
-    /__/  /_/  /__/ /_/  /_____ /    |   licence: GPL3 (C) CERN 2016+
-                                     |   started: 2020-08-01 20:13:51	
+      /  \/  \   /  _  \   /  _  \   |   release: 1.1.15 (OSX 64)
+     /  __   /  /  /_/ /  /  /_/ /   |   support: MAD-NG on GitHub
+    /__/  /_/  /__/ /_/  /_____ /    |   licence: GNU GPL v3 (C) 2016+
+                                     |   started: 2026-11-16 10:43:36
   > print "hello world!"
-  hello world!"
+  hello world!
 
 Here the application is assumed to be installed in the current directory '`.`' and the character ':literal:`>`' is the prompt waiting for user input in interactive mode. If you write an incomplete statement, the interpreter waits for its completion by issuing a different prompt:
 
@@ -78,15 +75,15 @@ Typing the character ':literal:`=`' right after the 1st level prompt is equivale
 	% -.10g
 
 
-To quit the application typewrite :literal:`Crtl+D` to send :literal:`EOF` (end-of-file) on the input, [#f2]_ or :literal:`Crtl+\\` to send the :literal:`SIGQUIT` (quit) signal, or :literal:`Crtl+C` to send the stronger :literal:`SIGINT` (interrupt) signal. If the application is stalled or looping for ever, typewriting a single :literal:`Crtl+\\` or :literal:`Crtl+C` twice will stop it:
+To quit the application typewrite :literal:`Ctrl+D` to send :literal:`EOF` (end-of-file) on the input, [#f2]_ or :literal:`Ctrl+\\` to send the :literal:`SIGQUIT` (quit) signal, or :literal:`Ctrl+C` to send the stronger :literal:`SIGINT` (interrupt) signal. If the application is stalled or looping for ever, typewriting a single :literal:`Ctrl+\\` or :literal:`Ctrl+C` twice will stop it:
 
 .. code-block::  
 	
-	> while true do end    -- loop forever, 1st Crtl+C doesn't stop it
-	pending interruption in VM! (next will exit)         -- 2nd Crtl+C
+	> while true do end    -- loop forever, 1st Ctrl+C doesn't stop it
+	pending interruption in VM! (next will exit)         -- 2nd Ctrl+C
 	interrupted!           -- application stopped
 	
-	> while true do end    -- loop forever, a single Crtl+\ does stop it
+	> while true do end    -- loop forever, a single Ctrl+\ does stop it
 	Quit: 3                -- Signal 3 caught, application stopped
 
 
@@ -116,14 +113,14 @@ In interactive mode, each line input is run in its own *chunk*\ [#f3]_, which al
 Batch Mode
 ----------
 
-To run MAD-NG in batch mode, just run it in the shell with files as arguments on the command line:
+To run MAD-NG in batch mode, just run it in the shell with a script file as argument on the command line, optionally followed by arguments passed to the script in the global *table* :literal:`arg` (:literal:`arg[0]` is the script name, :literal:`arg[1]` the first argument, etc.):
 
 .. code-block:: console
 	
-	$ ./mad [mad options] myscript1.mad myscript2.mad ...
+	$ ./mad [mad options] myscript.mad [args...]
 
 
-where the scripts contains programs written in the MAD-NG programming language (see :doc:`Scripting <mad_gen_script>`).
+where the script contains programs written in the MAD-NG programming language (see :doc:`Scripting <mad_gen_script>`).
 
 Online Help
 -----------
@@ -156,13 +153,20 @@ Complementary to the :literal:`help` function, the function :literal:`show` disp
 	> show "hello world!"
 	:string: hello world!
 	> show(MAD.option)
-	:table: MAD.option
+	:MAD.option
 	colwidth           :number: 18
+	dontstab           :boolean: false
+	dontsymp           :boolean: false
+	eigen123           :boolean: false
 	hdrwidth           :number: 18
 	intfmt             :string: % -10d
+	kckorbit           :boolean: false
 	madxenv            :boolean: false
 	nocharge           :boolean: false
 	numfmt             :string: % -.10g
+	objmodel           :string: object
+	prteps             :number: 1e-14
+	q3chk              :boolean: false
 	strfmt             :string: % -25s
 
 
@@ -170,6 +174,6 @@ Complementary to the :literal:`help` function, the function :literal:`show` disp
 
 .. [#f1] MAD-NG embeds the libraries `FFTW <http://github.com/FFTW>`_ `NFFT <http://github.com/NFFT>`_ and `NLopt <http://github.com/stevengj/nlopt>`_ released under GNU (L)GPL too.
 .. [#f5] MAD-NG has few thousands unit tests that do few millions checks, and it is constantly growing.
-.. [#f2] Note that sending :literal:`Crtl+D` twice from MAD-NG invite will quit both MAD-NG and its parent Shell...
+.. [#f2] Note that sending :literal:`Ctrl+D` twice from MAD-NG invite will quit both MAD-NG and its parent Shell...
 .. [#f3] A chunk is the unit of execution in Lua (see `Lua 5.2 <http://github.com/MethodicalAcceleratorDesign/MADdocs/blob/master/lua52-refman-madng.pdf>`_ §3.3.2).
 .. [#f4] The online help is completed, updated and revised as the application evolves, its examples run as is.
