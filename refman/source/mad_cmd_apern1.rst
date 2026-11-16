@@ -2,7 +2,7 @@ Aperture n1
 ===========
 .. _ch.cmd.apern1:
 
-The :var:`aper_n1` command is used to compute the aperture margin n1 as the MAD-X command APERTURE.
+The :var:`aper_n1` command computes the aperture margin :math:`n_1`, i.e. the largest primary halo in units of beam size that fits in the aperture, at the slices of the elements with an aperture, as the MAD-X command :literal:`APERTURE` (same halo and pipe polygons, closed orbit tolerance and dispersions).
 
 Command synopsis
 ----------------
@@ -33,106 +33,71 @@ Command synopsis
 The :var:`aper_n1` command supports the following attributes:
 
 **sequence**
-    Sequence. (no default, required).
+    The *sequence* to analyse. (no default, required).
 
 **beam**
-    Beam (default sequence.beam, emittances ex, ey used). (default: :literal:`nil`).
+    The reference *beam* providing the geometric emittances :literal:`ex` and :literal:`ey`. (default: the beam of the sequence).
 
 **mtable**
-    Twiss mtable saved at the slices (save='atfull'). (default: :literal:`nil`).
+    The *mtable* of a :var:`twiss` command saved at the slices, see :ref:`Aperture margin <sec.apern1.n1>`, otherwise :var:`twiss` is run by the command. (default: :const:`nil`).
 
 **interval**
-    Slice length [m], nslice = max(1, floor(l/interval)). (default: :literal:`1`).
+    A *number* specifying the length of the slices [m], i.e. :math:`n_{\text{slice}} = \max(1, \lfloor l/\text{interval}\rfloor)` for each element. (default: :const:`1`).
 
 **halo**
-    Primary, secondary halo, h and v cuts [sigma]. (default: :literal:`{6, 8.4, 7.3, 7.3}`).
+    A *list* specifying the primary halo, the secondary halo, and the horizontal and vertical cuts of the halo polygon [:math:`\sigma`]. (default: :expr:`{6, 8.4, 7.3, 7.3}`).
 
 **cor**
-    Maximum radial closed orbit uncertainty [m]. (default: :literal:`0.004`).
+    A *number* specifying the maximum radial uncertainty of the closed orbit [m]. (default: :const:`0.004`).
 
 **bbeat**
-    Beam size increase (number or {x, y}). (default: :literal:`1.1`).
+    A *number* or a *list* :literal:`{x, y}` specifying the factor of increase of the beam sizes (beta-beating). (default: :const:`1.1`).
 
 **dp**
-    Bucket edge in pt. (default: :literal:`0.0015`).
+    A *number* specifying the momentum at the edge of the bucket, in :math:`p_t`. (default: :const:`0.0015`).
 
 **dqf**
-    Peak linear dispersion of the arc [m]. (default: :literal:`2.086`).
+    A *number* specifying the peak linear dispersion of the arc [m]. (default: :const:`2.086`).
 
 **betaqfx**
-    Beta x in the arc focusing quadrupoles [m]. (default: :literal:`170.25`).
+    A *number* specifying the horizontal beta function in the focusing quadrupoles of the arc [m]. (default: :const:`170.25`).
 
-**dparx**
-    Fractional horizontal parasitic dispersion. (default: :literal:`0.273`).
-
-**dpary**
-    Fractional vertical parasitic dispersion. (default: :literal:`0.273`).
+**dparx**, **dpary**
+    A *number* specifying the fractional horizontal and vertical parasitic dispersions. (default: :const:`0.273`).
 
 **nco**
-    Azimuths per quadrant (positive integer). (default: :literal:`5`).
+    A positive integer specifying the number of azimuths per quadrant of the tolerance racetrack. (default: :const:`5`).
 
 **aperoff**
-    Use aperture tilt and offsets (ignored by MAD-X). (default: :literal:`false`).
+    A *logical* specifying to use the tilt and the offsets of the apertures, which are ignored by MAD-X. (default: :const:`false`).
 
 **info**
-    Information level (output on terminal). (default: :literal:`0`).
+    A *number* specifying the information level. (default: :const:`0`).
 
-Description
------------
+The other attributes of :var:`twiss` are passed to the :var:`twiss` command run by :var:`aper_n1`. The command raises the errors of :var:`twiss`, and an error for invalid aperture parameters, negative :literal:`aper_tol`, or :literal:`nco` that is not a positive integer.
 
-The command aper_n1 computes the aperture margin n1, i.e. the largest
-primary halo [sigma] fitting in the aperture, as the MAD-X command
-APERTURE (same halo and pipe polygons, closed orbit tolerance and
-dispersions), at the slices of the elements with an aperture. Thin elements
-use their physical ending point before restoring the element frame
-(the last core row if no ending row is supplied); markers use the exit.
+Aper_n1 mtable
+--------------
 
-- The optics is computed by twiss at the slices of the elements (interval),
-  or given by mtable. To prepare that table separately, use
-  twiss { ..., save='atfull', atsave=aper_n1:var_get'atsave',
-  savesel=aper_n1:var_get'savesel' }
-  savesel includes the ending point of thin elements; atsave adds roll
-  [rad], zero for an unrolled frame. Keep that column
-  when writing a TFS file. Tables without roll are accepted for
-  sequences without tilt or dpsi.
-- The halo, dispersions and orbit tolerances use the unrolled transverse
-  axes of the Twiss optical functions. The local orbit and pipe are
-  rotated into those axes using roll: x_u=cos(roll)\*x-sin(roll)\*y and
-  y_u=sin(roll)\*x+cos(roll)\*y. A missing roll column means zero.
-  The halo construction remains the
-  MAD-X model in the two transverse planes.
-- The halo polygon (halo) is scaled by the beam sizes bbeat\*sqrt(e\*beta),
-  shifted by the orbit, the design dispersion (dx\*dp, both signs), the
-  parasitic dispersion dpar\*sqrt(beta/betaqfx)\*dqf\*(\|pt\|+dp) and the
-  tolerances: the radial orbit uncertainty cor and the aper_tol {r, x, y}
-  of the elements (racetrack, nco azimuths per quadrant).
-- The pipe polygon comes from apertype and aperture (kinds circle, ellipse,
-  rectangle, rectcircle, rectellipse, racetrack, octagon, as MAD-X), with
-  its aperture tilt and offsets when aperoff=true. Element frame rotations
-  are accounted for regardless of aperoff.
+The :var:`aper_n1` command returns an *mtable* named and of type :literal:`"n1"` (title from the :var:`twiss` *mtable*) and the :var:`twiss` *mtable*. The *mtable* has one row per slice with an aperture and the columns :literal:`name`, :literal:`kind`, :literal:`s`, :literal:`slc`, :literal:`n1`, :literal:`n1x_m` and :literal:`n1y_m` (:math:`n_1` converted in [m] in :math:`x` and :math:`y`), :literal:`x`, :literal:`y`, :literal:`beta11`, :literal:`beta22`, :literal:`dx`, :literal:`dy`, :literal:`apertype`, :literal:`aper_1` to :literal:`aper_4`, :literal:`rtol`, :literal:`xtol`, :literal:`ytol`, and the attributes :literal:`n1min`, :literal:`n1name` and :literal:`n1s` (minimum :math:`n_1`, its element and its position [m], not written in the TFS header, :const:`999999`, :literal:`''` and :const:`0` if no slice has an aperture).
 
-Return values
--------------
+.. _sec.apern1.n1:
 
-The mtable named and of type 'n1' (title from the twiss mtable) with one row per slice and the columns:
-name, kind, s, slc, n1, n1x_m, n1y_m (n1 in m in x and y), x, y, beta11,
-beta22, dx, dy, apertype, aper_1..aper_4, rtol, xtol, ytol,
-the attributes n1min, n1name and n1s (minimum n1, its element and
-position [m], not written in the TFS header; 999999, '' and 0 if no slice has an aperture),
-and the twiss mtable.
+Aperture margin
+---------------
 
-Raised errors
--------------
+The optics is computed by :var:`twiss` at the slices of the elements given by :literal:`interval`, or given by :literal:`mtable`. To prepare this table separately, the :var:`twiss` command must use :expr:`save='atfull', atsave=aper_n1:var_get'atsave', savesel=aper_n1:var_get'savesel'`, where :literal:`savesel` includes the end of the body of the thin elements and :literal:`atsave` adds the column :literal:`roll` [rad] (zero for an unrolled frame) to keep when writing a TFS file. A table without :literal:`roll` is accepted for the sequences without :literal:`tilt` or :literal:`dpsi`, and raises an error otherwise. The thin elements use their end of body before restoring the frame of the element (the last core row if there is no end row), and the markers use their exit.
 
-aper_n1 triggers the errors of twiss, and an error for invalid aperture
-parameters, negative aper_tol, or nco that is not a positive integer. A
-supplied table of a rotated sequence must contain roll (use
-atsave=aper_n1:var_get'atsave' when computing twiss).
+The halo, the dispersions and the orbit tolerances use the unrolled transverse axes of the optical functions of :var:`twiss`, the local orbit and pipe being rotated into these axes by :math:`x_u = x\cos(\text{roll}) - y\sin(\text{roll})` and :math:`y_u = x\sin(\text{roll}) + y\cos(\text{roll})`. The halo polygon given by :literal:`halo` is scaled by the beam sizes :math:`\text{bbeat}\sqrt{\epsilon\beta}`, shifted by the orbit, the design dispersion :math:`D\cdot dp` (both signs), the parasitic dispersion :math:`\text{dpar}\sqrt{\beta/\text{betaqfx}}\;\text{dqf}\,(|p_t|+dp)`, and the tolerances, i.e. the radial uncertainty :literal:`cor` of the orbit and the attribute :literal:`aper_tol` :literal:`{r, x, y}` of the elements, combined in a racetrack sampled by :literal:`nco` azimuths per quadrant.
+
+The pipe polygon comes from the :literal:`apertype` and the :literal:`aperture` of the elements (kinds :literal:`circle`, :literal:`ellipse`, :literal:`rectangle`, :literal:`rectcircle`, :literal:`rectellipse`, :literal:`racetrack` and :literal:`octagon` as MAD-X), with its tilt and offsets when :literal:`aperoff=true`, while the rotations of the frames of the elements are always taken into account.
 
 Examples
 --------
 
-.. code-block:: lua
+The following example computes :math:`n_1` along a FODO cell, then from a :var:`twiss` *mtable* computed separately:
+
+.. code-block:: mad
 
     local sequence, beam, aper_n1 in MAD
     local quadrupole in MAD.element
