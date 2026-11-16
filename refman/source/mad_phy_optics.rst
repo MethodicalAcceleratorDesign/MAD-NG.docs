@@ -36,7 +36,7 @@ The dispersions :literal:`dx`, :literal:`dpx`, :literal:`dy` and :literal:`dpy` 
 Chromatic functions
 -------------------
 
-With :literal:`chrom=true`, the chromatic functions are computed by finite difference between the optics of two values of :math:`p_t`: the derivatives of the phase advances :literal:`dmu1`, :literal:`dmu2`, :literal:`dmu3` [:math:`2\pi`], the chromatic amplitude functions (Montague) :math:`W = \sqrt{a^2+b^2}` with :math:`b = (\partial\beta/\partial p_t)/\beta` and :math:`a = \partial\alpha/\partial p_t - \alpha\,b` (columns :literal:`wx` and :literal:`wy`), and their phases :math:`\text{atan2}(a,b)` in units of :math:`2\pi` (columns :literal:`wxp` and :literal:`wyp`). The chromaticities :literal:`dq1`, :literal:`dq2` and :literal:`dq3` of the header are the derivatives of the tunes with respect to :math:`p_t`.
+With :literal:`chrom=true`, the chromatic functions are computed by finite difference between the optics of two values of :math:`p_t`: the derivatives of the phase advances :literal:`dmu1`, :literal:`dmu2`, :literal:`dmu3` [:math:`2\pi`], the chromatic amplitude functions (Montague) :math:`W = \sqrt{a^2+b^2}` with :math:`b = (\partial\beta/\partial p_t)/\beta` and :math:`a = \partial\alpha/\partial p_t - \alpha\,b` (columns :literal:`wx` and :literal:`wy`), and their phases :math:`\text{atan2}(a,b)` in units of :math:`2\pi` (columns :literal:`wxp` and :literal:`wyp`). The chromaticities :literal:`dq1`, :literal:`dq2` and :literal:`dq3` of the header are the derivatives of the tunes with respect to :math:`p_t`, from the normal form of the one-turn map by default, or from these finite differences with :literal:`chrom=true`, see the attribute :literal:`chrom` of :doc:`Twiss <mad_cmd_twiss>`.
 
 Coupling
 --------

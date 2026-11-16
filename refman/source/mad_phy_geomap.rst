@@ -42,7 +42,7 @@ The tilt of the elements rotates the frame by :math:`R_z(\text{tilt})` around th
 Directions
 ----------
 
-The quantities of the maps depend on the directions described in the :doc:`survey <mad_cmd_survey>` command: the lengths are multiplied by the survey direction :math:`s_{\text{dir}}` (command :literal:`dir`), the curvatures by the element direction :math:`e_{\text{dir}}` (sequence :literal:`dir`), and the angles of :literal:`xrotation`, :literal:`yrotation` and the :literal:`dtheta`, :literal:`dphi` of :literal:`changeref` by :math:`e_{\text{dir}}` too. The transverse quantities (:literal:`tilt`, :literal:`srotation`, :literal:`translate` and the :literal:`dx`, :literal:`dy`, :literal:`dz`, :literal:`dpsi` of :literal:`changeref`) and the misalignments do not depend on :math:`e_{\text{dir}}`, as in MAD-X with :literal:`bv=-1`. The backward survey (:math:`s_{\text{dir}}=-1`) applies the inverse maps in the reverse order.
+The lengths of the maps are multiplied by the survey direction :math:`s_{\text{dir}}` and the curvatures by the element direction :math:`e_{\text{dir}}`, while the misalignments and the transverse quantities of the patches do not depend on :math:`e_{\text{dir}}`, see :ref:`Directions and misalignments <sec.elm.directions>` in the chapter :doc:`Elements <mad_gen_elements>`. The backward survey (:math:`s_{\text{dir}}=-1`) applies the inverse maps in the reverse order.
 
 Examples
 --------

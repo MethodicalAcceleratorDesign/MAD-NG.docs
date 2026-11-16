@@ -864,7 +864,7 @@ The following example defines new classes with three different aperture definiti
 Misalignment
 ------------
 
-The misalignments are *mappable* defined at the entry of an element by the following attributes, see the :doc:`track <mad_cmd_track>` command for details:
+The misalignments are *mappable* defined at the entry of an element by the following attributes, see the chapters :doc:`Geometric Maps <mad_phy_geomap>` and :doc:`Dynamic Maps <mad_phy_dynmap>` for their maps:
 
 **dx, dy, dz**
 	A *number* specifying the :math:`x`\ , :math:`y`\ , :math:`z`\ -displacement (along the :math:`s`-axis) at the element entry [m], see :numref:`fig-gen-dispxs` and :numref:`fig-gen-dispys` . (default: :const:`0`). The longitudinal displacement is named :var:`dz` (:var:`ds` in MAD-X); :var:`ds` is not a misalignment attribute, it is ignored with a warning.
@@ -882,7 +882,7 @@ Two kinds of misalignments are available for a given element and summed beforeha
 
 *	The *absolute* misalignments of the element versus its local reference frame, also named *permanent* misalignments, and specified by its :literal:`misalign` attribute. These misalignments are always considered.
 
-*	The *relative* misalignments of the element versus a given sequence, and specified by the sequence *method* :meth:`:misalign`. These misalignments are held by the sequence for the elemen, and can be enabled or disabled by the command settings.
+*	The *relative* misalignments of the element versus a given sequence, and specified by the sequence *method* :meth:`:misalign` or by the :doc:`errors <mad_cmd_errors>` command. These misalignments are held by the sequence for the element, and are used only by the commands with :literal:`misalign=true`.
 
 The relative and absolute misalignments are applied in this order for the outward to inward direction.
 

@@ -79,13 +79,9 @@ The :var:`survey` command uses one exact geometric map per slice (straight or cu
 Slices
 ------
 
-The number of slices :literal:`nsl` of an element is given by its attribute :literal:`nslice` if it is set, otherwise by the attribute :literal:`nslice` of the command, where:
+The three forms of slicing (number, length weights, callable) are described in the commands :doc:`survey <mad_cmd_survey>` and :doc:`track <mad_cmd_track>`. The slicing of an element is given by its attribute :literal:`nslice` if it is set, otherwise by the attribute :literal:`nslice` of the command, and an element :literal:`nslice` given as a number is raised to the number of slices of the command (the length of its *iterable*, or :const:`1` for a *callable*), i.e. the command sets the minimum number of slices of all the elements.
 
--	a *number* :math:`N` gives :math:`N` slices of equal lengths, and an element :literal:`nslice` given as a number is raised to the number of slices of the command, i.e. the command sets the minimum number of slices of all the elements;
--	an *iterable* :literal:`{lw_1, ..., lw_N}` of length weights with :math:`\sum_i lw_i = 1` gives :math:`N` slices of lengths :math:`lw_i\, l`;
--	a *callable* :literal:`(elm, mflw, lw)` returns one of the two previous forms for each element, where :literal:`lw` is the length weight of the part of the element to integrate (e.g. between sub-elements).
-
-With sub-elements, the slicing applies between consecutive sub-elements, e.g. 3 slices with 2 sub-elements give 9 slices. The slices of an element have the indexes :literal:`0..nsl` (:literal:`0` before the first step), and the patches have the negative indexes :literal:`-1` (entry, before the entry patches), :literal:`-3` (beginning of the body, after the entry patches), :literal:`-4` (end of the body, before the exit patches) and :literal:`-2` (exit, after the exit patches). These indexes are reversed for the backward tracking.
+The sub-elements and the indexes of the slices (:literal:`0..nsl` for the body, :literal:`-1`, :literal:`-3`, :literal:`-4`, :literal:`-2` for the entry, the beginning, the end and the exit) are described with the dynamical tracking in :doc:`track <mad_cmd_track>`.
 
 Slice selectors
 ---------------
