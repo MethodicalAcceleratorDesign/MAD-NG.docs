@@ -15,13 +15,13 @@ The :var:`beam` *object* provides the following attributes:
 	 A *string* specifying the name of the particle. (default: :literal:`"positron"`).
 
 **mass**
-	 A *number* specifying the energy-mass of the particle [GeV]. (default: :literal:`emass`).
+	 A *number* specifying the energy-mass :math:`mc^2` of the particle [GeV]. (default: :literal:`emass`, the mass of the positron).
 
 **charge**
-	 A *number* specifying the charge of the particle in [q] unit of :literal:`qelect`. [#f1]_ (default: :const:`1`).
+	 A *number* specifying the charge of the particle in [q] unit of :literal:`qelect`, i.e. a signed integer. [#f1]_ (default: :const:`1`).
 
 **spin**
-	 A *number* specifying the spin of the particle. (default: :const:`0`).
+	 A *number* specifying the spin of the particle, i.e. a half integer in :math:`[0,2]`. (default: :const:`1/2`).
 
 **emrad**
 	 A *lambda* returning the electromagnetic radius of the particle [m], 
@@ -29,7 +29,7 @@ The :var:`beam` *object* provides the following attributes:
 	 :math:`\mathrm{emrad} = \mathrm{krad_GeV}\times\mathrm{charge}^2/\mathrm{mass}` where :math:`\mathrm{krad_GeV} = 10^{-9} (4 \pi\varepsilon_0)^{-1} q`.
 
 **aphot**
-	 A *lambda* returning the average number of photon emitted per bending unit, 
+	 A *lambda* returning the average number of photons emitted per radian of bending [1/rad], 
 
 	 :math:`\mathrm{aphot} = \mathrm{kpht_GeV}\times\mathrm{charge}^2\times\mathrm{betgam}` where :math:`\mathrm{kpht_GeV}` :math:`= \frac{5}{2\sqrt{3}}` :math:`\mathrm{krad_GeV}` :math:`(\hbar c)^{-1}`.
 
@@ -101,7 +101,7 @@ The :var:`beam` *object* provides the following attributes:
 	 A *number* specifying the number of particles per bunch. (default: :const:`0`).
 
 **sigt**
-	 A *number* specifying the bunch length in :math:`c \sigma_t`. (default: :const:`1`).
+	 A *number* specifying the bunch length :math:`c \sigma_t` [m]. (default: :const:`1`).
 
 **sige**
 	 A *number* specifying the relative energy spread :math:`\sigma_E/E`. (default: :const:`1e-3`).
@@ -121,12 +121,17 @@ The :var:`beam` *object* also implements a special protect-and-update mechanism 
 
 *	 The following attributes are *read-update*, i.e. setting these attributes update the :literal:`energy`, with their accepted numerical ranges:
 		
-		:literal:`pc` :math:`>0`, :math:`0.9>` :literal:`beta` :math:`>0`, :literal:`gamma` :math:`>1`, :literal:`betgam` :math:`>0.1`, :literal:`brho` :math:`>0`,
-		:literal:`pc2`, :literal:`beta2`, :literal:`betgam2`.
+		:literal:`pc` :math:`>0`, :math:`0.9>` :literal:`beta` :math:`>0`, :literal:`gamma` :math:`>1`, :literal:`betgam` :math:`>0.1`, :literal:`brho` :math:`>0`. The limits on :literal:`beta`, :literal:`gamma` and :literal:`betgam` ensure an accurate energy, and require a massive particle (and a charged particle for :literal:`brho`).
 
 *	 The following attributes are *read-update*, i.e. setting these attributes update the emittances :literal:`ex`, :literal:`ey`, and :literal:`et` repectively, with their accepted numerical ranges:
 		
 		:literal:`exn` :math:`>0`, :literal:`eyn` :math:`>0`, :literal:`etn` :math:`>0`.
+
+*	 The attributes :literal:`pc2`, :literal:`beta2` and :literal:`betgam2` are derived quantities that must not be set.
+
+*	 The values are checked when they are set, an invalid value raises an error, e.g. an energy below the mass of the particle. Changing the particle checks that the energy stays above the new mass.
+
+When a beam is created or updated with several attributes, they are processed in a fixed order: first :literal:`particle` (and the new particle definition if :literal:`mass` is given), then :literal:`emrad`, :literal:`aphot`, :literal:`energy`, :literal:`pc`, :literal:`beta`, :literal:`gamma`, :literal:`betgam`, :literal:`brho`, :literal:`ex`, :literal:`ey`, :literal:`et`, :literal:`exn`, :literal:`eyn`, :literal:`etn`, :literal:`nbunch`, :literal:`npart`, :literal:`sigt`, :literal:`sige`, and finally the other attributes. Hence the last quantity of this list wins when several of them define the energy, e.g. :expr:`beam { energy=10, pc=20 }` gives :expr:`pc=20`.
 
 
 Methods
@@ -135,41 +140,29 @@ Methods
 The :var:`beam` object provides the following methods:
 
 **new_particle**
-	 A *method*	:literal:`(particle, mass, charge, [spin])` creating new particles or nuclei and store them in the particles database. The arguments specify in order the new :literal:`particle`'s name, energy-:var:`mass` [GeV], :var:`charge` [q], and :var:`spin` (default: :const:`0`). These arguments can also be grouped into a *table* with same attribute names as the argument names and passed as the solely argument.
+	 A *method*	:literal:`(particle, mass, charge, [spin])` creating new particles or nuclei and store them in the particles database. The arguments specify in order the new :literal:`particle`'s name, energy-:var:`mass` [GeV] (:math:`\geq 0`), :var:`charge` [q] (integer), and :var:`spin` (half integer in :math:`[0,2]`, default: :const:`0`). These arguments can also be grouped into a *table* with same attribute names as the argument names and passed as the solely argument. Defining again an existing particle with the same properties is ignored, with different properties raises an error. It returns :literal:`self`.
 
 **set_variables**
-	 A *method*	:literal:`(set)` returning :literal:`self` with the attributes set to the pairs (*key*, *value*) contained in :literal:`set`. This method overrides the original one to implement the special protect-and-update mechanism, but the order of the updates is undefined. It also creates new particle on-the-fly if the :var:`mass` and the :var:`charge` are defined, and then select it. Shortcut :literal:`setvar`.
+	 A *method*	:literal:`(set)` returning :literal:`self` with the attributes set to the pairs (*key*, *value*) contained in :literal:`set`. This method overrides the original one to implement the special protect-and-update mechanism, with the order of the updates described above. It also creates new particle on-the-fly if the :var:`mass` and the :var:`charge` are defined, and then select it. Shortcut :literal:`setvar`.
 
 **showdb**
-	 A *method*	:literal:`([file])` displaying the content of the particles database to :literal:`file` (default: :literal:`io.stdout`).
+	 A *method*	:literal:`([file])` displaying the content of the particles database (name, mass [GeV], charge and spin) to :literal:`file` (default: :literal:`io.stdout`). It returns :literal:`self`.
 
 
-Metamethods
------------
+Creation and update
+-------------------
 
-The :var:`beam` object provides the following metamethods:
-
-**__init**
-	 A *metamethod*	:literal:`()` returning :literal:`self` after having processed the attributes with the special protect-and-update mechanism, where the order of the updates is undefined. It also creates new particle on-the-fly if the :var:`mass` and the :var:`charge` are defined, and then select it.
-
-**__newindex**
-	 A *metamethod*	:literal:`(key, val)` called by the assignment operator :expr:`[key]=val` to create new attributes for the pairs (*key*, *value*) or to update the underlying physical quantity of the :var:`beam` objects.
-
-
-The following attribute is stored with metamethods in the metatable, but has different purpose:
-
-
-**__beam**
-	 A unique private *reference* that characterizes beams.
-
+A beam is created by calling the :var:`beam` object (or another beam) with a *table* of attributes, e.g. :expr:`beam 'lhcbeam' { particle='proton', energy=6800 }`, which are processed with the special protect-and-update mechanism described above, creating the new particle on-the-fly if the :var:`mass` and the :var:`charge` are defined. Assigning an attribute of a beam, e.g. :expr:`b.pc = 450`, follows the same mechanism. The new beam inherits the values of its parent beam not specified in the table.
 
 Particles database
 ------------------
 
 The :var:`beam` *object* manages the particles database, which is shared by all :var:`beam` instances. The default set of supported particles is: 
 
-		electron, positron, proton, antiproton, neutron, antineutron, ion, muon, 
+		photon, electron, positron, proton, antiproton, neutron, antineutron, ion, muon, 
 		antimuon, deuteron, antideuteron, negmuon (=muon), posmuon (=antimuon).
+
+with the masses of the :doc:`constants <mad_mod_const>` module (:literal:`emass`, :literal:`pmass`, :literal:`nmass`, :literal:`mumass`, :literal:`deumass`), the charges :const:`0` (photon, neutron, antineutron), :const:`+1` (positron, proton, ion, antimuon, deuteron) or :const:`-1` (electron, antiproton, muon, antideuteron), and the spins :const:`1` (photon, deuteron, antideuteron) or :const:`1/2` (others). The particle :literal:`ion` has the mass of the neutron and the charge :const:`+1`, i.e. a nucleon of charge one.
 
 New particles can be added to the database, either explicitly using the :literal:`new_particle` method, or by creating or updating a beam *object* and specifying all the attributes of a particle, i.e. :literal:`particle`'s name, :var:`charge`, :var:`mass`, and (optional) :var:`spin`:
 
@@ -182,7 +175,9 @@ New particles can be added to the database, either explicitly using the :literal
 	beam:new_particle{ particle='mymuon', mass=mumass, charge=-1, spin=1/2 }
 	
 	-- create a new beam and a new nucleus
-	local pbbeam = beam { particle='pb208', mass=82*pmass+126*nmass, charge=82 }
+	-- (the energy must be above the mass, default energy is 1 GeV)
+	local pbbeam = beam { particle='pb208', mass=82*pmass+126*nmass, charge=82,
+	                      energy=82*6800 }
 
 The particles database can be displayed with the :func:`showdb` method at any time from any beam:
 
@@ -224,10 +219,11 @@ The following code snippet creates the LHC lead beams made of bare nuclei :math:
 	local pbmass = 82*pmass+126*nmass
 	
 	-- attach a new beam with a new particle to lhcb1 and lhcb2.
-	lhc1.beam = beam 'Pb208' { particle='pb208', mass=pbmass, charge=82 }
-	lhc2.beam = lhc1.beam -- let sequences share the same beam...
+	lhcb1.beam = beam 'Pb208' { particle='pb208', mass=pbmass, charge=82, energy=82*6800 }
+	lhcb2.beam = lhcb1.beam -- let sequences share the same beam...
 	
 	-- print Pb208 nuclei energy-mass in GeV and unified atomic mass.
+	-- display: 195.32355421464  209.68844967155
 	print(lhcb1.beam.mass, lhcb1.beam.mass/amass)
 
 
