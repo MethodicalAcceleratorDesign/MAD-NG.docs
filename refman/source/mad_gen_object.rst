@@ -266,7 +266,7 @@ New attributes can be added to objects using the dot operator :literal:`.` or th
 The root :literal:`object` provides the following attributes:
 
 **name**
-	 A *lambda* returning the name of the object, i.e. the *string* given at its creation (or :const:`nil`).
+	 A *lambda* returning the name of the object, i.e. the *string* given at its creation, or the name of its parent by inheritance if none was given.
 
 **parent**
 	 A *lambda* returning a *reference* to the parent *object*.
