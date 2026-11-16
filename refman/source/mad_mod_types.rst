@@ -53,6 +53,7 @@ Functions                  Return :const:`true` if :var:`a`
 :func:`is_integer(a)`      is a :type:`number` with :math:`-2^{52} \le a \le 2^{52}` and no fractional part
 :func:`is_int32(a)`        is a :type:`number` with :math:`-2^{31} \le a < 2^{31}` and no fractional part
 :func:`is_natural(a)`      is an :type:`integer` with :math:`a \ge 0`
+:func:`is_index(a)`        is an :type:`integer` with :math:`0 < a < 2^{32}`
 :func:`is_nznatural(a)`    is an :type:`integer` with :math:`a > 0`
 :func:`is_even(a)`         is an even :type:`integer`
 :func:`is_odd(a)`          is an odd :type:`integer`
@@ -64,8 +65,55 @@ Functions                  Return :const:`true` if :var:`a`
 :func:`is_file(a)`         is a :type:`userdata` with :expr:`io.type(a) ~= nil`
 :func:`is_openfile(a)`     is a :type:`userdata` with :expr:`io.type(a) == 'file'`
 :func:`is_closedfile(a)`   is a :type:`userdata` with :expr:`io.type(a) == 'closed file'`
-:func:`is_emptyfile(a)`    is an open :type:`file` with some content
+:func:`is_emptyfile(a)`    is an open :type:`file` with no content
 =========================  ====================================
+
+MAD-NG Types
+------------
+
+The modules of MAD-NG extend the :mod:`typeid` module with the following functions identifying their types and objects:
+
+==============================  ====================================================
+Functions                       Return :const:`true` if :var:`a` is
+==============================  ====================================================
+:func:`is_object(a)`            an :doc:`object <mad_gen_object>`
+:func:`is_beam(a)`              a :doc:`beam <mad_gen_beam>`
+:func:`is_beta0(a)`             a :doc:`beta0 block <mad_gen_beta0>`
+:func:`is_element(a)`           an :doc:`element <mad_gen_elements>`
+:func:`is_sequence(a)`          a :doc:`sequence <mad_gen_sequence>`
+:func:`is_mtable(a)`            a :doc:`mtable <mad_gen_mtable>`
+:func:`is_command(a)`           a command, e.g. :var:`track` or :var:`twiss`
+:func:`is_geomflw(a)`           a map flow of :var:`survey`
+:func:`is_dynmflw(a)`           a map flow of :var:`track` (also used by :var:`cofind` and :var:`twiss`)
+:func:`is_nform(a)`             a normal form, see :doc:`Generic Physics <mad_mod_gphys>`
+:func:`is_functor(a)`           a :doc:`functor <mad_mod_functor>`
+:func:`is_complex(a)`           a :doc:`complex number <mad_mod_cplxnum>`
+:func:`is_scalar(a)`            a *number* or a *complex*
+:func:`is_range(a)`             a :doc:`range <mad_mod_numrange>`
+:func:`is_logrange(a)`          a :doc:`logrange <mad_mod_numrange>`
+:func:`isa_range(a)`            a *range* or a *logrange*
+:func:`is_matrix(a)`            a :doc:`matrix <mad_mod_linalg>`
+:func:`is_cmatrix(a)`           a complex matrix
+:func:`is_imatrix(a)`           an integer matrix
+:func:`isa_matrix(a)`           a *matrix* or a *cmatrix*
+:func:`isy_matrix(a)`           a *matrix*, a *cmatrix* or an *imatrix*
+:func:`is_vector(a)`            a vector, i.e. a *matrix* with one row or one column
+:func:`is_cvector(a)`           a complex vector
+:func:`is_ivector(a)`           an integer vector
+:func:`isa_vector(a)`           a *vector* or a *cvector*
+:func:`isy_vector(a)`           a *vector*, a *cvector* or an *ivector*
+:func:`is_monomial(a)`          a :doc:`monomial <mad_mod_monomial>`
+:func:`is_gtpsad(a)`            a GTPSA descriptor, see :doc:`Differential Algebra <mad_mod_diffalg>`
+:func:`is_tpsa(a)`              a :doc:`tpsa <mad_mod_diffalg>`
+:func:`is_ctpsa(a)`             a complex tpsa
+:func:`isa_tpsa(a)`             a *tpsa* or a *ctpsa*
+:func:`is_damap(a)`             a :doc:`damap <mad_mod_diffmap>`
+:func:`is_cdamap(a)`            a complex damap
+:func:`isa_damap(a)`            a *damap* or a *cdamap*
+:func:`is_randgen(a)`           a :doc:`random number generator <mad_mod_randnum>`
+:func:`is_xrandgen(a)`          a MAD-X random number generator
+:func:`isa_randgen(a)`          a *randgen* or a *xrandgen*
+==============================  ====================================================
 
 Concepts
 ========
