@@ -2,53 +2,32 @@ Radiation
 =========
 .. _ch.phy.radia:
 
-The synchrotron radiation of the particles and of the damaps, see also :doc:`Emittances <mad_cmd_emit>` and :doc:`Taper <mad_cmd_taper>`.
+The :doc:`track <mad_cmd_track>` command with the attribute :literal:`radiate` adds the synchrotron radiation of the particles and of the damaps in the elements with a magnetic field, i.e. the multipoles (including the curved multipoles of the bending elements) and the solenoids of non-zero length (or :literal:`lrad`). The models are adapted from MAD-X (A. Latina, H. Burkhardt). The :doc:`twiss <mad_cmd_twiss>` command with :literal:`radiate=true` gives the equilibrium emittances, and the :doc:`taper <mad_cmd_taper>` command compensates the energy sawtooth, see :doc:`Emittances <mad_cmd_emit>`.
 
-synrad
+Models
 ------
 
-Synchrotron radiation models.
+The radiation is computed from the field seen by the particle, i.e. the curvature :math:`h` of its trajectory given by the transverse field (relative to its direction) of the multipoles and of the solenoid, and is applied as a kick on :math:`p_t` at each end of each slice for half of the length :math:`l` of the slice. The momenta :math:`p_x` and :math:`p_y` are scaled by the ratio of the new and the old :math:`1+\delta`, i.e. the direction of the particle is kept (with the correction of the canonical momenta in a solenoid). The pole face angles of the bending elements are taken into account at the boundaries of the body. The neutral particles (e.g. photons) do not radiate.
 
-.. code-block:: lua
+**damping**
+	The average energy loss :math:`\Delta p_t = \frac{2}{3} r_c \gamma^3 (1+p_t)^3 h^2 \frac{l}{2}` with :math:`r_c` the classical radius of the particle (beam attribute :literal:`emrad`). The backward tracking applies the exact inverse of the forward kick. The value :literal:`'average'` and the value :const:`true` are equivalent to :literal:`'damping'`.
 
-    track { ..., radiate='damping' }     -- or 'quantum', 'photon', with '+'
-    twiss { ..., radiate=true }          -- damping, emittances ex, ey, et
-    local srad_damp, srad_dampp, srad_save in MAD.synrad
+**quantum**
+	The number of photons emitted in the half slice is drawn from a Poisson distribution of mean :math:`a_{\text{phot}}(1+\delta)\,h\,\frac{l}{2}` with :math:`a_{\text{phot}}` the number of photons per radian (beam attribute :literal:`aphot`), and the energy of each photon is drawn from the synchrotron radiation spectrum of critical energy :math:`\frac{3}{2}\hbar c\gamma^3 h`. The random numbers come from the default generator of the :doc:`random <mad_mod_randnum>` module.
 
-The module synrad provides the synchrotron radiation actions installed by
-track at the slices of the elements with a field (multipoles, curved
-multipoles, solenoid), adapted from MAD-X [Latina, Burkhardt].
+**photon**
+	The :literal:`'quantum'` model with the tracking of the emitted photons, added to the tracked objects with a beam of particle :literal:`'photon'`, emitted at the position of the particle along its direction, and lost at the apertures.
 
-- 'damping' (or 'average') removes the average energy loss
-  2/3 r gamma^3 (1+pt)^3 h^2 dl, the momenta px, py are scaled accordingly.
-- 'quantum' draws the number of photons per slice from a Poisson
-  distribution and their energies from the synchrotron spectrum (critical
-  energy 3/2 hbar c gamma^3 h).
-- 'photon' is 'quantum' with the tracking of the emitted photons (beam of
-  particle 'photon', lost at the apertures). Their initial t is the emitting
-  particle's t at the emission point.
-- A '+' (e.g. 'damping+') radiates at both ends of each slice with a second
-  pass of the slice from the radiated entry (more accurate for thick slices).
-- Damaps can only track the damping radiation, twiss computes then the
-  quantum excitation of the modes and the equilibrium emittances.
-- taper sets the ktap of the elements from the radiation losses of the
-  reference particle, see taper.
-- info >= 3 prints the energy lost in each slice, with warnings when more
-  than 2 (5) photons are emitted in a slice.
+A trailing :literal:`'+'` (e.g. :literal:`'damping+'`) radiates at the entry of each slice, tracks again the slice from the radiated entry, then radiates at the exit, which is more accurate for thick slices. The damaps support only the :literal:`'damping'` model (an error is raised otherwise), and the tapering (:literal:`taper`) enforces it. With :literal:`info>=3`, the energy lost in each slice is printed, with a warning when more than 2 (resp. 5) photons are emitted in a slice, i.e. when a finer slicing is recommended.
 
-.. rubric:: Return values
+The radiated one-turn map is not symplectic: :var:`twiss` prints its symplectic deviation, and the damping per mode gives the equilibrium emittances from the quantum excitation accumulated along the ring, see :doc:`Emittances <mad_cmd_emit>`.
 
-The module synrad with the actions srad_damp (single pass), srad_dampp
-(double pass, '+') and srad_save, called as act(elm, mflw, lw, islc).
+Examples
+--------
 
-.. rubric:: Raised errors
+The following example compares the energy lost by a positron of 1 GeV in a ring of four bends with the formula :math:`U_0 = C_\gamma E^4/\rho`:
 
-track triggers an error for an invalid radiate value, or for quantum or photon
-radiation with damaps.
-
-.. rubric:: Examples
-
-.. code-block:: lua
+.. code-block:: mad
 
     local sequence, beam, track in MAD
     local sbend in MAD.element
@@ -62,27 +41,3 @@ radiation with damaps.
     local mtbl = track { sequence=seq, radiate='damping' }
     local u0 = 8.846e-5*1^4/(5/(pi/2))         -- U0 = Cgamma E^4/rho [GeV]
     printf("%.5e %.5e\n", -mtbl.pt[#mtbl], u0) -- 2.77903e-05 2.77905e-05
-
-synrad emittances
-~~~~~~~~~~~~~~~~~
-
-Equilibrium emittances and beam sizes.
-
-twiss with radiate=true tracks the damaps with the damping radiation and
-accumulates the quantum excitation of the modes along the ring: the header
-attributes ex, ey, et are then the equilibrium emittances of the modes
-(0 for an undamped mode), and beamsize=true gives the rms beam sizes sigx,
-sigpx, sigy, sigpy, sigt, sigpt along the ring. chrom=true adds the
-synchrotron integrals synch_1..synch_6, synch_8 and the damping partition
-numbers jx, je (Jx = 1 - I4/I2, Je = 2 + I4/I2) computed from the optics.
-The rf cavities must be present (6D) for the longitudinal emittance et.
-The radiated one-turn map is not symplectic: twiss prints its symplectic
-deviation.
-
-.. rubric:: Examples
-
-.. code-block:: lua
-
-    -- tws = twiss { sequence=ring, radiate=true, chrom=true, beamsize=true }
-    -- print(tws.ex, tws.ey, tws.et, tws.jx, tws.je, tws.sigx[1])
-

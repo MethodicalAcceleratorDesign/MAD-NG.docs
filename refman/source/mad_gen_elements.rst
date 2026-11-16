@@ -787,7 +787,7 @@ An element can have thin or thick sub-elements stored in its *list* part, hence 
 Aperture
 --------
 
-All the apertures are *mappable* defined by the following attributes in the tilted frame of an element, see the :doc:`track <mad_cmd_track>` command for details:
+All the apertures are *mappable* defined by the following attributes in the tilted frame of an element, see the chapter :doc:`Aperture <mad_phy_aperture>` for the checks during the tracking:
 
 **kind**
 	 A *string* specifying the aperture shape. (no default).
@@ -834,7 +834,7 @@ The supported aperture shapes are listed hereafter. The parameters defining the 
 	 A polygonal shape defined by two vectors :var:`vx` and :var:`vy` holding the vertices coordinates. The polygon does not need to be convex, simple or closed, but in the latter case it will be closed automatically by joining the first and the last vertices.
 
 **bbox**
-	 A 6D bounding box with six parameters defining the upper limits of the absolute values of the six coordinates.
+	 A 4D bounding box with four parameters defining the upper limits of the absolute values of :math:`x`, :math:`p_x`, :math:`y` and :math:`p_y`.
 
 
 All the parameters are in [m]. As in MAD-X, the extents of the shapes :literal:`square`, :literal:`rectangle`, :literal:`ellipse`, :literal:`rectcircle`, :literal:`rectellipse`, :literal:`racetrack` and :literal:`octagon` that are zero or missing do not limit the aperture. An aperture without :literal:`kind` is a :literal:`circle`, and a circle of radius zero means an undefined aperture, i.e. the default aperture of the command is used instead (see the attribute :literal:`aperture` of :doc:`track <mad_cmd_track>`).
