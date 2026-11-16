@@ -114,11 +114,12 @@ use their physical ending point before restoring the element frame
 Return values
 -------------
 
-The mtable of type 'n1' with one row per slice and the columns:
+The mtable named and of type 'n1' (title from the twiss mtable) with one row per slice and the columns:
 name, kind, s, slc, n1, n1x_m, n1y_m (n1 in m in x and y), x, y, beta11,
 beta22, dx, dy, apertype, aper_1..aper_4, rtol, xtol, ytol,
-the header attributes n1min, n1name and n1s (minimum n1, its element and
-position), and the twiss mtable.
+the attributes n1min, n1name and n1s (minimum n1, its element and
+position [m], not written in the TFS header; 999999, '' and 0 if no slice has an aperture),
+and the twiss mtable.
 
 Raised errors
 -------------
@@ -142,7 +143,7 @@ Examples
     }
     seq.beam = beam { particle='proton', energy=450, exn=3.75e-6, eyn=3.75e-6 }
     local tbl = aper_n1 { sequence=seq, interval=0.5 }
-    printf("%d %s %.4f\n", #tbl, tbl.n1name, tbl.n1min)  -- 6 qf 31.6071
+    printf("%d %s %.4f\n", #tbl, tbl.n1name, tbl.n1min)  -- 6 qd 31.6071
 
     local twiss in MAD
     local tws = twiss { sequence=seq, nslice=2, save='atfull',
