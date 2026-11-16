@@ -210,8 +210,8 @@ The sequence attribute holds the sequence or a list of sequences to display in
 the layout part of the plot. The range attribute holds the sequence range or a
 list of ranges matching the list of sequences to restrict the layout for each
 sequences respectively. The attributes nturn, s0, X0, A0, W0 and misalign are forwarded
-to the survey command run to build the layout when laypos is "in". The survey uses A0
-for the initial orientation (angles or orientation matrix) and ignores W0.
+to the survey command run to build the layout when laypos is "in", where W0 (an
+orientation matrix) has precedence over A0.
 
 .. rubric:: Usage
 

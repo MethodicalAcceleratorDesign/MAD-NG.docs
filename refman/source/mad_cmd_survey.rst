@@ -17,6 +17,7 @@ The :literal:`survey` command provides a simple interface to the *geometric* tra
         s0=0,           -- initial s-position offset [m] 
         X0=0,           -- initial coordinates x, y, z [m] 
         A0=0,           -- initial angles theta, phi, psi [rad] or matrix W0 
+        W0=nil,         -- initial orientation matrix (alias of A0, precedence)
         nturn=1,        -- number of turns to track 
         nstep=-1,       -- number of elements to track 
         nslice=1,       -- number of slices (or weights) for each element 
@@ -77,6 +78,11 @@ The :literal:`survey` command format is summarized in :numref:`fig.survey.synop`
 	 A *mappable* specifying the initial global angles :literal:`{theta,phi,psi}` [rad], given by keys or by position, or a 3x3 orientation *matrix* :literal:`W0`. [#f2]_ (default: :const:`0`). 
 
 	 Example: :expr:`A0 = { theta=deg2rad(30) }`
+
+**W0** 
+	 A 3x3 orientation *matrix* specifying the initial orientation, i.e. an alias of :literal:`A0` given as a matrix, with precedence over :literal:`A0`. [#f2]_ (default: :const:`nil`). 
+
+	 Example: :expr:`W0 = mtbl.__map[1]`, the orientation saved by a previous survey with :expr:`savemap=true`.
 
 **nturn** 
 	 A *number* specifying the number of turns to track. (default: :literal:`1`). 
