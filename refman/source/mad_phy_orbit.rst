@@ -3,7 +3,28 @@
 Orbit
 =====
 
+The closed orbit of a ring is the fixed point :math:`X_0 = \mathcal{M}(X_0)` of its one-turn map :math:`\mathcal{M}`, i.e. the orbit that closes on itself after one turn. The :doc:`cofind <mad_cmd_cofind>` command searches it on top of the :doc:`track <mad_cmd_track>` command, and the :doc:`correct <mad_cmd_correct>` command computes the corrector strengths that minimize its deviation at the monitors. The closed orbit is the reference of the optics computed by :doc:`twiss <mad_cmd_twiss>`.
+
 Closed Orbit
 ------------
 
-The closed orbit is searched by the :doc:`cofind <mad_cmd_cofind>` command with the Newton algorithm on top of the :doc:`track <mad_cmd_track>` command, and its correction is done by the :doc:`correct <mad_cmd_correct>` command.
+The closed orbit is searched by the Newton algorithm: starting from the initial coordinates :literal:`X0` (one closed orbit per object and per :literal:`deltap`), the command tracks one turn, computes the Jacobian :math:`R` of the one-turn map at the current orbit, and updates the orbit :math:`X_0 \leftarrow X_0 + \Delta X` with :math:`(R - I)\,\Delta X = -(\mathcal{M}(X_0) - O_1 - X_0)`, where :math:`O_1` is an optional final translation (attribute :literal:`O1`, e.g. to search a closed orbit with a given offset), up to the convergence or to the maximum number of iterations :literal:`coitr` (default: :const:`25`). The tolerance :literal:`cotol` (default: :const:`1e-8`) applies to the Newton step :math:`\Delta X` and not only to the residual, since :math:`(R-I)^{-1}` amplifies the residual when a tune is close to an integer, and the last step is applied.
+
+The Jacobian comes from the linear part of the damaps tracked with the orbit (:literal:`mapdef=true`, default), i.e. exactly, or from the finite differences of six secondary particles per orbit with the relative step :literal:`costp` (default: :const:`1e-8`) when :literal:`mapdef=false`. The damaps are truncated at order 1 during the search and restored after.
+
+The dimension of the search depends on the one-turn map:
+
+**4D**
+	Without RF cavities (or with :literal:`nocavity=true`), the map does not depend on :math:`t`, the momentum :math:`p_t` is fixed by :literal:`deltap` and only the transverse coordinates :math:`(x, p_x, y, p_y)` are closed.
+
+**6D**
+	With RF cavities, all the coordinates are closed, and with :literal:`totalpath=true` the time :math:`t` is closed modulo the period of the lowest RF frequency. The attribute :literal:`rfdf` of an object of :literal:`X0` shifts the RF frequencies by :math:`f(1+\text{rfdf})` and moves the closed orbit accordingly in :math:`p_t`.
+
+The radiation is restricted to the damping model during the search, i.e. :literal:`radiate=true` gives the closed orbit with the energy lost by radiation, compensated by the RF cavities.
+
+At the end, each object gets the status :literal:`"stable"` (converged), :literal:`"singular"` (rank deficient :math:`R-I`, with a warning), :literal:`"unstable"` (not converged in :literal:`coitr` iterations, with a warning) or :literal:`"lost"` (lost during the search, with a warning), with its number of iterations in :literal:`coitr` and the rank of :math:`R-I` in :literal:`rank`. The objects are sorted by status, then by :literal:`id`.
+
+Orbit Correction
+----------------
+
+The :doc:`correct <mad_cmd_correct>` command computes the kicks of the correctors that minimize the orbit (or the trajectory) at the monitors from the response matrix built from the optics of a :var:`twiss` *mtable*, with the methods :literal:`'LSQ'` (least squares), :literal:`'SVD'` (singular value decomposition) or :literal:`'MICADO'` (best corrector selection) of the :doc:`linear algebra <mad_mod_linalg>` module, see its chapter for the attributes and the options.
