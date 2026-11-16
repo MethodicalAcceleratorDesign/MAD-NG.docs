@@ -491,20 +491,7 @@ Things defined in this workspace will be stored in the object, and accessible fr
 
 Uncommenting the line :literal:`local a = 1` would change the last displayed column to :literal:`1:2` for the three prints because the *lambda* defined for :literal:`obj.c` would capture the local :literal:`a` as it would exist in its scope. As seen hereabove, once the environment is closed, the object still holds the variables as attributes.
 
-The MADX environment is an object that relies on this powerful feature to load MAD-X lattices, their settings and their "business logic", and provides functions, constants and elements to mimic the behavior of the global workspace of MAD-X to some extend:
-
-.. code-block::
-	
-	MADX:open_env()
-	mq_k1 = 0.01                     -- mq.k1 is not a valid identifier!
-	MQ = QUADRUPOLE {l=1, k1:=MQ_K1} -- MADX environment is case insensitive
-	MADX:close_env()                 -- but not the attributes of objects!
-	local mq in MADX
-	print(mq.k1)                     -- display: 0.01
-	MADX.MQ_K1 = 0.02
-	print(mq.k1)                     -- display: 0.02
-
-Note that MAD-X workspace is case insensitive and everything is "global" (no scope, namespaces), hence the :literal:`quadrupole` element has to be directly available inside the MADX environment. Moreover, the MADX object adds the method :literal:`load` to extend :literal:`load_env` and ease the conversion of MAD-X lattices. For more details see :doc:`MADX <mad_gen_madx>`.
+The :doc:`MADX <mad_gen_madx>` environment is an object that relies on this feature to load MAD-X lattices, their settings and their "business logic", and provides functions, constants and elements to mimic the behavior of the global workspace of MAD-X.
 
 .. rubric:: Footnotes
 
