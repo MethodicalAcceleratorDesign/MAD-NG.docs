@@ -2,7 +2,7 @@ Errors
 ======
 .. _ch.cmd.errors:
 
-The :var:`errors` command is used to assign, load, clear or save field and alignment errors.
+The :var:`errors` command assigns, loads, clears or saves the field errors, the alignment errors and the monitor read errors of the elements of a sequence. The field errors are always used by the tracking, while the alignment errors are used only by the commands with :literal:`misalign=true`, see :ref:`Misalignment <sec.elm.misalign>` in the chapter :doc:`Elements <mad_gen_elements>` and the methods :literal:`misalign`, :literal:`ealign` and :literal:`align` of the :doc:`sequences <mad_gen_sequence>`.
 
 Command synopsis
 ----------------
@@ -30,73 +30,60 @@ Command synopsis
 The :var:`errors` command supports the following attributes:
 
 **sequence**
-    Sequence. (no default, required).
+    The *sequence* of the elements. (no default, required).
 
 **range**
-    Range of the sequence (or of the table). (default: :literal:`nil`).
+    A *range* restricting the elements of the sequence, or the rows of the table to load, see the :literal:`foreach` methods of the :doc:`sequences <mad_gen_sequence>` and the :doc:`mtables <mad_gen_mtable>`. (default: :const:`nil`).
 
 **select**
-    Selector of the elements (see sequence:foreach). (default: :literal:`nil`).
+    A *selector* of the elements of the sequence (or of the rows of the table), see the :literal:`foreach` methods. (default: :const:`nil`).
 
 **clear**
-    Clear all errors first. (default: :literal:`false`).
+    A *logical* specifying to clear first the field errors, the monitor read errors and the alignment errors of the selected elements. (default: :const:`false`).
 
 **table**
-    Mtable (or file name) of errors to load. (default: :literal:`false`).
+    An *mtable* or the name of a TFS file of errors to load, see :ref:`Errors mtable <sec.errors.mtable>`. (default: :const:`false`).
 
 **align**
-    Alignment errors {dx, dy, dz [m], dphi, dtheta, dpsi [rad]}, see Misalignments below. (default: :literal:`false`).
+    A *mappable* :literal:`{dx, dy, dz, dphi, dtheta, dpsi}` of alignment errors [m] and [rad], or a *callable* :literal:`(elm)` returning it, assigned to the selected elements except the special elements and the patches. The translations and the rotations of the element frame are applied at its entry as the MAD-X :literal:`EALIGN`, where :literal:`dtheta`, :literal:`dphi` and :literal:`dpsi` are the rotations around the :math:`y`, :math:`x` and :math:`s` axes. The sub-elements must use their attribute :literal:`misalign` instead (an error is raised). (default: :const:`false`).
 
 **fcomp**
-    Field errors {dknl={...}, dksl={...}}. (default: :literal:`false`).
+    A *mappable* :literal:`{dknl={...}, dksl={...}}` of integrated normal and skew multipole errors, or a *callable* :literal:`(elm)` returning it, assigned to the attributes :literal:`dknl` and :literal:`dksl` of the selected thin and thick elements, where :literal:`dknl[1]` is the dipole error [rad], :literal:`dknl[2]` the quadrupole error [m\ :math:`^{-1}`], etc. (default: :const:`false`).
 
 **mrerr**
-    Monitor read errors {mredx, mredy [m] (offsets), mresx, mresy [1] (relative scalings)}. (default: :literal:`false`).
+    A *mappable* :literal:`{mredx, mredy, mresx, mresy}` of monitor read errors, i.e. offsets [m] and relative scalings [1], or a *callable* :literal:`(elm)` returning it, assigned to the attribute :literal:`merr` of the selected monitors and used by the :doc:`correct <mad_cmd_correct>` command with :literal:`monerr`. (default: :const:`false`).
 
 **fadd**
-    Add field errors to the existing ones (or replace). (default: :literal:`false`).
+    A *logical* specifying to add the field errors of :literal:`fcomp` to the existing ones instead of replacing them. (default: :const:`false`).
 
 **save**
-    Save the errors in a mtable (or file name). (default: :literal:`false`).
+    A *logical* or the name of a TFS file specifying to save the errors in a returned *mtable*, also written in the file if a name is given. (default: :const:`false`).
 
 **compact**
-    Do not save the elements without errors. (default: :literal:`false`).
+    A *logical* specifying to save only the elements with errors. (default: :const:`false`).
 
-**info**
-    Information level (output on terminal). (default: :literal:`nil`).
+**info**, **debug**
+    A *number* specifying the information and the debugging levels. (default: :const:`nil`).
 
-**debug**
-    Debugging information level (output on terminal). (default: :literal:`nil`).
+The operations take place in the order: clear, load, assign :literal:`align`, :literal:`fcomp` and :literal:`mrerr`, then save. The elements with a name starting by :literal:`$` are skipped. The attributes :literal:`align`, :literal:`fcomp` and :literal:`mrerr` can contain deferred expressions evaluated for each element, e.g. :expr:`align={dx:=1e-4*randn()}` gives a different random :literal:`dx` to each element, while a *callable* computes the errors from the element, e.g. :expr:`fcomp=\e -> {dknl={0, 1e-3*e.k1}}` for a relative quadrupole error. The functions :literal:`randseed` and :literal:`randtn` of the :doc:`random <mad_mod_randnum>` module give reproducible and truncated Gaussian errors.
 
-Description
------------
+The alignment errors belong to each occurrence of an element in the sequence, even when the same element object is reused, while the field and the monitor errors are attributes of the element shared by its occurrences: the method :literal:`unique` of the sequences gives independent elements.
 
-The command errors manages the errors of the elements of a sequence, in the
-order: clear, load from table, assign align, fcomp and mrerr, then save.
+.. _sec.errors.mtable:
 
-- align, fcomp and mrerr are assigned to the selected elements (range and
-  select as sequence:foreach), elements with names starting by '$' are
-  skipped. Field errors are always used by the tracking, alignment errors
-  only with misalign=true in survey, track, twiss.
-- The details are in the subtopics misalignments, field, random and table.
-
-Return values
+Errors mtable
 -------------
 
-The mtable of errors if save is set (nil otherwise), with the columns:
-name, k0l, k0sl, ..., k20l, k20sl, dx, dy, ds, dphi, dtheta, dpsi, mredx,
-mredy, mresx, mresy, and the generated column ename.
+The :var:`errors` command returns an *mtable* if :literal:`save` is set (:const:`nil` otherwise), named after the sequence, of type :literal:`"errors"`, with the columns :literal:`name`, :literal:`k0l`, :literal:`k0sl`, ..., :literal:`k20l`, :literal:`k20sl` (field errors), :literal:`dx`, :literal:`dy`, :literal:`ds` (holding :literal:`dz`, MAD-X name), :literal:`dphi`, :literal:`dtheta`, :literal:`dpsi` (alignment errors), :literal:`mredx`, :literal:`mredy`, :literal:`mresx`, :literal:`mresy` (monitor read errors), and the generated column :literal:`ename` (the name of the element).
 
-Raised errors
--------------
-
-errors triggers an error if the sequence is missing or invalid, if fcomp does
-not return a table, or if the table of errors has no column name.
+The :literal:`table` attribute loads the same columns from an *mtable* or a TFS file, e.g. from the MAD-X :literal:`ESAVE` command, with the required column :literal:`name`, where the names of the columns are not case sensitive, :literal:`dz` has precedence over :literal:`ds` (even zero), and the MAD-X columns :literal:`mrex`, :literal:`mrey`, :literal:`mscalx`, :literal:`mscaly` are accepted for the monitor read errors. The loaded errors replace the existing ones, and the elements of the table not found in the sequence are ignored with a warning if they have non-zero errors. The rows with the same name follow the order of the occurrences in the sequence, an explicit name such as :literal:`MQ[2]` addresses the second occurrence directly, a range or a selection of the table keeps the ranks of the occurrences of the complete table, and the partial saves decorate the names when needed to preserve these ranks when reloading.
 
 Examples
 --------
 
-.. code-block:: lua
+The following example assigns field and alignment errors to the quadrupoles, saves them and clears them:
+
+.. code-block:: mad
 
     local sequence, errors in MAD
     local quadrupole in MAD.element
@@ -111,55 +98,8 @@ Examples
     errors { sequence=seq, clear=true }
     print(seq:ealign(seq.qf))                         -- nil
 
-Field
------
 
-Field errors of the multipoles.
-
-fcomp={dknl={...}, dksl={...}} sets the integrated normal and skew
-multipole errors of the thick and thin elements (dknl[1] is the dipole
-error, dknl[2] the quadrupole error [1/m], ...), added to the strengths of
-the elements by the maps. fadd=true adds them to the existing errors
-instead of replacing them. mrerr={mredx=..., mredy=..., mresx=...,
-mresy=...} sets the read errors of the monitors (attribute merr), used by
-correct with monerr.
-
-Misalignments
--------------
-
-Alignment errors and permanent misalignments.
-
-The misalignments of an element are the translations dx, dy, dz [m] and the
-rotations dtheta (around y), dphi (around x), dpsi (around s) [rad] of the
-element frame, applied at its entry, as in MAD-X EALIGN (ds is the MAD-X
-name of dz and is ignored with a warning). Two kinds are combined:
-
-- errors (sequence:misalign(mis, ...) or errors {align=...}), read by
-  sequence:ealign(elm), used only with misalign=true in the commands.
-- permanent placements (sequence:misalign('place', mis, ...), read by
-  sequence:align(elm), or the attribute misalign of the element), always
-  used.
-
-Alignment errors belong to each sequence occurrence, even when the same
-element object is reused. Field and monitor errors are element attributes
-and are shared with that object; use sequence:unique() for independent
-element errors. Sub-elements have no sequence alignment-error slot; their
-permanent placement uses the element's misalign attribute.
-
-The survey with misalign=true gives the positions of the misaligned
-elements, track gives the orbit of the misaligned lattice.
-
-Random
-------
-
-Random and element dependent errors.
-
-align, fcomp and mrerr can contain deferred expressions, evaluated for each
-element, or be functions called with the element and returning the table,
-e.g. align={dx:=1e-4\*randn()} gives a different random dx to each element,
-fcomp=\\e -> {dknl={0, 1e-3\*e.k1}} a relative quadrupole error. Use
-randseed or a dedicated generator (see gmath random) for reproducible
-errors, randtn for truncated gaussian distributions.
+The following example assigns random alignment errors and relative field errors:
 
 .. code-block:: mad
 
@@ -175,22 +115,4 @@ errors, randtn for truncated gaussian distributions.
              fcomp=\e -> {dknl={0, 1e-3*e.k1}} }
     print(seq:ealign(seq.qf).dx ~= seq:ealign(seq.qd).dx) -- true
     print(seq.qf.dknl[2], seq.qd.dknl[2])                 -- 0.0003 -0.0003
-
-Table
------
-
-Tables of errors.
-
-table loads the errors of an mtable or a TFS file (e.g. from MAD-X ESAVE)
-with a column name and the columns k0l..k20l, k0sl..k20sl, dx, dy, ds (or
-dz), dphi, dtheta, dpsi, mredx, mredy, mresx, mresy (or the MAD-X names
-mrex, mrey, mscalx, mscaly), the column names are not case sensitive.
-If both ds and dz are present, dz takes precedence, including zero.
-Rows with the same name follow the occurrence order in the sequence; an
-explicit name such as MQ[2] addresses that occurrence directly. A table
-range or selection keeps the occurrence ranks of the complete table.
-save=true (or a file name) returns (and writes) the mtable of type 'errors' of the selected elements
-with the same columns and the generated column ename, compact=true skips
-the elements without errors. Partial saves decorate names when needed to
-preserve their sequence occurrence on reloading.
 
