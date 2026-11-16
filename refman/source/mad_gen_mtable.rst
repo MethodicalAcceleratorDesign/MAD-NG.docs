@@ -16,24 +16,21 @@ The :literal:`mtable` object provides the following attributes:
 **type**
 	 A *string* specifying the type of the mtable (often) set to the name of the command that created it, like :literal:`survey`, :var:`track` or :var:`twiss`. (default: :literal:`'user'`).
 
-**title**
-	 A *string* specifying the title of the mtable (often) set to the attribute :literal:`title` of the command that created it. (default: :literal:`'no-title'`).
-
 **origin**
 	 A *string* specifying the origin of the mtable. (default: :literal:`"MAD version os arch"`).
 
 **date**
-	 A *string* specifying the date of creation of the mtable. (default: :literal:`"day/month/year"`).
+	 A *string* specifying the date of creation of the mtable, set at its creation in the format :literal:`"day/month/year"` (two digits each).
 
 **time**
-	 A *string* specifying the time of creation of the mtable. (default: :literal:`"hour:min:sec"`).
+	 A *string* specifying the time of creation of the mtable, set at its creation in the format :literal:`"hour:min:sec"`.
 
 **refcol**
 	 A *string* specifying the name of the reference column used to build the dictionary of the mtable, and to mangle values with counts. (default: :const:`nil`).
 
 **header**
 	 A *list* specifying the augmented attributes names (and their order) used by default for the header when writing the mtable to files. Augmented meaning that the *list* is concatenated to the *list* held by the parent mtable during initialization. 
-	 (default: :literal:`{'name', 'type', 'title', 'origin', 'date', 'time', 'refcol'}`).
+	 (default: :literal:`{'name', 'type', 'origin', 'date', 'time', 'refcol'}`).
 
 **column**
 	 A *list* specifying the augmented columns names (and their order) used by default for the columns when writing the mtable to files. Augmented meaning that the *list* is concatenated to the *list* held by the parent mtable during initialization. (default: :const:`nil`).
@@ -41,11 +38,14 @@ The :literal:`mtable` object provides the following attributes:
 **novector**
 	 A *logical* specifying to not convert (:literal:`novector == true`) columns containing only numbers to vectors during the insertion of the second row. The attribute can also be a *list* specifying the columns names to remove from the specialization. If the *list* is empty or :literal:`novector ~= true`, all numeric columns will be converted to vectors, and support all methods and operations from the :doc:`linear algebra <mad_mod_linalg>` module. (default: :const:`nil`).
 
-**owner**
-	 A *logical* specifying if an *empty* mtable is a view with no data (:literal:`owner ~= true`), or a mtable holding data (:literal:`owner == true`). (default: :const:`nil`).
-
 **reserve**
-	 A *number* specifying an estimate of the maximum number of rows stored in the mtable. If the value is underestimated, the mtable will still expand on need. (default: :literal:`8`).
+	 A *number* specifying an estimate of the maximum number of rows stored in the mtable. If the value is underestimated, the mtable will still expand on need. (default: :literal:`100`).
+
+**colfmt**
+	 A *string* specifying the format of the numbers when writing the mtable to files, or a *set* specifying the format :literal:`numfmt` of all the numbers and the formats of some columns by their names, e.g. :expr:`colfmt = { numfmt='%.6f', s='%10.3f' }`. (default: :const:`nil`, i.e. :literal:`MAD.option.numfmt`).
+
+**hdrwidth**, **colwidth**
+	 A *number* specifying the minimum width of the names of the header and of the columns when writing the mtable to files. (default: :const:`nil`, i.e. :literal:`MAD.option.hdrwidth` and :literal:`MAD.option.colwidth`).
 
 
 **Warning**: the following private and read-only attributes are present in all mtables and should *never be used, set or changed*; breaking this rule would lead to an *undefined behavior*:
@@ -56,8 +56,7 @@ The :literal:`mtable` object provides the following attributes:
 **__seq**
 	 A *sequence* attached to the mtable by the :literal:`survey` and :var:`track` commands and used by the methods receiving a *reference* to an element as argument. (default: :const:`nil`).
 
-**__cycle**
-	 A *reference* to the row registered with the :literal:`:cycle` method. (default: :const:`nil`).
+Columns and rows are also accessible by indexing the mtable: :literal:`tbl[i]` returns the row (proxy) at the index :literal:`i`, :literal:`tbl.x` (or :literal:`tbl['x']`) returns the column :literal:`x` if no attribute has this name, otherwise :literal:`tbl.name` returns the row (proxy) whose value in the reference column is :literal:`name`, or an *iterable* on the rows (proxies) holding this non-unique value. [#f4]_ Writing a row or a column by indexing raises the error :literal:`"invalid mtable write access (use 'set' methods)"`. The length operator :literal:`#tbl` returns the number of rows, and the operator :literal:`tbl + row` appends the row :literal:`row` at the end of the mtable and returns it, as the method :literal:`:addrow`.
 
 
 Methods
@@ -144,7 +143,7 @@ The :literal:`mtable` object provides the following methods:
 	 A *method*	:literal:`()` returning the mtable itself after clearing all the rows, i.e. :literal:`#self == 0`, with an opportunity for new columns specialization.
 
 **iter**
-	 A *method*	:literal:`([rng], [ntrn], [dir])` returning an iterator over the mtable rows. The optional range is determined by :literal:`:range_of([rng], [dir])`, optionally including :literal:`ntrn` turns (default: :const:`0`). The optional direction :literal:`dir` specifies the forward :const:`1` or the backward :literal:`-1` direction of the iterator. If :literal:`rng` is not provided and the mtable is cycled, the *start* and *end* indexes are determined by :literal:`:index_of(self.__cycle)`. When used with a generic :literal:`for` loop, the iterator returns at each rows the index and the row *mappable* (proxy).
+	 A *method*	:literal:`([rng], [ntrn], [dir])` returning an iterator over the mtable rows. The optional range is determined by :literal:`:range_of([rng], [dir])`, optionally running over :literal:`ntrn` turns (default: :const:`1`). The optional direction :literal:`dir` specifies the forward :const:`1` or the backward :literal:`-1` direction of the iterator. When used with a generic :literal:`for` loop, the iterator returns at each rows the index and the row *mappable* (proxy).
 
 **foreach**
 	 A *method*	:literal:`(act, [rng], [sel], [not])` returning the mtable itself after applying the action :literal:`act` on the selected rows. If :literal:`act` is a *set* representing the arguments in the packed form, the missing arguments will be extracted from the attributes :literal:`action`, :literal:`range`, :literal:`select` and :literal:`default`. The action :literal:`act` must be a *callable* :literal:`(row, idx)` applied to a row passed as first argument and its index as second argument. The optional range is used to generate the loop iterator :literal:`:iter([rng])`. The optional selector :literal:`sel` is a *callable* :literal:`(row, idx)` predicate selecting eligible rows for the action from the row itself passed as first argument and its index as second argument. The selector :literal:`sel` can be specified in other ways, see :doc:`row selections <mad_mod_numrange>` for details. The optional *logical* :literal:`not` (default: :const:`false`) indicates how to interpret default selection, as *all* or *none*, depending on the semantic of the action. [#f2]_
@@ -167,23 +166,14 @@ The :literal:`mtable` object provides the following methods:
 **sort**
 	 A *method*	:literal:`(cmp, [rng], [sel])` returning the mtable itself after sorting the rows at the indexes determined by :literal:`:filter([rng], [sel], true)` using the ordering *callable* :literal:`cmp(row1, row2)`. The arguments :literal:`row1` and :literal:`row2` are *mappable* (proxies) referring to the current rows being compared and providing access to the columns values for the comparison. [#f3]_ The argument :literal:`cmp` can be specified in a compact ordering form as a *string* that will be converted to an ordering *callable* by the function :literal:`str2cmp` from the :doc:`utility <mad_mod_numrange>` module. For example, the *string* "-y,x" will be converted by the method to the following *lambda* :literal:`\\r1,r2 -> r1.y > r2.y or r1.y == r2.y and r1.x < r2.x`, where :literal:`y` and :literal:`x` are the columns used to sort the mtable in descending (`-`) and ascending (:literal:`+`) order respectively. The compact ordering form is not limited in the number of columns and avoids making mistakes in the comparison logic when many columns are involved.
 
-**cycle**
-	 A *method*	:literal:`(a)` returning the mtable itself after checking that :literal:`a` is a valid reference using :literal:`:index_of(a)`, and storing it in the :literal:`__cycle` attribute, itself erased by the methods editing the mtable like :literal:`:insert`, :literal:`:remove` or :literal:`:sort`.
-
 **copy**
-	 A *method*	:literal:`([name], [owner])` returning a new mtable from a copy of :literal:`self`, with the optional :literal:`name` and the optional attribute :literal:`owner` set. If the mtable is a view, so will be the copy unless :literal:`owner == true`.
-
-**is_view**
-	 A *method*	:literal:`()` returning :const:`true` if the mtable is a view over another mtable data, :const:`false` otherwise.
-
-**set_readonly**
-	 Set the mtable as read-only, including the columns and the rows proxies.
+	 A *method*	:literal:`([name])` returning a new mtable from a copy of :literal:`self` (attributes, columns and rows) with the optional :literal:`name`.
 
 **read**
 	 A *method*	:literal:`([filname])` returning a new instance of :literal:`self` filled with the data read from the file determined by :literal:`openfile(filename, 'r', {'.tfs','.txt','.dat'})` from the :doc:`utility <mad_mod_miscfuns>` module. This method can read columns containing the data types *nil*, *boolean*, *number*, *complex number*, (numerical) *range*, and (quoted) *string*. The header can also contain tables saved as *string* and decoded with *function* :literal:`str2tbl` from the :doc:`utility <mad_mod_miscfuns>` module.
 
 **write**
-	 A *method*	:literal:`([filname], [clst], [hlst], [rsel])` returning the mtable itself after writing its content to the file determined by :literal:`openfile(filename, 'w', {'.tfs', '.txt', '.dat'})` from the :doc:`utility <mad_mod_miscfuns>` module. The columns to write and their order is determined by :literal:`clst` or :literal:`self.column` (default: :const:`nil` :math:`\equiv` all columns). The attributes to write in the header and their order is determined by :literal:`hlst` or :literal:`self.header`. The *logical* :literal:`rsel` indicates to save all rows or only rows selected by the :literal:`:select` method (:literal:`rsel == true`). This method can write columns containing the data types *nil*, *boolean*, *number*, *complex number*, (numerical) *range*, and (quoted) *string*. The header can also contain tables saved as *string* and encoded with *function* :literal:`tbl2str` from the :doc:`utility <mad_mod_miscfuns>` module.
+	 A *method*	:literal:`([filname], [clst], [hlst], [rsel])` returning the mtable itself after writing its content to the file determined by :literal:`openfile(filename, 'w', {'.tfs', '.txt', '.dat'})` from the :doc:`utility <mad_mod_miscfuns>` module. The columns to write and their order is determined by :literal:`clst` or :literal:`self.column` (default: :const:`nil` :math:`\equiv` all columns). The attributes to write in the header and their order is determined by :literal:`hlst` or :literal:`self.header`. The *logical* :literal:`rsel` indicates to save all rows or only rows selected by the :literal:`:select` method (:literal:`rsel == true`). The arguments can also be given as a *table* of named arguments :literal:`{filename=, column=, header=, selected=}`, and the missing leading arguments can be omitted, e.g. :literal:`:write('file', true)`. The numbers are written with the format :literal:`colfmt`. This method can write columns containing the data types *nil*, *boolean*, *number*, *complex number*, (numerical) *range*, and (quoted) *string*. The header can also contain tables saved as *string* and encoded with *function* :literal:`tbl2str` from the :doc:`utility <mad_mod_miscfuns>` module.
 
 **print**
 	 A *method*	:literal:`([clst], [hlst], [rsel])` equivalent to :literal:`:write(nil, [clst], [hlst], [rsel])`.
@@ -200,46 +190,7 @@ The :literal:`mtable` object provides the following methods:
 **check_mtbl**
 	 A *method*	:literal:`()` checking the integrity of the mtable and its dictionary (if any), for debugging purpose only.
 
-
-Metamethods
------------
-
-The :literal:`mtable` object provides the following metamethods:
-
-
-**__len**
-	 A *metamethod*	:literal:`()` called by the length operator :literal:`#` to return the number of rows in the mtable.
-
-**__add**
-	 A *metamethod*	:literal:`(val)` called by the plus operator :literal:`+` returning the mtable itself after appending the row :var:`val` at its end, similiar to the :literal:`:addrow` method.
-
-**__index**
-	 A *metamethod*	:literal:`(key)` called by the indexing operator :literal:`[key]` to return the *value* of an attribute determined by *key*. The *key* is interpreted differently depending on its type with the following precedence:
-
-		#. A *number* is interpreted as a row index and returns an *iterable* on the row (proxy) or :const:`nil`.
-		#. Other *key* types are interpreted as *object* attributes subject to object model lookup.
-		#. If the *value* associated with *key* is :const:`nil`, then *key* is interpreted as a column name and returns the column if it exists, otherwise...
-		#. If *key* is not a column name, then *key* is interpreted as a value in the reference column and returns either an *iterable* on the row (proxy) determined by this value or an *iterable* on the rows (proxies) holding this non-unique value. [#f4]_
-		#. Otherwise returns :const:`nil`.
-
-**__newindex**
-	A *metamethod*	:literal:`(key, val)` called by the assignment operator :literal:`[key]=val` to create new attributes for the pairs (*key*, *value*). If *key* is a *number* or a value specifying a row in the reference column or a *string* specifying a column name, the following error is raised:
-
-	.. code-block::
-		
-		"invalid mtable write access (use 'set' methods)"
-
-
-**__init**
-	 A *metamethod*	:literal:`()` called by the constructor to build the mtable from the column names stored in its *list* part and some attributes, like :literal:`owner`, :literal:`reserve` and :literal:`novector`.
-
-**__copy**
-	 A *metamethod*	:literal:`()` similar to the *method* :literal:`copy`.
-
-The following attribute is stored with metamethods in the metatable, but has different purpose:
-
-**__mtbl**
-	 A unique private *reference* that characterizes mtables.
+The methods :literal:`is_selected`, :literal:`move`, :literal:`bsearch`, :literal:`lsearch` and :literal:`clear_array` inherited from :var:`object` are disabled, i.e. raise an error.
 
 
 MTables creation
@@ -248,7 +199,7 @@ MTables creation
 
 During its creation as an *object*, an mtable can defined its attributes as any object, and the *list* of its column names, which will be cleared after its initialization. Any column name in the *list* that is enclosed by braces is designated as the refererence column for the dictionnary that provides fast row indexing, and the attribute :literal:`refcol` is set accordingly.
 
-Some attributes are considered during the creation by the *metamethod* :literal:`__init`, like :literal:`owner`, :literal:`reserve` and :literal:`novector`, and some others are initialized with defined values like :literal:`type`, :literal:`title`, :literal:`origin`, :literal:`date`, :literal:`time`, and :literal:`refcol`. The attributes :literal:`header` and :literal:`column` are concatenated with the the parent ones to build incrementing *list* of attributes names and columns names used by default when writing the mtable to files, and these lists are not provided as arguments.
+Some attributes are considered during the creation, like :literal:`reserve` and :literal:`novector`, and some others are initialized with defined values like :literal:`type`, :literal:`origin`, :literal:`date`, :literal:`time`, and :literal:`refcol`. The attributes :literal:`header` and :literal:`column` are concatenated with the the parent ones to build incrementing *list* of attributes names and columns names used by default when writing the mtable to files, and these lists are not provided as arguments.
 
 The following example shows how to create a mtable form a *list* of column names add rows:
 
@@ -296,7 +247,7 @@ All these attributes are used in the aforementioned order to incrementally build
 Indexes, names and counts
 -------------------------
 
-Indexing a mtable triggers a complex look up mechanism where the arguments will be interpreted in various ways as described in the metamethod :literal:`__index`. A *number* will be interpreted as a relative row index in the list of rows, and a negative index will be considered as relative to the end of the mtable, i.e. :literal:`-1` is the last row. Non-*number* will be interpreted first as an object key (can be anything), looking for mtable methods or attributes; then as a column name or as a row *value* in the reference column if nothing was found.
+Indexing a mtable triggers a complex look up mechanism where the arguments will be interpreted in various ways as described in the section :ref:`Attributes <ch.gen.mtbl>`. A *number* will be interpreted as a relative row index in the list of rows, and a negative index will be considered as relative to the end of the mtable, i.e. :literal:`-1` is the last row. Non-*number* will be interpreted first as an object key (can be anything), looking for mtable methods or attributes; then as a column name or as a row *value* in the reference column if nothing was found.
 
 If a row exists but its *value* is not unique in the reference column, an *iterable* is returned. An *iterable* supports the length :literal:`#` operator to retrieve the number of rows with the same *value*, the indexing operator :literal:`[]` waiting for a count :math:`n` to retrieve the :math:`n`-th row from the start with that *value*, and the iterator :literal:`ipairs` to use with generic :literal:`for` loops.
 
@@ -319,7 +270,7 @@ The following example shows how to access to the rows through indexing and the *
 	
 	print(#tbl.p11, tbl.p12.y, tbl.p11[2].y)            -- display: 2 2.2 4.2
 	for _,r in ipairs(tbl.p11) do io.write(r.x," ") end -- display: 1.1 3.1
-	for _,v in ipairs(tbl.p12) do io.write(v,  " ") end -- display: 'p12' 2.1 2.2
+	for _,v in ipairs(tbl.p12) do io.write(v,  " ") end -- display: p12 2.1 2.2
 	
 	-- print name of point with name p11 in absolute and relative to p13.
 	print(tbl:name_of(4))       -- display: p11[2]  (2nd p11 from start)
@@ -382,18 +333,27 @@ The following example shows how the :var:`track` command, i.e. :literal:`self` h
 .. code-block::
 	
 	local header = { -- extra attributes to save in track headers
-	  'direction', 'observe', 'implicit', 'misalign', 'deltap', 'lost' }
-	
-	local function make_mtable (self, range, nosave)
-	  local title, dir, observe, implicit, misalign, deltap, savemap in self
-	  local sequ, nrow = self.sequence, nosave and 0 or 16
-	
-	  return mtable(sequ.name, { -- keep column order!
-	    type='track', title=title, header=header,
+	  'direction', 'observe', 'implicit', 'misalign',
+	  'radiate', 'particle', 'energy', 'deltap', 'lost' }
+
+	local function make_mtable (self, range)
+	  local range, nturn, dir, observe, reserve, implicit, misalign, radiate, taper,
+	        deltap, savemap in self
+	  local sequ = self.sequence
+	  local beam = self.beam or sequ.beam
+	  local nrow = reserve > 0 and reserve or
+	               min(1e5, max(1e2, sequ:length_of(range, nturn, dir)))
+
+	  local mtbl = mtable(sequ.name, { -- keep column order!
+	    type='track', header=header,
 	    direction=dir, observe=observe, implicit=implicit, misalign=misalign,
+	    radiate=radiate, taper=taper, particle=beam.particle, energy=beam.energy,
 	    deltap=deltap, lost=0, range=range, reserve=nrow, __seq=sequ,
-	    {'name'}, 'kind', 's', 'l', 'id', 'x', 'px', 'y', 'py', 't', 'pt',
-	    'slc', 'turn', 'tdir', 'eidx', 'status', savemap and '__map' or nil })
+	    {'name'}, 'kind', 's', 'l', 'id', 'x','px','y','py','t','pt', 'pc', 'ktap',
+	    'slc', 'turn', 'tdir', 'eidx', 'sidx', 'status', savemap and '__map' or nil })
+	  -- add ename for direct access to column 'name'
+	  mtbl:addcol('ename', \ri -> mtbl:getcol('name')[ri])
+	  return mtbl
 	end
 
 
@@ -405,7 +365,7 @@ The following example shows how to extend the MTable created by a :var:`twiss` c
 .. code-block::
 	
 	-- The prelude creating the sequence seq is omitted.
-	local tws = twiss { sequence=seq, method=4, cofind=true }
+	local tws = twiss { sequence=seq, method=4 }
 	
 	local is_integer in MAD.typeid
 	tws:addcol('angle', \ri -> do -- add angle column
@@ -442,12 +402,12 @@ Hopefully, the :doc:`physics <mad_mod_gphys>` module provides the *function* :li
 .. code-block::
 	
 	-- The prelude creating the sequence seq is omitted.
-	local tws = twiss { sequence=seq, method=4, cofind=true }
+	local tws = twiss { sequence=seq, method=4 }
 	
 	-- Add element properties as columns
 	local melmcol in MAD.gphys
-	local melmcol(tws, {'angle', 'tilt', 'k1l' , 'k2l' , 'k3l' , 'k4l',
-	                                     'k1sl', 'k2sl', 'k3sl', 'k4sl'})
+	melmcol(tws, {'angle', 'tilt', 'k1l' , 'k2l' , 'k3l' , 'k4l',
+	                               'k1sl', 'k2sl', 'k3sl', 'k4sl'})
 	
 	-- write TFS table
 	tws:write("twiss", {

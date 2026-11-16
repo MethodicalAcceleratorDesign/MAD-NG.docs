@@ -932,7 +932,7 @@ The transverse axes :math:`x` and :math:`y` are shared by both element direction
 
 .. [#f1] In MAD-X, zero-length :var:`sextupole` and :var:`octupole` are valid but may have surprising effects...
 .. [#f2] E.g. zero-length :var:`sextupole` must define their strength with :expr:`knl[3]` instead of :var:`k2` to have the expected effect.
-.. [#f3] By default :var:`minlen` = :math:`10^{-12}` m.
+.. [#f3] By default :var:`minlen` = :math:`10^{-10}` m.
 .. [#f4] This attribute was introduced to ease the translation of MAD-X sequences and may disappear in some future.
 .. [#f5] By default bending magnets are ideal bends, that is :expr:`angle = k0*l`
 .. [#f6] For compatibility with MAD-X.
