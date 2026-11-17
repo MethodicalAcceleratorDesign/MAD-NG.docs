@@ -210,7 +210,7 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`costp = 1e-10`.
 
 **coitr**
-	A *number* specifying the maximum number of iteration. If this threshold is reached, all the remaining tracked objects are tagged as :literal:`"unstable"` and a warning is emitted. (default: 25). 
+	A *number* specifying the maximum number of iteration. If this threshold is reached, all the remaining tracked objects are tagged as :literal:`"unstable"` and a warning is emitted. (default: :const:`25`). 
 
 	Example: :expr:`coitr = 5`.
 

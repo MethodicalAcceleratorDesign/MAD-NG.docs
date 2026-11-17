@@ -333,132 +333,57 @@ Examples
 Operators
 =========
 
-.. function:: #tpsa
-
-   Return the size of the real or complex GTPSA :var:`tpsa`, i.e. the number of coefficients stored.
+The operators apply the truncated power series algebra to the real and complex GTPSA, where the operands can be GTPSA of the same descriptor (an error is raised otherwise), numbers or complex numbers, a real GTPSA being promoted to a complex GTPSA when the other operand is complex. The result has the maximum order of the GTPSA operands. The methods :literal:`unm`, :literal:`add`, :literal:`sub`, :literal:`mul`, :literal:`div`, :literal:`pow`, :literal:`eq`, :literal:`lt` and :literal:`le` are the named versions of the operators, which accept an optional result GTPSA :var:`r_` as last argument.
 
 .. function:: -tpsa
 
-   Return a real or complex GTPSA resulting from the unary minus applied individually to all elements of the GTPSA :var:`tpsa`.
+   Return the GTPSA with all its coefficients negated.
 
-.. function:: num + tpsa
-              tpsa + num
-              tpsa + tpsa2
+.. function:: tpsa + x
+              x + tpsa
+              tpsa - x
+              x - tpsa
 
-   Return a :type:`matrix` resulting from the sum of the left and right operands that must have compatible sizes. If one of the operand is a scalar, the operator will be applied individually to all elements of the matrix.
+   Return the sum or the difference of the GTPSA with :var:`x`, a number, a complex, or a GTPSA. A scalar applies to the constant term only.
 
-.. function:: num + ctpsa
-              cpx + tpsa
-              cpx + ctpsa
-              tpsa + cpx
-              tpsa + ctpsa
-              ctpsa + num
-              ctpsa + cpx
-              ctpsa + tpsa
-              ctpsa + ctpsa2
+.. function:: tpsa * x
+              x * tpsa
 
-   Return a :type:`cmatrix` resulting from the sum of the left and right operands that must have compatible sizes. If one of the operand is a scalar, the operator will be applied individually to all elements of the matrix.
+   Return the product of the GTPSA with :var:`x`, i.e. the coefficients scaled by a scalar, or the truncated product of two GTPSA.
 
-.. function:: num - tpsa
-              tpsa - num
-              tpsa - tpsa2
+.. function:: tpsa / x
+              x / tpsa
 
-   Return a :type:`matrix` resulting from the difference of the left and right operands that must have compatible sizes. If one of the operand is a scalar, the operator will be applied individually to all elements of the matrix.
+   Return the division of the GTPSA by a scalar, the product of a scalar by the inverse of the GTPSA, or the truncated product of the left operand by the inverse of the right GTPSA, which requires a non-zero constant term.
 
-.. function:: num - ctpsa
-              cpx - tpsa
-              cpx - ctpsa
-              tpsa - cpx
-              tpsa - ctpsa
-              ctpsa - num
-              ctpsa - cpx
-              ctpsa - tpsa
-              ctpsa - ctpsa2
+.. function:: tpsa ^ x
+              x ^ tpsa
 
-   Return a :type:`cmatrix` resulting from the difference of the left and right operands that must have compatible sizes. If one of the operand is a scalar, the operator will be applied individually to all elements of the matrix.
+   Return the power of the GTPSA: :math:`t^n` by repeated products for an integer :math:`n`, :math:`t^a` for a non-integer number or a complex :math:`a`, :math:`a^t = e^{t\log a}` for a scalar :math:`a`, and :math:`t_1^{t_2} = e^{t_2\log t_1}` for two GTPSA.
 
-.. function:: num * tpsa
-              tpsa * num
-              tpsa * tpsa2
+.. function:: tpsa == x
+              x == tpsa
 
-   Return a :type:`matrix` resulting from the product of the left and right operands that must have compatible sizes. If one of the operand is a scalar, the operator will be applied individually to all elements of the matrix. If the two operands are matrices, the mathematical `matrix multiplication <https://en.wikipedia.org/wiki/Matrix_multiplication>`_ is performed.
+   Return :const:`true` if the GTPSA equals :var:`x`: for a scalar, the GTPSA must be a scalar value (no non-constant term) equal to :var:`x`, for a GTPSA, all the coefficients must be equal. The method :literal:`tpsa:eq(x, tol)` compares with the tolerance :var:`tol` (default: :const:`0`). A :const:`nil` operand gives :const:`false`.
 
-.. function:: num * ctpsa
-              cpx * tpsa
-              cpx * ctpsa
-              tpsa * cpx
-              tpsa * ctpsa
-              ctpsa * num
-              ctpsa * cpx
-              ctpsa * tpsa
-              ctpsa * ctpsa2
+.. function:: tpsa < x
+              tpsa <= x
+              x < tpsa
+              x <= tpsa
 
-   Return a :type:`cmatrix` resulting from the product of the left and right operands that must have compatible sizes. If one of the operand is a scalar, the operator will be applied individually to all elements of the matrix. If the two operands are matrices, the mathematical `matrix multiplication <https://en.wikipedia.org/wiki/Matrix_multiplication>`_ is performed.
+   Return the comparison of the constant terms of the real GTPSA, or of the constant term and the number :var:`x`. These operators raise an error for complex GTPSA.
 
-.. function:: num / tpsa
-              tpsa / num
-              tpsa / tpsa2
-
-   Return a :type:`matrix` resulting from the division of the left and right operands that must have compatible sizes. If the right operand is a scalar, the operator will be applied individually to all elements of the matrix. If the left operand is a scalar the operation :expr:`x/Y` is converted to :expr:`x (I/Y)` where :var:`I` is the identity matrix with compatible sizes. If the right operand is a matrix, the operation :expr:`X/Y` is performed using a system solver based on LU, QR or LQ factorisation depending on the shape of the system. 
-
-.. function:: num / ctpsa
-              cpx / tpsa
-              cpx / ctpsa
-              tpsa / cpx
-              tpsa / ctpsa
-              ctpsa / num
-              ctpsa / cpx
-              ctpsa / tpsa
-              ctpsa / ctpsa2
-
-   Return a :type:`cmatrix` resulting from the division of the left and right operands that must have compatible sizes. If the right operand is a scalar, the operator will be applied individually to all elements of the matrix. If the left operand is a scalar the operation :expr:`x/Y` is converted to :expr:`x (I/Y)` where :var:`I` is the identity matrix with compatible sizes. If the right operand is a matrix, the operation :expr:`X/Y` is performed using a system solver based on LU, QR or LQ factorisation depending on the shape of the system.
-
-.. function:: num ^ tpsa
-              tpsa ^ num
-              tpsa ^ tpsa2
-
-   Return a :type:`matrix` or :type:`cmatrix` resulting from :var:`n` products of the square input matrix by itself. If :var:`n` is negative, the inverse of the matrix is used for the product.
-
-.. function:: num ^ ctpsa
-              cpx ^ tpsa
-              cpx ^ ctpsa
-              tpsa ^ cpx
-              tpsa ^ ctpsa
-              ctpsa ^ num
-              ctpsa ^ cpx
-              ctpsa ^ tpsa
-              ctpsa ^ ctpsa2
-
-   Return a :type:`matrix` or :type:`cmatrix` resulting from :var:`n` products of the square input matrix by itself. If :var:`n` is negative, the inverse of the matrix is used for the product.
-
-.. function:: num == tpsa
-              num == ctpsa
-              cpx == tpsa
-              cpx == ctpsa            
-              tpsa == num
-              tpsa == cpx
-              tpsa == tpsa2
-              tpsa == ctpsa
-              ctpsa == num
-              ctpsa == cpx
-              ctpsa == tpsa
-              ctpsa == ctpsa2
-
-   Return :const:`false` if the left and right operands have incompatible sizes or if any element differ in a one-to-one comparison, :const:`true` otherwise. If one of the operand is a scalar, the operator will be applied individually to all elements of the matrix.
-
-.. function:: num < tpsa
-              num <= tpsa
-              tpsa < num
-              tpsa <= num
-              tpsa < tpsa2
-              tpsa <= tpsa2
-
-   Return :const:`false` if the left and right operands have incompatible sizes or if any element differ in a one-to-one comparison, :const:`true` otherwise. If one of the operand is a scalar, the operator will be applied individually to all elements of the matrix.
+The length operator :literal:`#` and the element-wise operators (e.g. :literal:`.*`) are not defined for the GTPSA.
 
 Iterators
 =========
 
-.. TODO: cycle
+.. function:: tpsa:iter([m_,] [i_])
+              ipairs(tpsa)
+
+   Return an iterator over the non-zero coefficients of the GTPSA in the order of their indexes, returning the index of the coefficient counted from :const:`0` (i.e. :literal:`get_idx(m)-1`) and its value, and the *monomial* :var:`m_` filled with the exponents of the coefficient if it is given (a *monomial* or its size). The optional index :var:`i_` (counted from :const:`0`, default: :const:`0`) starts the iteration from this coefficient.
+
+   Example: :expr:`for _,v in t:iter(m) do print(m:tostring(), v) end`.
 
 References
 ==========

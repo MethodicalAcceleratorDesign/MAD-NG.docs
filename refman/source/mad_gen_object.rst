@@ -395,7 +395,7 @@ The root :literal:`object` provides the following methods:
 	 A *method*	:literal:`(flgs)` returning a *boolean* telling if all the flags determined by :literal:`flgs` are set.
 
 **open_env**
-	 A *method*	:literal:`([ctx])` returning :literal:`self` after opening an environment, i.e. a global scope, using :literal:`self` as the context for :literal:`ctx` (default: 1). The argument :literal:`ctx` must be either a *function* or a *number* defining a call level :math:`\geq 1`.
+	 A *method*	:literal:`([ctx])` returning :literal:`self` after opening an environment, i.e. a global scope, using :literal:`self` as the context for :literal:`ctx` (default: :const:`1`). The argument :literal:`ctx` must be either a *function* or a *number* defining a call level :math:`\geq 1`.
 
 **close_env**
 	 A *method*	:literal:`()` returning :literal:`self` after closing the environment linked to it. Closing an environment twice is safe.

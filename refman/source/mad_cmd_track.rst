@@ -82,7 +82,7 @@ Command synopsis
     Example: :expr:`range = "S.DS.L8.B1/E.DS.R8.B1"`.
 
 **dir**
-    The :math:`s`-direction of the tracking: :const:`1` forward, :const:`-1` backward. (default: 1) This is the track direction *sdir*, see :ref:`Directions and misalignments <sec.elm.directions>`. 
+    The :math:`s`-direction of the tracking: :const:`1` forward, :const:`-1` backward. (default: :const:`1`) This is the track direction *sdir*, see :ref:`Directions and misalignments <sec.elm.directions>`. 
 
     Example: :expr:`dir = -1`.
 
@@ -92,32 +92,32 @@ Command synopsis
     Example: :expr:`s0 = 5000`.
 
 **X0** 
-    A *mappable* (or a list of *mappable*) specifying initial coordinates :literal:`{x,px,y,py,t,pt}`, damap, beta block or normal form for each tracked object, i.e. particle or damap. The coordinates of :literal:`O0` are added to each object. The objects with a status :literal:`"unstable"`, :literal:`"singular"` or :literal:`"lost"` (e.g. from a previous command) are skipped. The damaps must have at least 6 variables. The beta blocks are converted to damaps, while the coordinates are converted to damaps only if :literal:`mapdef` is specified, but both will use :literal:`mapdef` to setup the damap constructor. Each tracked object may also contain a :var:`beam` to override the reference beam, a *logical* :literal:`nosave` to discard this object from being saved in the mtable, a *logical* :literal:`nocopy` to track the object in place, a *number* :literal:`rfdf` to scale all the RF frequencies by :math:`1+\text{rfdf}` for this object (absolute RF phases kept), a final translation :literal:`O1` used by :var:`cofind`, and a *logical* :literal:`ref` to select the reference of the on-the-fly tapering (first tracked object by default). The objects receive an :literal:`id` (their order) and a :literal:`status`: :literal:`"Xset"` (coordinates), :literal:`"Mset"` (damap), :literal:`"Aset"` (beta block or normal form), then :literal:`"lost"` if they hit the aperture. (default: 0). 
+    A *mappable* (or a list of *mappable*) specifying initial coordinates :literal:`{x,px,y,py,t,pt}`, damap, beta block or normal form for each tracked object, i.e. particle or damap. The coordinates of :literal:`O0` are added to each object. The objects with a status :literal:`"unstable"`, :literal:`"singular"` or :literal:`"lost"` (e.g. from a previous command) are skipped. The damaps must have at least 6 variables. The beta blocks are converted to damaps, while the coordinates are converted to damaps only if :literal:`mapdef` is specified, but both will use :literal:`mapdef` to setup the damap constructor. Each tracked object may also contain a :var:`beam` to override the reference beam, a *logical* :literal:`nosave` to discard this object from being saved in the mtable, a *logical* :literal:`nocopy` to track the object in place, a *number* :literal:`rfdf` to scale all the RF frequencies by :math:`1+\text{rfdf}` for this object (absolute RF phases kept), a final translation :literal:`O1` used by :var:`cofind`, and a *logical* :literal:`ref` to select the reference of the on-the-fly tapering (first tracked object by default). The objects receive an :literal:`id` (their order) and a :literal:`status`: :literal:`"Xset"` (coordinates), :literal:`"Mset"` (damap), :literal:`"Aset"` (beta block or normal form), then :literal:`"lost"` if they hit the aperture. (default: :const:`0`). 
 
     Example: :expr:`X0 = { x=1e-3, px=-1e-5 }`.
 
 **O0**
-    A *mappable* (or a damap) specifying initial coordinates :literal:`{x,px,y,py,t,pt}` of the reference orbit around which X0 definitions take place. If it has the attribute :expr:`cofind == true`, it will be used as an initial guess to search for the reference closed orbit with :var:`cofind`, and a warning is emitted if the search fails. The value :const:`true` is equivalent to :expr:`{0,0,0,0,0,0, cofind=true}`. (default: 0). 
+    A *mappable* (or a damap) specifying initial coordinates :literal:`{x,px,y,py,t,pt}` of the reference orbit around which X0 definitions take place. If it has the attribute :expr:`cofind == true`, it will be used as an initial guess to search for the reference closed orbit with :var:`cofind`, and a warning is emitted if the search fails. The value :const:`true` is equivalent to :expr:`{0,0,0,0,0,0, cofind=true}`. (default: :const:`0`). 
 
     Example: :expr:`O0 = { x=1e-4, px=-2e-5, y=-2e-4, py=1e-5 }`.
 
 **deltap**
-    A *number* (or an *iterable* of *number*, e.g. a list, a vector or a range) specifying the initial relative momentum deviation :math:`\delta_p` to convert into :math:`p_t` (using the beam of the object) and to add to the :literal:`pt` of each tracked particle or damap. Each :math:`\delta_p` of the list duplicates :literal:`X0`, i.e. :literal:`#X0*#deltap` objects are tracked. (default: 0). 
+    A *number* (or an *iterable* of *number*, e.g. a list, a vector or a range) specifying the initial relative momentum deviation :math:`\delta_p` to convert into :math:`p_t` (using the beam of the object) and to add to the :literal:`pt` of each tracked particle or damap. Each :math:`\delta_p` of the list duplicates :literal:`X0`, i.e. :literal:`#X0*#deltap` objects are tracked. (default: :const:`0`). 
 
     Example: :expr:`deltap = {-1e-3, 0, 1e-3}`.
 
 **nturn**
-    A *number* specifying the number of turns to track. (default: 1). 
+    A *number* specifying the number of turns to track. (default: :const:`1`). 
 
     Example: :expr:`nturn = 2`.
 
 **nstep**
-    A *number* specifying the number of elements to track. A negative value will track all elements of the range for all the turns. When the command stops before the end, it returns the index of the last tracked element and the element, and the tracking can be resumed with the attribute :literal:`mflow`. (default: -1). 
+    A *number* specifying the number of elements to track. A negative value will track all elements of the range for all the turns. When the command stops before the end, it returns the index of the last tracked element and the element, and the tracking can be resumed with the attribute :literal:`mflow`. (default: :const:`-1`). 
 
     Example: :expr:`nstep = 1`.
 
 **nslice** 
-    A *number* specifying the number of slices or an *iterable* of length weights or a *callable* :literal:`(elm, mflw, lw)` returning one of the two previous forms, see :doc:`Integrators <mad_phy_integrators>`. The arguments of the callable are in order, the current element, the tracked map flow, and the length weight of the step. This attribute can be locally overridden by the element. (default: 1). 
+    A *number* specifying the number of slices or an *iterable* of length weights or a *callable* :literal:`(elm, mflw, lw)` returning one of the two previous forms, see :doc:`Integrators <mad_phy_integrators>`. The arguments of the callable are in order, the current element, the tracked map flow, and the length weight of the step. This attribute can be locally overridden by the element. (default: :const:`1`). 
 
     Example: :expr:`nslice = 5`.
 
@@ -132,7 +132,7 @@ Command synopsis
     Example: :expr:`mapdef = { xy=2, pt=5 }`.
 
 **method** 
-    A *number* specifying the order of integration from 1 to 8, or a *string* specifying a special method of integration. Odd orders are rounded to the next even order to select the corresponding Yoshida integration schemes (orders 2, 4, 6, 8). The special methods are :literal:`'simple'` (Yoshida order 2), :literal:`'collim'` (:literal:`KMK` order 2, i.e. Boole's rule), and :literal:`'teapot2'`, :literal:`'teapot3'`, :literal:`'teapot4'` (Teapot splitting with 2, 3 or 4 kicks per slice), see :doc:`Integrators <mad_phy_integrators>`. This attribute can be locally overridden by the element. (default: 2). 
+    A *number* specifying the order of integration from 1 to 8, or a *string* specifying a special method of integration. Odd orders are rounded to the next even order to select the corresponding Yoshida integration schemes (orders 2, 4, 6, 8). The special methods are :literal:`'simple'` (Yoshida order 2), :literal:`'collim'` (:literal:`KMK` order 2, i.e. Boole's rule), and :literal:`'teapot2'`, :literal:`'teapot3'`, :literal:`'teapot4'` (Teapot splitting with 2, 3 or 4 kicks per slice), see :doc:`Integrators <mad_phy_integrators>`. This attribute can be locally overridden by the element. (default: :const:`2`). 
 
     Example: :expr:`method = 'teapot2'`.
 
@@ -162,7 +162,7 @@ Command synopsis
     Example: :expr:`fringe = false`.
 
 **frngmax**
-    A *number* specifying the maximum multipole order of the fringe fields. (default: 2, i.e. quadrupole). 
+    A *number* specifying the maximum multipole order of the fringe fields. (default: :const:`2`, i.e. quadrupole). 
 
     Example: :expr:`frngmax = 4`.
 
@@ -207,7 +207,7 @@ Command synopsis
     Example: :expr:`observe = 1`.
 
 **reserve**
-    A *number* specifying the number of rows to preallocate in the mtable, :const:`0` lets the command guess it. (default: 0). 
+    A *number* specifying the number of rows to preallocate in the mtable, :const:`0` lets the command guess it. (default: :const:`0`). 
 
     Example: :expr:`reserve = 10000`.
 

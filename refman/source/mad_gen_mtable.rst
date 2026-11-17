@@ -39,7 +39,7 @@ The :literal:`mtable` object provides the following attributes:
 	 A *logical* specifying to not convert (:literal:`novector == true`) columns containing only numbers to vectors during the insertion of the second row. The attribute can also be a *list* specifying the columns names to remove from the specialization. If the *list* is empty or :literal:`novector ~= true`, all numeric columns will be converted to vectors, and support all methods and operations from the :doc:`linear algebra <mad_mod_linalg>` module. (default: :const:`nil`).
 
 **reserve**
-	 A *number* specifying an estimate of the maximum number of rows stored in the mtable. If the value is underestimated, the mtable will still expand on need. (default: :literal:`100`).
+	 A *number* specifying an estimate of the maximum number of rows stored in the mtable. If the value is underestimated, the mtable will still expand on need. (default: :const:`100`).
 
 **colfmt**
 	 A *string* specifying the format of the numbers when writing the mtable to files, or a *set* specifying the format :literal:`numfmt` of all the numbers and the formats of some columns by their names, e.g. :expr:`colfmt = { numfmt='%.6f', s='%10.3f' }`. (default: :const:`nil`, i.e. :literal:`MAD.option.numfmt`).

@@ -85,7 +85,7 @@ The :literal:`survey` command format is summarized in :numref:`fig.survey.synop`
 	 Example: :expr:`W0 = mtbl.__map[1]`, the orientation saved by a previous survey with :expr:`savemap=true`.
 
 **nturn** 
-	 A *number* specifying the number of turns to track. (default: :literal:`1`). 
+	 A *number* specifying the number of turns to track. (default: :const:`1`). 
 
 	 Example: :expr:`nturn = 2`.
 
@@ -120,7 +120,7 @@ The :literal:`survey` command format is summarized in :numref:`fig.survey.synop`
 	 Example: :expr:`observe = 1`.
 
 **reserve**
-    A *number* specifying the number of rows to preallocate in the mtable, :const:`0` lets the command guess it. (default: 0). 
+    A *number* specifying the number of rows to preallocate in the mtable, :const:`0` lets the command guess it. (default: :const:`0`). 
 
     Example: :expr:`reserve = 10000`.
 
