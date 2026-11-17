@@ -47,3 +47,34 @@ Synchrotron radiation integrals
 -------------------------------
 
 With :literal:`radint=true`, the synchrotron radiation integrals :math:`I_1` to :math:`I_6` and :math:`I_8` (header :literal:`synch_1` to :literal:`synch_6` and :literal:`synch_8`) are computed from the optics in the bending elements, and give the damping partition numbers :math:`J_x = 1 - I_4/I_2` and :math:`J_\epsilon = 2 + I_4/I_2` (header :literal:`jx` and :literal:`je`). The momentum compaction factor :literal:`alfap`, the phase slip factor :literal:`etap` and the gamma of transition :literal:`gammatr` are computed from the path length of the one-turn map, see :doc:`Twiss <mad_cmd_twiss>`.
+Examples
+--------
+
+The following example computes the optics of a small ring coupled by a skew quadrupole: the Mais-Ripken function :literal:`beta12` and the coupling RDTs :literal:`f1001` and :literal:`f1010` are non-zero, while the Twiss functions, the dispersion and the momentum compaction keep their meaning:
+
+.. code-block:: mad
+
+    local sequence, beam, twiss in MAD
+    local quadrupole, sbend, multipole in MAD.element
+    local printf in MAD.utility
+    local pi in math
+    local els = {}
+    for c=0,3 do
+      els[#els+1] = quadrupole('qf'..c) { at=10*c  , l=1, k1= 0.3 }
+      els[#els+1] = sbend     ('ba'..c) { at=10*c+1, l=4, angle=pi/4 }
+      els[#els+1] = quadrupole('qd'..c) { at=10*c+5, l=1, k1=-0.3 }
+      els[#els+1] = sbend     ('bb'..c) { at=10*c+6, l=3.8, angle=pi/4 }
+    end
+    els[#els+1] = multipole 'sq' { at=39.9, ksl={0, 0.01} }  -- skew quadrupole
+    local seq = sequence 'ring' { l=40, refer='entry', els }
+    seq.beam = beam { particle='positron', energy=1 }
+    local tw = twiss { sequence=seq, coupling=true }
+    local i = tw:index_of('qf0')
+    printf("q1=%.6f q2=%.6f\n", tw.q1, tw.q2)      -- q1=1.739898 q2=0.983866
+    printf("beta11=%.4f beta22=%.4f beta12=%.4e dx=%.4f\n",
+            tw.beta11[i], tw.beta22[i], tw.beta12[i], tw.dx[i])
+                                -- beta11=23.6584 beta22=3.4567 beta12=3.9598e-02 dx=4.2115
+    printf("|f1001|=%.4e |f1010|=%.4e\n", tw.f1001[i]:cabs(), tw.f1010[i]:cabs())
+                                -- |f1001|=1.6428e-02 |f1010|=1.4934e-02
+    printf("alfap=%.6f gammatr=%.4f\n", tw.alfap, tw.gammatr) -- alfap=0.460577 gammatr=1.4735
+

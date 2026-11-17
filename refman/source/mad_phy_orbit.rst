@@ -28,3 +28,33 @@ Orbit Correction
 ----------------
 
 The :doc:`correct <mad_cmd_correct>` command computes the kicks of the correctors that minimize the orbit (or the trajectory) at the monitors from the response matrix built from the optics of a :var:`twiss` *mtable*, with the methods :literal:`'LSQ'` (least squares), :literal:`'SVD'` (singular value decomposition) or :literal:`'MICADO'` (best corrector selection) of the :doc:`linear algebra <mad_mod_linalg>` module, see its chapter for the attributes and the options.
+Examples
+--------
+
+The following example searches the closed orbit of a small ring with an orbit corrector, i.e. the fixed point of the one-turn map found in 3 iterations with the Jacobian of the damap (:literal:`mapdef=true`), then the off-momentum closed orbit for :literal:`deltap=1e-3`, which adds the dispersion orbit:
+
+.. code-block:: mad
+
+    local sequence, beam, cofind in MAD
+    local quadrupole, sbend, hkicker in MAD.element
+    local printf in MAD.utility
+    local pi in math
+    local els = {}
+    for c=0,3 do
+      els[#els+1] = quadrupole('qf'..c) { at=10*c  , l=1, k1= 0.3 }
+      els[#els+1] = sbend     ('ba'..c) { at=10*c+1, l=4, angle=pi/4 }
+      els[#els+1] = quadrupole('qd'..c) { at=10*c+5, l=1, k1=-0.3 }
+      els[#els+1] = sbend     ('bb'..c) { at=10*c+6, l=3.8, angle=pi/4 }
+    end
+    els[#els+1] = hkicker 'hk' { at=39.9, kick=1e-4 }       -- orbit corrector
+    local seq = sequence 'ring' { l=40, refer='entry', els }
+    seq.beam = beam { particle='positron', energy=1 }
+    local tbl, mflw = cofind { sequence=seq, save=true }
+    local m = mflw[1]
+    printf("%s %s x=% .6e px=% .6e\n", m.status, tostring(m.coitr), m.x:get0(), m.px:get0())
+                         -- stable 3 x=-1.090566e-03 px=-1.166414e-04
+    printf("max|x|=%.6e\n", tbl.x:maxabs())     -- max|x|=1.090601e-03
+    local tbl4, mflw4 = cofind { sequence=seq, deltap=1e-3 }
+    printf("x(dp=1e-3)=% .6e pt=% .6e\n", mflw4[1].x:get0(), mflw4[1].pt:get0())
+                         -- x(dp=1e-3)= 2.982157e-03 pt= 9.999999e-04
+
