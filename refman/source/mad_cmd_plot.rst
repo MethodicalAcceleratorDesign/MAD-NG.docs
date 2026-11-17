@@ -300,11 +300,12 @@ Customization
 **objshft**
 	A *number* specifying the index of the first Gnuplot object used to draw the elements of the layout, to increase only if more than :const:`1000000` objects are drawn by the user before the layout. (default: :const:`1000000`).
 
-The script sent to Gnuplot has the structure :literal:`[prolog]`, setup, objects (layout), data, :literal:`[plotcfg]`, plot commands (default or :literal:`plotcmd`, interpolated with :literal:`plotvar`), :literal:`[epilog]`. Each plotted data set has its own Gnuplot plot command built from the default template
+The script sent to Gnuplot has the structure :literal:`[prolog]`, setup, objects (layout), data, :literal:`[plotcfg]`, plot commands (default or :literal:`plotcmd`, interpolated with :literal:`plotvar`), :literal:`[epilog]`. Each plotted data set has its own Gnuplot plot command built from the default template (one line, split here in two)
 
 .. code-block:: text
 
-    ${cmd${id}}${data${id}}${index${id}}${using${id}}with ${style${id}}${lines${id}}${points${id}}${color${id}}${title${id}}${axes${id}}
+    ${cmd${id}}${data${id}}${index${id}}${using${id}}with 
+    ${style${id}}${lines${id}}${points${id}}${color${id}}${title${id}}${axes${id}}
 
 where :literal:`${id}` is first replaced by the index of the plot command, then the numbered variables :literal:`cmd#`, :literal:`data#`, :literal:`index#`, :literal:`using#`, :literal:`style#`, :literal:`lines#`, :literal:`points#`, :literal:`color#`, :literal:`title#` and :literal:`axes#` are replaced by the values prepared by the command or given in :literal:`plotvar`. For example, :expr:`plotvar={color3="linecolor 'pink' "}` overrides the color of the third data set, and :literal:`data1` holds the name of the Gnuplot datablock of the columns, e.g. for :expr:`plotcmd="splot ${data1} matrix"`.
 

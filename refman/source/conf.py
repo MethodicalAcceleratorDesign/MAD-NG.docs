@@ -69,8 +69,13 @@ latex_docclass = {
     'howto': 'cernrep'
 }
 latex_elements = {
+    'fvset': '\\fvset{fontsize=\\footnotesize}', # code blocks: ~95 columns per line
     'preamble': '''
     \\usepackage{nameref} % For getting chapter name
+    \\makeatletter % space in the captions of the figures and tables
+    \\renewcommand{\\fnum@figure}{\\figurename~\\thefigure}
+    \\renewcommand{\\fnum@table}{\\tablename~\\thetable}
+    \\makeatother
     
     \\renewcommand\sphinxtableofcontentshook{}
     \\addto\\captionsenglish{\\renewcommand{\\contentsname}{Table of contents}}
@@ -91,7 +96,7 @@ latex_elements = {
     \\fancypagestyle{normal}{ % After page 3 
         \\fancyhf{}
         \\fancyhead[R]{\\thepage}
-        \\fancyhead[L]{\\it{\\thechapter . \\MakeUppercase{\\@currentlabelname}}}
+        \\fancyhead[L]{\\it{\\nouppercase{\\leftmark}}}
         \\renewcommand{\\headrulewidth}{1pt}
         \\renewcommand{\\footrulewidth}{0pt}
     }
