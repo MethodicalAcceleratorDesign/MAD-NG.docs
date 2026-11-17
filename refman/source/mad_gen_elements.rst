@@ -340,7 +340,7 @@ The :var:`rbend` element is a rectangular bending magnet with a straight referen
 	 Set to flag :literal:`fringe.bend` to activate the fringe fields by default, see :ref:`Flags <sec.elm.flgs>` for details.
 
 **straight_field**
-	 A *logical* specifying if this :var:`rbend` element behaves like (:const:`false`) a :var:`sbend` element with parallel pole faces, i.e. :math:`e_1=e_2=\alpha/2` in :numref:`figsbend` , or like (:const:`true`) a rectangular bending magnet with a straight field and a straight reference system as shown in :numref:`figrbend`. (default: the value of :var:`true_rbend`, i.e. :const:`false`).With :literal:`straight_field=true`, setting :literal:`e1` (resp. :literal:`e2`) to :const:`false` selects the *true parallel* rbend of PTC with :math:`e_1+e_2=\alpha`, see :doc:`Geometric Maps <mad_phy_geomap>`. [#f6]_
+	 A *logical* specifying if this :var:`rbend` element behaves like (:const:`false`) a :var:`sbend` element with parallel pole faces, i.e. :math:`e_1=e_2=\alpha/2` in :numref:`figsbend` , or like (:const:`true`) a rectangular bending magnet with a straight field and a straight reference system as shown in :numref:`figrbend`. (default: the value of :var:`true_rbend`, i.e. :const:`false`). With :literal:`straight_field=true`, setting :literal:`e1` (resp. :literal:`e2`) to :const:`false` selects the *true parallel* rbend of PTC with :math:`e_1+e_2=\alpha`, see :doc:`Geometric Maps <mad_phy_geomap>`. [#f6]_
 
 **true_rbend**
 	 A *logical*, alias of :var:`straight_field` for the :var:`rbend` element (MAD-X, backward compatibility). (default: :const:`false`).
