@@ -203,7 +203,7 @@ The constructors for GTPSA are directly available from the :mod:`MAD` environmen
 
    Default: :expr:`nv=6`, :expr:`mo=1`, :expr:`np=0`, :expr:`po=0`, :expr:`no=nil`
 
-   The descriptor provides the methods :literal:`d:nvnp()` (returning :var:`nv`, :var:`mo`, :var:`np`, :var:`po`), :literal:`d:maxord()`, :literal:`d:maxlen([mo])` (the number of coefficients up to the order :var:`mo`), :literal:`d:get_idx(m)` and :literal:`d:get_mono(i)` (conversion between monomials and indexes of the coefficients), and :literal:`d:isvalid(m)`.
+   The descriptor provides the methods :literal:`d:nvnp()` (returning :var:`nv`, :var:`mo`, :var:`np`, :var:`po`), :literal:`d:maxord()`, :literal:`d:maxlen([mo])` (the number of coefficients up to the order :var:`mo`), :literal:`d:get_idx(m)` and :literal:`d:get_mono(i)` (conversion between monomials and indexes of the coefficients, from :const:`1`), :literal:`d:isvalid(m)` and :literal:`d:isvalid_sparse(sm)`, and the iterators on the monomials :literal:`d:nxtbyord(m)` and :literal:`d:nxtbyvar(m)`, which advance the *monomial* :var:`m` to the next valid monomial by order (i.e. in the order of the coefficients) or by variable, and return its index (from :const:`1`, i.e. as :literal:`get_idx` for :literal:`nxtbyord`) and the monomial, or :const:`0` if there is no more valid monomial.
 
 .. function:: gtpsad_del (td_)
 
@@ -264,7 +264,7 @@ Getters and Setters
 - :literal:`tpsa:getvec(i, n|v)` and :literal:`tpsa:setvec(i, v)` get and set the coefficients from the index :var:`i` from or to a *vector* or a *list*.
 - :literal:`tpsa:clear()` sets all the coefficients to zero, :literal:`tpsa:setval(v0)` sets the GTPSA to the constant :var:`v0`, :literal:`tpsa:setvar(v0, iv, [scl])` to :math:`v_0 + \text{scl}\,\delta x_{iv}` (the variable :var:`iv`), :literal:`tpsa:setprm(v0, ip)` to :math:`v_0` plus the parameter :var:`ip` (the allocated order must be at least 1), and :literal:`tpsa:fill(v)` fills all the coefficients with :var:`v`.
 - :literal:`tpsa:totable([prm])` returns a *table* mapping the monomials (as strings) to the coefficients, and :literal:`tpsa:fromtable(t)` sets the GTPSA from such a *table*.
-- :literal:`tpsa:cpy(m, r)` copies the coefficients of the monomial :var:`m` to :var:`r`.
+- :literal:`tpsa:cpy(m, r)` and :literal:`tpsa:cpy_sparse(sm, r)` copy the coefficient of the monomial :var:`m` (or of the sparse monomial :var:`sm`) to :var:`r`.
 - :literal:`tpsa:iter([m], [i])` iterates over the non-zero coefficients, e.g. :expr:`for i,c,m in t:iter(m) do ... end`, where :literal:`i` is the 0-based index, :literal:`c` the coefficient and :literal:`m` the monomial filled when given.
 
 Orders
