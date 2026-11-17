@@ -143,3 +143,18 @@ Iterators
    :noindex:
 
    Return an :type:`ipairs` iterator suitable for generic :const:`for` loops. The generated values are those returned by :func:`mono[i]`. 
+
+Examples
+========
+
+The following example creates monomials from a string and a list, and uses their methods and operators:
+
+.. code-block:: mad
+
+    local monomial in MAD
+    local m = monomial('1023')                            -- x1 x3^2 x4^3
+    print(#m, m:ord(), m:tostring(), m[3])                -- 4 6 1023 2
+    local n = monomial{0,1,0,0}
+    print((m+n):tostring(), m:min(), m:max())            -- 1123 0 3
+    print(m == monomial('1023'), m <= monomial('2124'), m < monomial('2124')) -- true true false
+

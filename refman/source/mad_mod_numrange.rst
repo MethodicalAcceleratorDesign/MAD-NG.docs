@@ -218,3 +218,19 @@ Iterators
    :noindex:
 
    Return an :type:`ipairs` iterator suitable for generic :const:`for` loops, equivalent to the method :func:`rng:iter()`. The generated values are those returned by :func:`rng:value(i)`. 
+
+Examples
+========
+
+The following example creates ranges and logarithmic ranges by step or by number of points, and applies operators to them, where the multiplication scales the stop and the step, i.e. keeps the number of points:
+
+.. code-block:: mad
+
+    local range, nrange, nlogrange in MAD
+    local r = range(1, 10, 3)                             -- 1, 4, 7, 10
+    print(#r, r[2], r:last())                             -- 4 4 10
+    for _,v in ipairs(nrange(0, 1, 5)) do io.write(v, ' ') end print() -- 0 0.25 0.5 0.75 1
+    local l = nlogrange(1, 1000, 4)                       -- 1, 10, 100, 1000
+    print(#l, l[3])                                       -- 4 100
+    print((r+1)[1], (-r)[2], (2*r):last())               -- 2 -4 19 (2*r: stop and step scaled)
+

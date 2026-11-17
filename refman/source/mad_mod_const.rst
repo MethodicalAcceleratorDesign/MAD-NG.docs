@@ -99,6 +99,20 @@ MAD constants      Values                  Description
 
 .. ------------------------------------------------------------
 
+Examples
+========
+
+The following example prints some mathematical and physical constants:
+
+.. code-block:: mad
+
+    local pi, eps, clight, qelect, emass, pmass, hbar in MAD.constant
+    local printf in MAD.utility
+    printf("%.10f %.3e\n", pi, eps)                       -- 3.1415926536 2.220e-16
+    printf("%.0f %.9e\n", clight, qelect)                 -- 299792458 1.602176634e-19
+    printf("%.9e %.9e\n", emass, pmass)                   -- 5.109989500e-04 9.382720882e-01 (masses [GeV])
+    printf("%.6e\n", hbar)                                -- 6.582120e-25 [GeV.s]
+
 .. rubric:: Footnotes
 
 .. [#f1] The constant :const:`nan` is provided for completeness, e.g. to compare with the results of external computations; it is never a valid value in MAD-NG.

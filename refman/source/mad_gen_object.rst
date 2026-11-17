@@ -118,6 +118,7 @@ The :literal:`object` module extends the :doc:`typeid <mad_mod_types>` module wi
 
 .. code-block::
 	
+	local object in MAD
 	local is_object in MAD.typeid
 	print(is_object(object), is_object(object{}), is_object{})
 	-- display: true  true  false
@@ -237,7 +238,7 @@ Examples
 	local qf  = mq         'qf'  { k1 =  0.05 } -- circuit
 	local qd  = mq         'qd'  { k1 = -0.06 } -- circuit
 	local qf1 = qf         'qf1' {}             -- element
-	... -- more elements
+	-- ... more elements
 	print(qf1.k1)                    -- display: 0.05 (lookup)
 	qf.k1 = 0.06                     -- update strength of 'qf' circuit
 	print(qf1.k1)                    -- display: 0.06 (lookup)
@@ -245,7 +246,7 @@ Examples
 	print(qf.k1, qf1.k1)             -- display: 0.06 0.07 (no lookup)
 	qf1.k1 = nil                     -- cancel strength of 'qf1' element
 	print(qf1.k1, qf1.l)             -- display: 0.06 2.1 (lookup)
-	print(#element:get_varkeys())    -- display: 33 (may vary)
+	print(#element:get_varkeys())    -- display: 13 (number of attributes of element)
 
 The element :literal:`quadrupole` provided by the :doc:`element <mad_gen_elements>` module is the father of the objects created on its left. The *black arrows* show the user defined hierarchy of object created from and linked to the :literal:`quadrupole`. The main quadrupole :literal:`mq` is a user class representing the physical element, e.g. defining a length, and used to create two new classes, a focusing quadrupole :literal:`qf` and a defocusing quadrupole :literal:`qd` to model the circuits, e.g. hold the strength of elements connected in series, and finally the real individual elements :literal:`qf1`, :literal:`qd1`, :literal:`qf2` and :literal:`qd2` that will populate the sequence. A tracking command will request various attributes when crossing an element, like its length or its strength, leading to lookup of different depths in the hierarchy along the *red arrow*. A user may also write or overwrite an attribute at different level in the hierarchy by accessing directly to an element, as shown by the *purple arrows*, and mask an attribute of the parent with the new definitions in the children. The construction shown in this example follows the *separation of concern* principle and it is still highly reconfigurable despite that is does not contain any deferred expression or lambda function.
 
@@ -339,10 +340,11 @@ The root :literal:`object` provides the following methods:
 		
 		local cord2arc in MAD.gmath
 		local rbend    in MAD.element
+		local pi       in math
 		local printf   in MAD.utility
-		local rb = rbend 'rb' { angle=pi/10, l=2, k0=\s s.angle/s.l }
+		local rb = rbend 'rb' { angle=pi/10, l=2, k0=\s -> s.angle/s.l }
 		printf("l=%.5f, k0=%.5f\n", rb.l, rb.k0) -- l=2.00000, k0=0.15708
-		rb:wrap_variables { l=\l\s cord2arc(l(),s.angle) } -- RBARC
+		rb:wrap_variables { l=\l -> \s -> cord2arc(l(),s.angle) } -- RBARC
 		printf("l=%.5f, k0=%.5f\n", rb.l, rb.k0) -- l=2.00825, k0=0.15643
 		rb.angle = pi/20 -- update angle
 		printf("l=%.5f, k0=%.5f\n", rb.l, rb.k0) -- l=2.00206, k0=0.07846

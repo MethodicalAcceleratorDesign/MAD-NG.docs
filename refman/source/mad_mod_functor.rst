@@ -62,3 +62,22 @@ Functions
 .. function:: is_functor(a)
 
    Return :const:`true` if :var:`a` is a :type:`functor`, :const:`false` otherwise. This function is only available from the module :mod:`MAD.typeid`.
+
+Examples
+========
+
+The following example composes functors, binds an argument, and chains predicates with AND and OR:
+
+.. code-block:: mad
+
+    local compose, bind1st, achain, ochain in MAD.gfunc
+    local is_functor in MAD.typeid
+    local sqr = \x -> x*x
+    local inc = \x -> x+1
+    local f = compose(sqr, inc)                     -- f(x) = sqr(inc(x))
+    print(f(2), is_functor(f))                      -- 9 true
+    local add = \a,b -> a+b
+    print(bind1st(add, 10)(5))                      -- 15
+    local pos, even = \x -> x > 0, \x -> x%2 == 0
+    print(achain(pos, even)(4), achain(pos, even)(-4), ochain(pos, even)(-4)) -- true false true
+

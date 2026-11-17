@@ -364,7 +364,12 @@ The following example shows how to extend the MTable created by a :var:`twiss` c
 
 .. code-block::
 	
-	-- The prelude creating the sequence seq is omitted.
+	local sequence, beam, twiss in MAD
+	local quadrupole, sbend in MAD.element
+	local seq = sequence 'fodo' { l=10, refer='entry',
+	  quadrupole 'qf' { at=0, l=1, k1= 0.3 }, sbend 'b1' { at=2, l=2, angle=0.1 },
+	  quadrupole 'qd' { at=5, l=1, k1=-0.3 }, sbend 'b2' { at=7, l=2, angle=0.1 } }
+	seq.beam = beam { particle='proton', energy=450 }
 	local tws = twiss { sequence=seq, method=4 }
 	
 	local is_integer in MAD.typeid
@@ -392,7 +397,7 @@ The following example shows how to extend the MTable created by a :var:`twiss` c
 	
 	local cols = {'name', 'kind', 's', 'l', 'angle', 'tilt',
 	    'x', 'px', 'y', 'py', 't', 'pt',
-	    'beta11', 'beta22', 'alfa11', 'alfa22', 'mu1', 'mu2', 'dx', 'ddx',
+	    'beta11', 'beta22', 'alfa11', 'alfa22', 'mu1', 'mu2', 'dx', 'dpx',
 	    'k1l', 'k2l', 'k3l', 'k4l', 'k1sl', 'k2sl', 'k3sl', 'k4sl'}
 	
 	tws:write("twiss", cols) -- write header and columns to file twiss.tfs
@@ -401,7 +406,12 @@ Hopefully, the :doc:`physics <mad_mod_gphys>` module provides the *function* :li
 
 .. code-block::
 	
-	-- The prelude creating the sequence seq is omitted.
+	local sequence, beam, twiss in MAD
+	local quadrupole, sbend in MAD.element
+	local seq = sequence 'fodo' { l=10, refer='entry',
+	  quadrupole 'qf' { at=0, l=1, k1= 0.3 }, sbend 'b1' { at=2, l=2, angle=0.1 },
+	  quadrupole 'qd' { at=5, l=1, k1=-0.3 }, sbend 'b2' { at=7, l=2, angle=0.1 } }
+	seq.beam = beam { particle='proton', energy=450 }
 	local tws = twiss { sequence=seq, method=4 }
 	
 	-- Add element properties as columns
@@ -413,7 +423,7 @@ Hopefully, the :doc:`physics <mad_mod_gphys>` module provides the *function* :li
 	tws:write("twiss", {
 	    'name', 'kind', 's', 'l', 'angle', 'tilt',
 	    'x', 'px', 'y', 'py', 't', 'pt',
-	    'beta11', 'beta22', 'alfa11', 'alfa22', 'mu1', 'mu2', 'dx', 'ddx',
+	    'beta11', 'beta22', 'alfa11', 'alfa22', 'mu1', 'mu2', 'dx', 'dpx',
 	    'k1l', 'k2l', 'k3l', 'k4l', 'k1sl', 'k2sl', 'k3sl', 'k4sl'})
 
 

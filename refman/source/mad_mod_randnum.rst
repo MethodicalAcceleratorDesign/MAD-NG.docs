@@ -95,3 +95,24 @@ References
 .. [TAUSWTH96] P. L’Ecuyer, *“Maximally Equidistributed Combined Tausworthe Generators”*, Mathematics of Computation, 65 (213), 1996, p203–213.
 
 .. [MERTWIS98] M. Matsumoto and T. Nishimura, *“Mersenne Twister: A 623-dimensionally equidistributed uniform pseudorandom number generator”*. ACM Trans. on Modeling and Comp. Simulation, 8 (1), Jan. 1998, p3–30.
+
+Examples
+========
+
+The following example shows how to reproduce a sequence of random numbers with the default generator, and how to use an independent generator, here to estimate the variance of the normal distribution:
+
+.. code-block:: mad
+
+    local randnew, randseed, rand, randtn, randp in MAD.gmath
+    local printf in MAD.utility
+    randseed(123)                                         -- reproducible sequence
+    local a = rand()                                      -- uniform in [0,1)
+    randseed(123)
+    print(a == rand())                                    -- true
+    local g = randnew()                                   -- independent generator
+    g:randseed(42)
+    local s, n = 0, 100000
+    for i=1,n do s = s + g:randn()^2 end                  -- normal distribution
+    printf("%.2f\n", s/n)                                 -- variance close to 1.00
+    print(randtn(2) <= 2, randp(3) >= 0)                  -- true true
+

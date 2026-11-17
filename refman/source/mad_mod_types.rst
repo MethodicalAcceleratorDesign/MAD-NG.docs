@@ -235,6 +235,21 @@ Concepts                     Associated metamethods
        
 .. ------------------------------------------------------------
 
+Examples
+========
+
+The following example checks the types of some values with the functions of :literal:`MAD.typeid`:
+
+.. code-block:: mad
+
+    local is_number, is_integer, is_complex, is_vector, is_callable, is_iterable,
+          is_mappable, isa_matrix, is_nil in MAD.typeid
+    local vector, matrix in MAD
+    print(is_number(1), is_integer(1.5), is_complex(1i))  -- true false true
+    print(is_vector(vector(3)), isa_matrix(matrix(2)))    -- true true
+    print(is_callable(print), is_iterable{1,2}, is_mappable{a=1}) -- true true true
+    print(is_nil(nil), is_number('1'))                    -- true false
+
 .. rubric:: Footnotes
 
 .. [#f1] The Lua "threads" are user-level non-preemptive threads also named coroutines.

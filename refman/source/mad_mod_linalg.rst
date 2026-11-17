@@ -891,11 +891,11 @@ Solvers and Decompositions
 
 .. function:: mat:svd ()
 
-   Return the real vector of the singular values and the two real or complex matrices resulting from the `SVD factorisation <https://en.wikipedia.org/wiki/Singular_value_decomposition>`_ of the real or complex matrix :var:`mat`, followed the status :var:`info`. The singular values are positive and sorted in decreasing order of values, i.e. largest first.
+   Return the real vector of the singular values and the two real or complex matrices resulting from the `SVD factorisation <https://en.wikipedia.org/wiki/Singular_value_decomposition>`_ of the real or complex matrix :var:`mat`, followed by the status :var:`info`. The singular values are positive and sorted in decreasing order of values, i.e. largest first.
 
 .. function:: mat:eigen (vr_, vl_)
 
-   Return the complex vector filled with the eigenvalues followed by the by the status :var:`info` and the two optional real or complex matrices :var:`vr` and :var:`vl` containing the right and the *transposed* left eigenvectors resulting from the `Eigen Decomposition <https://en.wikipedia.org/wiki/Eigendecomposition_of_a_matrix>`_ of the real or complex square matrix :var:`mat`. The eigenvectors are normalized to have unit Euclidean norm and their largest component real, and satisfy :math:`A v_r = \lambda v_r` and :math:`v_l^\tau A = \lambda v_l^\tau`.
+   Return the complex vector filled with the eigenvalues followed by the status :var:`info` and the two optional real or complex matrices :var:`vr` and :var:`vl` containing the right and the *transposed* left eigenvectors resulting from the `Eigen Decomposition <https://en.wikipedia.org/wiki/Eigendecomposition_of_a_matrix>`_ of the real or complex square matrix :var:`mat`. The eigenvectors are normalized to have unit Euclidean norm and their largest component real, and satisfy :math:`A v_r = \lambda v_r` and :math:`v_l^\tau A = \lambda v_l^\tau`.
 
 .. function:: mat:det ()
 
@@ -1223,6 +1223,36 @@ Iterators
    :noindex:
 
    Return an :type:`ipairs` iterator suitable for generic :const:`for` loops. The returned values are those given by :func:`mat[i]`. 
+
+Examples
+========
+
+The following example solves a linear system, computes the eigenvalues, the determinant and the inverse of a matrix, fits a line by least squares with an overdetermined system, and shows the rank deficiency of a matrix from its singular values:
+
+.. code-block:: mad
+
+    local matrix, vector in MAD
+    local printf in MAD.utility
+    -- solve a square linear system A x = b and check the residual
+    local A = matrix(3):fill{ 4,1,0 ; 1,3,1 ; 0,1,2 }
+    local b = vector{1, 2, 3}
+    local x = A:solve(b)
+    printf("% .6f % .6f % .6f\n", x[1], x[2], x[3])  --  0.222222  0.111111  1.444444
+    printf("%.1e\n", (A*x-b):norm())                  -- residual at roundoff (~1e-16)
+    -- eigenvalues, determinant and inverse
+    local w = A:eigen()
+    printf("%.6f %.6f %.6f\n", w[1].re, w[2].re, w[3].re) -- 4.732051 3.000000 1.267949
+    printf("%.6f\n", A:det())                         -- 18.000000
+    printf("%.1e\n", (A*A:inv()-matrix(3):eye()):norm()) -- at roundoff (~1e-16)
+    -- least squares fit of a line y = a + b t (4 equations, 2 unknowns)
+    local t = vector{0, 1, 2, 3}
+    local y = vector{1.1, 2.9, 5.2, 6.8}
+    local M = matrix(4,2):setcol(1, 1):setcol(2, t)
+    local p = M:solve(y)
+    printf("a=%.4f b=%.4f\n", p[1], p[2])              -- a=1.0900 b=1.9400
+    -- singular values of a matrix of rank 2
+    local S, U, V = matrix(3):fill{1,2,3 ; 2,4,6 ; 1,0,1}:svd()
+    printf("%.6f %.6f %.1e\n", S[1], S[2], S[3])       -- 8.435449 0.918264 ~1e-16 (rank 2)
 
 References
 ==========

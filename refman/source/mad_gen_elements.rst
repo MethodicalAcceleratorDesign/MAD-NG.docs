@@ -856,25 +856,36 @@ The supported aperture shapes are listed hereafter. The parameters defining the 
 
 All the parameters are in [m]. As in MAD-X, the extents of the shapes :literal:`square`, :literal:`rectangle`, :literal:`ellipse`, :literal:`rectcircle`, :literal:`rectellipse`, :literal:`racetrack` and :literal:`octagon` that are zero or missing do not limit the aperture. An aperture without :literal:`kind` is a :literal:`circle`, and a circle of radius zero means an undefined aperture, i.e. the default aperture of the command is used instead (see the attribute :literal:`aperture` of :doc:`track <mad_cmd_track>`).
 
-The following example defines new classes with three different aperture definitions:
+The following example defines three classes of quadrupoles with different apertures, i.e. a racetrack rotated by :math:`\pi/2` and shifted, a diamond (octagon with the triangle lengths equal to the half-lengths), and a hexagon (polygon) with an inner circular aperture to speed up the test, and tracks four particles through them:
 
-.. code-block:: lua
-	
+.. code-block:: mad
+
+	local sequence, beam, track, vector in MAD
 	local quadrupole in MAD.element
+	local pi, cos, sin in math
 	local mq = quadrupole 'mq' { l=1,                               -- new class
 	  aperture = { kind='racetrack',
 	               tilt=pi/2, xoff=1e-3, yoff=5e-4,                 -- attributes
-	               0.06,0.06,0.01,0.01 }                            -- parameters
+	               0.06,0.04,0.01,0.01 }                            -- parameters
 	}
 	local mqdiam = quadrupole 'mqdiam' { l=1,                       -- new class
 	  aperture = { kind='octagon', xoff=1e-3, yoff=1e-3,            -- attributes
-	               0.06,0.04,0.06,0.04 }                            -- parameters
+	               0.06,0.04,0.06,0.04 }                            -- diamond
 	}
+	local vx = vector(6):seq():map \i -> 0.05*cos((i-1)*pi/3)       -- hexagon
+	local vy = vector(6):seq():map \i -> 0.05*sin((i-1)*pi/3)
 	local mqpoly = quadrupole 'mqpoly' { l=1,                       -- new class
-	  aperture = { kind='polygon', tilt=pi/2, xoff=1e-3, yoff=1e-3, -- attributes
-	               vx=vector{0.05, ...}, vy=vector{0, ...},         -- parameters
-	               maper={kind='circle', 0.05}                      -- 2nd aperture
+	  aperture = { kind='polygon', vx=vx, vy=vy,                    -- parameters
+	               maper={kind='circle', 0.04} }                    -- inner aperture
 	}
+	local seq = sequence 'line' { l=6, refer='entry',
+	  mq 'q1' { at=0 }, mqdiam 'q2' { at=2 }, mqpoly 'q3' { at=4 } }
+	seq.beam = beam { particle='proton', energy=450 }
+	local X0 = { {x=0.045}, {y=0.045}, {x=0.02, y=0.02}, {x=0.03, y=0.03} }
+	local tbl, mflw = track { sequence=seq, X0=X0 }
+	print(tbl.lost, mflw.npar, mflw[1].id)                          -- 3 1 3
+
+The particle 1 is lost in :literal:`q1`, whose racetrack rotated by :math:`\pi/2` has a horizontal half-length of 0.04 m, the particles 2 and 4 are lost in the diamond of :literal:`q2` (:math:`|x|/0.06+|y|/0.04 > 1`), and only the particle 3 reaches the end of the line.
 
 .. _sec.elm.misalign:
 
