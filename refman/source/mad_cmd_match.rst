@@ -5,14 +5,14 @@ Match
 =====
 .. _ch.cmd.match:
 
-The :literal:`match` command provides a unified interface to several optimizer. It can be used to match optics parameters (its main purpose), to fit data sets with parametric functions in the least-squares sense, or to find local or global minima of non-linear problems. Most local methods support bounds, equalities and inequalities constraints. The *least-squares* methods are custom variant of the Newton-Raphson and the Gauss-Newton algorithms implemented by the :ref:`LSopt <sec.match.lsopt>` module. The local and global *non-linear* methods are relying on the :ref:`NLopt <sec.match.lsopt>` module, which interfaces the embedded `NLopt <https://nlopt.readthedocs.io/en/latest/>`_ library that implements a dozen of well-known algorithms.
+The :literal:`match` command provides a unified interface to several optimizers. It can be used to match optics parameters (its main purpose), to fit data sets with parametric functions in the least-squares sense, or to find local or global minima of non-linear problems. Most local methods support bounds, equalities and inequalities constraints. The *least-squares* methods are custom variant of the Newton-Raphson and the Gauss-Newton algorithms implemented by the :ref:`LSopt <sec.match.lsopt>` module. The local and global *non-linear* methods rely on the :ref:`NLopt <sec.match.nlopt>` module, which interfaces the embedded `NLopt <https://nlopt.readthedocs.io/en/latest/>`_ library that implements a dozen of well-known algorithms.
 
 Command synopsis
 ----------------
 .. _sec.match.synop:
 
 
-The :literal:`match` command format is summarized in :numref:`fig-match-synop`. including the default setup of the attributes.
+The :literal:`match` command format is summarized in :numref:`fig-match-synop`, including the default setup of the attributes.
 
 
 .. code-block::
@@ -174,6 +174,10 @@ The :literal:`match` command creates a matching environment, which is passed as 
 	 The :literal:`usrdef` attribute of the :literal:`match` command or :const:`nil`.
 **command**
 	 The :literal:`command` attribute of the :literal:`match` command or :const:`nil`.
+**jacobian**
+	 The :literal:`jacobian` attribute of the :literal:`match` command or :const:`nil`.
+**objective**
+	 The :literal:`objective` attribute of the :literal:`match` command or :literal:`{}`.
 **variables**
 	 The :literal:`variables` attribute of the :literal:`match` command.
 **equalities**
@@ -217,7 +221,7 @@ Jacobian
 
 The attribute :literal:`jacobian` (default: :const:`nil`) can be a *callable* :literal:`(cres, fgrd, cjac, env)` filling the Jacobian :literal:`cjac` of the constraints (rows: equalities then inequalities, columns: variables) at the current point, e.g. from the damaps of :var:`twiss` with knobs (:literal:`trkopt`), instead of the finite differences, i.e. one call of :literal:`command` per iteration instead of :math:`n_{var}+1`. The Jacobian contains the raw derivatives of the residuals, :literal:`match` applies the weights of the constraints. It may return :literal:`{hessian={H1,...,Hm}}`, the raw second derivatives of each residual (:math:`n\times n`, unweighted).
 
-With a supplied Jacobian, the attribute :literal:`geodesic` of the :literal:`objective` selects the geodesic acceleration of the Levenberg-Marquardt step (:literal:`LD_LMDIF`) or of the full Newton step without rejected variables (:literal:`LD_JACOBIAN`): :literal:`'secant'` (default) estimates the Hessians of the residuals from the successive Jacobians (limited memory symmetric Broyden updates, equality systems with :math:`m \leq n` only, no extra call), :const:`true` uses the Hessians returned by :literal:`jacobian`, :const:`false` disables it. The acceleration is bounded relative to the Levenberg-Marquardt step and respects the bounds and the slopes. The finite differences, :literal:`objective.exec` and the inequalities keep the original path.
+With a supplied Jacobian, the attribute :literal:`geodesic` of the :literal:`objective` selects the geodesic acceleration of the Levenberg-Marquardt step (:literal:`LD_LMDIF`) or of the full Newton step without rejected variables (:literal:`LD_JACOBIAN`): :literal:`'secant'` (default) estimates the Hessians of the residuals from the successive Jacobians (limited memory symmetric Broyden updates, equality systems with :math:`m \leq n` only, no extra call), :const:`true` uses the Hessians returned by :literal:`jacobian` (:literal:`LD_LMDIF` without inequalities only), :const:`false` disables it. The step becomes :math:`\vec{h}-\vec{a}/2` with the acceleration :math:`\vec{a}` solving the system of the step for the second directional derivatives of the residuals, and is used only if :math:`\|\vec{a}\|_D \leq 0.75\,\|\vec{h}\|_D` (norms scaled by :math:`D^2=\mathrm{diag}(J^TJ)`, Transtrum and Sethna) and if it respects the bounds and the slopes, otherwise the original step is kept. The finite differences, :literal:`objective.exec` and the inequalities keep the original path.
 
 .. code-block:: mad
 
@@ -297,12 +301,12 @@ The *variable-attributes* is a set of attributes that specify a single variable:
 	Example: :expr:`rstp = 1e-6`.
 
 **rxtr** 
-	A *number* :math:`\geq 1` specifying the relative extension of the bounds :literal:`min` and :literal:`max` allowed during the search, i.e. intermediate values can be outside the bounds, but the final result is always within the bounds. (default: :const:`1`). 
+	A *number* :math:`\geq 1` specifying the relative extension of the bounds :literal:`min` and :literal:`max` allowed during the search, i.e. intermediate values can be outside the bounds, but the final result is always within the bounds: if the best case is outside them, a final search is started from its projection on the bounds. (default: :const:`1`). 
 
 	Example: :expr:`rxtr = 2`.
 
 **tol** 
-	A *number* specifying the tolerance on the variable step. If an update is smaller than :literal:`tol`, the command will return the status :literal:`"XTOL"`. (default: :const:`0`). 
+	A *number* specifying the tolerance on the variable step. If the steps of all the variables are smaller than their :literal:`tol`, the command will return the status :literal:`"XTOL"`. (default: :const:`0`). 
 
 	Example: :expr:`tol = 1e-8`.
 
@@ -312,7 +316,7 @@ The *variable-attributes* is a set of attributes that specify a single variable:
 	Example: :expr:`get := lhcb1.mq_12l4_b1.k1`.
 
 **set** 
-	A *callable* :literal:`(v, e)` updating the variable value with the *number* passed as first argument, optionally using the matching environment passed as second argument.This attribute is required if the variable is *local* or an *upvalue* to avoid a significant slowdown of the code. (default: :const:`nil`). 
+	A *callable* :literal:`(v, e)` updating the variable value with the *number* passed as first argument, optionally using the matching environment passed as second argument. This attribute is required if the variable is *local* or an *upvalue* to avoid a significant slowdown of the code. (default: :const:`nil`). 
 
 	Example: :expr:`set = \\v,e -> do lhcb1.mqxa_1l5.k1 = v*e.usrdef.xon end`.
 
@@ -341,12 +345,12 @@ The *variables-attributes* is a set of attributes that specify all variables tog
 	 Idem :ref:`variable-attributes <par.match.var>`, but for all variables with no local override.
 
 **rtol** 
-	A *number* specifying the relative tolerance on all variable steps. If an update is smaller than :literal:`rtol` relative to its variable value, the command will return the status :literal:`"XTOL"`\ . (default: :const:`eps`). 
+	A *number* specifying the relative tolerance on all variable steps. If the steps of all the variables are smaller than :literal:`rtol` relative to their values, the command will return the status :literal:`"XTOL"`\ , i.e. this criterion is active by default. (default: :const:`eps`). 
 
 	Example: :expr:`rtol = 1e-8`.
 
 **rmov** 
-	A *number* specifying the maximum move of the variables relative to their values, i.e. the step is scaled down if :math:`\|\Delta\vec{x}\| > \text{rmov}\,\|\vec{x}\|`. (default: :const:`inf`). 
+	A *number* specifying (:ref:`LSopt <sec.match.lsopt>` methods only) the maximum move of the variables relative to their values, i.e. the step is scaled down if :math:`\|\Delta\vec{x}\| > \text{rmov}\,\|\vec{x}\|`. (default: :const:`inf`). 
 
 	Example: :expr:`rmov = 0.1`.
 
@@ -361,7 +365,7 @@ The *variables-attributes* is a set of attributes that specify all variables tog
 	Example: :expr:`get = \\x,e -> e.usrdef.var:copy(x)`.
 
 **set**
-	A *callable* :literal:`(x, e)` updating all the variables with the values passed as first argument in a *vector*, optionally using the matching environment passed as second argument. This attribute supersedes all single variable :literal:`set` and may be useful when it is better to update all the variables together, or when they are all *local*\ s or *upvalue*\ s.(default: :const:`nil`). 
+	A *callable* :literal:`(x, e)` updating all the variables with the values passed as first argument in a *vector*, optionally using the matching environment passed as second argument. This attribute supersedes all single variable :literal:`set` and may be useful when it is better to update all the variables together, or when they are all *local*\ s or *upvalue*\ s. (default: :const:`nil`). 
 
 	Example: :expr:`set = \\x,e -> x:copy(e.usrdef.var)`.
 
@@ -412,12 +416,12 @@ The *constraint-attributes* is a set of attributes that specify a single constra
 		Example: :expr:`kind = "dq1"`.
 
 	**weight**
-		A *number* used to override the weight of the constraint. (default: :const:`nil`). 
+		A *number* used to override the weight of the constraint, taken in absolute value. (default: :const:`nil`, i.e. the weight of its :literal:`kind`, or :const:`1`). 
 
 		Example: :expr:`weight = 100`.
 
 	**tol** 
-		A *number* specifying the tolerance to apply on the constraint when checking for its fulfillment. (default: :const:`1e-8` ). 
+		A *number* specifying the tolerance on the constraint value (before weighting), i.e. an equality is fulfilled if :math:`|c| \leq |\text{tol}|` and an inequality if :math:`c \leq \text{tol}` (the sign is kept). (default: :const:`1e-8` ). 
 
 		Example: :expr:`tol = 1e-6`.
 
@@ -522,7 +526,7 @@ The *objective-attributes* is a set of attributes that specify the objective to 
 		Example: :expr:`method = "AUGLAG", submethod = "LD_SLSQP"`.
 
 	**fmin** 
-		A *number* corresponding to the minimum to reach during the optimization. For least squares problems, it corresponds to the tolerance on the :ref:`penalty function <sec.match.fun>`. If an iteration finds a value smaller than :literal:`fmin` and all the constraints are fulfilled, the command will return the status :literal:`"FMIN"` . (default: :const:`nil`). 
+		A *number* corresponding to the minimum to reach during the optimization. For least squares problems, it corresponds to the tolerance on the :ref:`penalty function <sec.match.fun>`. If an iteration finds a value smaller than :literal:`fmin` and all the constraints are fulfilled, the command will return the status :literal:`"FMIN"` . (default: :const:`nil`, i.e. the penalty of the constraints at their tolerances :math:`\|\vec{w}\circ\vec{c}_{\text{tol}}\|/\|\vec{w}\|`, or :math:`-\infty` with :literal:`objective.exec`). 
 
 		Example: :expr:`fmin = 1e-12`.
 
@@ -532,7 +536,7 @@ The *objective-attributes* is a set of attributes that specify the objective to 
 		Example: :expr:`tol = 1e-10`.
 
 	**rtol** 
-		A *number* specifying the relative tolerance on the objective function step. If an update is smaller than :literal:`rtol` relative to its step value, the command will return the status :literal:`"FTOL"` (default: :const:`1e-12`). 
+		A *number* specifying the relative tolerance on the objective function step. If the step of the objective function is smaller than :literal:`rtol` relative to its value, the command will return the status :literal:`"FTOL"` (default: :const:`1e-12`). 
 
 		Example: :expr:`rtol = 1e-8`.
 
@@ -569,12 +573,12 @@ The *objective-attributes* is a set of attributes that specify the objective to 
 \
 
 	**grad** 
-		A *logical* enabling (:const:`true`) or disabling (:const:`false`) the approximation by finite difference of the gradient of the objective function or the Jacobian of the constraints. A :const:`nil` value will be converted to :const:`true` if no :literal:`exec` function is defined and the selected :literal:`method` requires derivatives (:literal:`D`), otherwise it will be converted to :const:`false`. (default: :const:`nil`). 
+		A *logical* enabling (:const:`true`) or disabling (:const:`false`) the approximation by finite difference of the gradient of the objective function or the Jacobian of the constraints, when the selected :literal:`method` requires derivatives (:literal:`D`). A :const:`nil` value will be converted to :const:`true` if no :literal:`exec` function is defined (objective, equalities or inequalities), otherwise to :const:`false`, i.e. the :literal:`exec` functions must then fill the gradient or the Jacobian they receive. (default: :const:`nil`). 
 
 		Example: :expr:`grad = false`.
 
 	**bisec**
-		A *number* specifying (:ref:`LSopt <sec.match.lsopt>` methods only) the maximum number of attempt to minimize an increasing objective function by reducing the variables steps by half, i.e. that is a :ref:`line search <ref.algo.linesearch>` using :math:`\alpha=0.5^k` where :math:`k=0..\text{bisec}`. (default: :literal:`3` if :attr:`objective.exec` is undefined, :const:`0` otherwise).
+		A *number* specifying (:ref:`LSopt <sec.match.lsopt>` methods only) the maximum number of trials of the :ref:`line search <ref.algo.linesearch>` when a step increases the objective function: the step :math:`\alpha\vec{h}` with :math:`\alpha\in\,]0,1]` is searched by bisections, starting at :math:`\alpha=1/2` then halving the larger interval adjacent to the best trial, and the search stops at the first trial reducing the objective function below 75\% (90\% with a supplied :literal:`jacobian`) of its value at the start of the step. (default: :const:`3` if :literal:`objective.exec` is undefined, :const:`0` otherwise).
 
 		Example: :expr:`bisec = 9`.
 
@@ -594,7 +598,7 @@ The *objective-attributes* is a set of attributes that specify the objective to 
 		Example: :expr:`jtol = 1e-14`.
 
 	**jtau**
-		A *number* specifying (:literal:`LD_LMDIF` method only) the initial damping factor :math:`\tau` of the Levenberg-Marquardt algorithm, i.e. the initial damping parameter is :math:`\mu_0 = \tau \max(\text{diag}(J^TJ))/\|J\|^2`, then the damping is scaled by the ratio of the current to the initial norms of the residuals. A small value starts close to the Gauss-Newton step. (default: :const:`1e-3`). 
+		A *number* specifying (:literal:`LD_LMDIF` method only) the initial damping factor :math:`\tau` of the Levenberg-Marquardt algorithm, i.e. the initial damping parameter is :math:`\mu_0 = \tau \max(\text{diag}(J^TJ))/\|J\|^2`, then the damping is scaled by the ratio of the current to the initial norms of the residuals, see :ref:`LSopt <sec.match.lsopt>`. A small value starts close to the Gauss-Newton step. (default: :const:`1e-3`). 
 
 		Example: :expr:`jtau = 1e-6`.
 
@@ -602,6 +606,11 @@ The *objective-attributes* is a set of attributes that specify the objective to 
 		A *number* specifying (:literal:`LD_JACOBIAN` method only) the maximum allowed attempts to solve the least squares system when variables are rejected, e.g. wrong slope or out-of-bound values. The variables at a bound and pushed outward, or with a bad slope, are fixed on their bound and the others are solved again (active set, as :literal:`LD_LMDIF`). (default: :const:`10`). 
 
 		Example: :expr:`jiter = 15`.
+
+	**geodesic**
+		A *logical* or the *string* :literal:`'secant'` selecting the geodesic acceleration with a supplied :literal:`jacobian`, see :ref:`Jacobian <sec.match.jac>`. (default: :const:`nil`, i.e. :literal:`'secant'`).
+
+		Example: :expr:`geodesic = false`.
 
 .. _sec.match.algo:
 
@@ -617,7 +626,7 @@ Most global optimization algorithms explore the variables domain with methods be
 .. _ref.algo.linesearch:
 
 Most local optimization algorithms with derivatives are variants of the Newton iterative method suitable for finding local minima of nonlinear vector-valued function :math:`\vec{f}(\vec{x})`, i.e. searching for stationary points. The iteration steps :math:`\vec{h}` are given by the minimization :math:`\vec{h}=-\alpha(\nabla^2\vec{f})^{-1}\nabla\vec{f}`, coming from the local approximation of the function at the point :math:`\vec{x}+\vec{h}` by its Taylor series truncated at second order :math:`\vec{f}(\vec{x}+\vec{h})\approx \vec{f}(\vec{x})+\vec{h}^T\nabla\vec{f}(\vec{x})+\frac{1}{2}\vec{h}^T\nabla^2\vec{f}(\vec{x})\vec{h}`,
-and solved for :math:`\nabla_{\vec{h}}\vec{f}=0`. The factor :math:`\alpha>0` is part of the line search strategy , which is sometimes replaced or combined with a trusted region strategy like in the Leverberg-Marquardt algorithm. The local (:literal:`L`) optimization algorithms, with (:literal:`D`) or without (:literal:`N`) derivatives, are listed in :numref:`tbl.match.mthd` for least squares methods and in :numref:`tbl.match.lmthd` for non-linear methods, and can be grouped by family of algorithms:
+and solved for :math:`\nabla_{\vec{h}}\vec{f}=0`. The factor :math:`\alpha>0` is part of the line search strategy , which is sometimes replaced or combined with a trust region strategy like in the Levenberg-Marquardt algorithm. The local (:literal:`L`) optimization algorithms, with (:literal:`D`) or without (:literal:`N`) derivatives, are listed in :numref:`tbl.match.mthd` for least squares methods and in :numref:`tbl.match.lmthd` for non-linear methods, and can be grouped by family of algorithms:
 
 **Newton**
 	An iterative method to solve nonlinear systems that uses iteration step given by the minimization :math:`\vec{h}=-\alpha(\nabla^2\vec{f})^{-1}\nabla\vec{f}`.
@@ -635,7 +644,7 @@ and solved for :math:`\nabla_{\vec{h}}\vec{f}=0`. The factor :math:`\alpha>0` is
 	A variant of the Newton method for *least-squares* problems that uses iteration step given by the minimization :math:`\vec{h}=-\alpha(\nabla\vec{f}^T\nabla\vec{f})^{-1}(\nabla\vec{f}^T\vec{f})`, where the Hessian :math:`\nabla^2\vec{f}` is approximated by :math:`\nabla\vec{f}^T\nabla\vec{f}` with :math:`\nabla\vec{f}` being the Jacobian of the residuals :math:`\vec{f}`.
 
 **Levenberg-Marquardt**
-	A hybrid G-N and G-D method for *least-squares* problems that uses iteration step given by the minimization :math:`\vec{h}=-\alpha(\nabla\vec{f}^T\nabla\vec{f}+\mu\vec{D})^{-1}(\nabla\vec{f}^T\vec{f})`, where `\mu>0` is the damping term selecting the method G-N (small :math:`\mu`) or G-D (large :math:`\mu`), and :math:`\vec{D}=\mathrm{diag}(\nabla\vec{f}^T\nabla\vec{f})`.
+	A hybrid G-N and G-D method for *least-squares* problems that uses iteration step given by the minimization :math:`\vec{h}=-\alpha(\nabla\vec{f}^T\nabla\vec{f}+\mu\vec{D})^{-1}(\nabla\vec{f}^T\vec{f})`, where :math:`\mu>0` is the damping term selecting the method G-N (small :math:`\mu`) or G-D (large :math:`\mu`), and :math:`\vec{D}=\mathrm{diag}(\nabla\vec{f}^T\nabla\vec{f})`.
 
 **Simplex**
 	A linear programming method (simplex method) working without using any derivatives.
@@ -650,7 +659,7 @@ Stopping criteria
 """""""""""""""""
 .. _sec.match.stop:
 
-The :literal:`match` command will stop the iteration of the algorithm and return one of the following :literal:`status` if the corresponding criteria, *checked in this order*, is fulfilled (see also :numref:`tbl.match.status`):
+The :literal:`match` command will stop the iteration of the algorithm and return one of the following :literal:`status` if the corresponding criterion, *checked in this order*, is fulfilled (see also :numref:`tbl.match.status`):
 
 	:literal:`STOPPED` 
 		Check :literal:`env.stop == true`, i.e. termination forced by a user-defined function.
@@ -686,13 +695,13 @@ The objective function is the key point of the :literal:`match` command, special
 
 #. Evaluate the *callable* :literal:`objective.exec` if defined and save its value :math:`f`.
 
-#. Evaluate the *callable* :literal:`equalities.exec` if defined, otherwise evaluate all the functions :literal:`equalities[].expr(cmd,env)`, and use the result to fill the *vector* :math:`\vec{c}^{=}`.
-
 #. Evaluate the *callable* :literal:`inequalities.exec` if defined, otherwise evaluate all the functions :literal:`inequalities[].expr(cmd,env)` and use the result to fill the *vector* :math:`\vec{c}^{\leq}`.
 
-#. Count the number of invalid constraints :math:`c_{\text{fail}} = \text{card}\{ |\vec{c}^{=}| > \vec{c}^{=}_{\text{tol}}\} + \text{card}\{ \vec{c}^{\leq} > \vec{c}^{\leq}_{\text{tol}}\}`.
+#. Evaluate the *callable* :literal:`equalities.exec` if defined, otherwise evaluate all the functions :literal:`equalities[].expr(cmd,env)`, and use the result to fill the *vector* :math:`\vec{c}^{=}`.
 
-#. Calculate the *penalty* :math:`p = \|\vec{c}\|/\|\vec{w}\|`, where :math:`\vec{c} = \vec{w}\circ \genfrac[]{0pt}{1}{\vec{c}^{=}}{\vec{c}^{\leq}}` and :math:`\vec{w}` is the weights *vector* of the constraints. Set :math:`f=p` if the *callable* :literal:`objective.exec` is undefined. [#f5]_
+#. Count the number of failed constraints :math:`c_{\text{fail}} = \text{card}\{ |\vec{c}^{=}| > \vec{c}^{=}_{\text{tol}}\} + \text{card}\{ \vec{c}^{\leq} > \vec{c}^{\leq}_{\text{tol}}\}`.
+
+#. Calculate the *penalty* :math:`p = \|\vec{c}\|/\|\vec{w}\|`, where :math:`\vec{c} = \vec{w}\circ \genfrac[]{0pt}{1}{\vec{c}^{=}}{\vec{c}^{\leq}}` restricted to the equalities and to the failed inequalities, and :math:`\vec{w}` is the weights *vector* of all the constraints. Set :math:`f=p` if the *callable* :literal:`objective.exec` is undefined. [#f5]_ An invalid result (:const:`nil` from :literal:`command` or :literal:`objective.exec`, infinite constraints) marks the point as invalid.
 
 #. Save the current iteration state as the best state depending on the strategy :literal:`bstra`. The default :literal:`bstra=nil` corresponds to the last strategy
 
@@ -715,9 +724,11 @@ The derivatives are approximated by the finite difference methods when the selec
 
 .. math:: 
 
-    \frac{\partial c_j}{\partial x_i} \approx \frac{c_j(\vec{x}+h_i\vec{e_i}) - c_j(\vec{x})}{h_i}\quad ; \quad
-    h_i = \max\left(d_i, \min\left(\sqrt{\varepsilon}\,|x_i|, 10^{-4}\frac{\|\vec{c}\|}{\|J_i\|}\right)\right) \quad ; \quad
-    d_i =     
+    \frac{\partial c_j}{\partial x_i} \approx \frac{c_j(\vec{x}+h_i\vec{e_i}) - c_j(\vec{x})}{h_i},
+
+    h_i = \max\left(d_i, \min\left(\sqrt{\varepsilon}\,|x_i|, 10^{-4}\frac{\|\vec{c}\|}{\|J_i\|}\right)\right),
+
+    d_i =
     \begin{cases}
     \max(10^{-4}\,|\Delta x_i|, 10^{-8}\,|x_i|) & \text{if not zero} \\
     \sqrt{\varepsilon} & \text{otherwise,}
@@ -805,7 +816,7 @@ The :ref:`LSopt <sec.match.lsopt>` module adds the sign :literal:`#` to mark the
 .. code-block:: console
 	:caption: **Match command intermediate output (info=2).**
 
-	 Constraints                Type        Kind        Weight     Penalty Value
+	 Constraints                Type        Kind        Weight     Expr. Value
 	-----------------------------------------------------------------------------
 	1 IP8                      equality    beta        1          3.10118e+00 >
 	2 IP8                      equality    beta        1          1.85265e+00 >
@@ -859,7 +870,13 @@ The :literal:`match` command can be extended easily with new optimizer either fr
 LSopt
 """""
 
-The LSopt (Least Squares optimization) module implements custom variant of the Newton-Raphson and the Levenberg-Marquardt algorithms to solve least squares problems. Both support the options :literal:`rcond`, :literal:`bisec` and :literal:`jtol`, and the Newton-Raphson method supports also :literal:`jiter`, described in the section :ref:`objective <sec.match.obj>`, with the same default values. :numref:`tbl.match.mthd` lists the names of the algorithms for the attribute :literal:`method`. These algorithms cannot be used with the attribute :literal:`submethod` for the augmented algorithms of the :ref:`NLopt <sec.match.nlopt>` module, which would not make sense as these methods support both equalities and inequalities.
+The LSopt (Least Squares optimization) module implements custom variants of the Newton-Raphson and the Levenberg-Marquardt algorithms to solve least squares problems. Both support the options :literal:`rcond`, :literal:`ncond`, :literal:`bisec`, :literal:`jtol`, :literal:`broyden` and :literal:`geodesic`, and the variables attributes :literal:`slope` and :literal:`rmov`, the Newton-Raphson method supports also :literal:`jiter` and the Levenberg-Marquardt method :literal:`jtau`, described in the section :ref:`objective <sec.match.obj>`. At each iteration, both methods compute the Jacobian, reject the constraints whose row norm is below :literal:`jtol` (status :literal:`"ROUNDOFF"` if all are rejected), and solve the linear system with the SVD (:literal:`ssolve`, see :doc:`Linear Algebra <mad_mod_linalg>`) for the minimum norm least squares step:
+
+**LD_JACOBIAN**
+	The Newton-Raphson step :math:`\vec{h}` minimizing :math:`\|J\vec{h}+\vec{c}\|`. If the step pushes variables against their bounds or their slopes, the bounded variables least squares problem is solved instead (active set, variables fixed on their bounds), otherwise the variables with a bad slope or out of bounds are rejected and the system is solved again, up to :literal:`jiter` times. If the new point is invalid, the step is halved up to 16 times. For square regular systems, a step increasing the objective function is accepted if the simplified correction :math:`J^{-1}\vec{c}` contracts (natural monotonicity test of Deuflhard), otherwise the line search :literal:`bisec` is tried.
+
+**LD_LMDIF**
+	The Levenberg-Marquardt step :math:`\vec{h}` minimizing :math:`\|[J;\sqrt{\mu\,r}\,D]\vec{h}+[\vec{c};0]\|` with :math:`D^2=\mathrm{diag}(J^TJ)` (:math:`J^TJ` is not formed) and :math:`r` the ratio of the current to the initial norms of the residuals, solved on the free variables (active set for the bounds and the slopes). After the step, the gain ratio :math:`\rho = \Delta F/\Delta L` of the actual to the predicted decrease of :math:`\|\vec{c}\|^2` updates the damping: :math:`\mu \leftarrow \mu\max(1/3, 1-(2\rho-1)^3)` if both decrease, :math:`\mu \leftarrow \mu/(k+1)` if the line search succeeded at the trial :math:`k`, otherwise the step is cancelled and :math:`\mu \leftarrow \mu\nu`, :math:`\nu \leftarrow 2\nu` (:math:`\nu_0=2`, up to :math:`2^{16}`). :numref:`tbl.match.mthd` lists the names of the algorithms for the attribute :literal:`method`. These algorithms cannot be used with the attribute :literal:`submethod` for the augmented algorithms of the :ref:`NLopt <sec.match.nlopt>` module, which would not make sense as these methods support both equalities and inequalities.
 
 .. table:: List of supported least squares methods (:ref:`LSopt <sec.match.lsopt>`).
 	:name: tbl.match.mthd
@@ -878,7 +895,9 @@ The LSopt (Least Squares optimization) module implements custom variant of the N
 NLopt
 """""
 
-The NLopt (Non-Linear optimization) module provides a simple interface to the algorithms implemented in the embedded `NLopt <https://nlopt.readthedocs.io/en/latest/>`_ library. :numref:`tbl.match.lmthd` and :numref:`tbl.match.gmthd` list the names of the local and global algorithms respectively for the attribute :literal:`method`. The methods that do not support equalities (column Equ) or inequalities (column Iqu) can still be used with constraints by specifying them as the :literal:`submethod` of the AUGmented LAGrangian :literal:`method`. The methods :literal:`GN_AGS`, :literal:`GD_STOGO`, :literal:`GD_STOGO_RAND` and :literal:`LD_LBFGS_NOCEDAL` of the NLopt library are not available in MAD-NG and raise an error. For details about these algorithms, please refer to the `Algorithms <https://nlopt.readthedocs.io/en/latest/NLopt_Algorithms/>`_ section of its `online documentation <https://nlopt.readthedocs.io/en/latest>`_.
+The NLopt (Non-Linear optimization) module provides a simple interface to the algorithms implemented in the embedded `NLopt <https://nlopt.readthedocs.io/en/latest/>`_ library. :numref:`tbl.match.lmthd` and :numref:`tbl.match.gmthd` list the names of the local and global algorithms respectively for the attribute :literal:`method`. The prefixes :literal:`LN_`, :literal:`LD_`, :literal:`GN_` and :literal:`GD_` stand for local (:literal:`L`) or global (:literal:`G`) methods without (:literal:`N`) or with (:literal:`D`) derivatives. The methods that do not support equalities (column Equ) or inequalities (column Iqu) can still be used with constraints by specifying them as the :literal:`submethod` of the AUGmented LAGrangian :literal:`method`. The methods :literal:`GN_AGS`, :literal:`GD_STOGO`, :literal:`GD_STOGO_RAND` and :literal:`LD_LBFGS_NOCEDAL` of the NLopt library are not available in MAD-NG and raise an error. For details about these algorithms, please refer to the `Algorithms <https://nlopt.readthedocs.io/en/latest/NLopt_Algorithms/>`_ section of its `online documentation <https://nlopt.readthedocs.io/en/latest>`_.
+
+.. tabularcolumns:: |l|c|c|J|
 
 .. table:: List of non-linear local methods (:ref:`NLopt <sec.match.nlopt>`)
 	:name: tbl.match.lmthd
@@ -887,8 +906,6 @@ The NLopt (Non-Linear optimization) module provides a simple interface to the al
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
 	| Method                                          | Equ | Iqu | Description                                                                   |
 	+=================================================+=====+=====+===============================================================================+
-	| *Local optimizers without derivative* (:var:`LN_`)                                                                                          |
-	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
 	| :var:`LN_BOBYQA`                                | n   | n   | Bound-constrained Optimization BY Quadratic Approximations algorithm.         |
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
 	| :var:`LN_COBYLA`                                | y   | y   | Constrained Optimization BY Linear Approximations algorithm.                  |
@@ -906,8 +923,6 @@ The NLopt (Non-Linear optimization) module provides a simple interface to the al
 	| :var:`LN_AUGLAG`                                | y   | y   | Augmented Lagrangian algorithm with the local method :var:`LN_COBYLA`.        |
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
 	| :var:`LN_AUGLAG_EQ`                             | y   | y   | Idem :var:`LN_AUGLAG` for equalities, inequalities passed to the local method.|
-	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
-	| *Local optimizers with derivative* (:var:`LD_`)                                                                                             |
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
 	| :var:`LD_CCSAQ`                                 | n   | y   | Conservative Convex Separable Approximation with Quatratic penalty.           |
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
@@ -935,6 +950,8 @@ The NLopt (Non-Linear optimization) module provides a simple interface to the al
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
 
 
+.. tabularcolumns:: |l|c|c|J|
+
 .. table:: List of supported non-linear global methods (:ref:`NLopt <sec.match.nlopt>`).
 	:name: tbl.match.gmthd
 	:align: center
@@ -943,8 +960,6 @@ The NLopt (Non-Linear optimization) module provides a simple interface to the al
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
 	| Method                    | Equ | Iqu | Description                                                                                                                |
 	+===========================+=====+=====+============================================================================================================================+
-	| *Global optimizers without derivative* (:var:`GN_`)                                                                                                                |
-	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
 	| :var:`GN_CRS2_LM`         | n   | n   | Variant of the Controlled Random Search algorithm with Local Mutation (mixed stochastic and genetic method).               |
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
 	| :var:`GN_DIRECT`          | n   | n   | DIviding RECTangles algorithm (deterministic method).                                                                      |
@@ -966,8 +981,6 @@ The NLopt (Non-Linear optimization) module provides a simple interface to the al
 	| :var:`GN_ORIG_DIRECT`     | n   | y   | Original implementation of :var:`GN_DIRECT` supporting inequalities.                                                       |
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
 	| :var:`GN_ORIG_DIRECT_L`   | n   | y   | Original implementation of :var:`GN_DIRECT_L` supporting inequalities.                                                     |
-	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
-	| *Global optimizers with derivative* (:var:`GD_`)                                                                                                                   | 
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
 	| :var:`GD_MLSL`            | n   | n   | Multi-Level Single-Linkage algorithm (stochastic method).                                                                  |
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
@@ -999,8 +1012,7 @@ The following example below shows how to match the betatron tunes of the LHC bea
 	local twiss, match in MAD 
 	
 	local status, fmin, ncall = match { 
-	  command    := twiss { sequence=lhcb1, cofind=true, 
-	                       method=4, observe=1 }, 
+	  command    := twiss { sequence=lhcb1, method=4, observe=1 }, 
 	  variables  = { rtol=1e-6, -- 1 ppm 
 	                { var='MADX.kqtf_b1' }, 
 	                { var='MADX.kqtd_b1' }}, 
@@ -1010,8 +1022,7 @@ The following example below shows how to match the betatron tunes of the LHC bea
 	  maxcall=100, info=2 
 	} 
 	local status, fmin, ncall = match { 
-	  command   := twiss { sequence=lhcb1, cofind=true, chrom=true, 
-	                       method=4, observe=1 }, 
+	  command   := twiss { sequence=lhcb1, method=4, observe=1 }, 
 	  variables  = { rtol=1e-6, -- 1 ppm 
 	                 { var='MADX.ksf_b1' }, 
 	                 { var='MADX.ksd_b1' }}, 
@@ -1089,8 +1100,7 @@ The following example shows how to fit data with a non-linear model using the le
 	d(x) = a \sin(x f_1) \cos(x f_2), \quad \text{with} \quad a=5, f1=3, f2=7, \text{ and } x\in[0,\pi).
 
 
-The least squares minimization is performed by the small code below starting from the arbitrary values :math:`a=1`, :math:`f_1=1`, and :math:`f_2=1`. The :literal:`'LD_JACOBIAN'` 
-methods finds the values :math:`a=5\pm 10^{-10}`, :math:`f_1=3\pm 10^{-11}`, and :math:`f_2=7\pm 10^{-11}` in :math:`2574` iterations and :math:`0.1`\,s. The :literal:`'LD_LMDIF'` method finds similar values in :math:`2539` iterations. The data and the model are plotted in the :numref:`fig.match.fit`.
+The least squares minimization is performed by the small code below starting from the values :math:`a=1`, :math:`f_1=2.5`, and :math:`f_2=6.5`, where the residuals :math:`d(x_i)-m(x_i)` of the data and the model at the :math:`n` points are given by :literal:`equalities.exec`, the model being computed in place by :literal:`command`, and :literal:`grad=true` requests the Jacobian by finite difference. The :literal:`'LD_JACOBIAN'` and :literal:`'LD_LMDIF'` methods find the exact values :math:`a=5`, :math:`f_1=3`, and :math:`f_2=7` with the status :literal:`"FMIN"` in 29 calls. The data and the model are plotted in the :numref:`fig.match.fit`. The problem has many local minima, e.g. starting from :math:`a=f_1=f_2=1` stops in a local minimum on the bound of :math:`f_1`.
 
 .. _fig.match.fit:
 
@@ -1100,24 +1110,26 @@ methods finds the values :math:`a=5\pm 10^{-10}`, :math:`f_1=3\pm 10^{-11}`, and
 	
 	Fitting data using the Jacobian or Levenberg-Marquardt methods.}
 	
-.. code-block:: 
+.. code-block:: mad
 
-	local n, k, a, f1, f2 = 1000, pi/1000, 5, 3, 7 
-	local d = vector(n):seq():map \i -> a*sin(i*k*f1)*cos(i*k*f2) -- data 
-	if noise then d=d:map \x -> x+randtn(noise) end -- add noise if any 
-	local m, p = vector(n), { a=1, f1=1, f2=1 } -- model parameters 
-	local status, fmin, ncall = match { 
-		 command	:= m:seq():map \i -> p.a*sin(i*k*p.f1)*cos(i*k*p.f2), 
-		 variables 	= { { var='p.a' }, 
-					{ var='p.f1' }, 
-					{ var='p.f2' }, min=1, max=10 }, 
-		 equalities 	= { { expr=\m -> ((d-m):norm()) } }, 
-		 objective 	= { fmin=1e-9, bisec=noise and 5 }, 
-		 maxcall=3000, info=1 
+	local vector, match in MAD
+	local randtn, randseed in MAD.gmath
+	local sin, cos, pi in math
+	local noise = false                                     -- or 2 (see below)
+	local n, k, a, f1, f2 = 1000, pi/1000, 5, 3, 7
+	local d = vector(n):seq():map \i -> a*sin(i*k*f1)*cos(i*k*f2) -- data
+	if noise then randseed(1) ; d = d:map \x -> x+randtn(noise) end
+	local m, p = vector(n), { a=1, f1=2.5, f2=6.5 }         -- model and parameters
+	local status, fmin, ncall = match {
+	  command    := m:seq():map(\i -> p.a*sin(i*k*p.f1)*cos(i*k*p.f2), m),
+	  variables  = { { var='p.a' }, { var='p.f1' }, { var='p.f2' }, min=1, max=10 },
+	  equalities = { nequ=n, exec=\_,r -> d:sub(m,r), disp=false }, -- residuals
+	  objective  = { method='LD_JACOBIAN', grad=true, fmin=1e-9 },
+	  maxcall=3000,
 	}
+	print(status, ncall, p.a, p.f1, p.f2)                   -- FMIN 29 5 3 7
 
-The same least squares minimization can be achieved on noisy data by adding a gaussian RNG truncated at :math:`2\sigma` to the data generator, i.e.:literal:`noise=2`, and by increasing the attribute :literal:`bisec=5`. Of course, the penalty tolerance :literal:`fmin` must be moved to variables tolerance :literal:`tol` or :literal:`rtol`.
-The :literal:`'LD_JACOBIAN'` methods finds the values :math:`a=4.98470, f_1=3.00369`, and :math:`f_2=6.99932` in :math:`704` iterations (:math:`404` for :literal:`'LD_LMDIF'`). The data and the model are plotted in :numref:`fig.match.fitnoise`.
+The same least squares minimization can be achieved on noisy data by adding a Gaussian noise truncated at :math:`2\sigma` to the data generator, i.e. :literal:`noise=2`. The penalty cannot reach :literal:`fmin` anymore, and the methods stop at the noise level with the status :literal:`"ROUNDOFF"`: the :literal:`'LD_JACOBIAN'` method finds the values :math:`a=5.00857`, :math:`f_1=3.00682`, and :math:`f_2=6.98659` in 48 calls (51 for :literal:`'LD_LMDIF'`). The data and the model are plotted in :numref:`fig.match.fitnoise`.
 
 .. _fig.match.fitnoise:
 
@@ -1131,7 +1143,7 @@ The :literal:`'LD_JACOBIAN'` methods finds the values :math:`a=4.98470, f_1=3.00
 Fitting data with derivatives
 """""""""""""""""""""""""""""
 
-The following example shows how to fit data with a non-linear model and its derivatives using the least squares methods. The least squares minimization is performed by the small code below starting from the arbitrary values :math:`v=0.9` and :math:`k=0.2`. The :literal:`'LD_JACOBIAN'` methods finds the values :math:`v=0.362\pm 10^{-3}` and :math:`k=0.556\pm 10^{-3}` in :math:`6` iterations. The :literal:`'LD_LMDIF'` method finds similar values in :math:`6` iterations too. The data (points) and the model (curve) are plotted in the :numref:`fig.match.fit2`, where the latter has been smoothed using cubic splines.
+The following example shows how to fit data with a non-linear model and its derivatives using the least squares methods. The least squares minimization is performed by the small code below starting from the arbitrary values :math:`v=0.9` and :math:`k=0.2`. The :literal:`'LD_JACOBIAN'` method finds the values :math:`v=0.362\pm 10^{-3}` and :math:`k=0.556\pm 10^{-3}` with the status :literal:`"XTOL"` in 6 calls, as the :literal:`'LD_LMDIF'` method. The function :literal:`eqfun` fills the residuals and their Jacobian (stored by rows), hence no finite difference is needed. The data (points) and the model (curve) are plotted in the :numref:`fig.match.fit2`, where the latter has been smoothed using cubic splines.
 
 .. _fig.match.fit2:
 
@@ -1141,8 +1153,9 @@ The following example shows how to fit data with a non-linear model and its deri
 
 	Fitting data with derivatives using the Jacobian or Levenberg-Marquardt methods.
 
-.. code-block:: 
+.. code-block:: mad
 
+	local vector, match in MAD
 	local x = vector{0.038, 0.194, 0.425, 0.626 , 1.253 , 2.500 , 3.740 } 
 	local y = vector{0.050, 0.127, 0.094, 0.2122, 0.2729, 0.2665, 0.3317} 
 	local p = { v=0.9, k=0.2 } 
@@ -1159,8 +1172,10 @@ The following example shows how to fit data with a non-linear model and its deri
 		variables	= { tol=5e-3, min=0.1, max=2, 
 					{ var='p.v' }, 
 					{ var='p.k' } }, 
-		equalities 	= { nequ=n, exec=eqfun, disp=false }, 
-		maxcall=20 
+		equalities 	= { nequ=n, exec=eqfun, disp=false },
+		maxcall=20
+	}
+	print(status, ncall, p.v, p.k)       -- XTOL 6 0.36180... 0.55607...
 
 Minimizing function
 """""""""""""""""""
@@ -1176,12 +1191,15 @@ The following example [#f6]_ hereafter shows how to find the minimum of the func
 	x_2 \geq (a_2 x_1 + b_2)^3,
 	\end{cases}
 
-for the parameters :math:`a_1=2, b_1=0, a_2=-1` and :math:`b_2=1`. The minimum of the function is :math:`f_{\min} = \sqrt{\frac{8}{27}}` at the point :math:`\vec{x} = (\frac{1}{3}, \frac{8}{27})`, and found by the method :literal:`LD_MMA` in 11 evaluations for a relative tolerance of :math:`10^{-4}` on the variables, starting at the arbitrary point :math:`\vec{x}_0=(1.234, 5.678)`.
+for the parameters :math:`a_1=2, b_1=0, a_2=-1` and :math:`b_2=1`. The minimum of the function is :math:`f_{\min} = \sqrt{\frac{8}{27}}` at the point :math:`\vec{x} = (\frac{1}{3}, \frac{8}{27})`, and found by the method :literal:`LD_MMA` with the status :literal:`"XTOL"` in 11 evaluations for a relative tolerance of :math:`10^{-4}` on the variables, starting at the arbitrary point :math:`\vec{x}_0=(1.234, 5.678)`.
 
-.. code-block:: 
-	
+.. code-block:: mad
+
+		local vector, match in MAD
+		local sqrt in math
+		local inf in MAD.constant
 		local function testFuncFn (x, grd) 
-			 if grd then x:fill{ 0, 0.5/sqrt(x[2]) } end 
+			 if grd then grd:fill{ 0, 0.5/sqrt(x[2]) } end 
 			 return sqrt(x[2]) 
 		end 
 		local function testFuncLe (x, r, jac) 
@@ -1199,11 +1217,11 @@ for the parameters :math:`a_1=2, b_1=0, a_2=-1` and :math:`b_2=1`. The minimum o
 		}
 
 
-This example can also be solved with least squares methods, where the :literal:`LD_JACOBIAN` method finds the minimum in 8 iterations with a precision of :math:`\pm 10^{-16}`, and the :literal:`LD_LMDIF` method finds the minimum in 10 iterations with a precision of :math:`\pm 10^{-11}`.
+This example can also be solved with the least squares methods, where the :literal:`LD_JACOBIAN` and :literal:`LD_LMDIF` methods find the minimum in 8 evaluations with a precision of :math:`\pm 10^{-16}`.
 
 
 .. [#f1] Here, the function (i.e. the deferred expression) ignores the matching environment passed as first argument.
 .. [#f2] The function :literal:`mchklost` is provided by the :doc:`GPhys module. <mad_mod_gphys>` 
 .. [#f3] MAD-X matching corresponds to :literal:`bstra=0`.
-.. [#f5] The `LSopt <sec.match.lsopt>`_ module sets the values of valid inequalities to zero, i.e. :math:`\vec{c}^{\leq} = 0` if :math:`\vec{c}^{\leq} \leq\vec{c}^{\leq}_{\text{tol}}`.
+.. [#f5] The :ref:`LSopt <sec.match.lsopt>` module sets the values of valid inequalities to zero, i.e. :math:`\vec{c}^{\leq} = 0` if :math:`\vec{c}^{\leq} \leq\vec{c}^{\leq}_{\text{tol}}`.
 .. [#f6] This example is taken from the NLopt `documentation <https://nlopt.readthedocs.io/en/latest/NLopt_Tutorial>`_.
