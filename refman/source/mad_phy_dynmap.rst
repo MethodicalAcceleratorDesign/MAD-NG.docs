@@ -10,7 +10,7 @@ Body maps
 ---------
 
 **drift**
-	The exact drift :math:`x \leftarrow x + l\,p_x/p_z`, :math:`y \leftarrow y + l\,p_y/p_z`, :math:`t \leftarrow t - l\,(1/\beta+p_t)/p_z + l/\beta` with :math:`p_z = \sqrt{(1+\delta)^2 - p_x^2 - p_y^2}`, where the term :math:`l/\beta` is removed for the elements that use the total path (RF cavities).
+	The exact drift :math:`x \leftarrow x + l\,p_x/p_z`, :math:`y \leftarrow y + l\,p_y/p_z`, :math:`t \leftarrow t - l\,(1/\beta+p_t)/p_z + l/\beta` with :math:`p_z = \sqrt{(1+\delta)^2 - p_x^2 - p_y^2}`, where the reference time of flight :math:`l/\beta` is removed when :math:`t` is the total path, i.e. with :literal:`totalpath=true` and inside the body of the RF cavities (see their attribute :literal:`no_cavity_totalpath`).
 
 **curved drift**
 	The exact drift in a curved reference of curvature :math:`h`, i.e. the rotation of the frame by the angle :math:`hl` around the :math:`y`-axis, for the model :literal:`'DKD'` of the :var:`sbend`.

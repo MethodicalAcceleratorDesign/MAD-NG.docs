@@ -61,7 +61,7 @@ The scheme and the maps of an element depend on its kind, its attributes and the
 	The generic map with the Boole scheme and the multipoles as kicks (curved for a non-zero :literal:`angle`), or one map per slice without multipoles.
 
 **wiggler**, **wire**, **ackicker**
-	The straight drift and the kicks with the Yoshida scheme (element defaults :literal:`model='DKD'`, :literal:`method=2`, :literal:`nslice=1`), a single kick for a zero length, or a drift without strength. The poles of a wiggler alternate along its body, with the ramps of the field given by :literal:`wpole`.
+	The straight drift and the kicks with the Yoshida scheme (element defaults :literal:`model='DKD'`, :literal:`method=2`, :literal:`nslice=1`). A :var:`wire` or an :var:`ackicker` of zero length is a single kick and without strength a drift, while a :var:`wiggler` requires a positive length (an error is raised otherwise). The poles of a wiggler alternate along its body, with the ramps of the field given by :literal:`wpole`.
 
 **multipole**, **beambeam**, **nllens**, **linmap**
 	A single kick.
