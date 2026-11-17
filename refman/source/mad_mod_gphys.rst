@@ -68,7 +68,7 @@ The normal form :var:`nf` has the following fields:
 	The orbit and the one-turn map.
 
 **q1_**, **q2_**, **q3_**
-	The fractional eigentunes of the modes 1, 2 and 3, :const:`0` for an unstable plane.
+	The fractional eigentunes of the modes 1, 2 and 3, :const:`0` for an unstable plane, i.e. hyperbolic (moduli of the pair differ) or, for a symplectic map, with a modulus above 1 (e.g. coupled instability, where the normalization of the mode does not exist). The (anti)damped planes of a map with radiation keep the phases of their eigenvalues.
 
 **rk**, **nv**, **nn**
 	The rank (4 or 6) of the map, and the number of variables, without and with the parameters.
