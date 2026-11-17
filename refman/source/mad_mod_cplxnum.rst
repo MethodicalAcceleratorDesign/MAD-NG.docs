@@ -84,7 +84,7 @@ Real-like Methods
 =============================  ====================================================================
 Functions                      Return values
 =============================  ====================================================================
-:func:`z:abs()`                :math:`|z|`
+:func:`z:abs()`                :math:`|\Re(z)|+i\,|\Im(z)|` (component-wise)
 :func:`z:acos()`               :math:`\cos^{-1} z`
 :func:`z:acosh()`              :math:`\cosh^{-1} z`
 :func:`z:acot()`               :math:`\cot^{-1} z`
@@ -136,9 +136,8 @@ Functions          Return values
 :func:`z:cabs()`   :math:`|z|`
 :func:`z:carg()`   :math:`\arg z`
 :func:`z:conj()`   :math:`z^*`
-:func:`z:fabs()`   :math:`|\Re(z)|+i\,|\Im(z)|`
 :func:`z:imag()`   :math:`\Im(z)`
-:func:`z:polar()`  :math:`|z|\,e^{i \arg z}`
+:func:`z:polar()`  :math:`|z|+i\arg z`, i.e. the polar coordinates
 :func:`z:proj()`   :math:`\operatorname{proj}(z)`
 :func:`z:real()`   :math:`\Re(z)`
 :func:`z:rect()`   :math:`\Re(z)\cos \Im(z)+i\,\Re(z)\sin \Im(z)`
@@ -222,6 +221,21 @@ References
 .. [FADDEEVA] A. Oeftiger, R. De Maria, L. Deniau et al, *"Review of CPU and GPU Faddeeva Implementations"*, IPAC2016. https://cds.cern.ch/record/2207430/files/wepoy044.pdf.
 
 .. ---------------------------------------
+
+Examples
+========
+
+The following example shows the arithmetic, the generic functions and the methods of the complex numbers:
+
+.. code-block:: mad
+
+    local complex in MAD
+    local cabs, carg, conj, exp, sqrt in MAD.gmath
+    local z = 3+4i
+    print(z.re, z.im, cabs(z), conj(z))                   -- 3 4 5 3-4i
+    print(z*(1-2i), z/2, z^2)                             -- 11-2i 1.5+2i -7+24i
+    print(exp(1i*math.pi), sqrt(-1+0i))                   -- -1+1.2246467991474e-16i 0+1i
+    print(complex(1, 2) == 1+2i, carg(1i), z:polar())     -- true 1.5707963267949 5+0.92729521800161i
 
 .. rubric:: Footnotes
 

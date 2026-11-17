@@ -201,6 +201,26 @@ The :var:`twiss` command supports the following attributes:
 
 	Example: :expr:`fringe = false`.
 
+**secnmul**
+	A *number* specifying the number of degrees of the curved multipole fields of the bending elements, see :doc:`track <mad_cmd_track>`. (default: :const:`nil`).
+
+**frngmax**
+	A *number* specifying the maximum multipole order of the fringe fields, see :doc:`track <mad_cmd_track>`. (default: :const:`nil`).
+
+**nocavity**
+	A *logical* disabling the RF cavities, i.e. enforcing the 4D (5D) closed orbit and optics. (default: :const:`nil`).
+
+	Example: :expr:`nocavity = true`.
+
+**cmap**
+	A *logical* enabling the use of the compiled maps when they are available, see :doc:`track <mad_cmd_track>`. (default: :const:`nil`).
+
+**aperture**
+	A *mappable* specifying the default aperture of the elements without aperture, see :doc:`track <mad_cmd_track>`. (default: :const:`nil`).
+
+**aper**
+	A *logical* or the name of a slice selector enabling the checks of the aperture, see :doc:`track <mad_cmd_track>`. (default: :const:`nil`).
+
 **radiate**
 	A *logical* enabling or disabling the radiation. Any value considered as true (e.g. :const:`true`, :literal:`'quantum'` or :literal:`'photon'`) is converted to :const:`true`, i.e. the :literal:`'damping'` radiation, for all the phases of :var:`twiss`. With radiation, the header fields :literal:`ex`, :literal:`ey`, :literal:`et` are the equilibrium emittances, see :doc:`Emittances <mad_cmd_emit>`. (default: :const:`nil`). 
 
