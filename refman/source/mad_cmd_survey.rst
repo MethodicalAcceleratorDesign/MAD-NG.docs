@@ -140,7 +140,7 @@ The :literal:`survey` command format is summarized in :numref:`fig.survey.synop`
 	 Example: :expr:`savemap = true`.
 
 **atentry** 
-	 A *callable* :literal:`(elm, mflw, 0, -1)` invoked at element entry. The arguments are in order, the current element, the tracked map flow, zero length and the slice index :const:`-1`. (default: :literal:`fnil`). 
+	 A *callable* :literal:`(elm, mflw, lw, islc)` invoked at the entry of the elements, before and after the entry patches. The arguments are in order, the current element, the tracked map flow, the direction :literal:`lw` (:math:`\pm 1`) and the slice index :literal:`islc`, i.e. :literal:`-1` before the entry patches and :literal:`-3` after them (only :literal:`-1` for the elements without body, e.g. markers and patches). (default: :literal:`fnil`). 
 
 	 Example: :expr:`atentry = myaction`.
 
@@ -150,7 +150,7 @@ The :literal:`survey` command format is summarized in :numref:`fig.survey.synop`
 	 Example: :expr:`atslice = myaction`.
 
 **atexit** 
-	 A *callable* :literal:`(elm, mflw, 0, -2)` invoked at element exit. The arguments are in order, the current element, the tracked map flow, zero length and the slice index :const:`-2`. (default: :literal:`fnil`). 
+	 A *callable* :literal:`(elm, mflw, lw, islc)` invoked at the exit of the elements, before and after the exit patches. The arguments are in order, the current element, the tracked map flow, the opposite direction :literal:`lw` (:math:`\mp 1`) and the slice index :literal:`islc`, i.e. :literal:`-4` before the exit patches and :literal:`-2` after them (only :literal:`-2` for the elements without body, e.g. markers and patches). (default: :literal:`fnil`). 
 
 	 Example: :expr:`atexit = myaction`.
 
@@ -162,7 +162,7 @@ The :literal:`survey` command format is summarized in :numref:`fig.survey.synop`
 **atdebug** 
 	 A *callable* :literal:`(elm, mflw, lw, [msg], [...])` invoked at the entry and exit of element maps during the integration steps, i.e. within the slices. The arguments are in order, the current element, the tracked map flow, the length weight of the integration step and a *string* specifying a debugging message, e.g. :literal:`"map_name:0"` for entry and :literal:`":1"` for exit. If the level :literal:`debug` :math:`\geq 4` and :literal:`atdebug` is not specified, the default *function* :literal:`mdump` is used. In some cases, extra arguments could be passed to the method. (default: :literal:`fnil`). 
 
-	 Example: :expr:`atdebug = myaction` .
+	 Example: :expr:`atdebug = myaction`.
 	 
 **info**
 	 A *number* specifying the information level to control the verbosity of the output on the console. (default: :const:`nil`). 

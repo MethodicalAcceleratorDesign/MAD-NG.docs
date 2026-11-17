@@ -81,7 +81,7 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`sequence = lhcb1`.
 
 **beam**
-	The reference *beam* for the tracking. If no beam is provided, the command looks for a beam attached to the sequence, i.e. the attribute :literal:`seq.beam` . [#f1]_ (default: :const:`nil`).
+	The reference *beam* for the tracking. If no beam is provided, the command looks for a beam attached to the sequence, i.e. the attribute :literal:`seq.beam`. [#f1]_ (default: :const:`nil`).
 
 	Example: :expr:`beam = beam 'lhcbeam' { beam-attributes }`.
 
@@ -232,7 +232,7 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`savemap = true`.
 
 **atentry**
-	A *callable* :literal:`(elm, mflw, 0, -1)` invoked at element entry. The arguments are in order, the current element, the tracked map flow, zero length and the slice index :const:`-1`. (default: :const:`nil`). 
+	A *callable* :literal:`(elm, mflw, lw, islc)` invoked at the entry of the elements, before and after the entry patches. The arguments are in order, the current element, the tracked map flow, the direction :literal:`lw` (:math:`\pm 1`) and the slice index :literal:`islc`, i.e. :literal:`-1` before the entry patches and :literal:`-3` after them (only :literal:`-1` for the elements without body, e.g. markers and patches). (default: :const:`nil`). 
 	  
 	Example: :expr:`atentry = myaction`.
 
@@ -242,7 +242,7 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`atslice = myaction`.
 
 **atexit** 
-	A *callable* :literal:`(elm, mflw, 0, -2)` invoked at element exit. The arguments are in order, the current element, the tracked map flow, zero length and the slice index :const:`-2`. (default: :const:`nil`). 
+	A *callable* :literal:`(elm, mflw, lw, islc)` invoked at the exit of the elements, before and after the exit patches. The arguments are in order, the current element, the tracked map flow, the opposite direction :literal:`lw` (:math:`\mp 1`) and the slice index :literal:`islc`, i.e. :literal:`-4` before the exit patches and :literal:`-2` after them (only :literal:`-2` for the elements without body, e.g. markers and patches). (default: :const:`nil`). 
 
 	Example: :expr:`atexit = myaction`.
 
