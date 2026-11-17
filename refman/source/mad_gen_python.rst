@@ -1,170 +1,59 @@
 Python
 ======
 
-Within MAD, there is a low level communication process that allows transfer of data between MAD and python. Most of the work between sending and receiving data must be performed by the user, however this is a robust and flexible way to communicate between the two languages. For a higher level way of communication, you can use the `pymadng <https://pypi.org/project/pymadng/>`_ package on PyPI.
+MAD-NG can be driven from Python with the package PyMAD-NG (:literal:`pymadng`), developed in its own repository `MAD-NG.py <https://github.com/MethodicalAcceleratorDesign/MAD-NG.py>`_ and documented at `pymadng.readthedocs.io <https://pymadng.readthedocs.io/en/latest/>`_. PyMAD-NG runs MAD-NG as a subprocess and communicates with it through pipes: Python sends MAD-NG scripts as strings, and MAD-NG sends back data on request. This chapter gives the installation and the basic use of PyMAD-NG, and describes the MAD-NG side of the communication, i.e. the object :literal:`py` available to the scripts sent by Python.
 
-Prerequisites
--------------
+Installation
+------------
 
-- Python 3.6 or higher
-- NumPy 1.11.0 or higher
-- A working binary of MAD-NG
+PyMAD-NG is installed from `PyPI <https://pypi.org/project/pymadng/>`_ with:
 
-Because the file "madp\_pymad.py" is a python module, it must be in the same directory as the python script that is importing it, or you must add the directory containing "madp\_pymad.py" to your path by using the following code:
+.. code-block:: text
 
-.. code-block:: python
-    :caption: Adding the directory containing "madp\_pymad.py" to your path
+    pip install pymadng
 
-    import sys
-    sys.path.append("path/to/module") # where "path/to/module/madp_pymad.py" is located
+It requires Python 3.11 or later and NumPy, and the optional package :literal:`tfs-pandas` (:literal:`pip install pymadng[tfs]`) or :literal:`pandas` to convert the *mtables* into data frames. The package includes a MAD-NG executable for Linux and macOS, used by default, and another executable can be selected with the argument :literal:`mad_path`, e.g. :expr:`MAD(mad_path="/path/to/mad")`.
 
-Now you can import the module, I recommend using the following code to import the module:
+Basic Use
+---------
 
-.. code-block:: python
-    :caption: Importing the module
-
-    from madp_pymad import mad_process as MAD
-
-Finally, to start the mad process from python, you must tell python where your MAD-NG binary is located:
-
-.. code-block:: python
-    :caption: Starting the MAD-NG process
-
-    mad = MAD("path/to/mad") # where "path/to/mad" is the location of your MAD-NG binary
-
-Communication Protocol
-----------------------
-
-The communication protocol has been presented previously in a meeting that can be found here: `MAD-NG Python interface <https://indico.cern.ch/event/1224204/>`_. The essential points are:
-
-- PyMAD-NG communicates through pipes (first in, first out)
-- Communication occurs by sending MAD-NG scripts (as strings) to MAD
-- Retrieve data from MAD to Python pipe.
-- The stdout of MAD is redirected to the stdout of Python (not intercepted by PyMAD-NG)
-
-The first point is the most consequential for the user, as it means that the order in which you send data to MAD-NG is the order in which it will be received and vice versa for retrieving data. Therefore, you must adhere to the following rules:
-
-.. important:: 
-    - **Before you receive any data from MAD-NG, you must always ask MAD-NG to send the data.**
-    - **Before you send data to MAD-NG, you must always send MAD-NG the instructions to read the data.**
-  
-
-.. code-block:: python
-    :caption: An example of using the mad_process object to communicate with MAD-NG
-    
-    #Load the mad_process
-    from madp_pymad import mad_process as MAD # Assuming that the madp_pymad.py file is in the current directory
-    mad = MAD("./mad")                        # Assuming that the mad binary is in the current directory
-
-    #Tell mad that it should expect data and then place it in 'a'
-    mad.send("a = py:recv()")
-    
-    #Send the data
-    mad.send(42)
-
-    #Ask mad to send the data back
-    mad.send("py:send(a)")
-
-    #Read the data
-    mad.recv() #-> 42
-
-
-:meth:`mad.send() <pymadng.MAD.send>` and :meth:`mad.recv() <pymadng.MAD.recv>` are the main ways to communicate with MAD-NG and is extremely simple, for specific details on what data can be sent see the :class:`API Reference <pymadng.MAD>`.
-
-For types that the equivalent of MAD-NG cannot be naturally found in numpy or python, you will be required to use a different function to *send* data (see below). To *receive* any data just use :meth:`mad.recv() <pymadng.MAD.recv>`.
-
-.. _typestbl:
-
-.. table:: Types that can be sent to MAD-NG and the function to use to send them
-    
-    +----------------------------------------+------------------------+----------------------------------------------+
-    | Type in Python                         | Type in MAD            | Function to send from Python                 |
-    +========================================+========================+==============================================+
-    | None                                   | nil                    | :meth:`send <pymadng.MAD.send>`              |
-    +----------------------------------------+------------------------+----------------------------------------------+
-    | str                                    | string                 | :meth:`send <pymadng.MAD.send>`              |
-    +----------------------------------------+------------------------+----------------------------------------------+
-    | int                                    | number :math:`<2^{31}` | :meth:`send <pymadng.MAD.send>`              |
-    +----------------------------------------+------------------------+----------------------------------------------+
-    | float                                  | number                 | :meth:`send <pymadng.MAD.send>`              |
-    +----------------------------------------+------------------------+----------------------------------------------+
-    | complex                                | complex                | :meth:`send <pymadng.MAD.send>`              |
-    +----------------------------------------+------------------------+----------------------------------------------+
-    | list                                   | table                  | :meth:`send <pymadng.MAD.send>`              |
-    +----------------------------------------+------------------------+----------------------------------------------+
-    | bool                                   | bool                   | :meth:`send <pymadng.MAD.send>`              |
-    +----------------------------------------+------------------------+----------------------------------------------+
-    | NumPy ndarray (dtype = np.float64)     | matrix                 | :meth:`send <pymadng.MAD.send>`              |
-    +----------------------------------------+------------------------+----------------------------------------------+
-    | NumPy ndarray (dtype = np.complex128)  | cmatrix                | :meth:`send <pymadng.MAD.send>`              |
-    +----------------------------------------+------------------------+----------------------------------------------+
-    | NumPy ndarray (dtype = np.int32)       | imatrix                | :meth:`send <pymadng.MAD.send>`              |
-    +----------------------------------------+------------------------+----------------------------------------------+
-    | range                                  | irange                 | :meth:`send <pymadng.MAD.send>`              |
-    +----------------------------------------+------------------------+----------------------------------------------+
-    | start(float), stop(float), size(int)   | range                  | :meth:`send_rng <pymadng.MAD.send_rng>`      |
-    +----------------------------------------+------------------------+----------------------------------------------+
-    | start(float), stop(float), size(int)   | logrange               | :meth:`send_lrng <pymadng.MAD.send_lrng>`    |
-    +----------------------------------------+------------------------+----------------------------------------------+
-    || NumPy ndarray (dtype = np.uint8) and  || TPSA                  || :meth:`send_tpsa <pymadng.MAD.send_tpsa>`   |
-    || NumPy ndarray (dtype = np.float64)    ||                       ||                                             |
-    +----------------------------------------+------------------------+----------------------------------------------+
-    || NumPy ndarray (dtype = np.uint8) and  || CTPSA                 || :meth:`send_ctpsa <pymadng.MAD.send_ctpsa>` |
-    || NumPy ndarray (dtype = np.complex128) ||                       ||                                             |
-    +----------------------------------------+------------------------+----------------------------------------------+
-
-Since above does not cover all types that can be sent from MAD-NG to Python, there is a class within the module that can be used to receive higher levels of data, such as elements, mtables, sequences, etc... This class is called :class:`mad_ref` and is simply a wrapper that mimicks a MAD-NG object to allow you to retrieve attributes of the object through keys and indexing. This can occur continuously until you reach a primitive type (see above). In order to do this communication, python needs to know the name of this object in the MAD environment, which must be provided by the user when they send an object. For example:
+Creating a :literal:`MAD` object starts a MAD-NG process, which is stopped when the object is closed or deleted, e.g. at the end of a :literal:`with` block. The method :literal:`send` sends a MAD-NG script (or a value expected by :literal:`py:recv()`) and returns the :literal:`MAD` object, and the method :literal:`recv` returns the next value sent by MAD-NG with :literal:`py:send`:
 
 .. code-block:: python
 
-    #Load the mad_process
-    from madp_pymad import mad_process as MAD
-    mad = MAD("./mad")
+    from pymadng import MAD
 
-    #Create an object of objects in MAD
-    mad.send("""
-    local object in MAD 
+    with MAD() as mad:
+        mad.send("""
+          local sequence, beam, twiss in MAD
+          local quadrupole in MAD.element
+          seq = sequence 'fodo' { l=10, refer='entry',
+            quadrupole 'qf' { at=0, l=1, k1= 0.3 },
+            quadrupole 'qd' { at=5, l=1, k1=-0.3 },
+          }
+          seq.beam = beam { particle='proton', energy=450 }
+          tbl = twiss { sequence=seq }
+          py:send(tbl.q1)
+        """)
+        print(mad.recv())                  # tune q1 of the FODO cell
+        df = mad.tbl.to_df()               # mtable as a data frame (pandas)
+        print(df[["name", "s", "beta11"]])
 
-    obj = object {
-        a = object {
-            b = 42
-        }
-    }  
-    py:send(obj)
-    """)
-    obj = mad.recv("obj") # -> mad_ref
-    a = obj["a"]          # -> mad_ref
-    b = a.b               # -> 42
-    print(b)              # -> 42
+The communication is first in, first out, hence the two rules:
 
-If you give the wrong name for the object in the environment, you will create a reference to a (possibly) non-existent object. This will not cause an error, but will instead return a :class:`mad_ref` object that will return None for any attribute you try to access. In fact, as no data is actually passed from MAD to python, except for the fact an object was attempted to be sent, therefore you can do the following:
+.. important::
+    - **Before receiving data from MAD-NG, MAD-NG must be asked to send it**, e.g. :expr:`mad.send("py:send(a)")` before :literal:`mad.recv()`.
+    - **Before sending data to MAD-NG, MAD-NG must be told to receive it**, e.g. :expr:`mad.send("a = py:recv()")` before :literal:`mad.send(42)`.
 
-.. code-block:: python
+Otherwise the Python process waits forever. The main methods of the :literal:`MAD` object are:
 
-    # Load MAD from pymadng
-    from madp_pymad import mad_process as MAD
-    mad = MAD("./mad")
+- :literal:`send(data)` and :literal:`recv([name])`, the low level communication;
+- :literal:`send_vars(name=value, ...)` and :literal:`recv_vars(name, ...)`, to set and get MAD-NG variables by name;
+- :literal:`mad["name"] = value` and :literal:`mad["name"]`, the same for one variable, and :literal:`mad.name` for a reference to a MAD-NG variable, e.g. :literal:`mad.MAD.twiss`, whose attributes and calls are evaluated by MAD-NG (high level interface);
+- :literal:`load(module, name, ...)` and :literal:`loadfile(path, name, ...)`, to import MAD-NG modules or files into the environment;
+- :literal:`recv_and_exec(context)`, to execute the Python code sent by MAD-NG, e.g. to compute in Python from a MAD-NG script.
 
-    # Load mad_ref from pymadng
-    from madp_pymad import mad_ref
-
-    # Create an object of objects in MAD
-    mad.send("""
-    local object in MAD
-    mad_obj = object {
-        a = object {
-            b = 42
-        }
-    }
-    """)
-
-    # Create a mad_ref object
-    py_obj = mad_ref(mad, "mad_obj") # mad_ref needs the mad_process object (for communication) and the name of the object in MAD
-    print(py_obj.a.b) # -> 42
-
-    # Create a mad_ref object with the wrong name
-    py_obj = mad_ref(mad, "wrong_name")
-    print(py_obj.a) # -> Error
+The errors of MAD-NG raise a Python :literal:`RuntimeError` at the next :literal:`recv` (argument :literal:`raise_on_madng_error`, default :const:`True`), the argument :literal:`stdout` redirects the output of MAD-NG, e.g. to a file, and :literal:`debug=True` enables the debug mode and the history of the commands (method :literal:`history`). See the documentation of PyMAD-NG for the complete interface, the conversions of the types between Python (NumPy) and MAD-NG, and the examples.
 
 MAD-NG side
 -----------
@@ -178,144 +67,3 @@ On the MAD-NG side, the process started by Python runs a loop that receives stri
 	A *method* :literal:`()` returning the next value received from Python, with the same types as :literal:`send`. A reference received from Python is evaluated in the environment of the communication object.
 
 For example, :expr:`py:send(tbl, true)` sends the content of the *table* :literal:`tbl`, while :expr:`py:send(tbl)` sends a reference to it, which can be used from Python to access its content as for objects.
-
-Receiving Variables
--------------------
-
-You may be thinking that looking at above, it may become pretty arduous to have to always write :meth:`py:send(var)` and :meth:`mad.recv("var")` every time you want to send a variable from MAD to python. Therefore, there is a function that will do this for you, which is helpful, especially for the case of objects, where you don't want to unnecessarily use the variable name multiple times. This function is :meth:`recv_vars` and can be used as follows:
-
-.. code-block:: python
-
-    #Load the mad_process
-    from madp_pymad import mad_process as MAD
-    mad = MAD("./mad")
-
-    #Create an object of objects in MAD
-    mad.send("""
-    local object in MAD 
-
-    obj = object {
-        a = object {
-            b = 42
-        }
-    }  
-    c = "Hello World"
-    """)
-    obj, c, a = mad.recv_vars("obj", "c", "obj.a") # -> mad_ref, str, mad_ref
-    b = mad.recv_vars("obj.a.b")
-
-    print(b == a.b, a.b == obj.a.b) # -> True, True
-    print(c)                        # -> Hello World
-
-Sending Variables
------------------
-
-Similarly, you may be thinking that looking at above, it may become pretty arduous to have to always write :meth:`py:recv()` and :meth:`mad.send(var)` every time you want to send a variable from python to MAD. Therefore, there is a function that will do this for you, which also is useful in the case of wanting to send multiple variables at once. This function is :meth:`send_vars` and can be used as follows:
-
-.. code-block:: python
-
-    #Load the mad_process
-    from madp_pymad import mad_process as MAD
-    mad = MAD("./mad")
-
-    a, b, c, d = 42, 42.0, "Hello World", [1, 2, 3]
-    mad.send_vars(a_m = a, b_m = b, c_m = c, d_m = d) # -> Sends a, b, c, d to MAD
-
-    a2, b2, c2, d2 = mad.recv_vars("a_m", "b_m", "c_m", "d_m") # -> 42, 42.0, "Hello World", [1, 2, 3]
-
-    print(a == a2, b == b2, c == c2, d == d2) # -> True, True, True, True
-
-    #Equivalent to:
-    mad.send("a_m2 = py:recv()").send(a)
-    mad.send("b_m2 = py:recv()").send(b)
-    mad.send("c_m2 = py:recv()").send(c)
-    mad.send("d_m2 = py:recv()").send(d)
-    mad.send("py:send(a_m2):send(b_m2):send(c_m2):send(d_m2)")
-
-    print(
-        a == mad.recv(), 
-        b == mad.recv(), 
-        c == mad.recv(), 
-        d == mad.recv()
-    ) # -> True, True, True, True
-
-
-Error Handling
---------------
-
-If an error occurs in MAD-NG, it will be printed to the stdout of the python process, however it has no effect on the python process and it will continue as if nothing happened. This could be problematic, such as if you do any of the following:
-
-- Define a variable that needs to be used later in the script
-  - If MAD-NG will throws an error before the variable definition, python will continue with future commands, which may not give the expected result.
-- Attempt to send a variable from MAD to python
-  - If MAD-NG throws an error before the variable is sent, python will attempt to receive a variable that does not exist, which will cause python to hang.
-
-This is a short list that can be extended significantly, in other words, its not always ideal for python to not react to MAD erroring, therefore there are three functions at your disposal to handle errors:
-
-- :meth:`mad.errhdlr()`
-  
-    .. code-block:: python
-
-        mad.send("a = 42")
-        mad.errhdlr(True)           # -> Turn on error handling
-        mad.send("b = a/'a'")       # -> MAD has now errored (sends this down the pipe)
-        print("Python not Errored") # -> This will still be printed
-        mad.recv()                  # -> A RuntimeError will be raised due to the error in the pipe, stopping the python process
-    
-    .. code-block:: python
-
-        mad.errhdlr(True)           # -> Turn on error handling
-        mad.send("a = 42")
-        mad.errhdlr(False)          # -> Turn off error handling
-        mad.send("b = a/'a'")       # -> MAD has now errored (nothing is sent down the pipe)
-        print("Python not Errored") # -> This will still be printed
-        mad.send("py:send(b)")      # -> A None object will be sent down the pipe, as b does not exist
-        print(mad.recv())           # -> None
-        
-- :meth:`mad.psend()` (Turns on error handling before sending and turns it off after sending)
-
-    .. code-block:: python
-
-        mad.send("a = 42")
-        mad.psend("b = a/'a'")      # -> MAD has now errored (sends this down the pipe)
-        print("Python not Errored") # -> This will still be printed
-        mad.recv()                  # -> A RuntimeError will be raised due to the error in the pipe, stopping the python process
-
-- :meth:`mad.precv()` (Turns on error handling before asking for the object and turns it off after receiving)
-
-    .. code-block:: python
-
-        mad.send("a = 42")
-        print(mad.precv("a"))         # -> 42
-        mad.send("b = a/'a'")         # -> MAD has now errored (nothing is sent down the pipe)
-
-        mad.send("py:send(a)")        # -> Python continues as if nothing happened
-        print(mad.recv())             # -> 42
-        mad.precv("a.b.c")            # -> A RuntimeError will be raised as a.b is not indexable
-
-
-Executing Python Code Sent from MAD
------------------------------------
-
-Finally there is a function that allows you to execute python code from MAD, this is :meth:`mad.recv_and_exec()`. This is potentially useful if you would like to use python to do some calculations and then send the result back to MAD automatically. In this function, you have the ability to add variables to the python environment, which can be used in the python code that is executed. By default, the only variables that are added to the python environment is the mad_process object, which is added as "mad" and the numpy library, which is added as "np". For example:
-
-.. code-block:: python
-
-     #Load the mad_process
-    from madp_pymad import mad_process as MAD
-    mad = MAD("./mad")
-
-    mad.send("""
-    a = py:send('mad.send(a)'):recv()
-    mat = py:send('mad.send(np.array([${a}, ${a}, ${a}, ${a}], dtype=np.int32).reshape(2, 2))'%{a = a}):recv()
-    mat:print()
-    py:send([==[mad.send('''py:send([=[mad.send("py:send([[a = 100/2]])")]=])''')]==])
-    """)
-
-    mad.recv_and_exec({'a': 42})
-    mad.recv_and_exec() # prints a 2x2matrix of 42
-    mad.recv_and_exec()
-    mad.recv_and_exec()
-    a = mad.recv_and_exec()["a"]
-
-    print(a) # -> 50
