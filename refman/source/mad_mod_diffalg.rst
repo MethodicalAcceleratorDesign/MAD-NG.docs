@@ -381,7 +381,7 @@ Iterators
 .. function:: tpsa:iter([m_,] [i_])
               ipairs(tpsa)
 
-   Return an iterator over the non-zero coefficients of the GTPSA in the order of their indexes, returning the index of the coefficient counted from :const:`0` (i.e. :literal:`get_idx(m)-1`) and its value, and the *monomial* :var:`m_` filled with the exponents of the coefficient if it is given (a *monomial* or its size). The optional index :var:`i_` (counted from :const:`0`, default: :const:`0`) starts the iteration from this coefficient.
+   Return an iterator over the non-zero coefficients of the GTPSA in the order of their indexes, returning the index of the coefficient (as :literal:`get_idx`) and its value, and the *monomial* :var:`m_` filled with the exponents of the coefficient if it is given (a *monomial* or its size). The optional index :var:`i_` (default: :const:`1`) starts the iteration at this coefficient.
 
    Example: :expr:`for _,v in t:iter(m) do print(m:tostring(), v) end`.
 
