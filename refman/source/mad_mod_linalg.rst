@@ -6,7 +6,7 @@
 Linear Algebra
 **************
 
-This chapter describes the real :type:`matrix`, complex :type:`cmatrix` and integer :type:`imatrix` objects as supported by MAD-NG. The module for `Vector <https://en.wikipedia.org/wiki/Vector_(mathematics_and_physics)>`_ and `Matrix <https://en.wikipedia.org/wiki/Matrix_(mathematics)>`_ is not exposed, only the contructors are visible from the :mod:`MAD` environment and thus, matrices are handled directly by their methods or by the generic functions of the same name from the module :mod:`MAD.gmath`. The :type:`imatrix`, i.e. matrix of integers, are mainly used for indexing other types of matrix and therefore supports only a limited subset of the features. Column and row vectors are shortcuts for :math:`[n\times 1]` and :math:`[1\times n]` matrices respectively. Note that :type:`matrix`, :type:`cmatrix` and :type:`imatrix` store their elements in `row-major order <https://en.wikipedia.org/wiki/Row-_and_column-major_order>`_. 
+This chapter describes the real :type:`matrix`, complex :type:`cmatrix` and integer :type:`imatrix` objects as supported by MAD-NG. The module for `Vector <https://en.wikipedia.org/wiki/Vector_(mathematics_and_physics)>`_ and `Matrix <https://en.wikipedia.org/wiki/Matrix_(mathematics)>`_ is not exposed, only the constructors are visible from the :mod:`MAD` environment and thus, matrices are handled directly by their methods or by the generic functions of the same name from the module :mod:`MAD.gmath`. The :type:`imatrix`, i.e. matrix of integers, are mainly used for indexing other types of matrix and therefore supports only a limited subset of the features. Column and row vectors are shortcuts for :math:`[n\times 1]` and :math:`[1\times n]` matrices respectively. Note that :type:`matrix`, :type:`cmatrix` and :type:`imatrix` store their elements in `row-major order <https://en.wikipedia.org/wiki/Row-_and_column-major_order>`_. 
 
 Types promotion
 ===============
@@ -444,7 +444,7 @@ Mapping and Folding
 
 .. function:: mat:map3 (y, z, [ij_,] f, r_)
 
-   Equivalent to :func:`mat:map()` but with three arguments passed to :var:`f`, i.e. using :expr:`f(mat[n], y[n], z[n], n)`. Note that :var:`f` cannot be an operator string, as only unary and binary operators are avalaible in such form. 
+   Equivalent to :func:`mat:map()` but with three arguments passed to :var:`f`, i.e. using :expr:`f(mat[n], y[n], z[n], n)`. Note that :var:`f` cannot be an operator string, as only unary and binary operators are available in such form. 
 
 .. function:: mat:foldl (f, [x0_,] [d_,] r_)
 
@@ -458,7 +458,7 @@ Mapping and Folding
 
    - If :expr:`d = 'diag'`, the folding left iteration runs on the diagonal of the matrix :var:`mat` and a scalar is returned.
 
-   Note that ommitting both :var:`x0` and :var:`d` implies to not specify :var:`r` as well, otherwise the latter will be interpreted as :var:`x0`.
+   Note that omitting both :var:`x0` and :var:`d` implies to not specify :var:`r` as well, otherwise the latter will be interpreted as :var:`x0`.
    If :expr:`r = nil` and :expr:`d = 'row'` or :expr:`d = 'col'`, then the type of the returned vector is determined by the type of the value returned by :func:`f()` called once before folding. Default: :expr:`x0 = mat[1]` (or first row or column element), :expr:`d = 'vec'`.
 
 .. function:: mat:foldr (f, [x0_,] [d_,] r_)
@@ -477,7 +477,7 @@ Mapping and Folding
 
    - If :expr:`d = 'diag'`, the scanning left iteration runs on the diagonal of the matrix :var:`mat` and a vector is returned.
 
-   Note that ommitting both :var:`x0` and :var:`d` implies to not specify :var:`r` as well, otherwise the latter will be interpreted as :var:`x0`.
+   Note that omitting both :var:`x0` and :var:`d` implies to not specify :var:`r` as well, otherwise the latter will be interpreted as :var:`x0`.
    If :expr:`r = nil`, then the type of the returned matrix is determined by the type of the value returned by :func:`f()` called once before scanning. Default: :expr:`x0 = mat[1]` (or first row or column element), :expr:`d = 'vec'`.
 
 .. function:: mat:scanr (f, [x0_,] [d_,] r_)
@@ -534,7 +534,7 @@ Functions                     Equivalent Mapping
 Mapping Complex-like Methods
 ----------------------------
 
-The following table lists the methods built from the application of :func:`mat:map()` to the the complex-like functions from the module :mod:`MAD.gmath` for :type:`matrix` and :type:`cmatrix`.
+The following table lists the methods built from the application of :func:`mat:map()` to the complex-like functions from the module :mod:`MAD.gmath` for :type:`matrix` and :type:`cmatrix`.
 
 ==========================  ===============================
 Functions                   Equivalent Mapping
@@ -736,7 +736,7 @@ Operator-like Methods
 
    - If :expr:`d = 'vec'`, it concatenates the matrices (appended as vectors)
    - If :expr:`d = 'row'`, it concatenates the rows (horizontal) 
-   - If :expr:`d = 'col'`, it concatenates the columns (vectical)
+   - If :expr:`d = 'col'`, it concatenates the columns (vertical)
    
    Default: :var:`d_ = 'row'`.
 
@@ -786,10 +786,10 @@ Special Methods
 
    Return the centered matrix :var:`mat` to have zero mean equivalent to :expr:`mat:sub(mat:mean(),mat)`. The direction :var:`d` indicates how the centering must be performed:
    
-   - If :expr:`d = 'vec'`, it centers the entire matrix by substracting its mean.
-   - If :expr:`d = 'row'`, it centers each row by substracting their mean.
-   - If :expr:`d = 'col'` , it centers each column by substracting their mean.
-   - If :expr:`d = 'diag'`, it centers the diagonal by substracting its mean.
+   - If :expr:`d = 'vec'`, it centers the entire matrix by subtracting its mean.
+   - If :expr:`d = 'row'`, it centers each row by subtracting their mean.
+   - If :expr:`d = 'col'`, it centers each column by subtracting their mean.
+   - If :expr:`d = 'diag'`, it centers the diagonal by subtracting its mean.
 
    Default: :expr:`d_ = 'vec'`.
 
@@ -867,7 +867,7 @@ Solvers and Decompositions
 
 .. function:: mat:ssolve (b, rcond_, ncond_)
 
-   Return the real or complex :math:`[ n \times p ]` matrix :math:`x` as the minimum :math:`L_2`-norm solution of the linear least square problem :math:`\min \| A x - B \|` where :math:`A` is the real or complex :math:`[ m \times n ]` matrix :var:`mat` and :math:`B` is a :math:`[ m \times p ]` matrix :var:`b` of the same type as :var:`mat`, using SVD factorisation. The conditional number :var:`rcond` is used by the solver to determine the effective rank of the system. If :var:`ncond` is non-zero then :func:`mat:pinv()` is used to solve the system. This method also returns the rank of the system followed by the real :math:`[ \min(m,n) \times 1 ]` vector of singluar values. Default: :expr:`rcond_ = eps`, :expr:`ncond_ = 0`.
+   Return the real or complex :math:`[ n \times p ]` matrix :math:`x` as the minimum :math:`L_2`-norm solution of the linear least square problem :math:`\min \| A x - B \|` where :math:`A` is the real or complex :math:`[ m \times n ]` matrix :var:`mat` and :math:`B` is a :math:`[ m \times p ]` matrix :var:`b` of the same type as :var:`mat`, using SVD factorisation. The conditional number :var:`rcond` is used by the solver to determine the effective rank of the system. If :var:`ncond` is non-zero then :func:`mat:pinv()` is used to solve the system. This method also returns the rank of the system followed by the real :math:`[ \min(m,n) \times 1 ]` vector of singular values. Default: :expr:`rcond_ = eps`, :expr:`ncond_ = 0`.
 
 .. function:: mat:gsolve (b, c, d)
 
@@ -883,11 +883,11 @@ Solvers and Decompositions
 
 .. function:: mat:pcacnd (ns_, rcond_)
 
-   Return the integer column vector :var:`ic` containing the indexes of the columns to remove from the real or complex :math:`[ m \times n ]` matrix :var:`mat` using the Principal Component Analysis. The argument :var:`ns` is the maximum number of singular values to consider and :var:`rcond` is the conditioning number used to select the singular values versus the largest one, i.e. consider the :var:`ns` larger singular values :math:`\sigma_i` such that :math:`\sigma_i > \sigma_{\max}\times`:var:`rcond`. This method also returns the real :math:`[ \min(m,n) \times 1 ]` vector of singluar values. Default: :expr:`ns_ = ncol`, :expr:`rcond_ = eps`.
+   Return the integer column vector :var:`ic` containing the indexes of the columns to remove from the real or complex :math:`[ m \times n ]` matrix :var:`mat` using the Principal Component Analysis. The argument :var:`ns` is the maximum number of singular values to consider and :var:`rcond` is the conditioning number used to select the singular values versus the largest one, i.e. consider the :var:`ns` larger singular values :math:`\sigma_i` such that :math:`\sigma_i > \sigma_{\max}\times`:var:`rcond`. This method also returns the real :math:`[ \min(m,n) \times 1 ]` vector of singular values. Default: :expr:`ns_ = ncol`, :expr:`rcond_ = eps`.
 
 .. function:: mat:svdcnd (ns_, rcond_, tol_)
 
-   Return the integer column vector :var:`ic` containing the indexes of the columns to remove from the real or complex :math:`[ m \times n ]` matrix :var:`mat` based on the analysis of the right matrix :math:`V` from the SVD decomposition :math:`U S V`. The argument :var:`ns` is the maximum number of singular values to consider and :var:`rcond` is the conditioning number used to select the singular values versus the largest one, i.e. consider the :var:`ns` larger singular values :math:`\sigma_i` such that :math:`\sigma_i > \sigma_{\max}\times`:var:`rcond`. The argument :var:`tol` is a threshold similar to :var:`rcond` used to reject components in :math:`V` that have similar or opposite effect than components already encountered. This method also returns the real :math:`[ \min(m,n) \times 1 ]` vector of singluar values. Default: :expr:`ns_ = min(nrow,ncol)`, :expr:`rcond_ = eps`.
+   Return the integer column vector :var:`ic` containing the indexes of the columns to remove from the real or complex :math:`[ m \times n ]` matrix :var:`mat` based on the analysis of the right matrix :math:`V` from the SVD decomposition :math:`U S V`. The argument :var:`ns` is the maximum number of singular values to consider and :var:`rcond` is the conditioning number used to select the singular values versus the largest one, i.e. consider the :var:`ns` larger singular values :math:`\sigma_i` such that :math:`\sigma_i > \sigma_{\max}\times`:var:`rcond`. The argument :var:`tol` is a threshold similar to :var:`rcond` used to reject components in :math:`V` that have similar or opposite effect than components already encountered. This method also returns the real :math:`[ \min(m,n) \times 1 ]` vector of singular values. Default: :expr:`ns_ = min(nrow,ncol)`, :expr:`rcond_ = eps`.
 
 .. function:: mat:svd ()
 

@@ -123,7 +123,7 @@ The :var:`beam` *object* also implements a special protect-and-update mechanism 
 		
 		:literal:`pc` :math:`>0`, :math:`0.9>` :literal:`beta` :math:`>0`, :literal:`gamma` :math:`>1`, :literal:`betgam` :math:`>0.1`, :literal:`brho` :math:`>0`. The limits on :literal:`beta`, :literal:`gamma` and :literal:`betgam` ensure an accurate energy, and require a massive particle (and a charged particle for :literal:`brho`).
 
-*	 The following attributes are *read-update*, i.e. setting these attributes update the emittances :literal:`ex`, :literal:`ey`, and :literal:`et` repectively, with their accepted numerical ranges:
+*	 The following attributes are *read-update*, i.e. setting these attributes update the emittances :literal:`ex`, :literal:`ey`, and :literal:`et` respectively, with their accepted numerical ranges:
 		
 		:literal:`exn` :math:`>0`, :literal:`eyn` :math:`>0`, :literal:`etn` :math:`>0`.
 

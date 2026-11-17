@@ -118,7 +118,7 @@ Functions                       Return :const:`true` if :var:`a` is
 Concepts
 ========
 
-Concepts are an extention of types looking at their behavior. The concepts are  more based on supported metamethods (or methods) than on the types themself and their valid range of values.
+Concepts are an extension of types looking at their behavior. The concepts are more based on supported metamethods (or methods) than on the types themself and their valid range of values.
 
 ==========================  ====================================
 Functions                   Return :const:`true` if :var:`a`
@@ -237,4 +237,4 @@ Concepts                     Associated metamethods
 
 .. rubric:: Footnotes
 
-.. [#f1] The Lua "threads" are user-level non-preemptive threads also named   coroutines.
+.. [#f1] The Lua "threads" are user-level non-preemptive threads also named coroutines.

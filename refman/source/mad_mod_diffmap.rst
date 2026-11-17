@@ -7,7 +7,7 @@
 Differential Maps
 *****************
 
-This chapter describes real :type:`damap` and complex :type:`cdamap` objects as supported by MAD-NG. They are useful abstractions to represent non-linear parametric multivariate differential maps, i.e. `Diffeomorphisms <https://en.wikipedia.org/wiki/Diffeomorphism>`_, `Vector Fields <https://en.wikipedia.org/wiki/Vector_field>`_, `Exponential Maps <https://en.wikipedia.org/wiki/Exponential_map_(Lie_theory)>`_ and `Lie Derivative <https://en.wikipedia.org/wiki/Lie_algebra>`_.  The module for the differential maps is not exposed, only the contructors are visible from the :mod:`MAD` environment and thus, differential maps are handled directly by their methods.
+This chapter describes real :type:`damap` and complex :type:`cdamap` objects as supported by MAD-NG. They are useful abstractions to represent non-linear parametric multivariate differential maps, i.e. `Diffeomorphisms <https://en.wikipedia.org/wiki/Diffeomorphism>`_, `Vector Fields <https://en.wikipedia.org/wiki/Vector_field>`_, `Exponential Maps <https://en.wikipedia.org/wiki/Exponential_map_(Lie_theory)>`_ and `Lie Derivative <https://en.wikipedia.org/wiki/Lie_algebra>`_.  The module for the differential maps is not exposed, only the constructors are visible from the :mod:`MAD` environment and thus, differential maps are handled directly by their methods.
 
 Introduction
 ============

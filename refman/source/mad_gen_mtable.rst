@@ -185,7 +185,7 @@ The :literal:`mtable` object provides the following methods:
 	 A *method*	:literal:`(sel)` restoring the rows selection from the *iterable* :literal:`sel`. The indexes of :literal:`sel` must match the indexes of the rows in the mtable.
 
 **make_dict**
-	 A *method*	:literal:`([col])` returning the mtable itself after building the rows dictionnary from the values of the reference column determined by :literal:`col` (default: :literal:`refcol`) for fast row access. If :literal:`col` is not a column index, it is interpreted as a column name except for the special name :literal:`'none'` that disables the rows dictionnary and reset :literal:`refcol` to :const:`nil`.
+	 A *method*	:literal:`([col])` returning the mtable itself after building the rows dictionary from the values of the reference column determined by :literal:`col` (default: :literal:`refcol`) for fast row access. If :literal:`col` is not a column index, it is interpreted as a column name except for the special name :literal:`'none'` that disables the rows dictionary and reset :literal:`refcol` to :const:`nil`.
 
 **check_mtbl**
 	 A *method*	:literal:`()` checking the integrity of the mtable and its dictionary (if any), for debugging purpose only.
@@ -197,7 +197,7 @@ MTables creation
 ----------------
 .. _sec.tbl.create:
 
-During its creation as an *object*, an mtable can defined its attributes as any object, and the *list* of its column names, which will be cleared after its initialization. Any column name in the *list* that is enclosed by braces is designated as the refererence column for the dictionnary that provides fast row indexing, and the attribute :literal:`refcol` is set accordingly.
+During its creation as an *object*, an mtable can defined its attributes as any object, and the *list* of its column names, which will be cleared after its initialization. Any column name in the *list* that is enclosed by braces is designated as the reference column for the dictionary that provides fast row indexing, and the attribute :literal:`refcol` is set accordingly.
 
 Some attributes are considered during the creation, like :literal:`reserve` and :literal:`novector`, and some others are initialized with defined values like :literal:`type`, :literal:`origin`, :literal:`date`, :literal:`time`, and :literal:`refcol`. The attributes :literal:`header` and :literal:`column` are concatenated with the the parent ones to build incrementing *list* of attributes names and columns names used by default when writing the mtable to files, and these lists are not provided as arguments.
 

@@ -5,7 +5,7 @@
 Numerical Ranges
 ****************
 
-This chapter describes :type:`range` and :type:`logrange` objects that are useful abstaction of numerical loops, intervals, discrete sets, (log)lines and linear spaces. The module for numerical ranges is not exposed, only the contructors are visible from the :mod:`MAD` environment and thus, numerical ranges must be handled directly by their methods. Note that :type:`range` and :type:`logrange` have value semantic like :type:`number`.
+This chapter describes :type:`range` and :type:`logrange` objects that are useful abstraction of numerical loops, intervals, discrete sets, (log)lines and linear spaces. The module for numerical ranges is not exposed, only the constructors are visible from the :mod:`MAD` environment and thus, numerical ranges must be handled directly by their methods. Note that :type:`range` and :type:`logrange` have value semantic like :type:`number`.
 
 Constructors
 ============
@@ -45,7 +45,7 @@ Singleton Ranges
 Constant Ranges
 ^^^^^^^^^^^^^^^
 
-   Constant ranges of infinite size can be created by fulfilling the constraints :expr:`start == stop` and :expr:`step == 0` in :type:`range` constructor or :expr:`size == inf` in :type:`nrange` constructor. The user must satify the constraint :expr:`start == stop` in both constructors to show its intention.
+   Constant ranges of infinite size can be created by fulfilling the constraints :expr:`start == stop` and :expr:`step == 0` in :type:`range` constructor or :expr:`size == inf` in :type:`nrange` constructor. The user must satisfy the constraint :expr:`start == stop` in both constructors to show its intention.
 
 Attributes
 ==========
@@ -63,7 +63,7 @@ Attributes
 .. constant:: rng.step
               rng.logstep
 
-   The component *step* of the :type:`range` and the :type:`logrange` on a linear scale, which may slighlty differ from the value provided to the constructors due to adjustment. 
+   The component *step* of the :type:`range` and the :type:`logrange` on a linear scale, which may slightly differ from the value provided to the constructors due to adjustment. 
 
 Functions
 =========
@@ -124,7 +124,7 @@ Unless specified, the object :var:`rng` that owns the methods represents either 
    - :expr:`nrange(start, stop, size):step()        == step`
    - :expr:`range (start, stop, step):value(size-1) == stop`
    
-   The maximum adjustment is :expr:`step = step * (1-eps)^2`, beyond this value it is the user reponsibility to provide better inputs.
+   The maximum adjustment is :expr:`step = step * (1-eps)^2`, beyond this value it is the user responsibility to provide better inputs.
 
 .. function:: rng:bounds()
 

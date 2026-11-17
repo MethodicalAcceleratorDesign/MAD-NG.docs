@@ -6,22 +6,22 @@
 Random Numbers
 **************
 
-The module :mod:`gmath` provides few Pseudo-Random Number Generators (PRNGs).The defaut implementation is the *Xoshiro256\*\** (XOR/shift/rotate) variant of the `XorShift <https://en.wikipedia.org/wiki/Xorshift>`_ PRNG familly [XORSHFT03]_, an all-purpose, rock-solid generator with a period of :math:`2^{256}-1` that supports long jumps of period :math:`2^{128}`. This PRNG is also the default implementation of recent versions of Lua (not LuaJIT, see below) and GFortran. See https://prng.di.unimi.it for details about Xoshiro/Xoroshiro PRNGs.
+The module :mod:`gmath` provides few Pseudo-Random Number Generators (PRNGs).The default implementation is the *Xoshiro256\*\** (XOR/shift/rotate) variant of the `XorShift <https://en.wikipedia.org/wiki/Xorshift>`_ PRNG family [XORSHFT03]_, an all-purpose, rock-solid generator with a period of :math:`2^{256}-1` that supports long jumps of period :math:`2^{128}`. This PRNG is also the default implementation of recent versions of Lua (not LuaJIT, see below) and GFortran. See https://prng.di.unimi.it for details about Xoshiro/Xoroshiro PRNGs.
 
 The module :mod:`math` of LuaJIT provides an implementation of the *Tausworthe* PRNG [TAUSWTH96]_, which has a period of :math:`2^{223}` but doesn't support long jumps, and hence uses a single global PRNG.
 
 The module :mod:`gmath` also provides an implementation of the simple global PRNG of MAD-X for comparison.
 
-It's worth mentionning that none of these PRNG are cryptographically secure generators, they are nevertheless superior to the commonly used *Mersenne Twister* PRNG [MERTWIS98]_, with the exception of the MAD-X PRNG.
+It's worth mentioning that none of these PRNG are cryptographically secure generators, they are nevertheless superior to the commonly used *Mersenne Twister* PRNG [MERTWIS98]_, with the exception of the MAD-X PRNG.
 
 All PRNG *functions* (except constructors) are wrappers around PRNG *methods* with the same name, and expect an optional PRNG :obj:`prng_` as first parameter. If this optional PRNG :obj:`prng_` is omitted, i.e. not provided, these functions will use the current global PRNG by default.
 
-Contructors
-===========
+Constructors
+============
 
 .. function:: randnew ()
 
-   Return a new Xoshiro256\*\* PRNG with a period of :math:`2^{128}` that is garuanteed to not overlapp with any other Xoshiro256\*\* PRNGs, unless it is initialized with a seed.
+   Return a new Xoshiro256\*\* PRNG with a period of :math:`2^{128}` that is guaranteed to not overlap with any other Xoshiro256\*\* PRNGs, unless it is initialized with a seed.
 
 .. function:: xrandnew ()
 
@@ -65,7 +65,7 @@ All methods are also provided as functions from the module :mod:`MAD.gmath` for 
 .. function:: prng:randn ()
               randn (prng_)
 
-   Return a new pseudo-random gaussian number in the range :const:`[-inf, +inf]` from the PRNG :obj:`prng` by using the Box-Muller transformation (Marsaglia's polar form) to a peuso-random number in the range :const:`[0, 1)`.
+   Return a new pseudo-random gaussian number in the range :const:`[-inf, +inf]` from the PRNG :obj:`prng` by using the Box-Muller transformation (Marsaglia's polar form) to a pseudo-random number in the range :const:`[0, 1)`.
 
 .. function:: prng:randtn (cut_)
               randtn ([prng_,] cut_)

@@ -340,7 +340,7 @@ The :var:`rbend` element is a rectangular bending magnet with a straight referen
 	 Set to flag :literal:`fringe.bend` to activate the fringe fields by default, see :ref:`Flags <sec.elm.flgs>` for details.
 
 **straight_field**
-	 A *logical* specifying if this :var:`rbend` element behaves like (:const:`false`) a :var:`sbend` element with parallel pole faces, i.e. :math:`e_1=e_2=\alpha/2` in :numref:`figsbend` , or like (:const:`true`) a rectangular bending magnet with a straight field and a straight reference system as shown in :numref:`figrbend`. (default: the value of :var:`true_rbend`, i.e. :const:`false`). With :literal:`straight_field=true`, setting :literal:`e1` (resp. :literal:`e2`) to :const:`false` selects the *true parallel* rbend of PTC with :math:`e_1+e_2=\alpha`, see :doc:`Geometric Maps <mad_phy_geomap>`. [#f6]_
+	 A *logical* specifying if this :var:`rbend` element behaves like (:const:`false`) a :var:`sbend` element with parallel pole faces, i.e. :math:`e_1=e_2=\alpha/2` in :numref:`figsbend`, or like (:const:`true`) a rectangular bending magnet with a straight field and a straight reference system as shown in :numref:`figrbend`. (default: the value of :var:`true_rbend`, i.e. :const:`false`). With :literal:`straight_field=true`, setting :literal:`e1` (resp. :literal:`e2`) to :const:`false` selects the *true parallel* rbend of PTC with :math:`e_1+e_2=\alpha`, see :doc:`Geometric Maps <mad_phy_geomap>`. [#f6]_
 
 **true_rbend**
 	 A *logical*, alias of :var:`straight_field` for the :var:`rbend` element (MAD-X, backward compatibility). (default: :const:`false`).
@@ -790,7 +790,7 @@ The :var:`element` module exposes the following flags through :literal:`MAD.elem
 
 The default value of the attribute :literal:`fringe` is :literal:`bend` for :var:`sbend` and :var:`rbend`, :literal:`solen` for :var:`solenoid`, and :const:`0` for the other thick elements.
 
-The *element* :var:`thick_element` provides a dozen of attributes to parametrize the aforementionned fringe fields. Note that in some future, part of these attributes may be grouped into a *mappable* to ensure a better consistency of their parametrization.
+The *element* :var:`thick_element` provides a dozen of attributes to parametrize the aforementioned fringe fields. Note that in some future, part of these attributes may be grouped into a *mappable* to ensure a better consistency of their parametrization.
 
 .. _sec.elm.subelm:
 
@@ -884,16 +884,16 @@ Misalignment
 The misalignments are *mappable* defined at the entry of an element by the following attributes, see the chapters :doc:`Geometric Maps <mad_phy_geomap>` and :doc:`Dynamic Maps <mad_phy_dynmap>` for their maps:
 
 **dx, dy, dz**
-	A *number* specifying the :math:`x`\ , :math:`y`\ , :math:`z`\ -displacement (along the :math:`s`-axis) at the element entry [m], see :numref:`fig-gen-dispxs` and :numref:`fig-gen-dispys` . (default: :const:`0`). The longitudinal displacement is named :var:`dz` (:var:`ds` in MAD-X); :var:`ds` is not a misalignment attribute, it is ignored with a warning.
+	A *number* specifying the :math:`x`\ , :math:`y`\ , :math:`z`\ -displacement (along the :math:`s`-axis) at the element entry [m], see :numref:`fig-gen-dispxs` and :numref:`fig-gen-dispys`. (default: :const:`0`). The longitudinal displacement is named :var:`dz` (:var:`ds` in MAD-X); :var:`ds` is not a misalignment attribute, it is ignored with a warning.
 
 **dtheta**
 	A *number* specifying the :math:`y`-rotation angle (azimuthal) at the element entry [rad], see :numref:`fig-gen-dispxs`. (default: :const:`0`).
 
 **dphi**
-	A *number* specifying the :math:`-x`-rotation angle (elevation) at the entry of the element [rad], see :numref:`fig-gen-dispxy` . (default: :const:`0`).
+	A *number* specifying the :math:`-x`-rotation angle (elevation) at the entry of the element [rad], see :numref:`fig-gen-dispxy`. (default: :const:`0`).
 
 **dpsi**
-	A *number* specifying the :math:`s`-rotation angle (roll) at the element entry [rad], see :numref:`fig-gen-dispxy` . (default: :const:`0`).
+	A *number* specifying the :math:`s`-rotation angle (roll) at the element entry [rad], see :numref:`fig-gen-dispxy`. (default: :const:`0`).
 
 Two kinds of misalignments are available for a given element and summed beforehand:
 

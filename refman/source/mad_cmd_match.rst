@@ -526,7 +526,7 @@ The *objective-attributes* is a set of attributes that specify the objective to 
 		Example: :expr:`method = "AUGLAG", submethod = "LD_SLSQP"`.
 
 	**fmin** 
-		A *number* corresponding to the minimum to reach during the optimization. For least squares problems, it corresponds to the tolerance on the :ref:`penalty function <sec.match.fun>`. If an iteration finds a value smaller than :literal:`fmin` and all the constraints are fulfilled, the command will return the status :literal:`"FMIN"` . (default: :const:`nil`, i.e. the penalty of the constraints at their tolerances :math:`\|\vec{w}\circ\vec{c}_{\text{tol}}\|/\|\vec{w}\|`, or :math:`-\infty` with :literal:`objective.exec`). 
+		A *number* corresponding to the minimum to reach during the optimization. For least squares problems, it corresponds to the tolerance on the :ref:`penalty function <sec.match.fun>`. If an iteration finds a value smaller than :literal:`fmin` and all the constraints are fulfilled, the command will return the status :literal:`"FMIN"`. (default: :const:`nil`, i.e. the penalty of the constraints at their tolerances :math:`\|\vec{w}\circ\vec{c}_{\text{tol}}\|/\|\vec{w}\|`, or :math:`-\infty` with :literal:`objective.exec`). 
 
 		Example: :expr:`fmin = 1e-12`.
 
@@ -626,7 +626,7 @@ Most global optimization algorithms explore the variables domain with methods be
 .. _ref.algo.linesearch:
 
 Most local optimization algorithms with derivatives are variants of the Newton iterative method suitable for finding local minima of nonlinear vector-valued function :math:`\vec{f}(\vec{x})`, i.e. searching for stationary points. The iteration steps :math:`\vec{h}` are given by the minimization :math:`\vec{h}=-\alpha(\nabla^2\vec{f})^{-1}\nabla\vec{f}`, coming from the local approximation of the function at the point :math:`\vec{x}+\vec{h}` by its Taylor series truncated at second order :math:`\vec{f}(\vec{x}+\vec{h})\approx \vec{f}(\vec{x})+\vec{h}^T\nabla\vec{f}(\vec{x})+\frac{1}{2}\vec{h}^T\nabla^2\vec{f}(\vec{x})\vec{h}`,
-and solved for :math:`\nabla_{\vec{h}}\vec{f}=0`. The factor :math:`\alpha>0` is part of the line search strategy , which is sometimes replaced or combined with a trust region strategy like in the Levenberg-Marquardt algorithm. The local (:literal:`L`) optimization algorithms, with (:literal:`D`) or without (:literal:`N`) derivatives, are listed in :numref:`tbl.match.mthd` for least squares methods and in :numref:`tbl.match.lmthd` for non-linear methods, and can be grouped by family of algorithms:
+and solved for :math:`\nabla_{\vec{h}}\vec{f}=0`. The factor :math:`\alpha>0` is part of the line search strategy, which is sometimes replaced or combined with a trust region strategy like in the Levenberg-Marquardt algorithm. The local (:literal:`L`) optimization algorithms, with (:literal:`D`) or without (:literal:`N`) derivatives, are listed in :numref:`tbl.match.mthd` for least squares methods and in :numref:`tbl.match.lmthd` for non-linear methods, and can be grouped by family of algorithms:
 
 **Newton**
 	An iterative method to solve nonlinear systems that uses iteration step given by the minimization :math:`\vec{h}=-\alpha(\nabla^2\vec{f})^{-1}\nabla\vec{f}`.
@@ -708,9 +708,9 @@ The objective function is the key point of the :literal:`match` command, special
 +-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | bstra | Strategy for selecting the best case of the objective function.                                                                                                                                        |
 +=======+========================================================================================================================================================================================================+
-| 0     | :math:`f < f^{\text{best}}_{\text{min}}` , no feasible point check.                                                                                                                                    |
+| 0     | :math:`f < f^{\text{best}}_{\text{min}}`, no feasible point check.                                                                                                                                     |
 +-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| 1     | :math:`c_{\text{fail}} \leq c^{\text{best}}_{\text{fail}}` and :math:`f < f^{\text{best}}_{\text{min}}` , improve both feasible point and objective.                                                   |
+| 1     | :math:`c_{\text{fail}} \leq c^{\text{best}}_{\text{fail}}` and :math:`f < f^{\text{best}}_{\text{min}}`, improve both feasible point and objective.                                                    |
 +-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | \-    | :math:`c_{\text{fail}} < c^{\text{best}}_{\text{fail}}` or :math:`c_{\text{fail}} = c^{\text{best}}_{\text{fail}}` and :math:`f < f^{\text{best}}_{\text{min}}`, improve feasible point or objective.  |
 +-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+

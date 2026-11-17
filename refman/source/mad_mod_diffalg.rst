@@ -7,7 +7,7 @@
 Differential Algebra
 ********************
 
-This chapter describes real :type:`tpsa` and complex :type:`ctpsa` objects as supported by MAD-NG. The module for the `Generalized Truncated Power Series Algebra <https://accelconf.web.cern.ch/ipac2015/papers/mopje039.pdf>`_ [GTPSA]_ that represents parametric multivariate truncated `Taylor series <https://en.wikipedia.org/wiki/Taylor_series>`_ is not exposed, only the contructors are visible from the :mod:`MAD` environment and thus, GTPSAs are handled directly by their methods or by the generic functions of the same name from the module :mod:`MAD.gmath`.
+This chapter describes real :type:`tpsa` and complex :type:`ctpsa` objects as supported by MAD-NG. The module for the `Generalized Truncated Power Series Algebra <https://accelconf.web.cern.ch/ipac2015/papers/mopje039.pdf>`_ [GTPSA]_ that represents parametric multivariate truncated `Taylor series <https://en.wikipedia.org/wiki/Taylor_series>`_ is not exposed, only the constructors are visible from the :mod:`MAD` environment and thus, GTPSAs are handled directly by their methods or by the generic functions of the same name from the module :mod:`MAD.gmath`.
 
 Introduction
 ============
@@ -79,7 +79,7 @@ Approximation
 
 As already said, the TPSAs themselves do not perform approximations for orders :math:`0\,..n` and the Taylor's theorem gives an explicit form of the remainder for the truncation error of higher orders, while all derivatives are computed to machine precision using AD. AD relies on the fact that any computer program can execute a sequence of elementary arithmetic operations and functions, and apply the chain rule to them repeatedly to automatically compute the exact derivatives.
 
-So when TPSAs do introduce appromixation errors? When they are used as *interpolation functions* to approximate by substitution or perturbation, values at positions :math:`a+h` away from their initial evaluation point :math:`a`:
+So when TPSAs do introduce approximation errors? When they are used as *interpolation functions* to approximate by substitution or perturbation, values at positions :math:`a+h` away from their initial evaluation point :math:`a`:
 
 .. math::
    T_f^n(x+h;a) = \sum_{k=0}^{n} \frac{f_{a}^{(k)}}{k!} (x-a+h)^k 
@@ -142,14 +142,14 @@ In principle, TPSAs should have equivalent performance to matrix/tensors for low
 
    Number of coefficients in matrices for maps with :math:`\nu` variables at order :math:`n` is :math:`\nu (1+n)^{\nu}`.
 
-Multiplication could be improved further by using multidimensional FFTs on the matrix representation to take advantage of the complexity :math:`{\cal O}(n_m \log n_m)` compared to the complexity :math:`{\cal O}(n_p^2)` for multivariate polynomials. But as we can see in :numref:`fig.tpsa.size` and :numref:`fig.matrix.size`, the number of coefficients :math:`n_m` and :math:`n_p` to be considered respectively in the complexity formula is not the same! The ratio of the number of operations required by the two approaches is expressed in the table :numref:`fig.tpsa_matrix.ratio`, where a number less than 1 means that multivariate polynomial multiplication involves more operations than multi-dimensional FFTs on (much larger) matrices. The yellow and green cells indicate where the FFT method might be faster, taking into account the three FFTs and a rough estimate of the extra operations needed to copy the GTPSAs to the intermediate large matrices back and forth, and to perform the complex multiplication in the frequency domain in :math:`{\cal O}(n_m)`. However, these operations are highly dependent on the efficiency of the CPU and memory in performing high bandwith cache transactions. Given that our use cases mainly involve 6 or more variables, and given the exponential growth in matrix sizes with the number of variables :math:`\nu`, only green cells *could be suitable* to benefit from the FFT approach, knowning that matrices with 7 variables at 12th order use 0.5GB of memory each...
+Multiplication could be improved further by using multidimensional FFTs on the matrix representation to take advantage of the complexity :math:`{\cal O}(n_m \log n_m)` compared to the complexity :math:`{\cal O}(n_p^2)` for multivariate polynomials. But as we can see in :numref:`fig.tpsa.size` and :numref:`fig.matrix.size`, the number of coefficients :math:`n_m` and :math:`n_p` to be considered respectively in the complexity formula is not the same! The ratio of the number of operations required by the two approaches is expressed in the table :numref:`fig.tpsa_matrix.ratio`, where a number less than 1 means that multivariate polynomial multiplication involves more operations than multi-dimensional FFTs on (much larger) matrices. The yellow and green cells indicate where the FFT method might be faster, taking into account the three FFTs and a rough estimate of the extra operations needed to copy the GTPSAs to the intermediate large matrices back and forth, and to perform the complex multiplication in the frequency domain in :math:`{\cal O}(n_m)`. However, these operations are highly dependent on the efficiency of the CPU and memory in performing high bandwidth cache transactions. Given that our use cases mainly involve 6 or more variables, and given the exponential growth in matrix sizes with the number of variables :math:`\nu`, only green cells *could be suitable* to benefit from the FFT approach, knowning that matrices with 7 variables at 12th order use 0.5GB of memory each...
 
 .. _fig.tpsa_matrix.ratio:
 .. figure:: fig/tpsa_matrix-mul_op_ratio.png
    :figwidth: 81%
    :align: center
 
-   Ratio of elementary operations between :math:`\nu`-dimentional matrix multiplication using FFTs in :math:`3 n_m (2+\log n_m)` versus multivariate polynomial multiplication in :math:`n_p^2`.
+   Ratio of elementary operations between :math:`\nu`-dimensional matrix multiplication using FFTs in :math:`3 n_m (2+\log n_m)` versus multivariate polynomial multiplication in :math:`n_p^2`.
 
 Types promotion
 ===============

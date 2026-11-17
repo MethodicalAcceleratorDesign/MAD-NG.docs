@@ -21,8 +21,8 @@ The :var:`correct` command (i.e. orbit correction) provides a simple interface t
 		tol=1e-8,  	-- rms tolerance on the orbit
 		units=1,  	-- divisor of the orbits to convert them in [m]
 		corcnd=false,  	-- precond of correctors using 'svdcnd' or 'pcacnd'
-		corcut=0,  	-- value to theshold singular values in precond
-		cortol=0,  	-- value to theshold correctors in svdcnd
+		corcut=0,  	-- value to threshold singular values in precond
+		cortol=0,  	-- value to threshold correctors in svdcnd
 		corset=true,  	-- update correctors correction strengths
 		monon=false,  	-- fraction (0<?<=1) of randomly available monitors
 		moncut=false,  	-- cut monitors above moncut sigmas

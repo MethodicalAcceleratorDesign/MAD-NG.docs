@@ -214,8 +214,8 @@ To get the list of *public* attributes of an instance, use the :meth:`:get_varke
 The code snippet above lists the names of the attributes set by:
 
 	*	 the object :literal:`hmonitor` (only).
-	*	 the objects in the hierachy from :literal:`hmonitor` to :literal:`object` included.
-	*	 the objects in the hierachy from :literal:`hmonitor` to :literal:`instrument` included.
+	*	 the objects in the hierarchy from :literal:`hmonitor` to :literal:`object` included.
+	*	 the objects in the hierarchy from :literal:`hmonitor` to :literal:`instrument` included.
 	*	 the object :var:`element` (only), the root of all elements.
 
 
@@ -404,7 +404,7 @@ The root :literal:`object` provides the following methods:
 	 A *method*	:literal:`(loader)` returning :literal:`self` after calling the :literal:`loader`, i.e. a compiled chunk, using :literal:`self` as its environment. If the loader is a *string*, it is interpreted as the filename of a script to load, see functions :literal:`load` and :literal:`loadfile` in `Lua 5.2 <http://github.com/MethodicalAcceleratorDesign/MADdocs/blob/master/lua52-refman-madng.pdf>`_ §6.1 for details.
 
 **dump_env**
-	 A *method*	:literal:`()` returning :literal:`self` after dumping its content on the terminal in the rought form of pairs (*key*, *value*), including content of table and object *value*, useful for debugging environments.
+	 A *method*	:literal:`()` returning :literal:`self` after dumping its content on the terminal in the raw form of pairs (*key*, *value*), including content of table and object *value*, useful for debugging environments.
 
 **is_open_env**
 	 A *method*	:literal:`()` returning a *boolean* telling if :literal:`self` is an open environment.
@@ -428,7 +428,7 @@ The root :literal:`object` provides the following methods:
 	 A *method*	:literal:`(key, val)` returning the *value* :var:`val` of the attribute :var:`key` with *lambda* evaluation. This method is the complementary of :literal:`var_get`, i.e. :literal:`__index` :math:`\equiv` :literal:`var_val` :math:`\circ` :literal:`var_get`.
 
 **dumpobj**
-	 A *method*	:literal:`([fname], [cls], [patt], [noeval])` return :literal:`self` after dumping its non-private attributes in file :literal:`fname` (default: :literal:`stdout`) in a hierarchical form down to :literal:`cls`. If the *string* :literal:`patt` is provided, it filters the names of the attributes to dump. If :literal:`fname == '-'`, the dump is returned as a *string* in place of :literal:`self`. The *logical* :literal:`noeval` prevents the evaluatation the deferred expressions and reports the functions addresses instead. In the output, :literal:`self` and its parents are displayed indented according to their inheritance level, and preceeded by a :literal:`+` sign. The attributes overridden through the inheritance are tagged with :math:`n` :literal:`*` signs, where :math:`n` corresponds to the number of overrides since the first definition.
+	 A *method*	:literal:`([fname], [cls], [patt], [noeval])` return :literal:`self` after dumping its non-private attributes in file :literal:`fname` (default: :literal:`stdout`) in a hierarchical form down to :literal:`cls`. If the *string* :literal:`patt` is provided, it filters the names of the attributes to dump. If :literal:`fname == '-'`, the dump is returned as a *string* in place of :literal:`self`. The *logical* :literal:`noeval` prevents the evaluation the deferred expressions and reports the functions addresses instead. In the output, :literal:`self` and its parents are displayed indented according to their inheritance level, and preceded by a :literal:`+` sign. The attributes overridden through the inheritance are tagged with :math:`n` :literal:`*` signs, where :math:`n` corresponds to the number of overrides since the first definition.
 
 
 Operators
@@ -461,7 +461,7 @@ Flags
 .. _sec.obj.flgs:
 
 The object model uses *flags* to qualify objects, like *class*-object, *final*-object and *readonly*-object. The difference with *boolean* attributes is that flags are *not* inherited nor copied.
-The flags of objects are managed by the methods :meth:`:get_flags`, :meth:`:set_flags`, :meth:`:clear_flags` and :meth:`:test_flags`. Methods like :meth:`:is_class`, :meth:`:is_final` and :meth:`:is_readonly` are roughly equivalent to call the method :meth:`:test_flags` with the corresponding (private) flag as argument. Note that functions from the :func:`typeid` module that check for types or kinds, like :func:`is_object` or :func:`is_beam`, never rely on flags because types and kinds are not qualifers.
+The flags of objects are managed by the methods :meth:`:get_flags`, :meth:`:set_flags`, :meth:`:clear_flags` and :meth:`:test_flags`. Methods like :meth:`:is_class`, :meth:`:is_final` and :meth:`:is_readonly` are roughly equivalent to call the method :meth:`:test_flags` with the corresponding (private) flag as argument. Note that functions from the :func:`typeid` module that check for types or kinds, like :func:`is_object` or :func:`is_beam`, never rely on flags because types and kinds are not qualifiers.
 
 From the technical point of view, flags are encoded into a 32-bit integer and the object model uses the protected bits 29-31, hence bits 0-28 are free of use. Object flags can be used and extended by other modules introducing their own flags, like the :var:`element` module that relies on bits 0-4 and used by many commands. In practice, the bit index does not need to be known and should not be used directly but through its name to abstract its value.
 

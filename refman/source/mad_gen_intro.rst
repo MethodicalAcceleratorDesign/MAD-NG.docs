@@ -100,7 +100,7 @@ In interactive mode, each line input is run in its own *chunk*\ [#f3]_, which al
 	  stdin:1: in main chunk
 	  [C]: at 0x01000325c0
 	
-	> do                   -- 1st level prompt, open the chunck
+	> do                   -- 1st level prompt, open the chunk
 	>> local a = "hello"   -- 2nd level prompt, waiting for statement completion
 	>> print(a.." world!") -- same chunk, local 'a' is visible
 	>> end                 -- close and execute the chunk
