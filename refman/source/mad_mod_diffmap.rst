@@ -28,14 +28,14 @@ The constructors are directly available from the :mod:`MAD` environment.
 
    - :var:`xy` the order of the transverse variables :literal:`x`, :literal:`px`, :literal:`y`, :literal:`py` (default: :const:`1`);
    - :var:`pt` the order of the longitudinal variables :literal:`t`, :literal:`pt` (default: :var:`xy`);
-   - :var:`np` the number of parameters (default: :const:`0`), of order :var:`po` (default: :const:`1` if :var:`np` :math:`>0`);
+   - :var:`np` the number of parameters (default: :const:`0`), of order :var:`po` (default: :const:`1` if :var:`np` :math:`>0`), with :var:`ko` the order of their cross terms (default: :const:`1`, none) and :var:`to` the total order (default: :var:`mo` + :var:`po`);
 
    or, if one of :var:`mo`, :var:`vo` or :var:`no` is given, by the arguments of :func:`gtpsad`, i.e. :var:`nv` variables of order :var:`mo` (or the orders :var:`no` per variable and parameter), with :var:`np` parameters of order :var:`po`. In both cases:
 
    - :var:`vn` renames the variables (default: the canonical names for :var:`nv` :math:`\leq 6`, see :func:`cvname`);
    - :var:`pn` names the parameters (default: none), which requires one name per variable in :var:`vn` when :var:`nv` :math:`>6`, and the names must be unique.
 
-   Each variable is a GTPSA of its own order (:var:`xy`, :var:`pt` or :var:`no`): its terms of higher orders are not kept, and an expression is truncated at the highest order of its operands. The variables of higher orders miss these contributions, and only the coefficients up to the lowest order of the variables (the orders of the parameters do not count) equal those of the map of uniform order, e.g. with RF cavities the orders 2 and 3 of :literal:`x` in :expr:`damap{xy=3, pt=1}` can differ from those of :expr:`damap{xy=3}`. When :literal:`pt` stays constant (5D, e.g. without RF cavities), :expr:`damap{xy=o, pt=1}` keeps all the coefficients of :expr:`damap{xy=o}` allowed by its orders. Otherwise use a uniform order when these coefficients matter.
+   The variables are allocated at the total order :var:`to` (:literal:`d.mo`), the parameters at their order. The orders :var:`no` limit the exponent of each variable and parameter in the monomials (e.g. :expr:`pt=1` keeps the terms linear in :literal:`pt`), so the coefficients of the allowed monomials are those of the map without these limits. The command :func:`track` expects :literal:`x`, :literal:`px`, :literal:`y`, :literal:`py` at the variables order :var:`mo`, and :literal:`t`, :literal:`pt` of order at most :var:`mo` when :literal:`pt` stays constant (5D) or exactly :var:`mo` when :literal:`pt` changes (6D: RF cavities, radiation); it warns otherwise. If the closed orbit depends on the parameters (e.g. orbit knobs), the map at the closed orbit is exact up to the total order :var:`mo` only: use :expr:`to=mo` with :var:`mo` the total order needed.
 
    Example: :expr:`damap{xy=2, pt=3}`, :expr:`damap{nv=4, mo=3}`, :expr:`damap{np=2, pn={'k1','k2'}}`.
 

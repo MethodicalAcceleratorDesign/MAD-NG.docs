@@ -184,26 +184,32 @@ The constructors for GTPSA are directly available from the :mod:`MAD` environmen
 
    Return a real or complex GTPSA filled with zeros. If the GTPSA descriptor :var:`td` is omitted, the current descriptor is used, see :func:`gtpsad`. If :var:`mo` is omitted, the maximum order of the descriptor is used. 
 
-.. function:: gtpsad (nv_, mo_, np_, po_, no_)
-              gtpsad ({nv=, mo=, np=, po=, no=})
+.. function:: gtpsad (nv_, mo_, np_, po_, no_, ko_, to_)
+              gtpsad ({nv=, mo=, np=, po=, no=, ko=, to=})
 
    Return a descriptor suitable for creating and using real or complex GTPSA with the structure defined by the arguments where:
 
    - :var:`nv` defines the number of variables.
 
-   - :var:`mo` defines the maximum order of variables (alias :var:`vo` in the table form).
+   - :var:`mo` defines the maximum order of the variables (alias :var:`vo` in the table form).
 
-   - :var:`np` defines the number of parameters.
+   - :var:`np` defines the number of parameters (knobs), ordered after the variables.
 
-   - :var:`po` defines the maximum order of parameters, which must satisfy :math:`0 < po \leq mo` when :math:`np > 0`. The parameters (knobs) are ordered after the variables.
+   - :var:`po` defines the maximum order of the parameters.
 
-   - :var:`no` defines the maximum order of variables and parameters individually (it overrides :var:`mo` and :var:`po`). The list holds up to :var:`nv+np` :math:`\leq 100000` orders, the missing orders are set to :var:`mo` for the variables and to :var:`po` for the parameters.
+   - :var:`ko` defines the maximum order of the cross terms of the parameters, i.e. of the monomials with two or more parameters (default :const:`1`: no cross terms).
+
+   - :var:`to` defines the maximum total order, with :math:`mo \leq to \leq mo+po` (default :math:`mo+po`, e.g. :expr:`to=mo` for parametric orders below :var:`mo`); it is the maximum order :literal:`d.mo` of the descriptor.
+
+   - :var:`no` defines the maximum order of each variable and parameter individually. The list holds up to :var:`nv+np` :math:`\leq 100000` orders, the missing orders are set to :var:`mo` for the variables and to :var:`po` for the parameters, and :var:`mo` and :var:`po` are at least the largest orders in :var:`no`.
+
+   A monomial :math:`x^a p^b` is valid if :math:`a \leq no_{vars}`, :math:`|a| \leq mo`, :math:`b \leq no_{pars}`, :math:`|b| \leq po`, :math:`|b| \leq ko` if :math:`p^b` has two or more parameters, and :math:`|a|+|b| \leq to`.
 
    The returned descriptor is automatically set as the new default descriptor used to create GTPSA when :var:`td` is not supplied to :func:`tpsa` and :func:`ctpsa`. It is also saved in a list of registered descriptors to be returned by :func:`gtpsad` when the same structure is requested multiple times, i.e. descriptors are unique for a given input.
 
-   Default: :expr:`nv=6`, :expr:`mo=1`, :expr:`np=0`, :expr:`po=0`, :expr:`no=nil`
+   Default: :expr:`nv=6`, :expr:`mo=1`, :expr:`np=0`, :expr:`po=0`, :expr:`ko=1`, :expr:`to=mo+po`, :expr:`no=nil`
 
-   The descriptor provides the methods :literal:`d:nvnp()` (returning :var:`nv`, :var:`mo`, :var:`np`, :var:`po`), :literal:`d:maxord()`, :literal:`d:maxlen([mo])` (the number of coefficients up to the order :var:`mo`), :literal:`d:get_idx(m)` and :literal:`d:get_mono(i)` (conversion between monomials and indexes of the coefficients, from :const:`1`), :literal:`d:isvalid(m)` and :literal:`d:isvalid_sparse(sm)`, and the iterators on the monomials :literal:`d:nxtbyord(m)` and :literal:`d:nxtbyvar(m)`, which advance the *monomial* :var:`m` to the next valid monomial by order (i.e. in the order of the coefficients) or by variable, and return its index (from :const:`1`, i.e. as :literal:`get_idx` for :literal:`nxtbyord`) and the monomial, or :const:`0` if there is no more valid monomial.
+   The descriptor provides the fields :literal:`d.mo` (total order :var:`to`), :literal:`d.vo`, :literal:`d.po`, :literal:`d.ko`, and the methods :literal:`d:nvnp()` (returning :var:`nv`, :var:`mo` of the variables, :var:`np`, :var:`po`), :literal:`d:maxord()`, :literal:`d:maxlen([mo])` (the number of coefficients up to the order :var:`mo`), :literal:`d:get_idx(m)` and :literal:`d:get_mono(i)` (conversion between monomials and indexes of the coefficients, from :const:`1`), :literal:`d:isvalid(m)` and :literal:`d:isvalid_sparse(sm)`, and the iterators on the monomials :literal:`d:nxtbyord(m)` and :literal:`d:nxtbyvar(m)`, which advance the *monomial* :var:`m` to the next valid monomial by order (i.e. in the order of the coefficients) or by variable, and return its index (from :const:`1`, i.e. as :literal:`get_idx` for :literal:`nxtbyord`) and the monomial, or :const:`0` if there is no more valid monomial.
 
 .. function:: gtpsad_del (td_)
 
