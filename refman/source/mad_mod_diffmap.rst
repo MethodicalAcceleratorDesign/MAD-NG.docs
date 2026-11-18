@@ -35,7 +35,7 @@ The constructors are directly available from the :mod:`MAD` environment.
    - :var:`vn` renames the variables (default: the canonical names for :var:`nv` :math:`\leq 6`, see :func:`cvname`);
    - :var:`pn` names the parameters (default: none), which requires one name per variable in :var:`vn` when :var:`nv` :math:`>6`, and the names must be unique.
 
-   Each variable is a GTPSA of its own order (:var:`xy`, :var:`pt` or :var:`no`), and an expression is truncated at the highest order of its operands, not at the order of the variable that receives it. With different orders, only the coefficients up to the lowest order equal those of the map of uniform order; the higher ones miss the contributions of the variables of lower orders, e.g. with RF cavities the orders 2 and 3 of :literal:`x` in :expr:`damap{xy=3, pt=1}` can differ from those of :expr:`damap{xy=3}`. Use a uniform order when these coefficients matter.
+   Each variable is a GTPSA of its own order (:var:`xy`, :var:`pt` or :var:`no`): its terms of higher orders are not kept, and an expression is truncated at the highest order of its operands. The variables of higher orders miss these contributions, and only the coefficients up to the lowest order of the variables (the orders of the parameters do not count) equal those of the map of uniform order, e.g. with RF cavities the orders 2 and 3 of :literal:`x` in :expr:`damap{xy=3, pt=1}` can differ from those of :expr:`damap{xy=3}`. Use a uniform order when these coefficients matter.
 
    Example: :expr:`damap{xy=2, pt=3}`, :expr:`damap{nv=4, mo=3}`, :expr:`damap{np=2, pn={'k1','k2'}}`.
 
