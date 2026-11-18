@@ -47,6 +47,7 @@ Synchrotron radiation integrals
 -------------------------------
 
 With :literal:`radint=true`, the synchrotron radiation integrals :math:`I_1` to :math:`I_6` and :math:`I_8` (header :literal:`synch_1` to :literal:`synch_6` and :literal:`synch_8`) are computed from the optics in the bending elements, and give the damping partition numbers :math:`J_x = 1 - I_4/I_2` and :math:`J_\epsilon = 2 + I_4/I_2` (header :literal:`jx` and :literal:`je`). The momentum compaction factor :literal:`alfap`, the phase slip factor :literal:`etap` and the gamma of transition :literal:`gammatr` are computed from the path length of the one-turn map, see :doc:`Twiss <mad_cmd_twiss>`.
+
 Examples
 --------
 

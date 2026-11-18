@@ -28,6 +28,7 @@ Orbit Correction
 ----------------
 
 The :doc:`correct <mad_cmd_correct>` command computes the kicks of the correctors that minimize the orbit (or the trajectory) at the monitors from the response matrix built from the optics of a :var:`twiss` *mtable*, with the methods :literal:`'LSQ'` (least squares), :literal:`'SVD'` (singular value decomposition) or :literal:`'MICADO'` (best corrector selection) of the :doc:`linear algebra <mad_mod_linalg>` module, see its chapter for the attributes and the options.
+
 Examples
 --------
 
