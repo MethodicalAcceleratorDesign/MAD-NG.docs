@@ -146,7 +146,7 @@ The :literal:`mtable` object provides the following methods:
 	 A *method*	:literal:`([rng], [ntrn], [dir])` returning an iterator over the mtable rows. The optional range is determined by :literal:`:range_of([rng], [dir])`, optionally running over :literal:`ntrn` turns (default: :const:`1`). The optional direction :literal:`dir` specifies the forward :const:`1` or the backward :literal:`-1` direction of the iterator. When used with a generic :literal:`for` loop, the iterator returns at each rows the index and the row *mappable* (proxy).
 
 **foreach**
-	 A *method*	:literal:`(act, [rng], [sel], [not])` returning the mtable itself after applying the action :literal:`act` on the selected rows. If :literal:`act` is a *set* representing the arguments in the packed form, the missing arguments will be extracted from the attributes :literal:`action`, :literal:`range`, :literal:`select` and :literal:`default`. The action :literal:`act` must be a *callable* :literal:`(row, idx)` applied to a row passed as first argument and its index as second argument. The optional range is used to generate the loop iterator :literal:`:iter([rng])`. The optional selector :literal:`sel` is a *callable* :literal:`(row, idx)` predicate selecting eligible rows for the action from the row itself passed as first argument and its index as second argument. The selector :literal:`sel` can be specified in other ways, see :doc:`row selections <mad_mod_numrange>` for details. The optional *logical* :literal:`not` (default: :const:`false`) indicates how to interpret default selection, as *all* or *none*, depending on the semantic of the action. [#f2]_
+	 A *method*	:literal:`(act, [rng], [sel], [not])` returning the mtable itself after applying the action :literal:`act` on the selected rows. If :literal:`act` is a *set* representing the arguments in the packed form, the missing arguments will be extracted from the attributes :literal:`action`, :literal:`range`, :literal:`select` and :literal:`default`. The action :literal:`act` must be a *callable* :literal:`(row, idx)` applied to a row passed as first argument and its index as second argument. The optional range is used to generate the loop iterator :literal:`:iter([rng])`. The optional selector :literal:`sel` is a *callable* :literal:`(row, idx)` predicate selecting eligible rows for the action from the row itself passed as first argument and its index as second argument. The selector :literal:`sel` can be specified in other ways, see :ref:`row selections <sec.tbl.rowsel>` for details. The optional *logical* :literal:`not` (default: :const:`false`) indicates how to interpret default selection, as *all* or *none*, depending on the semantic of the action. [#f2]_
 
 **select**
 	 A *method*	:literal:`([rng], [sel], [not])` returning the mtable itself after selecting the rows using :literal:`:foreach(sel_act, [rng], [sel], [not])`. By default mtable have all their rows deselected, the selection being stored as *boolean* in the column at index :const:`0` and named :func:`is_selected`.
@@ -164,16 +164,16 @@ The :literal:`mtable` object provides the following methods:
 	 A *method*	:literal:`([rng], [sel])` returning the mtable itself after removing the rows determined by :literal:`:filter([rng], [sel], true)`.
 
 **sort**
-	 A *method*	:literal:`(cmp, [rng], [sel])` returning the mtable itself after sorting the rows at the indexes determined by :literal:`:filter([rng], [sel], true)` using the ordering *callable* :literal:`cmp(row1, row2)`. The arguments :literal:`row1` and :literal:`row2` are *mappable* (proxies) referring to the current rows being compared and providing access to the columns values for the comparison. [#f3]_ The argument :literal:`cmp` can be specified in a compact ordering form as a *string* that will be converted to an ordering *callable* by the function :literal:`str2cmp` from the :doc:`utility <mad_mod_numrange>` module. For example, the *string* "-y,x" will be converted by the method to the following *lambda* :literal:`\\r1,r2 -> r1.y > r2.y or r1.y == r2.y and r1.x < r2.x`, where :literal:`y` and :literal:`x` are the columns used to sort the mtable in descending (`-`) and ascending (:literal:`+`) order respectively. The compact ordering form is not limited in the number of columns and avoids making mistakes in the comparison logic when many columns are involved.
+	 A *method*	:literal:`(cmp, [rng], [sel])` returning the mtable itself after sorting the rows at the indexes determined by :literal:`:filter([rng], [sel], true)` using the ordering *callable* :literal:`cmp(row1, row2)`. The arguments :literal:`row1` and :literal:`row2` are *mappable* (proxies) referring to the current rows being compared and providing access to the columns values for the comparison. [#f3]_ The argument :literal:`cmp` can be specified in a compact ordering form as a *string* that will be converted to an ordering *callable* by the function :literal:`str2cmp` from the :doc:`utility <mad_mod_miscfuns>` module. For example, the *string* "-y,x" will be converted by the method to the following *lambda* :literal:`\\r1,r2 -> r1.y > r2.y or r1.y == r2.y and r1.x < r2.x`, where :literal:`y` and :literal:`x` are the columns used to sort the mtable in descending (:literal:`-`) and ascending (:literal:`+`) order respectively. The compact ordering form is not limited in the number of columns and avoids making mistakes in the comparison logic when many columns are involved.
 
 **copy**
 	 A *method*	:literal:`([name])` returning a new mtable from a copy of :literal:`self` (attributes, columns and rows) with the optional :literal:`name`.
 
 **read**
-	 A *method*	:literal:`([filname])` returning a new instance of :literal:`self` filled with the data read from the file determined by :literal:`openfile(filename, 'r', {'.tfs','.txt','.dat'})` from the :doc:`utility <mad_mod_miscfuns>` module. This method can read columns containing the data types *nil*, *boolean*, *number*, *complex number*, (numerical) *range*, and (quoted) *string*. The header can also contain tables saved as *string* and decoded with *function* :literal:`str2tbl` from the :doc:`utility <mad_mod_miscfuns>` module.
+	 A *method*	:literal:`([filename])` returning a new instance of :literal:`self` filled with the data read from the file determined by :literal:`openfile(filename, 'r', {'.tfs','.txt','.dat'})` from the :doc:`utility <mad_mod_miscfuns>` module. This method can read columns containing the data types *nil*, *boolean*, *number*, *complex number*, (numerical) *range*, and (quoted) *string*. The header can also contain tables saved as *string* and decoded with *function* :literal:`str2tbl` from the :doc:`utility <mad_mod_miscfuns>` module.
 
 **write**
-	 A *method*	:literal:`([filname], [clst], [hlst], [rsel])` returning the mtable itself after writing its content to the file determined by :literal:`openfile(filename, 'w', {'.tfs', '.txt', '.dat'})` from the :doc:`utility <mad_mod_miscfuns>` module. The columns to write and their order is determined by :literal:`clst` or :literal:`self.column` (default: :const:`nil` :math:`\equiv` all columns). The attributes to write in the header and their order is determined by :literal:`hlst` or :literal:`self.header`. The *logical* :literal:`rsel` indicates to save all rows or only rows selected by the :literal:`:select` method (:literal:`rsel == true`). The arguments can also be given as a *table* of named arguments :literal:`{filename=, column=, header=, selected=}`, and the missing leading arguments can be omitted, e.g. :literal:`:write('file', true)`. The numbers are written with the format :literal:`colfmt`. This method can write columns containing the data types *nil*, *boolean*, *number*, *complex number*, (numerical) *range*, and (quoted) *string*. The header can also contain tables saved as *string* and encoded with *function* :literal:`tbl2str` from the :doc:`utility <mad_mod_miscfuns>` module.
+	 A *method*	:literal:`([filename], [clst], [hlst], [rsel])` returning the mtable itself after writing its content to the file determined by :literal:`openfile(filename, 'w', {'.tfs', '.txt', '.dat'})` from the :doc:`utility <mad_mod_miscfuns>` module. The columns to write and their order is determined by :literal:`clst` or :literal:`self.column` (default: :const:`nil` :math:`\equiv` all columns). The attributes to write in the header and their order is determined by :literal:`hlst` or :literal:`self.header`. The *logical* :literal:`rsel` indicates to save all rows or only rows selected by the :literal:`:select` method (:literal:`rsel == true`). The arguments can also be given as a *table* of named arguments :literal:`{filename=, column=, header=, selected=}`, and the missing leading arguments can be omitted, e.g. :literal:`:write('file', true)`. The numbers are written with the format :literal:`colfmt`. This method can write columns containing the data types *nil*, *boolean*, *number*, *complex number*, (numerical) *range*, and (quoted) *string*. The header can also contain tables saved as *string* and encoded with *function* :literal:`tbl2str` from the :doc:`utility <mad_mod_miscfuns>` module.
 
 **print**
 	 A *method*	:literal:`([clst], [hlst], [rsel])` equivalent to :literal:`:write(nil, [clst], [hlst], [rsel])`.
@@ -197,11 +197,11 @@ MTables creation
 ----------------
 .. _sec.tbl.create:
 
-During its creation as an *object*, an mtable can defined its attributes as any object, and the *list* of its column names, which will be cleared after its initialization. Any column name in the *list* that is enclosed by braces is designated as the reference column for the dictionary that provides fast row indexing, and the attribute :literal:`refcol` is set accordingly.
+During its creation as an *object*, an mtable can define its attributes as any object, and the *list* of its column names, which will be cleared after its initialization. Any column name in the *list* that is enclosed by braces is designated as the reference column for the dictionary that provides fast row indexing, and the attribute :literal:`refcol` is set accordingly.
 
-Some attributes are considered during the creation, like :literal:`reserve` and :literal:`novector`, and some others are initialized with defined values like :literal:`type`, :literal:`origin`, :literal:`date`, :literal:`time`, and :literal:`refcol`. The attributes :literal:`header` and :literal:`column` are concatenated with the the parent ones to build incrementing *list* of attributes names and columns names used by default when writing the mtable to files, and these lists are not provided as arguments.
+Some attributes are considered during the creation, like :literal:`reserve` and :literal:`novector`, and some others are initialized with defined values like :literal:`type`, :literal:`origin`, :literal:`date`, :literal:`time`, and :literal:`refcol`. The attributes :literal:`header` and :literal:`column` are concatenated with the parent ones to build incrementing *list* of attributes names and columns names used by default when writing the mtable to files, and these lists are not provided as arguments.
 
-The following example shows how to create a mtable form a *list* of column names add rows:
+The following example shows how to create a mtable from a *list* of column names and add rows:
 
 .. code-block::
 	
@@ -222,7 +222,7 @@ Rows selections
 ---------------
 .. _sec.tbl.rowsel:
 
-The row selection in mtable use predicates in combination with iterators. The mtable iterator manages the range of rows where to apply the selection, while the predicate says if a row in this range is illegible for the selection. In order to ease the use of methods based on the :literal:`:foreach` method, the selector predicate :literal:`sel` can be built from different types of information provided in a *set* with the following attributes:
+The row selection in mtable use predicates in combination with iterators. The mtable iterator manages the range of rows where to apply the selection, while the predicate says if a row in this range is eligible for the selection. In order to ease the use of methods based on the :literal:`:foreach` method, the selector predicate :literal:`sel` can be built from different types of information provided in a *set* with the following attributes:
 
 **selected**
 	 A *boolean* compared to the rows selection stored in column :literal:`'is_selected'`.
@@ -231,13 +231,13 @@ The row selection in mtable use predicates in combination with iterators. The mt
 	 A *string* interpreted as a pattern to match the *string* in the reference column, which must exist, using :literal:`string.match` from the standard library, see `Lua 5.2 <http://github.com/MethodicalAcceleratorDesign/MADdocs/blob/master/lua52-refman-madng.pdf>`_ §6.4 for details. If the reference column does not exist, it can be built using the :meth:`make_dict` method.
 
 **list**
-	 An *iterable* interpreted as a *list* used to build a *set* and select the rows by their name, i.e. the built predicate will use :literal:`tbl[row.name]` as a *logical*, meaning that column :literal:`name` must exists. An alternate column name can be provided through the key :literal:`colname`, i.e. used as :literal:`tbl[row[colname]]`. If the *iterable* is a single item, e.g. a *string*, it will be converted first to a *list*.
+	 An *iterable* interpreted as a *list* used to build a *set* and select the rows by their name, i.e. the built predicate will use :literal:`tbl[row.name]` as a *logical*, meaning that column :literal:`name` must exist. An alternate column name can be provided through the key :literal:`colname`, i.e. used as :literal:`tbl[row[colname]]`. If the *iterable* is a single item, e.g. a *string*, it will be converted first to a *list*.
 
 **table**
-	 A *mappable* interpreted as a *set* used to select the rows by their name, i.e. the built predicate will use :literal:`tbl[row.name]` as a *logical*, meaning that column :literal:`name` must exists. If the *mappable* contains a *list* or is a single item, it will be converted first to a *list* and its *set* part will be discarded.
+	 A *mappable* interpreted as a *set* used to select the rows by their name, i.e. the built predicate will use :literal:`tbl[row.name]` as a *logical*, meaning that column :literal:`name` must exist. If the *mappable* contains a *list* or is a single item, it will be converted first to a *list* and its *set* part will be discarded.
 
 **kind**
-	 An *iterable* interpreted as a *list* used to build a *set* and select the rows by their kind, i.e. the built predicate will use :literal:`tbl[row.kind]` as a *logical*, meaning that column :literal:`kind` must exists. If the *iterable* is a single item, e.g. a *string*, it will be converted first to a *list*. This case is equivalent to :literal:`list` with :literal:`colname='kind'`.
+	 An *iterable* interpreted as a *list* used to build a *set* and select the rows by their kind, i.e. the built predicate will use :literal:`tbl[row.kind]` as a *logical*, meaning that column :literal:`kind` must exist. If the *iterable* is a single item, e.g. a *string*, it will be converted first to a *list*. This case is equivalent to :literal:`list` with :literal:`colname='kind'`.
 
 **select**
 	 A *callable* interpreted as the selector itself, which allows to build any kind of predicate or to complete the restrictions already built above.
@@ -253,7 +253,7 @@ If a row exists but its *value* is not unique in the reference column, an *itera
 
 The returned *iterable* is in practice a proxy, i.e. a fake intermediate object that emulates the expected behavior, and any attempt to access the proxy in another manner should raise a runtime error.
 
-**Note:** Compared to the sequence, the indexing operator :literal:`[]` and the method :literal:`:index_of` of the mtable always interprets a *number* as a (relative) row index. To find a row from a :math:`s`-position [m] in the mtable if the column exists, use the functions :literal:`lsearch` or :literal:`bsearch` (if they are monotonic) from the :doc:`utility <mad_mod_miscfuns>` module.
+**Note:** Compared to the sequence, the indexing operator :literal:`[]` and the method :literal:`:index_of` of the mtable always interpret a *number* as a (relative) row index. To find a row from a :math:`s`-position [m] in the mtable if the column exists, use the functions :literal:`lsearch` or :literal:`bsearch` (if they are monotonic) from the :doc:`utility <mad_mod_miscfuns>` module.
 
 The following example shows how to access to the rows through indexing and the *iterable*:
 
@@ -285,7 +285,7 @@ Ranging a mtable triggers a complex look up mechanism where the arguments will b
 
 The mtable iterators are created by the method :literal:`:iter`, based on the method :literal:`:range_of` as mentioned in its description and includes an extra *number* of turns as for the method :literal:`:length_of`, and a direction :const:`1` (forward) or :literal:`-1` (backward) for the iteration.
 
-The method :literal:`:foreach` uses the iterator returned by :literal:`:iter` with a range as its sole argument to loop over the rows where to apply the predicate before executing the action. The methods :literal:`:select`, :literal:`:deselect`, :literal:`:filter`, :literal:`:insert`, and :literal:`:remove` are all based directly or indirectly on the :literal:`:foreach` method. Hence, to iterate backward over a mtable range, these methods have to use either its *list* form or a numerical range. For example the invocation :literal:`tbl:foreach(\\r -> print(r.name), {-2, 2, nil, -1})` will iterate backward over the entire mtable excluding the first and last rows, equivalently to the invocation :literal:`tbl:foreach(\\r -> print(r.name), -2..2..-1)`.
+The method :literal:`:foreach` uses the iterator returned by :literal:`:iter` with a range as its sole argument to loop over the rows where to apply the predicate before executing the action. The methods :literal:`:select`, :literal:`:deselect`, :literal:`:filter`, :literal:`:insert`, and :literal:`:remove` are all based directly or indirectly on the :literal:`:foreach` method. Hence, to iterate backward over a mtable range, these methods have to use either its *list* form or a numerical range. For example the invocation :literal:`tbl:foreach(\\r -> print(r.name), {-2, 2, nil, -1})` will iterate backward over the entire mtable excluding the first and last rows, equivalently to the invocation :literal:`tbl:foreach(\\r -> print(r.name), range(-2, 2, -1))`.
 
 The following example shows how to access to the rows with the :literal:`:foreach` method:
 
@@ -402,7 +402,7 @@ The following example shows how to extend the MTable created by a :var:`twiss` c
 	
 	tws:write("twiss", cols) -- write header and columns to file twiss.tfs
 
-Hopefully, the :doc:`physics <mad_mod_gphys>` module provides the *function* :literal:`melmcol(mtbl, cols)` to achieve the same task easily:
+Fortunately, the :doc:`physics <mad_mod_gphys>` module provides the *function* :literal:`melmcol(mtbl, cols)` to achieve the same task easily:
 
 .. code-block::
 	
@@ -429,7 +429,7 @@ Hopefully, the :doc:`physics <mad_mod_gphys>` module provides the *function* :li
 
 .. rubric:: Footnotes
 
-.. [#f1] These information are usually provided by the command creating the :literal:`mtable`, like :literal:`survey` and :var:`track`.
+.. [#f1] This information is usually provided by the command creating the :literal:`mtable`, like :literal:`survey` and :var:`track`.
 .. [#f2] For example, the :literal:`:remove` method needs :literal:`not=true` to *not* remove all rows if no selector is provided.
 .. [#f3] A *mappable* supports the length operator :literal:`#`, the indexing operator :literal:`[]`, and generic :literal:`for` loops with :literal:`pairs`.
 .. [#f4] An *iterable* supports the length operator :literal:`#`, the indexing operator :literal:`[]`, and generic :literal:`for` loops with :literal:`ipairs`.

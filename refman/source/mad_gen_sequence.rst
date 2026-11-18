@@ -20,7 +20,7 @@ The :var:`sequence` object provides the following attributes:
    A *number* specifying the length of the sequence :literal:`[m]`. A :const:`nil` will be replaced by the computed lattice length. A value greater or equal to the computed lattice length will be used to place the :literal:`$end` marker. Other values will raise an error. (default: :const:`nil`).
  
 **dir**
-   A *number* holding one of :const:`1` (forward) or :const:`-1` (backward) and specifying the direction of the sequence, i.e. the element direction *edir* (see :ref:`Directions and misalignments <sec.elm.directions>`). [#f1]_ (default:~ :const:`1`)
+   A *number* holding one of :const:`1` (forward) or :const:`-1` (backward) and specifying the direction of the sequence, i.e. the element direction *edir* (see :ref:`Directions and misalignments <sec.elm.directions>`). [#f1]_ (default: :const:`1`)
 
 **refer** 
    A *string* holding one of :literal:`"entry"`, :literal:`"centre"` or :literal:`"exit"` to specify the default reference position in the elements to use for their placement. An element can override it with its :literal:`refpos` attribute, see `element positions`_ for details. (default: :const:`nil` :math:`\equiv` :literal:`"centre"`).
@@ -226,13 +226,13 @@ The methods :literal:`read` and :literal:`write` are not yet implemented and rai
 Sequences creation
 ==================
 
-During its creation as an *object*, a sequence can defined its attributes as any object, and the *list* of its elements that must form a
+During its creation as an *object*, a sequence can define its attributes as any object, and the *list* of its elements that must form a
 *sequence* of increasing :math:`s`-positions. When subsequences are part of this *list*, they are replaced by their respective elements as a 
 sequence *element* cannot be present inside other sequences. If the length of the sequence is not provided, it will be computed and set automatically. 
 During their creation, sequences compute the :math:`s`-positions of their elements as described in the section `element positions`_, and check for overlapping
 elements that would raise a "negative drift" runtime error. [#f5]_
 
-The following example shows how to create a sequence form a *list* of elements and subsequences:
+The following example shows how to create a sequence from a *list* of elements and subsequences:
 
 ::
 
@@ -252,16 +252,16 @@ Displays:
 .. code-block:: text
 
    sequence: seq, l=3
-   idx  kind     name         l          dl       spos       upos    uds
-   001  marker   start        0.000       0       0.000      0.000   0.000
-   002  drift    df1          1.000       0       0.000      0.500   0.500
-   003  marker   mk1          0.000       0       1.000      1.000   0.000
-   004  marker   mk0          0.000       0       1.000      1.000   0.000
-   005  drift    df.s         1.000       0       1.000      1.500   0.500
-   006  marker   mk.s         0.000       0       2.000      2.000   0.000
-   007  drift    df2          1.000       0       2.000      2.500   0.500
-   008  marker   mk2          0.000       0       3.000      3.000   0.000
-   009  marker   end          0.000       0       3.000      3.000   0.000
+   idx  kind           flg name                    l           dl      spos       upos    uds
+   0001 marker         0   $start                  0.000        0      0.000      0.000   0.000
+   0002 drift          0   df1                     1.000        0      0.000      0.500   0.500
+   0003 marker         0   mk1                     0.000        0      1.000      1.000   0.000
+   0004 marker         0   mk0                     0.000        0      1.000      1.000   0.000
+   0005 drift          0   df.s                    1.000        0      1.000      1.500   0.500
+   0006 marker         0   mk.s                    0.000        0      2.000      2.000   0.000
+   0007 drift          0   df2                     1.000        0      2.000      2.500   0.500
+   0008 marker         0   mk2                     0.000        0      3.000      3.000   0.000
+   0009 marker         4   $end                    0.000        0      3.000      3.000   0.000
 
 .. _elpos:
 
@@ -280,7 +280,7 @@ A sequence looks at the following attributes of an element, including sub-sequen
 
 **refpos**
    A *string* holding one of :literal:`"entry"`, :literal:`"centre"` or :literal:`"exit"`,  or the (mangled) name of a sequence sub-element whose centre is the reference position,
-   or a *number* specifying a position [m] from the start of the element, all of them resulting in an offset to substract to the :literal:`at` attribute to find the 
+   or a *number* specifying a position [m] from the start of the element, all of them resulting in an offset to subtract from the :literal:`at` attribute to find the 
    :math:`s`-position of the element entry. (default: :const:`nil` :math:`\equiv` :literal:`self.refer`).
 
 **shared** 
@@ -296,7 +296,7 @@ Element selections
 ==================
 
 The element selection in sequence use predicates in combination with iterators. The sequence iterator manages the range of elements where to apply the selection, 
-while the predicate says if an element in this range is illegible for the selection. In order to ease the use of methods based on the :literal:`:foreach` method, 
+while the predicate says if an element in this range is eligible for the selection. In order to ease the use of methods based on the :literal:`:foreach` method, 
 the selector predicate :literal:`sel` can be built from different types of information provided in a *set* with the following attributes:
 
 
@@ -309,7 +309,7 @@ the selector predicate :literal:`sel` can be built from different types of infor
    `Lua 5.2 <http://github.com/MethodicalAcceleratorDesign/MADdocs/blob/master/lua52-refman-madng.pdf>`_ §6.4 for details.
 
 **class**
-   An *element* interpreted as a *class* to pass to the element method :literal:`:is_instansceOf`.
+   An *element* interpreted as a *class* to pass to the element method :literal:`:is_instanceOf`.
 
 **list**
    An *iterable* interpreted as a *list* used to build a *set* and select the elements by their name, i.e. the built predicate will use :literal:`tbl[elm.name]` 
@@ -386,7 +386,7 @@ The :literal:`:siter` differs from the :literal:`:iter` by its loop, which retur
 The method :literal:`:foreach` uses the iterator returned by :literal:`:iter` with a range as its sole argument to loop over the elements where to apply the predicate before 
 executing the action. The methods :literal:`:select`, :literal:`:deselect`, :literal:`:filter`, :literal:`:install`, :literal:`:replace`, :literal:`:remove`, :literal:`:move`, and :literal:`:misalign` are all based
 directly or indirectly on the :literal:`:foreach` method. Hence, to iterate backward over a sequence range, these methods have to use either its *list* form or a numerical range.
-For example the invocation :literal:`seq:foreach(\\e -> print(e.name), {2, 2, 'idx', -1)` will iterate backward over the entire sequence :literal:`seq` excluding the :literal:`$start`
+For example the invocation :literal:`seq:foreach(\\e -> print(e.name), {-2, 2, 'idx', -1})` will iterate backward over the entire sequence :literal:`seq` excluding the :literal:`$start`
 and :literal:`$end` markers, while the invocation :literal:`seq:foreach(\\e -> print(e.name), range(5, 2, -1))` will iterate backward over the elements with :math:`s`-positions sitting in the
 interval :math:`[2,5]` m.
 

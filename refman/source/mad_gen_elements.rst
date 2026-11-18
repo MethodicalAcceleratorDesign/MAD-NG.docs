@@ -20,7 +20,7 @@ The classes defined by the :var:`element` module are organized according to the 
 	 The *thick* elements have a length and their physics depends on it. Elements like :var:`sbend`, :var:`rbend`, :var:`quadrupole`, and :var:`solenoid` trigger a runtime error if they have zero-length. Other thick elements will accept to have zero-length for compatibility with MAD-X [#f1]_ , but their physics will have to be adjusted. [#f2]_ 
 
 **drift**
-	 The *drift* elements have a length with a :literal:`drift`-like physics if :math:`l\geq` :var:`minlen` [#f3]_ otherwise they are discarded or ignored. Any space between elements with a length :math:`l\geq` :var:`minlen` are represented by an :var:`implicit` drift created on need by the :math:`s`-iterator of sequences and discarded afterward.
+	 The *drift* elements have a length with a :literal:`drift`-like physics if :math:`l\geq` :var:`minlen` [#f3]_ otherwise they are discarded or ignored. Any space between elements with a length :math:`l\geq` :var:`minlen` is represented by an :var:`implicit` drift created on need by the :math:`s`-iterator of sequences and discarded afterward.
 
 **patch**
 	 The *patch* elements have zero-length and the purpose of their physics is to change the reference frame.
@@ -29,9 +29,9 @@ The classes defined by the :var:`element` module are organized according to the 
 	 The *extern* elements are never part of sequences. If they are present in a sequence definition, they are expanded and replaced by their content, i.e. stay external to the lattice.
 
 **specl**
-	 The *special* elements have special roles like *marking* places (i.e. :var:`maker`) or *branching* sequences (i.e. :var:`slink`).
+	 The *special* elements have special roles like *marking* places (i.e. :var:`marker`) or *branching* sequences (i.e. :var:`slink`).
 
-These classes are not supposed to be used directly, except for extending the hierarchy defined by the :var:`element` module and schematically reproduced hereafter to help users understanding:
+These classes are not supposed to be used directly, except for extending the hierarchy defined by the :var:`element` module and schematically reproduced hereafter to help users understand:
 
 .. code-block:: lua
 	
@@ -66,10 +66,14 @@ These classes are not supposed to be used directly, except for extending the hie
 	wiggler     = thick_element 'wiggler'     { }
 	elseparator = thick_element 'elseparator' { }
 	rfcavity    = thick_element 'rfcavity'    { }
+	ackicker    = thick_element 'ackicker'    { }
+	wire        = thick_element 'wire'        { }
+	linmap      = thick_element 'linmap'      { }
 	genmap      = thick_element 'genmap'      { }
 	
 	beambeam    = thin_element  'beambeam'    { }
 	multipole   = thin_element  'multipole'   { }
+	nllens      = thin_element  'nllens'      { }
 	
 	xrotation   = patch_element 'xrotation'   { }
 	yrotation   = patch_element 'yrotation'   { }
@@ -90,9 +94,12 @@ These classes are not supposed to be used directly, except for extending the hie
 	kicker      = tkicker        'kicker'     { }
 	hkicker     =  kicker       'hkicker'     { }
 	vkicker     =  kicker       'vkicker'     { }
+	
+	hackicker   = ackicker      'hackicker'   { }
+	vackicker   = ackicker      'vackicker'   { }
 
 
-All the classes above, including :var:`element`, define the attributes :expr:`kind = name` and :func:`is_name = true` where :var:`name` correspond to the class name. These attributes help to identify the kind and the role of an element as shown in the following code excerpt:
+All the classes above, including :var:`element`, define the attributes :expr:`kind = name` and :func:`is_name = true` where :var:`name` corresponds to the class name. These attributes help to identify the kind and the role of an element as shown in the following code excerpt:
 
 .. code-block:: lua
 	
@@ -150,7 +157,7 @@ The :var:`element` *object* provides the following attributes:
 	 A *number* specifying the maximum multipole order of the fringe fields, overriding the command attribute. (default: :const:`false`, i.e. :literal:`cmd.frngmax`, :const:`2` for the thick elements).
 
 **refpos**
-	 A *string* holding one of :literal:`"entry"`, :literal:`"centre"` or :literal:`"exit"`, or a *number* specifying a position in [m] from the start of the element, all of them resulting in an offset to substract to the :literal:`at` attribute to find the :math:`s`-position of the element entry when inserted in a sequence, see :ref:`element positions <elpos>` for details. (default: :const:`nil` :math:`\equiv` :literal:`seq.refer`).
+	 A *string* holding one of :literal:`"entry"`, :literal:`"centre"` or :literal:`"exit"`, or a *number* specifying a position in [m] from the start of the element, all of them resulting in an offset to subtract from the :literal:`at` attribute to find the :math:`s`-position of the element entry when inserted in a sequence, see :ref:`element positions <elpos>` for details. (default: :const:`nil` :math:`\equiv` :literal:`seq.refer`).
 
 **aperture**
 	 A *mappable* specifying aperture attributes, see :ref:`Aperture <sec.elm.aper>` for details. 
@@ -169,7 +176,7 @@ The :var:`element` *object* provides the following attributes:
 The :var:`drift_element`, :var:`patch_element`, :var:`extrn_element` and :var:`specl_element` *objects* set :literal:`lrad` to :const:`0`. The :var:`thin_element` *object* adds the attributes :literal:`knl`, :literal:`ksl`, :literal:`dknl`, :literal:`dksl` and :literal:`ktap` described below. The :var:`thick_element` *object* adds the following multipolar and fringe fields attributes:
 
 **knl, ksl**
-	 A *list* specifying respectively the **multipolar** and skew integrated strengths of the element [m\ :math:`^{-i+1}`]. (default: :const:`{}`).
+	 A *list* specifying respectively the normal and skew multipolar integrated strengths of the element [m\ :math:`^{-i+1}`]. (default: :const:`{}`).
 
 **dknl, dksl**
 	 A *list* specifying respectively the multipolar and skew integrated strengths errors of the element [m\ :math:`^{-i+1}`]. (default: :const:`{}`).
@@ -438,10 +445,10 @@ TKicker
 The :var:`tkicker` element is the *root object* of kickers and defines or overrides the following attributes:
 
 **hkick**
-	 A *number* specifying the horizontal kick of the element [rad]. By convention, a kicker with a positive horizontal strength kicks in the direction of the reference orbit, e.g. :var:`hkick` :math:`\equiv` :expr:`- knl[1]`. (default: :const:`0`).
+	 A *number* specifying the horizontal kick of the element [rad]. By convention, a positive horizontal kick increases :math:`p_x`, i.e. :var:`hkick` :math:`\equiv` :expr:`- knl[1]`. (default: :const:`0`).
 
 **vkick**
-	 A *number* specifying the vertical kick of the element [rad]. By convention, a kicker with a positive vertical strength kicks toward the reference orbit, e.g. :var:`vkick` :math:`\equiv` :expr:`ksl[1]`. (default: :const:`0`).
+	 A *number* specifying the vertical kick of the element [rad]. By convention, a positive vertical kick increases :math:`p_y`, i.e. :var:`vkick` :math:`\equiv` :expr:`ksl[1]`. (default: :const:`0`).
 
 
 Kicker, HKicker, VKicker
@@ -833,7 +840,7 @@ The supported aperture shapes are listed hereafter. The parameters defining the 
 	 A circular shape with one parameter defining the radius.
 
 **ellipse**
-	 A elliptical shape with two parameters defining the :math:`x`\ , :math:`y`\ -radii.
+	 An elliptical shape with two parameters defining the :math:`x`\ , :math:`y`\ -radii.
 
 **rectcircle**
 	 A rectangular shape intersected with a circular shape with three parameters defining the :math:`x`\ , :math:`y`\ -half lengths and the radius.

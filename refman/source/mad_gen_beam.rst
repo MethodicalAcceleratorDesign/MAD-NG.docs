@@ -189,7 +189,7 @@ The particles database can be displayed with the :func:`showdb` method at any ti
 Particle charges
 ----------------
 
-The physics of MAD-NG is aware of particle charges. To enable the compatibility with codes like MAD-X that ignores the particle charges, the global option :var:`nocharge` can be used to control the behavior of created beams as shown by the following example:
+The physics of MAD-NG is aware of particle charges. To enable the compatibility with codes like MAD-X that ignore the particle charges, the global option :var:`nocharge` can be used to control the behavior of created beams as shown by the following example:
 
 .. code-block:: lua
 	

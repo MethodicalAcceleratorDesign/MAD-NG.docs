@@ -10,8 +10,8 @@
 
 [vars]
 n = 42  -- All numbers are doubles, but the JIT may specialize them.
--- IEEE-754 64-bit doubles have 52 bits for storing exact int values;
--- machine precision is not a problem for ints < 1e16.
+-- IEEE-754 64-bit doubles have 53 bits of precision, hence
+-- integers are exact up to 2^53 (about 9e15) in magnitude.
 
 s = 'walternate'  -- Immutable strings like Python.
 t = "double-quotes are also fine"

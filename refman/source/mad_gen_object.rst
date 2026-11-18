@@ -109,7 +109,7 @@ depending on the kind of access.
 Classes
 """""""
 
-An object used as a prototype to create new objects becomes a *class*, and a class cannot change, add, remove or override its methods and operators. This restriction ensures the behavioral consistency between the children after their creation. An object qualified as *final* cannot create instances and therefore cannot become a class.
+An object used as a prototype to create new objects becomes a *class*, and a class cannot change, add, remove or override its operators. This restriction ensures the behavioral consistency between the children after their creation, while new methods can still be added and are inherited by the children. An object qualified as *final* cannot create instances and therefore cannot become a class.
 
 Identification
 """"""""""""""
@@ -179,7 +179,7 @@ The following example is similar to the second example of the section :ref:`ssec
 Writing attributes
 """"""""""""""""""
 
-Writing to an object uses direct access and does not involve any lookup. Hence setting an attribute with a non-\ :const:`nil` value in an object hides his definition inherited from the parents, while setting an attribute with :const:`nil` in an object restores the inheritance lookup:
+Writing to an object uses direct access and does not involve any lookup. Hence setting an attribute with a non-\ :const:`nil` value in an object hides its definition inherited from the parents, while setting an attribute with :const:`nil` in an object restores the inheritance lookup:
 
 .. code-block::
 	
@@ -191,7 +191,7 @@ Writing to an object uses direct access and does not involve any lookup. Hence s
 
 This property is extensively used by commands to specify their attributes default values or to rely on other commands attributes default values, both being overridable by the users.
 
-It is forbidden to write to a read-only objects or to a read-only attributes. The former can be set using the :meth:`:readonly` *method*, while the latter corresponds to attributes with names that start by :literal:`__`, i.e. two underscores.
+It is forbidden to write to a read-only object or to a read-only attribute. The former is set using the :meth:`:set_readonly` *method*, while the latter corresponds to an attribute with a name that starts by :literal:`__`, i.e. two underscores, already set in the object: such attributes can be written only once.
 
 Class instances
 """""""""""""""
@@ -248,19 +248,20 @@ Examples
 	print(qf1.k1, qf1.l)             -- display: 0.06 2.1 (lookup)
 	print(#element:get_varkeys())    -- display: 13 (number of attributes of element)
 
-The element :literal:`quadrupole` provided by the :doc:`element <mad_gen_elements>` module is the father of the objects created on its left. The *black arrows* show the user defined hierarchy of object created from and linked to the :literal:`quadrupole`. The main quadrupole :literal:`mq` is a user class representing the physical element, e.g. defining a length, and used to create two new classes, a focusing quadrupole :literal:`qf` and a defocusing quadrupole :literal:`qd` to model the circuits, e.g. hold the strength of elements connected in series, and finally the real individual elements :literal:`qf1`, :literal:`qd1`, :literal:`qf2` and :literal:`qd2` that will populate the sequence. A tracking command will request various attributes when crossing an element, like its length or its strength, leading to lookup of different depths in the hierarchy along the *red arrow*. A user may also write or overwrite an attribute at different level in the hierarchy by accessing directly to an element, as shown by the *purple arrows*, and mask an attribute of the parent with the new definitions in the children. The construction shown in this example follows the *separation of concern* principle and it is still highly reconfigurable despite that is does not contain any deferred expression or lambda function.
+The element :literal:`quadrupole` provided by the :doc:`element <mad_gen_elements>` module is the father of the objects created on its left. The *black arrows* show the user defined hierarchy of object created from and linked to the :literal:`quadrupole`. The main quadrupole :literal:`mq` is a user class representing the physical element, e.g. defining a length, and used to create two new classes, a focusing quadrupole :literal:`qf` and a defocusing quadrupole :literal:`qd` to model the circuits, e.g. hold the strength of elements connected in series, and finally the real individual elements :literal:`qf1`, :literal:`qd1`, :literal:`qf2` and :literal:`qd2` that will populate the sequence. A tracking command will request various attributes when crossing an element, like its length or its strength, leading to lookup of different depths in the hierarchy along the *red arrow*. A user may also write or overwrite an attribute at different level in the hierarchy by accessing directly to an element, as shown by the *purple arrows*, and mask an attribute of the parent with the new definitions in the children. The construction shown in this example follows the *separation of concern* principle and it is still highly reconfigurable although it does not contain any deferred expression or lambda function.
 
 Attributes
 ----------
 
-New attributes can be added to objects using the dot operator :literal:`.` or the indexing operator :literal:`[]` as for tables. Attributes with non-*string* keys are considered as private. Attributes with *string* keys starting by two underscores are considered as private and read-only, and must be set during creation:
+New attributes can be added to objects using the dot operator :literal:`.` or the indexing operator :literal:`[]` as for tables. Attributes with non-*string* keys are considered as private. Attributes with *string* keys starting by two underscores are considered as private and read-only once set, i.e. they can be written only once, usually during creation:
 
 .. code-block::
 	
 	mq.comment = "Main Arc Quadrupole"
-	print(qf1.comment)      -- displays: Main Arc Quadrupole
-	qf.__k1 = 0.01          -- error
-	qf2 = qf { __k1=0.01 }  -- ok
+	print(qf1.comment)      -- display: Main Arc Quadrupole
+	qf2 = qf { __k1=0.01 }  -- ok, set during creation
+	qf.__k1 = 0.01          -- ok, first write
+	qf.__k1 = 0.02          -- error, already set
 
 
 
@@ -278,7 +279,7 @@ The root :literal:`object` provides the following attributes:
 Methods
 -------
 
-New methods can be added to objects but not classes, using the :literal:`:set_methods(set)` *method* with :literal:`set` being the *set* of methods to add as in the following example:
+New methods can be added to objects, including classes, using the :literal:`:set_methods(set)` *method* with :literal:`set` being the *set* of methods to add as in the following example:
 
 .. code-block::
 	
@@ -290,7 +291,7 @@ New methods can be added to objects but not classes, using the :literal:`:set_me
 	  ...
 	}
 
-where the keys are the names of the added methods and their values must be a *callable* accepting the object itself, i.e. :literal:`self`, as their first argument. Classes cannot set new methods.
+where the keys are the names of the added methods and their values must be a *callable* accepting the object itself, i.e. :literal:`self`, as their first argument.
 
 
 The root :literal:`object` provides the following methods:
@@ -323,10 +324,10 @@ The root :literal:`object` provides the following methods:
 	 A *method*	:literal:`([cls])` returning both, the *list* of the non-private attributes of :literal:`self` down to :literal:`cls` (default: :literal:`self`) included, and the *set* of their keys in the form of pairs (*key*, *key*).
 
 **get_variables**
-	 A *method*	:literal:`(lst, [set], [noeval])` returning a *set* containing the pairs (*key*, *value*) of the attributes listed in :literal:`lst`. If :literal:`set` is provided, it will be used to store the pairs. If :literal:`noveval == true`, the functions are not evaluated. The full *list* of attributes can be retrieved from :literal:`get_varkeys`. Shortcut :literal:`getvar`.
+	 A *method*	:literal:`(lst, [set], [noeval])` returning a *set* containing the pairs (*key*, *value*) of the attributes listed in :literal:`lst`. If :literal:`set` is provided, it will be used to store the pairs. If :literal:`noeval == true`, the functions are not evaluated. The full *list* of attributes can be retrieved from :literal:`get_varkeys`. Shortcut :literal:`getvar`.
 
 **set_variables**
-	 A *method*	:literal:`(set, [override])` returning :literal:`self` with the attributes set to the pairs (*key*, *value*) contained in :literal:`set`. If :literal:`override ~= true`, the read-only attributes (with *key* starting by :literal:`"__"`) cannot be updated.
+	 A *method*	:literal:`(set, [override])` returning :literal:`self` with the attributes set to the pairs (*key*, *value*) contained in :literal:`set`. If :literal:`override ~= true`, the read-only attributes (with *key* starting by :literal:`"__"`) cannot be updated. Shortcut :literal:`setvar`.
 
 **copy_variables**
 	 A *method*	:literal:`(set, [lst], [override])` returning :literal:`self` with the attributes listed in :literal:`lst` set to the pairs (*key*, *value*) contained in :literal:`set`. If :literal:`lst` is not provided, it is replaced by :literal:`self.__attr`. If :literal:`set` is an *object* and :literal:`lst.noeval` exists, it is used as the list of attributes to copy without function evaluation.\ [#f3]_ If :literal:`override ~= true`, the read-only attributes (with *key* starting by :literal:`"__"`) cannot be updated. Shortcut :literal:`cpyvar`.
@@ -361,7 +362,7 @@ The root :literal:`object` provides the following methods:
 	 A *method*	:literal:`()` returning :literal:`self` after clearing the object except its private attributes.
 
 **set_methods**
-	 A *method*	:literal:`(set, [override])` returning :literal:`self` with the methods set to the pairs (*key*, *value*) contained in :literal:`set`, where *key* must be a *string* (the method's name) and *value* must be a *callable* (the method itself). If :literal:`override ~= true`, the read-only methods (with *key* starting by :literal:`"__"`) cannot be updated. Classes cannot update their methods.
+	 A *method*	:literal:`(set, [override])` returning :literal:`self` with the methods set to the pairs (*key*, *value*) contained in :literal:`set`, where *key* must be a *string* (the method's name) and *value* must be a *callable* (the method itself). If :literal:`override ~= true`, the read-only methods (with *key* starting by :literal:`"__"`) cannot be updated.
 
 **set_metamethods**
 	 A *method*	:literal:`(set, [override])` returning :literal:`self` with the operators set to the pairs (*key*, *value*) contained in :literal:`set`, where *key* must be a *string* (the name of the operator, e.g. :literal:`__len`) and *value* must be a *callable*, see :ref:`Operators <ch.gen.obj>`. If :literal:`override == false`, the operators cannot be updated. Classes cannot update their operators.
@@ -411,6 +412,9 @@ The root :literal:`object` provides the following methods:
 **is_open_env**
 	 A *method*	:literal:`()` returning a *boolean* telling if :literal:`self` is an open environment.
 
+**rawdump**
+	 A *method*	:literal:`()` dumping on the terminal the raw content of :literal:`self`, i.e. its own attributes and operators, useful for debugging.
+
 **raw_len**
 	 A *method*	:literal:`()` returning the *number* of items in the *list* part of the object. This method should not be confused with the native *function* :literal:`rawlen`.
 
@@ -454,7 +458,7 @@ The root :literal:`object` defines the behavior of the following operators and f
 	 The functions :literal:`pairs` and :literal:`ipairs` iterate over the non-private attributes of the object and over its *list* part, respectively.
 
 **tostring(obj)**
-	 The function :literal:`tostring` returns a *string* describing succinctly the object, e.g. its name, the name of its parent and its address.
+	 The function :literal:`tostring` returns a *string* describing succinctly the object, i.e. its kind (:literal:`object` or e.g. the kind of an element), its name and its address.
 
 New objects can define or extend the behavior of operators with the method :meth:`:set_metamethods`, where the keys are the names of the operators prefixed by two underscores, e.g. :literal:`__len`, :literal:`__tostring`, :literal:`__add`, and their values must be a *callable* accepting the object itself, i.e. ``self``, as their first argument. Classes cannot set new operators.
 
@@ -465,7 +469,7 @@ Flags
 The object model uses *flags* to qualify objects, like *class*-object, *final*-object and *readonly*-object. The difference with *boolean* attributes is that flags are *not* inherited nor copied.
 The flags of objects are managed by the methods :meth:`:get_flags`, :meth:`:set_flags`, :meth:`:clear_flags` and :meth:`:test_flags`. Methods like :meth:`:is_class`, :meth:`:is_final` and :meth:`:is_readonly` are roughly equivalent to call the method :meth:`:test_flags` with the corresponding (private) flag as argument. Note that functions from the :func:`typeid` module that check for types or kinds, like :func:`is_object` or :func:`is_beam`, never rely on flags because types and kinds are not qualifiers.
 
-From the technical point of view, flags are encoded into a 32-bit integer and the object model uses the protected bits 29-31, hence bits 0-28 are free of use. Object flags can be used and extended by other modules introducing their own flags, like the :var:`element` module that relies on bits 0-4 and used by many commands. In practice, the bit index does not need to be known and should not be used directly but through its name to abstract its value.
+From the technical point of view, flags are encoded into a 32-bit integer and the object model uses the protected bits 29-31, hence bits 0-28 are free of use. Object flags can be used and extended by other modules introducing their own flags, like the :var:`element` module that relies on bits 0-5 used by many commands. In practice, the bit index does not need to be known and should not be used directly but through its name to abstract its value.
 
 Environments
 ------------

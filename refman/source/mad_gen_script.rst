@@ -3,7 +3,7 @@
 Scripting
 =========
 
-The choice of the scripting language for MAD-NG was sixfold: the *simplicity* and the *completeness* of the programming language, the *portability* and the *efficiency* of the implementation, and its easiness to be *extended* and *embedded* in an application. In practice, very few programming languages and implementations fulfill these requirements, and Lua and his Just-In-Time (JIT) compiler LuaJIT were not only the best solutions but almost the only ones available when the development of MAD-NG started in 2016.
+The choice of the scripting language for MAD-NG was sixfold: the *simplicity* and the *completeness* of the programming language, the *portability* and the *efficiency* of the implementation, and its easiness to be *extended* and *embedded* in an application. In practice, very few programming languages and implementations fulfill these requirements, and Lua and its Just-In-Time (JIT) compiler LuaJIT were not only the best solutions but almost the only ones available when the development of MAD-NG started in 2016.
 
 Lua and LuaJIT
 --------------
@@ -82,13 +82,28 @@ Bending and extending a programming language like Lua to embed a DSL is more gen
 Unary plus
 """"""""""
 
-The unary plus operator :literal:`+` is valid in MAD-NG, but does not exists in Lua:\ [#f5]_
+The unary plus operator :literal:`+` is valid in MAD-NG, but does not exist in Lua:\ [#f5]_
 
 .. code-block::
 	
 	local a = +1    -- syntax error in Lua
 	local b = +a    -- syntax error in Lua
 
+
+Extra operators
+"""""""""""""""
+
+The embedded LuaJIT accepts the following operators of the LuaJIT 3.0 syntax, which do not exist in Lua 5.2 (see :numref:`tbl-opprec` for their precedence):
+
+.. code-block::
+
+	print(1 != 2, !nil)            -- display: true true   (as ~= and not)
+	print(true && false, nil || 7) -- display: false 7     (as and and or)
+	print(nil ?? 3, false ?? 3)    -- display: 3 false     (only nil is replaced)
+	print(5 & 3, 5 | 3, 5 ~ 3, ~5) -- display: 1 7 6 -6    (bitwise and, or, xor, not)
+	print(1 << 4, -256 >> 28, -256 ~>> 2) -- display: 16 15 -64 (shifts, ~>> is arithmetic)
+
+The bitwise operators work on 32-bit integers like the functions of the :literal:`bit` module, i.e. the numbers are rounded to the nearest integer (ties to even) and taken modulo :math:`2^{32}`, e.g. :expr:`2^32+3 | 0` is :const:`3`. There is no integer division operator :literal:`//`.
 
 Local in table
 """"""""""""""
@@ -129,7 +144,7 @@ The lambda function syntax is pure syntactic sugar for function definition and t
 	local f = \(x) x^2                    -- uncommon valid form
 	local f = \(x) (x^2)                  -- uncommon valid form
 
-The important point is that no space must be present between the *lambda* operator :literal:`\\` and the first formal parameter or the first parenthesis; the former will be considered as an empty list of parameters and the latter as an expressions list returning multiple values, and both will trigger a syntax error. For the sake of readability, it is possible without changing the semantic to add extra spaces anywhere in the definition, add an arrow operator :literal:`->`, or add parentheses around the formal parameter list, whether the list is empty or not.
+The important point is that no space must be present between the *lambda* operator :literal:`\\` and the first formal parameter or the first parenthesis: :expr:`\\ x -> x` is a lambda without parameter that returns another function, and :expr:`\\ (x) -> x` is a syntax error. For the sake of readability, it is possible without changing the semantic to add extra spaces anywhere in the definition, add an arrow operator :literal:`->`, or add parentheses around the formal parameter list, whether the list is empty or not.
 
 The following examples show *lambda* functions with multiple formal parameters:
 
@@ -155,17 +170,17 @@ Extra surrounding parentheses can also be added to disambiguate false multiple r
 	
 	local f = function(x,y) return (x+y)/2 end  -- Lua syntax
 	local f = \x,y -> ((x+y)/2)     -- disambiguation: single value returned
-	-- local f = \x,y -> (x+y)/2    -- invalid syntax at '/'
+	-- local f = \x,y -> (x+y)/2    -- error: '/' applied to the lambda
 	
 	local f = function(x,y) return (x+y)*(x-y) end -- Lua syntax
 	local f = \x,y -> ((x+y)*(x-y)) -- disambiguation: single value returned
-	-- local f = \x,y -> (x+y)*(x-y) -- invalid syntax at '*'
+	-- local f = \x,y -> (x+y)*(x-y) -- error: '*' applied to the lambda
 
-It is worth understanding the error message that invalid syntaxes above would report,
+It is worth understanding the error message that the commented definitions above would report at runtime,
 
 .. code-block:: console
 	
-	file:line: attempt to perform arithmetic on a function value. 
+	file:line: attempt to perform arithmetic on a function value
 
 
 as it is a bit subtle and needs some explanations: the *lambda* is syntactically closed at the end of the returned expression :expr:`(x+y)`, and the following operations :literal:`/` or :literal:`*` are considered as being outside the *lambda* definition, that is applied to the freshly created function itself...
@@ -244,25 +259,33 @@ The operator precedence (see `Lua 5.2`_ §3.4.7) is recapped and extended in :nu
 .. table:: Operators precedence with priority and associativity.
 	:name: tbl-opprec
 
-	+--+-----------------------------------------------+------------------+
-	|1:| 	or                                         |  left            |
-	+--+-----------------------------------------------+------------------+
-	|2:| 	and                                        |  left            |
-	+--+-----------------------------------------------+------------------+
-	|3:| 	<  >  <=  >=  ~=  ==                       |  left            |
-	+--+-----------------------------------------------+------------------+
-	|4:| 	\.\.                                       |  right           |
-	+--+-----------------------------------------------+------------------+
-	|5:| 	\+  \- (binary)                            |  left            |
-	+--+-----------------------------------------------+------------------+
-	|6:| 	\*  /  \%                                  |  left            |
-	+--+-----------------------------------------------+------------------+
-	|7:| 	not   #  -  + (unary)                      |  left            |
-	+--+-----------------------------------------------+------------------+
-	|8:| 	^                                          |  right           |
-	+--+-----------------------------------------------+------------------+
-	|9:| 	.  []  () (call)                           |  left            |
-	+--+-----------------------------------------------+------------------+
+	+---+-----------------------------------------------+------------------+
+	|1: |  or  ||  ??                                   |  left            |
+	+---+-----------------------------------------------+------------------+
+	|2: |  and  &&                                      |  left            |
+	+---+-----------------------------------------------+------------------+
+	|3: |  <  >  <=  >=  ~=  !=  ==                     |  left            |
+	+---+-----------------------------------------------+------------------+
+	|4: |  \|  (bitwise or)                             |  left            |
+	+---+-----------------------------------------------+------------------+
+	|5: |  ~  (bitwise xor)                             |  left            |
+	+---+-----------------------------------------------+------------------+
+	|6: |  &  (bitwise and)                             |  left            |
+	+---+-----------------------------------------------+------------------+
+	|7: |  <<  >>  ~>>                                  |  left            |
+	+---+-----------------------------------------------+------------------+
+	|8: |  \.\.                                         |  right           |
+	+---+-----------------------------------------------+------------------+
+	|9: |  \+  \- (binary)                              |  left            |
+	+---+-----------------------------------------------+------------------+
+	|10:|  \*  /  \%                                    |  left            |
+	+---+-----------------------------------------------+------------------+
+	|11:|  not  !  #  -  +  ~ (unary)                   |  right           |
+	+---+-----------------------------------------------+------------------+
+	|12:|  ^                                            |  right           |
+	+---+-----------------------------------------------+------------------+
+	|13:|  .  []  () (call)                             |  left            |
+	+---+-----------------------------------------------+------------------+
 
 
 
@@ -369,10 +392,10 @@ The concepts are natural extensions of types that concentrate more on behavior o
 
 .. [#f1] This text is taken from the "What is Lua?" section of the Lua website.
 .. [#f2] This text is taken from the "Overview" section of the LuaJIT website.
-.. [#f3] The :literal:`ENV` feature of Lua 5.2 is not supported and will never be according to M. Pall.
+.. [#f3] The :literal:`_ENV` feature of Lua 5.2 is not supported and will never be according to M. Pall.
 .. [#f4] This primer was adapted from the blog "Learn Lua in 15 minutes" by T. Neylon.
 .. [#f5] This feature was introduced to ease the automatic translation of lattices from MAD-X to MAD-NG.
-.. [#f7] The Lua community uses the term *sequence* instead of *list*, which is confusing is the context of MAD-NG.
+.. [#f7] The Lua community uses the term *sequence* instead of *list*, which is confusing in the context of MAD-NG.
 .. [#f8] Here the term "object" is used in the Lua sense, not as an object from the object model of MAD-NG.
 .. [#f10] This *hidden* methods argument is named :literal:`self` in Lua and Python, or :literal:`this` in Java and C++.
 .. [#f12] References semantic in Lua is similar to pointers semantic in C, see ISO/IEC 9899:1999 §6.2.5.
