@@ -7,7 +7,7 @@ Functions
 
 This chapter describes some functions provided by the modules :mod:`MAD.gmath` and :mod:`MAD.gfunc`.
 
-The module :mod:`gmath` extends the standard LUA module :mod:`math` with *generic* functions working on any types that support the methods with the same names. For example, the code :func:`gmath.sin(a)` will call :func:`math.sin(a)` if :var:`a` is a :type:`number`, otherwise it will call the method :func:`a:sin()`, i.e. delegate the invocation to :obj:`a`. This is how MAD-NG handles several types like :type:`numbers`, :type:`complex` number and :type:`TPSA` within a single *polymorphic* code that expects scalar-like behavior.
+The module :mod:`gmath` extends the standard Lua module :mod:`math` with *generic* functions working on any types that support the methods with the same names. For example, the code :func:`gmath.sin(a)` will call :func:`math.sin(a)` if :var:`a` is a :type:`number`, otherwise it will call the method :func:`a:sin()`, i.e. delegate the invocation to :obj:`a`. This is how MAD-NG handles several types like :type:`numbers`, :type:`complex` number and :type:`TPSA` within a single *polymorphic* code that expects scalar-like behavior.
 
 The module :mod:`gfunc` provides useful functions to help dealing with operators as functions and to manipulate functions in a `functional <https://en.wikipedia.org/wiki/Functional_programming>`_ way [#f1]_.
 
@@ -128,7 +128,7 @@ Special Functions
 
 The special functions :func:`fact()` and :func:`fact2()` support negative integers as input, i.e. they return the factorial and the double factorial of :math:`|n|` with the sign of :math:`n`, and the values are cached to make their complexity in :math:`O(1)` after warmup. The function :func:`binom()` is exact up to :math:`2^{53}` and returns :const:`0` if :math:`k<0` or :math:`k>n`.
 
-The special function :func:`rangle()` adjust the angle :var:`a` versus the *previous* right angle :var:`r`, e.g. during phase advance accumulation, to ensure proper value when passing through the :math:`\pm 2k\pi` boundaries.
+The special function :func:`rangle()` adjusts the angle :var:`a` versus the *previous* right angle :var:`r`, e.g. during phase advance accumulation, to ensure proper value when passing through the :math:`\pm 2k\pi` boundaries.
 
 ===================  ================================================
 Functions            Return values
@@ -282,7 +282,7 @@ Functions         Return values              Operator string                 Met
 :func:`cmp(x,y)`  :math:`(x > y) - (x < y)`  :const:`"?="`
 ================  =========================  ==============================  =================
 
-The special relational operator :func:`cmp()` returns the number :const:`1` for :math:`x<y`, :const:`-1` for :math:`x>y`, and :const:`0` otherwise.
+The special relational operator :func:`cmp()` returns the number :const:`1` for :math:`x>y`, :const:`-1` for :math:`x<y`, and :const:`0` otherwise.
 
 Object Operators
 ----------------
@@ -302,7 +302,7 @@ Functions            Return values   Operator string  Metamethods
 Bitwise Functions
 =================
 
-Functions for bitwise operations are those from the LuaJIT module :mod:`bit` and imported into the module :mod:`MAD.gfunc` for convenience, see http://bitop.luajit.org/api.html for details. Note that all these functions have *value semantic* and normalise their arguments to the numeric range of a 32 bit integer before use.
+Functions for bitwise operations are those from the LuaJIT module :mod:`bit` and imported into the module :mod:`MAD.gfunc` for convenience, see http://bitop.luajit.org/api.html for details. Note that all these functions have *value semantic* and normalise their arguments to the numeric range of a 32 bit integer before use, as the bitwise operators :literal:`&`, :literal:`|`, :literal:`~`, :literal:`<<`, :literal:`>>` and :literal:`~>>` of the language, see :doc:`Scripting <mad_gen_script>`.
 
 ====================  ====================================================
 Functions             Return values         

@@ -91,7 +91,7 @@ Functions                      Return values
 :func:`z:acoth()`              :math:`\coth^{-1} z`
 :func:`z:asin()`               :math:`\sin^{-1} z`
 :func:`z:asinc()`              :math:`\frac{\sin^{-1} z}{z}`
-:func:`z:asinh()`              :math:`\sinh^{-1} x`
+:func:`z:asinh()`              :math:`\sinh^{-1} z`
 :func:`z:asinhc()`             :math:`\frac{\sinh^{-1} z}{z}`
 :func:`z:atan()`               :math:`\tan^{-1} z`
 :func:`z:atanh()`              :math:`\tanh^{-1} z`

@@ -50,7 +50,7 @@ The constructors for vectors and matrices are directly available from the :mod:`
               cmatrix(nrow, ncol_)
               imatrix(nrow, ncol_)
 
-   Return a real, complex or integer matrix of size :math:`[n_{\text{row}}\times n_{\text{col}}]` filled with zeros. If :var:`nrow` is a table, it is equivalent to :expr:`matrix(#nrow, #nrow[1] or 1):fill(nrow)`, and ignoring :var:`ncol`. Default: :expr:`ncol_ = rnow`. 
+   Return a real, complex or integer matrix of size :math:`[n_{\text{row}}\times n_{\text{col}}]` filled with zeros. If :var:`nrow` is a table, it is equivalent to :expr:`matrix(#nrow, #nrow[1] or 1):fill(nrow)`, and ignoring :var:`ncol`. Default: :expr:`ncol_ = nrow`. 
 
 .. function:: linspace([start_,] stop, size_)
 
@@ -177,9 +177,9 @@ Getters and Setters
 
 .. function:: mat:setvec (ij_, a, p_, s_)
 
-   Return the real, complex or integer matrix :var:`mat` after filling the elements at the vector indexes given by the :type:`iterable` :var:`ij`, i.e. interpreting the matrix as a vector, with the values given by :var:`a` depending of its kind:
+   Return the real, complex or integer matrix :var:`mat` after filling the elements at the vector indexes given by the :type:`iterable` :var:`ij`, i.e. interpreting the matrix as a vector, with the values given by :var:`a` depending on its kind:
 
-   - if :var:`a` is a :type:`scalar`, it is will be used repetitively.
+   - if :var:`a` is a :type:`scalar`, it will be used repetitively.
 
    - if :var:`a` is an :type:`iterable` then the matrix will be filled with values from :var:`a[n]` for :expr:`1 <= n <= #a` and recycled repetitively if :expr:`#a < #ij`.
 
@@ -189,9 +189,9 @@ Getters and Setters
 
 .. function:: mat:insvec (ij, a)
 
-   Return the real, complex or integer matrix :var:`mat` after inserting the elements at the vector indexes given by the :type:`iterable` :var:`ij`, i.e. interpreting the matrix as a vector, with the values given by :var:`a` depending of its kind:
+   Return the real, complex or integer matrix :var:`mat` after inserting the elements at the vector indexes given by the :type:`iterable` :var:`ij`, i.e. interpreting the matrix as a vector, with the values given by :var:`a` depending on its kind:
    
-   - if :var:`a` is a :type:`scalar`, it is will be used repetitively.
+   - if :var:`a` is a :type:`scalar`, it will be used repetitively.
 
    - if :var:`a` is an :type:`iterable` then the matrix will be filled with values from :var:`a[n]` for :expr:`1 <= n <= #a`.
    
@@ -211,9 +211,9 @@ Getters and Setters
 
 .. function:: mat:setsub (ir_, jc_, a, p_, s_)
 
-   Return the real, complex or integer matrix :var:`mat` after filling the elements at the indexes given by the :type:`iterable` :var:`ir` and :var:`jc` with the values given by :var:`a` depending of its kind:
+   Return the real, complex or integer matrix :var:`mat` after filling the elements at the indexes given by the :type:`iterable` :var:`ir` and :var:`jc` with the values given by :var:`a` depending on its kind:
 
-   - if :var:`a` is a :type:`scalar`, it is will be used repetitively.
+   - if :var:`a` is a :type:`scalar`, it will be used repetitively.
 
    - if :var:`a` is an :type:`iterable` then the rows and columns will be filled with values from :var:`a[n]` for :expr:`1 <= n <= #a` and recycled repetitively if :expr:`#a < #ir * #ic`.
 
@@ -223,9 +223,9 @@ Getters and Setters
 
 .. function:: mat:inssub (ir_, jc_, a)
 
-   Return the real, complex or integer matrix :var:`mat` after inserting elements at the indexes :expr:`(i,j)` given by the :type:`iterable` :var:`ir` and :var:`jc` with the values given by :var:`a` depending of its kind:
+   Return the real, complex or integer matrix :var:`mat` after inserting elements at the indexes :expr:`(i,j)` given by the :type:`iterable` :var:`ir` and :var:`jc` with the values given by :var:`a` depending on its kind:
    
-   - if :var:`a` is a :type:`scalar`, it is will be used repetitively.
+   - if :var:`a` is a :type:`scalar`, it will be used repetitively.
 
    - if :var:`a` is an :type:`iterable` then the rows and columns will be filled with values from :var:`a[n]` for :expr:`1 <= n <= #a` and recycled repetitively if :expr:`#a < #ir * #ic`.
  
@@ -378,7 +378,7 @@ Filling and Moving
 
 .. function:: mat:fill (a, p_, s_)
 
-   Return the real, complex or integer matrix :var:`mat` filled with values provided by :var:`a` depending of its kind:
+   Return the real, complex or integer matrix :var:`mat` filled with values provided by :var:`a` depending on its kind:
 
    - if :var:`a` is a :type:`scalar`, it is equivalent to :func:`mat:ones(a)`.
 

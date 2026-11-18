@@ -55,31 +55,31 @@ The optional argument :var:`r_` represents a destination placeholder for results
 
 .. function:: mono:min(n_, o_)
 
-   Return the minimum variable order of :var:`mono`, restricted to the variables from index :var:`o_` (0-based, default 0) up to :var:`n_` excluded (default: the length of :var:`mono`).
+   Return the minimum variable order of :var:`mono`, restricted to the variables of indexes :var:`o_` :math:`+1` to :var:`n_`, i.e. skipping the :var:`o_` first variables. Default: :expr:`n_ = #mono`, :expr:`o_ = 0`.
 
 .. function:: mono:max(n_, o_)
 
-   Return the maximum variable order of :var:`mono`, restricted to the variables from index :var:`o_` up to :var:`n_` excluded (same as :func:`mono:min`).
+   Return the maximum variable order of :var:`mono`, restricted to the variables of indexes :var:`o_` :math:`+1` to :var:`n_` (same as :func:`mono:min`).
 
 .. function:: mono:ord(n_, o_)
 
-   Return the order of :var:`mono`, that is the sum of all the variable orders, restricted to the variables from index :var:`o_` up to :var:`n_` excluded (same as :func:`mono:min`).
+   Return the order of :var:`mono`, that is the sum of all the variable orders, restricted to the variables of indexes :var:`o_` :math:`+1` to :var:`n_` (same as :func:`mono:min`).
 
 .. function:: mono:ordp(n_, o_, step_)
 
-   Return the product of the variable orders of :var:`mono` at every :var:`step_`, restricted to the variables from index :var:`o_` up to :var:`n_` excluded (same as :func:`mono:min`). Default: :expr:`step_ = 1`.
+   Return the product of the variable orders of :var:`mono` at every :var:`step_`, restricted to the variables of indexes :var:`o_` :math:`+1` to :var:`n_` (same as :func:`mono:min`). Default: :expr:`step_ = 1`.
 
 .. function:: mono:ordpf(n_, o_, step_)
 
-   Return the product of the factorial of the variable orders of :var:`mono` at every :var:`step_`, restricted to the variables from index :var:`o_` up to :var:`n_` excluded (same as :func:`mono:min`). Default: :expr:`step_ = 1`.
+   Return the product of the factorial of the variable orders of :var:`mono` at every :var:`step_`, restricted to the variables of indexes :var:`o_` :math:`+1` to :var:`n_` (same as :func:`mono:min`). Default: :expr:`step_ = 1`.
 
 .. function:: mono:add(mono2, r_)
 
-   Return the sum of the monomials :var:`mono` and :var:`mono2`, that is the sum of the all their variable orders, i.e. :math:`(o_1 + o_2) \mod 256` where :math:`o_1` and :math:`o_2` are two variable orders at the same index in :var:`mono` and :var:`mono2`.
+   Return the sum of the monomials :var:`mono` and :var:`mono2`, that is the sum of all their variable orders, i.e. :math:`(o_1 + o_2) \mod 256` where :math:`o_1` and :math:`o_2` are two variable orders at the same index in :var:`mono` and :var:`mono2`.
 
 .. function:: mono:sub(mono2, r_)
 
-   Return the difference of the monomials :var:`mono` and :var:`mono2`, that is the subtraction of the all their variable orders, i.e. :math:`(o_1 - o_2) \mod 256` where :math:`o_1` and :math:`o_2` are two variable orders at the same index in :var:`mono` and :var:`mono2`.
+   Return the difference of the monomials :var:`mono` and :var:`mono2`, that is the subtraction of all their variable orders, i.e. :math:`(o_1 - o_2) \mod 256` where :math:`o_1` and :math:`o_2` are two variable orders at the same index in :var:`mono` and :var:`mono2`.
 
 .. function:: mono:concat(mono2, r_)
 

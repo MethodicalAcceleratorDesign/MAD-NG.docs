@@ -10,7 +10,7 @@ This chapter describes :type:`range` and :type:`logrange` objects that are usefu
 Constructors
 ============
 
-The constructors for :type:`range` and :type:`logrange` are directly available from the :mod:`MAD` environment. The :type:`logrange` behave as a the :type:`range` but they work on logarithmic scale. All constructor functions adjust the value of :var:`step` to ensure stable sizes and iterators across platforms (see the method :func:`adjust` for details).
+The constructors for :type:`range` and :type:`logrange` are directly available from the :mod:`MAD` environment. The :type:`logrange` behave as the :type:`range` but they work on logarithmic scale. All constructor functions adjust the value of :var:`step` to ensure stable sizes and iterators across platforms (see the method :func:`adjust` for details).
 
 .. function:: range([start_,] stop, step_)
 
@@ -121,7 +121,7 @@ Unless specified, the object :var:`rng` that owns the methods represents either 
    The internal quantity :var:`step` is adjusted if the computed size is close to an integer by :math:`\pm10^{-12}`. Then the following properties should hold even for rational binary numbers given a consistent input for :var:`start`, :var:`stop`, :var:`step` and :var:`size`:
 
    - :expr:`#range(start, stop, step)               == size`
-   - :expr:`nrange(start, stop, size):step()        == step`
+   - :expr:`nrange(start, stop, size).step          == step`
    - :expr:`range (start, stop, step):value(size-1) == stop`
    
    The maximum adjustment is :expr:`step = step * (1-eps)^2`, beyond this value it is the user responsibility to provide better inputs.
@@ -209,7 +209,7 @@ Operators
 
 .. function:: rng == rng2
 
-   Return :const:`true` if :var:`rng` and :var:`rng2` are of same king, have equal :var:`start` and :var:`stop`, and their :var:`step` are within one :const:`eps` from each other, :const:`false` otherwise.
+   Return :const:`true` if :var:`rng` and :var:`rng2` are of same kind, have equal :var:`start` and :var:`stop`, and their :var:`step` are within one :const:`eps` from each other, :const:`false` otherwise.
 
 Iterators
 =========
