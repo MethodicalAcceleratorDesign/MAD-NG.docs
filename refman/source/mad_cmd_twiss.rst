@@ -142,7 +142,7 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`trkopt = {'beta11_', 'beta11_1', 'mu1_1'}`.
 
 **trkrdt**
-	A *list* of *string* specifying the resonance driving terms to save as columns (*complex*), computed from the normal form analysis at each saved row, named :literal:`'f'` (generating function) or :literal:`'h'` (Hamiltonian terms) followed by the exponents :literal:`jklm` (4D) or :literal:`jklmnp` (6D) of the generating function, e.g. :literal:`'f3000'`, :literal:`'f2100'`, :literal:`'f4000'`. A non-resonant name (same exponents in each plane) emits a warning, as the term is zero by construction. These are nonlinear terms of total degree :math:`\geq 3`, the linear coupling RDTs :literal:`f1001` and :literal:`f1010` are obtained with :literal:`coupling=true`. The damaps must be of order :math:`\geq` the total degree of the requested RDTs, e.g. :expr:`X0 = damap {nv=6, mo=4}` for RDTs up to order 4. With :literal:`observe=1`, only the observed elements (by default :literal:`$end`) are analysed, much faster for an optimization of the RDTs at one location. (default: :const:`false`). 
+	A *list* of *string* specifying the resonance driving terms to save as columns (*complex*), computed from the normal form analysis at each saved row, named :literal:`'f'` (generating function) or :literal:`'h'` (Hamiltonian terms) followed by the exponents :literal:`jklm` (4D) or :literal:`jklmnp` (6D) of the generating function, e.g. :literal:`'f3000'`, :literal:`'f2100'`, :literal:`'f4000'`. A non-resonant name (same exponents in each plane) emits a warning, as the term is zero by construction. These are nonlinear terms of total degree :math:`\geq 3`, the linear coupling RDTs :literal:`f1001` and :literal:`f1010` are obtained with :literal:`coupling=true`. The damaps must be of order :math:`\geq` the total degree of the requested RDTs, e.g. :expr:`X0 = damap {nv=6, mo=4}` for RDTs up to order 4, or with orders per variable to reduce the cost, e.g. :expr:`X0 = damap {nv=6, no={4,4,4,4,1,1}}` for the transverse RDTs with the linear dependence on :math:`t, p_t`. With :literal:`observe=1`, only the observed elements (by default :literal:`$end`) are analysed, much faster for an optimization of the RDTs at one location. (default: :const:`false`). 
 
 	Example: :expr:`trkrdt = {'f3000', 'f2100', 'f1020', 'f4000'}`.
 
@@ -157,7 +157,7 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`saveanf = true`.
 
 **nturn**
-	A *number* specifying the number of turn to track. (default: :const:`nil`). 
+	A *number* specifying the number of turns to track. (default: :const:`nil`). 
 
 	Example: :expr:`nturn = 2`.
 
@@ -287,7 +287,7 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`costp = 1e-10`.
 
 **coitr**
-	A *number* specifying the maximum number of iteration. If this threshold is reached, all the remaining tracked objects are tagged as :literal:`"unstable"` and a warning is emitted, see :var:`cofind`. (default: :const:`nil`, i.e. :const:`25`). 
+	A *number* specifying the maximum number of iterations. If this threshold is reached, all the remaining tracked objects are tagged as :literal:`"unstable"` and a warning is emitted, see :var:`cofind`. (default: :const:`nil`, i.e. :const:`25`). 
 
 	Example: :expr:`coitr = 5`.
 
@@ -297,7 +297,7 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`cotol = 1e-6`.
 
 **O1**
-	A *mappable* specifying the coordinates :literal:`{x,px,y,py,t,pt}` to *subtract* to the final coordinates of the particles or the damaps during the closed orbit search, see :var:`cofind`. (default: :const:`nil`, i.e. :const:`0`). 
+	A *mappable* specifying the coordinates :literal:`{x,px,y,py,t,pt}` to *subtract* from the final coordinates of the particles or the damaps during the closed orbit search, see :var:`cofind`. (default: :const:`nil`, i.e. :const:`0`). 
 
 	Example: :expr:`O1 = { t=100, pt=10 }`.
 
@@ -484,4 +484,4 @@ The optics of a ring of 8 FODO cells with the chromatic functions and a parametr
 .. [#f3] The fields from :literal:`name` to :literal:`lost` are set by the :var:`track` command.
 .. [#f4] This field is not saved in the TFS table by default.
 .. [#f5] Fields and columns starting with two underscores are protected data and never saved to TFS files.
-.. [#f6] The column from :literal:`name` to :literal:`status` are set by the :var:`track` command.
+.. [#f6] The columns from :literal:`name` to :literal:`status` are set by the :var:`track` command.

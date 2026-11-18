@@ -122,7 +122,7 @@ Command synopsis
     Example: :expr:`nslice = 5`.
 
 **secnmul**
-    A *number* specifying the number of degrees of the curved multipole fields of the bending elements, or a strategy: :const:`-1` (default) chooses the smallest number reaching the precision of the full series for the order of the damaps and the largest amplitude of the orbits in the element (truncation error :math:`\propto (hr)^n`), :const:`-2` uses the order of the damaps plus the number of multipoles plus one. The number is capped at 22. This attribute can be locally overridden by the element. (default: :const:`false`, i.e. :const:`-1`).
+    A *number* specifying the number of degrees of the curved multipole fields of the bending elements, or a strategy: :const:`-1` (default) chooses the smallest number reaching the precision of the full series for the order of the damaps and the largest amplitude of the orbits in the element, including the deviation of the drifts of the :literal:`DKD` model (truncation error :math:`\propto (hr)^n`), :const:`-2` uses the order of the damaps plus the number of multipoles plus one. The number is capped at 22. This attribute can be locally overridden by the element. (default: :const:`false`, i.e. :const:`-1`).
 
     Example: :expr:`secnmul = 8`.
 
@@ -413,7 +413,7 @@ The surrounding :math:`P` and :math:`P^{-1}` maps represent the patches applied 
 
     *	 The misalignment of the element to move from the *global frame* to the *element frame* if the command attribute :literal:`misalign` is set to :const:`true` and the element has alignment errors.
 
-    *	 The tilt of the element to move from the element frame to the *titled frame* if the element attribute :literal:`tilt` is non-zero. The :literal:`atslice` actions take place in this frame.
+    *	 The tilt of the element to move from the element frame to the *tilted frame* if the element attribute :literal:`tilt` is non-zero. The :literal:`atslice` actions take place in this frame.
 
 The *map frame* is specific to some maps while tracking through the body of the element. In principle, the map frame is not visible to the user, only to the integrator. For example, a quadrupole with both :literal:`k1` and :literal:`k1s` defined will have a *map frame* tilted by the angle :math:`\alpha=-\frac{1}{2}\tan^{-1}\frac{k1s}{k1}` attached to its thick map, i.e. the focusing matrix handling only :math:`\tilde{k}_1 = \sqrt{k1^2+k1s^2}`, but not to its thin map, i.e. the kick from all multipoles (minus :literal:`k1` and :literal:`k1s`) expressed in the *tilted frame*\ , during the integration steps.
 

@@ -105,7 +105,7 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`deltap = {-1e-3, 0, 1e-3}`.
 
 **nturn**
-	A *number* specifying the number of turn to track. (default: :const:`nil`). 
+	A *number* specifying the number of turns to track. (default: :const:`nil`). 
 
 	Example: :expr:`nturn = 2`.
 
@@ -230,7 +230,7 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`costp = 1e-10`.
 
 **coitr**
-	A *number* specifying the maximum number of iteration. If this threshold is reached, all the remaining tracked objects are tagged as :literal:`"unstable"` and a warning is emitted. (default: :const:`25`). 
+	A *number* specifying the maximum number of iterations. If this threshold is reached, all the remaining tracked objects are tagged as :literal:`"unstable"` and a warning is emitted. (default: :const:`25`). 
 
 	Example: :expr:`coitr = 5`.
 
@@ -240,7 +240,7 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`cotol = 1e-6`.
 
 **O1**
-	A *mappable* specifying the coordinates :literal:`{x,px,y,py,t,pt}` to *subtract* to the final coordinates of the particles or the damaps, i.e. a translation forced at the end of the tracking before the closure, the orbit found satisfies :math:`X_1 = X_0 + O_1`. It allows e.g. to turn a linac into a ring. Each tracked object can hold its own :literal:`O1` and :literal:`rfdf`: with :literal:`rfdf` :math:`=e`, the orbit is the fixed point of the ring with all the RF frequencies scaled by :math:`1+e`, i.e. :literal:`t` is shifted per turn by :math:`\text{sdir}\,l/\beta\,e/(1+e)` with the relative time (:literal:`totalpath=false`), or closed modulo the RF period scaled by :math:`1/(1+e)` with the total path. (default: :const:`0`). 
+	A *mappable* specifying the coordinates :literal:`{x,px,y,py,t,pt}` to *subtract* from the final coordinates of the particles or the damaps, i.e. a translation forced at the end of the tracking before the closure, the orbit found satisfies :math:`X_1 = X_0 + O_1`. It allows e.g. to turn a linac into a ring. Each tracked object can hold its own :literal:`O1` and :literal:`rfdf`: with :literal:`rfdf` :math:`=e`, the orbit is the fixed point of the ring with all the RF frequencies scaled by :math:`1+e`, i.e. :literal:`t` is shifted per turn by :math:`\text{sdir}\,l/\beta\,e/(1+e)` with the relative time (:literal:`totalpath=false`), or closed modulo the RF period scaled by :math:`1/(1+e)` with the total path. (default: :const:`0`). 
 
 	Example: :expr:`O1 = { t=100, pt=10 }`.
 
@@ -276,7 +276,7 @@ Cofind mtable
 -------------
 .. _sec.cofind.mtable:
 
-The :var:`cofind` command returns the :var:`track` *mtable* unmodified except for the :literal:`status` column. The tracked objects id will appear once per iteration at the :literal:`\$end` marker, and other defined observation points if any, until they are removed from the list of tracked objects.
+The :var:`cofind` command returns the :var:`track` *mtable* unmodified except for the :literal:`status` column. The tracked objects id will appear once per iteration at the :literal:`$end` marker, and other defined observation points if any, until they are removed from the list of tracked objects.
 
 Examples
 --------

@@ -617,7 +617,7 @@ The *objective-attributes* is a set of attributes that specify the objective to 
 Algorithms
 ----------
 
-The :literal:`match` command supports local and global optimization algorithms through the :literal:`method` attribute, as well as combinations of them with the :literal:`submethod` attribute (see :ref:`objective<sec.match.obj>`). The method should be selected according to the kind of problem that will add a prefix to the method name: local (:literal:`L`) or global (:literal:`G`), with (:literal:`D`) or without (:literal:`N`) derivatives, and least squares or nonlinear function minimization. When the method requires the derivatives (:literal:`D`) and no :literal:`objective.exec` function is defined or the attribute :literal:`grad` is set to :const:`false`, the :literal:`match` command will approximate the derivatives, i.e. gradient and Jacobian, by the finite difference method (see :ref:`derivatives <sec.match.der>`).
+The :literal:`match` command supports local and global optimization algorithms through the :literal:`method` attribute, as well as combinations of them with the :literal:`submethod` attribute (see :ref:`objective<sec.match.obj>`). The method should be selected according to the kind of problem that will add a prefix to the method name: local (:literal:`L`) or global (:literal:`G`), with (:literal:`D`) or without (:literal:`N`) derivatives, and least squares or nonlinear function minimization. When the method requires the derivatives (:literal:`D`) and no :literal:`exec` function is defined (objective, equalities or inequalities) or the attribute :literal:`grad` is set to :const:`true`, the :literal:`match` command will approximate the derivatives, i.e. gradient and Jacobian, by the finite difference method (see :ref:`derivatives <sec.match.der>`).
 
 Most global optimization algorithms explore the variables domain with methods belonging to stochastic sampling, deterministic scanning, and splitting strategies, or a mix of them. Hence, all global methods require *boundaries* to define the searching region, which may or may not be internally scaled to a hypercube. Some global methods allow to specify with the :literal:`submethod` attribute, the local method to use for searching local minima. If this is not the case, it is wise to refine the global solution with a local method afterward, as global methods put more effort on finding global solutions than precise local minima. The global (:literal:`G`) optimization algorithms, with (:literal:`D`) or without (:literal:`N`) derivatives, are listed in :numref:`tbl.match.gmthd`.
 
@@ -671,7 +671,7 @@ The :literal:`match` command will stop the iteration of the algorithm and return
 		Check :math:`|\Delta f| \leq f_{\text{tol}}` or :math:`|\Delta f| \leq f_{\text{rtol}}\,(|f|+\varepsilon)` under the same conditions as :literal:`FMIN`, where :math:`f` and :math:`\Delta f` are the current value and step of the objective function, and :math:`c_{\text{fail}}` the number of failed constraints (i.e. feasible point).
 
 	:literal:`XTOL`
-		Check :math:`\max (|\Delta \vec{x}|-\vec{x}_{\text{tol}}) \leq 0` or :math:`\max (|\Delta \vec{x}|-x_{\text{rtol}}(|\vec{x}|+\varepsilon)) \leq 0` after the first call, if a tolerance :literal:`tol` or :literal:`rtol` is positive, where :math:`\vec{x}` and :math:`\Delta\vec{x}` are the current values and steps of the variables. Note that these criteria are checked even for non feasible points, i.e. :math:`c_{\text{fail}} > 0`, as the algorithm can be trapped in a local minima that does not satisfy the constraints.
+		Check :math:`\max (|\Delta \vec{x}|-\vec{x}_{\text{tol}}) \leq 0` or :math:`\max (|\Delta \vec{x}|-x_{\text{rtol}}(|\vec{x}|+\varepsilon)) \leq 0` after the first call, if a tolerance :literal:`tol` or :literal:`rtol` is positive, where :math:`\vec{x}` and :math:`\Delta\vec{x}` are the current values and steps of the variables. Note that these criteria are checked even for non feasible points, i.e. :math:`c_{\text{fail}} > 0`, as the algorithm can be trapped in a local minimum that does not satisfy the constraints.
 
 	:literal:`ROUNDOFF`
 		Check :math:`\max (|\Delta \vec{x}|-\varepsilon\,(|\vec{x}|+\varepsilon)) \leq 0` if :math:`x_{\text{rtol}} < \varepsilon`, where :math:`\vec{x}` and :math:`\Delta\vec{x}` are the current values and steps of the variables, or three successive steps :math:`|\Delta\vec{x}| \leq \sqrt{\varepsilon}\,(|\vec{x}|+\varepsilon)` without a better case (noise level). The :ref:`LSopt <sec.match.lsopt>` module returns also this status if the Jacobian is full of zeros, which is :literal:`jtol` dependent during its variables reductions.
@@ -687,7 +687,7 @@ The :literal:`match` command will stop the iteration of the algorithm and return
 Objective function
 """"""""""""""""""
 
-The objective function is the key point of the :literal:`match` command, specially when tolerances are applied to it or to the constraints, or the best case strategy is changed. It is evaluated as follows:
+The objective function is the key point of the :literal:`match` command, especially when tolerances are applied to it or to the constraints, or the best case strategy is changed. It is evaluated as follows:
 
 #. Update user's :literal:`variables` with the *vector* :math:`\vec{x}`.
 
@@ -720,7 +720,7 @@ The objective function is the key point of the :literal:`match` command, special
 Derivatives
 """""""""""
 
-The derivatives are approximated by the finite difference methods when the selected algorithm requires them (:literal:`D`) and the function :literal:`objective.exec` is undefined or the attribute :literal:`grad=false`. The difficulty of the finite difference methods is to choose the small step :math:`h_i` for the difference. The :literal:`match` command uses the *forward difference method* for each variable :math:`x_i` with the step :math:`h_i = \text{rstp}_i\,x_i` if the variable attribute :literal:`rstp` is provided and :math:`x_i \not= 0`, otherwise with a step estimated from the last move :math:`\Delta x_i` of the variable (:ref:`iteration steps <ref.iteration.step>`), its value, the norm of the weighted residuals :math:`\|\vec{c}\|` and the norm :math:`\|J_i\|` of the column of the previous Jacobian:
+The derivatives are approximated by the finite difference methods when the selected algorithm requires them (:literal:`D`) and no :literal:`exec` function is defined or the attribute :literal:`grad=true`. The difficulty of the finite difference methods is to choose the small step :math:`h_i` for the difference. The :literal:`match` command uses the *forward difference method* for each variable :math:`x_i` with the step :math:`h_i = \text{rstp}_i\,x_i` if the variable attribute :literal:`rstp` is provided and :math:`x_i \not= 0`, otherwise with a step estimated from the last move :math:`\Delta x_i` of the variable (:ref:`iteration steps <ref.iteration.step>`), its value, the norm of the weighted residuals :math:`\|\vec{c}\|` and the norm :math:`\|J_i\|` of the column of the previous Jacobian:
 
 .. math:: 
 
@@ -736,7 +736,7 @@ The derivatives are approximated by the finite difference methods when the selec
 
 where the :math:`\min` term is used only if :math:`\|J_i\| > 0` (:math:`h_i = d_i` otherwise), and :math:`h_i \geq \sqrt{\varepsilon}` for :math:`x_i = 0`. The step is reversed if the probe falls outside the bounds of the variable or against its :literal:`slope`, and shortened if both sides are outside the bounds.
 
-Hence the approximation of the Jacobian will need an extra evaluation of the objective function per variable. If this evaluation has an heavy cost, e.g. like a :var:`twiss` command, it is possible to approximate the Jacobian evolution by a Broyden's rank-1 update with the :literal:`broyden` attribute:
+Hence the approximation of the Jacobian will need an extra evaluation of the objective function per variable. If this evaluation has a heavy cost, e.g. like a :var:`twiss` command, it is possible to approximate the Jacobian evolution by a Broyden's rank-1 update with the :literal:`broyden` attribute:
 
 .. math:: 
     \vec{J}_{k+1} = \vec{J}_{k} + \frac{\vec{f}(\vec{x}_{k+1}) - \vec{f}(\vec{x}_{k}) - \vec{J}_{k}\,\vec{h}_{k}}{\|\vec{h}_{k}\|^2}\,\vec{h}^T_k \quad ; \quad \vec{h}_{k} = \vec{x}_{k+1}-\vec{x}_{k}
@@ -754,11 +754,11 @@ The verbosity of the output of the :literal:`match` command on the console (e.g.
 
 The bottom line of the *intermediate summary* displays in order:
 
-	* the number of evaluation of the objective function so far,
-	* the elapsed time in second (in square brackets) so far,
+	* the number of evaluations of the objective function so far,
+	* the elapsed time in seconds (in square brackets) so far,
 	* the current objective function value,
 	* the current objective function step,
-	* the current number of constraint that failed :math:`c_{\text{fail}}`.
+	* the current number of constraints that failed :math:`c_{\text{fail}}`.
 
 The bottom line of the *final summary* displays the same information but for the best case found, as well as the final status returned by the :literal:`match` command. The number in square brackets right after :literal:`fbst` is the evaluation number of the best case.
 
@@ -924,7 +924,7 @@ The NLopt (Non-Linear optimization) module provides a simple interface to the al
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
 	| :var:`LN_AUGLAG_EQ`                             | y   | y   | Idem :var:`LN_AUGLAG` for equalities, inequalities passed to the local method.|
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
-	| :var:`LD_CCSAQ`                                 | n   | y   | Conservative Convex Separable Approximation with Quatratic penalty.           |
+	| :var:`LD_CCSAQ`                                 | n   | y   | Conservative Convex Separable Approximation with Quadratic penalty.           |
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
 	| :var:`LD_LBFGS`                                 | n   | n   | BFGS algorithm with low memory footprint.                                     |
 	+-------------------------------------------------+-----+-----+-------------------------------------------------------------------------------+
@@ -988,7 +988,7 @@ The NLopt (Non-Linear optimization) module provides a simple interface to the al
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
 	| :var:`AUGLAG`             | y   | y   | Augmented Lagrangian algorithm, combines objective function and nonlinear constraints into a single "penalty" function.    |
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
-	| :var:`AUGLAG_EQ`          | y   | y   | Idem :var:`AUGLAG` but handles only equality constraints and pass inequality constraints to :var:`submethod`.              |
+	| :var:`AUGLAG_EQ`          | y   | y   | Idem :var:`AUGLAG` but handles only equality constraints and passes inequality constraints to :var:`submethod`.            |
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
 	| :var:`G_MLSL`             | n   | n   | MLSL with user-specified local algorithm using :var:`submethod`.                                                           |
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
@@ -1003,7 +1003,7 @@ Examples
 Matching tunes and chromaticity
 """""""""""""""""""""""""""""""
 
-The following example below shows how to match the betatron tunes of the LHC beam 1 to :math:`q_1=64.295` and :math:`q_2=59.301` using the quadrupoles strengths :literal:`kqtf` and :literal:`kqtd`, followed by the matching of the chromaticities to :math:`dq_1=15` and :math:`dq_2=15` using the main sextupole strengths :literal:`ksf` and :literal:`ksd`.
+The following example shows how to match the betatron tunes of the LHC beam 1 to :math:`q_1=64.295` and :math:`q_2=59.301` using the quadrupoles strengths :literal:`kqtf` and :literal:`kqtd`, followed by the matching of the chromaticities to :math:`dq_1=15` and :math:`dq_2=15` using the main sextupole strengths :literal:`ksf` and :literal:`ksd`.
 
 
 .. code-block::
@@ -1035,7 +1035,7 @@ The following example below shows how to match the betatron tunes of the LHC bea
 Matching interaction point
 """"""""""""""""""""""""""
 
-The following example hereafter shows how to squeeze the beam 1 of the LHC to :math:`\beta^*=\mathrm{beta_ip8}\times0.6^2`  at the IP8 while enforcing the required constraints at the interaction point and the final dispersion suppressor (i.e. at makers :literal:`"IP8"` and :literal:`"E.DS.R8.B1"`) in two iterations, using the 20 quadrupoles strengths from :literal:`kq4` to :literal:`kqt13` on left and right sides of the IP. The boundary conditions are specified by the beta0 blocks :literal:`bir8b1` for the initial conditions and :literal:`eir8b1` for the final conditions. The final summary and an instance of the intermediate summary of this :literal:`match` example are shown in :numref:`code.match.info1` and :ref:`code.match.info2`.
+The following example shows how to squeeze the beam 1 of the LHC to :math:`\beta^*=\mathrm{beta_ip8}\times0.6^2`  at the IP8 while enforcing the required constraints at the interaction point and the final dispersion suppressor (i.e. at markers :literal:`"IP8"` and :literal:`"E.DS.R8.B1"`) in two iterations, using the 20 quadrupoles strengths from :literal:`kq4` to :literal:`kqt13` on left and right sides of the IP. The boundary conditions are specified by the beta0 blocks :literal:`bir8b1` for the initial conditions and :literal:`eir8b1` for the final conditions. The final summary and an instance of the intermediate summary of this :literal:`match` example are shown in :numref:`code.match.info1` and :numref:`code.match.info2`.
 
 .. code-block::
 
@@ -1108,7 +1108,7 @@ The least squares minimization is performed by the small code below starting fro
 	:align: center
 	:width: 90%
 	
-	Fitting data using the Jacobian or Levenberg-Marquardt methods.}
+	Fitting data using the Jacobian or Levenberg-Marquardt methods.
 	
 .. code-block:: mad
 
@@ -1217,7 +1217,7 @@ for the parameters :math:`a_1=2, b_1=0, a_2=-1` and :math:`b_2=1`. The minimum o
 		}
 
 
-This example can also be solved with the least squares methods, where the :literal:`LD_JACOBIAN` and :literal:`LD_LMDIF` methods find the minimum in 8 evaluations with a precision of :math:`\pm 10^{-16}`.
+This example can also be solved with the least squares methods by replacing :literal:`method='LD_MMA'` by :literal:`'LD_JACOBIAN'` or :literal:`'LD_LMDIF'`, which find the minimum in 8 evaluations with a precision of :math:`\pm 10^{-16}`.
 
 
 .. [#f1] Here, the function (i.e. the deferred expression) ignores the matching environment passed as first argument.

@@ -300,7 +300,7 @@ The surrounding :literal:`P` and :literal:`P`\ :math:`^{-1}` maps represent the 
 
 	*	 The misalignment of the element to move from the *global frame* to the *element frame* if the command attribute :literal:`misalign` is set to :const:`true`.
 
-	*	 The tilt of the element to move from the element frame to the *titled frame* if the element attribute :literal:`tilt` is non-zero. The :literal:`atslice` actions take place in this frame.
+	*	 The tilt of the element to move from the element frame to the *tilted frame* if the element attribute :literal:`tilt` is non-zero. The :literal:`atslice` actions take place in this frame.
 
 These patches do not change the global frame per se, but they may affect the way that other components change the global frame, e.g. the tilt combined with the angle of a bending element.
 
@@ -336,8 +336,8 @@ A positive bending angle decreases :math:`\theta`, hence the final value :math:`
 
 .. rubric:: Footnotes
 
-.. [#f1] MAD-NG implements only two tracking codes denominated the *geometric* and *dynamic* tracking
-.. [#f2] An orientation matrix can be obtained from the 3 angles with :literal:`W=matrix(3):rotzxy(- phi,theta,psi)`
+.. [#f1] MAD-NG implements only two tracking codes denominated the *geometric* and *dynamic* tracking.
+.. [#f2] An orientation matrix can be obtained from the 3 angles with :literal:`W=matrix(3):rotzxy(-phi,theta,psi)`
 .. [#f3] The output of mtable in TFS files can be fully customized by the user.
 .. [#f4] This field is not saved in the TFS table by default.
 .. [#f5] Fields and columns starting with two underscores are protected data and never saved to TFS files.
