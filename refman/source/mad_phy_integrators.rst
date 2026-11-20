@@ -34,16 +34,16 @@ The elements without thick map or without kick use single step schemes: a single
 Elements
 --------
 
-The scheme and the maps of an element depend on its kind, its attributes and the model:
+The scheme and the maps of an element depend on its kind, its attributes and the model. An element of zero length that defines a strength per unit length (e.g. :literal:`k1` of a quadrupole, :literal:`ks` of a solenoid) emits a warning:
 
 **sbend**, **rbend**
-	The model :literal:`'TKT'` uses the exact map of the bending magnet (curved for :var:`sbend`, straight for :var:`rbend` with :literal:`straight_field=true`) with the Yoshida scheme and the multipoles as kicks, or one thick map per slice if the element has only its dipole field. The model :literal:`'DKD'` uses the exact curved (resp. straight) drift and puts the dipole field and the multipoles in the kicks. If :literal:`k0` is too small or the curvature :math:`|h| < 10^{-6}`, the model :literal:`'DKD'` is used with an order of at least :const:`4`. An :var:`sbend` with a zero :literal:`angle` is a straight magnet, and an :var:`rbend` without :literal:`straight_field` is tracked as an :var:`sbend` with the pole faces :literal:`e1+angle/2` and :literal:`e2+angle/2`.
+	The model :literal:`'TKT'` uses the exact map of the bending magnet (curved for :var:`sbend`, straight for :var:`rbend` with :literal:`straight_field=true`) with the Yoshida scheme and the multipoles as kicks, or one thick map per slice if the element has only its dipole field. The model :literal:`'DKD'` uses the exact curved (resp. straight) drift and puts the dipole field and the multipoles in the kicks. If :literal:`k0` is too small or the curvature :math:`|h| < 10^{-6}`, the model :literal:`'DKD'` is used with an order of at least :const:`4`. A bending magnet requires a positive length (an error is raised otherwise). An :var:`sbend` with a zero :literal:`angle` is a straight magnet, and an :var:`rbend` without :literal:`straight_field` is tracked as an :var:`sbend` with the pole faces :literal:`e1+angle/2` and :literal:`e2+angle/2`.
 
 **quadrupole**
-	The model :literal:`'TKT'` uses the thick map of the quadrupole with the Yoshida scheme: normal (:literal:`k1`), skew (:literal:`k1` and :literal:`k1s` in the frame rotated by :math:`-\frac{1}{2}\tan^{-1}(k1s/k1)`) or combined function (with :literal:`angle`). The model :literal:`'DKD'`, or a quadrupole without :literal:`k1`, :literal:`k1s` and :literal:`angle`, uses the straight drift and the kicks. A quadrupole with :literal:`angle` is tracked as a bending magnet in the model :literal:`'DKD'`, for :literal:`straight_field=true`, for :literal:`fastmap=false`, or for damaps of order :math:`> 2`.
+	The model :literal:`'TKT'` uses the thick map of the quadrupole with the Yoshida scheme: normal (:literal:`k1`), skew (:literal:`k1` and :literal:`k1s` in the frame rotated by :math:`-\frac{1}{2}\tan^{-1}(k1s/k1)`) or combined function (with :literal:`angle` or :literal:`k0`). The model :literal:`'DKD'`, or a quadrupole without :literal:`k1`, :literal:`k1s` and :literal:`angle`, uses the straight drift and the kicks. A quadrupole with :literal:`angle` is tracked as a bending magnet in the model :literal:`'DKD'`, for :literal:`straight_field=true`, for :literal:`fastmap=false`, or for damaps of order :math:`> 2`.
 
 **sextupole**, **octupole**, **decapole**, **dodecapole**
-	The straight drift and the kicks with the Yoshida scheme, where an order :literal:`method` given by the command is raised to :const:`4` (the :literal:`method` of the element is kept). With a non-zero :literal:`angle`, they are tracked as bending magnets.
+	The straight drift and the kicks with the Yoshida scheme, where an order :literal:`method` given by the command is raised to :const:`4` (the :literal:`method` of the element is kept), or a single kick for a zero length. With a non-zero :literal:`angle`, they are tracked as bending magnets.
 
 **kicker**, **hkicker**, **vkicker**, **tkicker**
 	The straight drift and the kicks with the Yoshida scheme.
@@ -120,6 +120,11 @@ Selector                Slice indexes selected
 ======================  ======================================================================
 
 The selectors are predicates :literal:`(elm, mflw, lw, islc)` and can be combined with the functions :literal:`ochain` and :literal:`achain` to build user-defined selectors for the attributes :literal:`savesel` and :literal:`apersel` of the commands.
+
+Module
+------
+
+The module :literal:`MAD.symint` provides the schemes by order in the tables :literal:`DKD` and :literal:`TKT` (Yoshida, orders 1 to 8) and :literal:`KMK` (Boole, orders 1 to 12), indexed also by the names :literal:`simple`, :literal:`collim`, :literal:`teapot2`, :literal:`teapot3` and :literal:`teapot4`, the single step schemes :literal:`thinonly`, :literal:`driftonly` and :literal:`thickonly`, the selectors :literal:`slcsel`, their bits :literal:`slcbit` and :literal:`getslcbit`, and the helpers :literal:`get_slicing`, :literal:`actionat`, :literal:`action`, :literal:`redo` and :literal:`noredo`. A scheme is called as :literal:`integrate(elm, mflw, elw, thick, kick)`, where the maps :literal:`thick` and :literal:`kick` are called as :literal:`map(elm, mflw, slw, stp)` at each step and the action :literal:`mflw.atslice` after each slice. The functions :literal:`actionat(act, sel)` and :literal:`action(act)` build actions calling :literal:`mflw[act]` at the selected slices, and :literal:`redo` and :literal:`noredo` select the slices that are repeated (radiation with :literal:`'+'`).
 
 Examples
 --------
