@@ -2,7 +2,7 @@ External modules
 ================
 .. _ch.mod.extrn:
 
-This chapter describes the external modules embedded in MAD-NG and available from the module :mod:`MAD` (functional programming, regular expressions, JSON, file system, strict mode, unit tests, reflection of C types, debugger and profiler). Each module is retrieved from :mod:`MAD`, e.g. :expr:`local lfun, json in MAD`, and keeps the semantic of its original library, whose documentation is referenced.
+This chapter describes the external modules embedded in MAD-NG and available from the module :mod:`MAD` (functional programming, regular expressions, JSON, file system, strict mode, unit tests, reflection of C types and debugger), and the profiler of LuaJIT. Each module is retrieved from :mod:`MAD`, e.g. :expr:`local lfun, json in MAD`, except the profiler, which is loaded by :literal:`require` (see below), and keeps the semantic of its original library, whose documentation is referenced.
 
 Functional programming (lfun)
 -----------------------------
@@ -158,9 +158,7 @@ The function strict sets a metatable on the global environment _G that warns
 for the reading of undeclared global variables and for the writing of new
 global variables (except the names in the table extra), as discussed in
 http://www.lua.org/pil/14.2.html. MAD runs the scripts in strict mode. The
-function returns the previous mode.
-
-The previous strict mode (boolean).
+function returns the previous mode (a boolean).
 
 strict triggers an error if _G has a metatable not set by strict.
 
@@ -189,11 +187,9 @@ http://luaunit.readthedocs.io/en/latest/. Test suites are tables named Test\*
 with methods test\* (setUp and tearDown are optional), run by
 LuaUnit.run(options) for the global tables (e.g. -o text, -p pattern,
 -v verbose), or by runSuiteByInstances for explicit tables. The unit tests
-of MAD use utest (tests/utests).
-
-The module utest with the assertions (assertEquals, assertAlmostEquals,
-assertTrue, assertFalse, assertNil, assertError, assertErrorMsgContains,
-assertStrContains, ...) and LuaUnit.
+of MAD use utest (tests/utests). The module provides LuaUnit and its
+assertions, e.g. assertEquals, assertAlmostEquals, assertTrue, assertFalse,
+assertNil, assertError, assertErrorMsgContains, assertStrContains.
 
 Example:
 
@@ -259,7 +255,7 @@ the error. dbg.dbghook(mode, count) prints the events of the debug hook
 (source:line, call or return, function name and definition) with mode 'c'
 (calls), 'r' (returns), 'l' (lines) or a combination (default 'cr'),
 count the instruction count, and dbghook('off') stops the trace. The
-profiler is described in help 'profiler'.
+profiler is described below.
 
 The behavior of the debugger can be tuned with dbg.auto_where (number of
 source lines displayed at each stop, default false, i.e. none),
@@ -278,8 +274,8 @@ Example:
     dbg.pp { a=1 }                        -- pretty print: {"a" = 1}
     print(dbg.pretty({1, {2}}, 1))        -- {1 = 1, 2 = table: 0x...}
 
-Profiler (profiler)
--------------------
+Profiler (ljit_p, ljit_zone)
+----------------------------
 
 .. code-block:: mad
 
