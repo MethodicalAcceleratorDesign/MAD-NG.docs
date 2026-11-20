@@ -209,7 +209,7 @@ Conversions
 .. function:: damap:toptc([r_])
               damap:fromptc([r_])
 
-   Convert the longitudinal pair to (resp. from) the order and the sign of PTC, preserving the parameters. The method :func:`fromptc` extends the maps with less than six variables to six variables.
+   Convert the longitudinal pair to (resp. from) the order and the sign of PTC, for maps without parameters as in PTC. The method :func:`fromptc` extends the maps with less than six variables to six variables.
 
 Input and Output
 ----------------
