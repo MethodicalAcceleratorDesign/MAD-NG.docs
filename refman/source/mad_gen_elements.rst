@@ -763,7 +763,7 @@ The :var:`element` module exposes the following *object* flags through :literal:
 	 The :literal:`$end` markers are selected for observation by default, and commands with the :literal:`observe` attribute set to :const:`0` discard this flag and consider all elements as selected for observation.
 
 **implicit**
-	 Set if the element is implicit, like the temporary *implicit* drifts created on-the-fly by the :var:`sequence` :math:`s`-iterator with indexes at half integers. This flag is used by commands with the :literal:`implicit` attribute.
+	 Set if the element is implicit, like the temporary *implicit* drifts created on-the-fly by the :var:`sequence` :math:`s`-iterator. This flag is used by commands with the :literal:`implicit` attribute.
 
 **rbarclen**
 	 Set if the length of the element has been converted from the chord to the arc length (option :literal:`rbarc` of the MADX environment), to avoid a second conversion.

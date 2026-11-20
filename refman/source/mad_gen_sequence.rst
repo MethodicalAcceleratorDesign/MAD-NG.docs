@@ -37,7 +37,10 @@ The :var:`sequence` object provides the following attributes:
     Example: :expr:`aperture = {kind='square', 10}`.
 
 **beam** 
-   An attached :var:`beam`. (default: :const:`nil`)
+   An attached :var:`beam`, used by the commands without :literal:`beam`. (default: :const:`nil`)
+
+**range**
+   A *range* used by the commands :var:`survey`, :var:`track`, :var:`cofind` and :var:`twiss` without :literal:`range`, see :literal:`:range_of`. (default: :const:`nil`)
 
 **Warning**: the following private and read-only attributes are present in all sequences and should *never be used, set or changed*; breaking this rule would lead to an *undefined behavior*:
 
@@ -56,23 +59,22 @@ Methods
 The :var:`sequence` object provides the following methods:
 
 **elem** 
-   A *method* :literal:`(idx)` returning the element stored at the positive index :literal:`idx` in the sequence, or :const:`nil`.
+   A *method* :literal:`(idx)` returning the element stored at the positive index :literal:`idx` (or at the index determined by :literal:`:index_of(idx)` for other values) in the sequence, or :const:`nil`.
 
 **spos**
-   A *method* :literal:`(idx)` returning the :math:`s`-position at the entry of the element stored at the positive index :literal:`idx` in the sequence, or :const:`nil`.
+   A *method* :literal:`(idx)` returning the :math:`s`-position at the entry of the element stored at the positive index :literal:`idx` (or at the index determined by :literal:`:index_of(idx)` for other values) in the sequence, or :const:`nil`.
 
 **upos**
-   A *method* :literal:`(idx)` returning the :math:`s`-position at the user-defined :literal:`refpos` offset of the element stored at the positive index :literal:`idx` 
-   in the sequence, or :const:`nil`.
+   A *method* :literal:`(idx)` returning the :math:`s`-position at the user-defined :literal:`refpos` offset of the element stored at the positive index :literal:`idx` (or at the index determined by :literal:`:index_of(idx)` for other values) in the sequence, or :const:`nil`.
 
 **ds**
-   A *method* :literal:`(idx)` returning the length of the element stored at the positive index :literal:`idx` in the sequence, or :const:`nil`.
+   A *method* :literal:`(idx)` returning the length of the element stored at the positive index :literal:`idx` (or at the index determined by :literal:`:index_of(idx)` for other values) in the sequence, or :const:`nil`.
 
 **align**
-   A *method* :literal:`(idx)` returning a *set* specifying the permanent placement of the element stored at the positive index :literal:`idx` in the sequence (set by :literal:`seq:misalign('place', ...)`, always applied), or :const:`nil`.
+   A *method* :literal:`(idx)` returning a *set* specifying the permanent placement of the element stored at the positive index :literal:`idx` (or at the index determined by :literal:`:index_of(idx)` for other values) in the sequence (set by :literal:`seq:misalign('place', ...)`, always applied), or :const:`nil`.
 
 **ealign**
-   A *method* :literal:`(idx)` returning a *set* specifying the alignment errors of the element stored at the positive index :literal:`idx` in the sequence (set by :literal:`seq:misalign(...)` or the :literal:`errors` command, applied only with :literal:`misalign=true` in the commands), or :const:`nil`.
+   A *method* :literal:`(idx)` returning a *set* specifying the alignment errors of the element stored at the positive index :literal:`idx` (or at the index determined by :literal:`:index_of(idx)` for other values) in the sequence (set by :literal:`seq:misalign(...)` or the :literal:`errors` command, applied only with :literal:`misalign=true` in the commands), or :const:`nil`.
 
 **index**
    A *method* :literal:`(idx)` returning a positive index, or :const:`nil`. If :literal:`idx` is negative, it is reflected versus the size of the sequence, e.g. :const:`-1` 
@@ -101,26 +103,25 @@ The :var:`sequence` object provides the following methods:
    both determined by :literal:`:index_of`, unless :literal:`ref` equals :literal:`'idx'` then both are determined by :literal:`:index` (i.e. a *number* is interpreted as an 
    index instead of a :math:`s`-position). The arguments :literal:`ref` (default: :const:`nil`) and :literal:`dir` (default: :const:`1`) are forwarded to all invocations 
    of :literal:`:index_of` with a higher precedence than ones in the *list* :literal:`rng`, and a runtime error is raised if the method returns :const:`nil`, i.e. 
-   to disambiguate between a valid empty range and an invalid range.
+   to disambiguate between a valid empty range and an invalid range. If :literal:`rng` is a *range*, its start and stop are determined by :literal:`:index_of` and its step gives the default direction.
 
 **length_of**
-   A *method* :literal:`([rng], [ntrn], [dir]`) returning a *number* specifying the length of the range optionally including :literal:`ntrn` extra turns (default: :const:`0`), 
+   A *method* :literal:`([rng], [ntrn], [dir]`) returning a *number* specifying the length of the range over :literal:`ntrn` turns (default: :const:`1`), 
    and calculated from the indexes returned by :literal:`:range_of([rng], nil, [dir])`.
 
 **iter**
    A *method* :literal:`([rng], [ntrn], [dir])` returning an iterator over the sequence elements. The optional range is determined by 
-   :meth:`:range_of(rng, [dir])`, optionally including :literal:`ntrn` turns (default: :const:`0`). The optional direction :literal:`dir` specifies the forward :const:`1` 
+   :meth:`:range_of(rng, [dir])`, over :literal:`ntrn` turns (default: :const:`1`, i.e. a positive *integer*). The optional direction :literal:`dir` specifies the forward :const:`1` 
    or the backward :const:`-1` direction of the iterator. The iterator ignores the element set by :literal:`:cycle`. When used with a generic :literal:`for` loop, the iterator returns at each element: its index, 
    the element itself, its :math:`s`-position over the running loop and its signed length depending on the direction.
 
 **siter**
    A *method* :literal:`([rng], [ntrn], [dir])` returning an :math:`s`-iterator over the sequence elements. The optional range is determined by 
-   :literal:`:range_of([rng], nil, [dir])`, optionally including :literal:`ntrn` turns (default: :const:`0`). The optional direction :literal:`dir` specifies the 
+   :literal:`:range_of([rng], nil, [dir])`, over :literal:`ntrn` turns (default: :const:`1`, i.e. a positive *integer*). The optional direction :literal:`dir` specifies the 
    forward :const:`1` or the backward :const:`-1` direction of the iterator. If :literal:`rng` is not provided and the sequence is cycled, the iterator starts (and stops) at the element set by :literal:`:cycle`, as in the commands :var:`survey`, :var:`track` and :var:`plot`. When used with a generic :literal:`for` loop, the iterator returns at each 
    iteration: its index, the element itself or an *implicit* :literal:`drift`, its :math:`s`-position over the running loop and its signed length 
    depending on the direction. Each *implicit* drift is built on-the-fly by the iterator with a length equal to the gap between the elements 
-   surrounding it and a half-integer index equal to the average of their indexes. The length of *implicit* drifts is bounded by the maximum 
-   between the sequence attribute :literal:`minlen` and the :literal:`minlen` from the :doc:`constant <mad_mod_const>` module.
+   surrounding it, the index of the element preceding it in the iteration and the name :literal:`drift__` followed by this index. The gaps not longer than the sequence attribute :literal:`minlen` (default: :literal:`minlen` from the :doc:`constant <mad_mod_const>` module) are discarded.
 
 **foreach**
    A *method* :literal:`(act, [rng], [sel], [not])` returning the sequence itself after applying the action :literal:`act` on the selected elements. If :literal:`act` 
@@ -151,18 +152,18 @@ The :var:`sequence` object provides the following methods:
    will be used as a replacement for the argument :literal:`elm`. The *logical* :literal:`elm.subelem` specifies to install elements with :math:`s`-position falling inside 
    sequence elements as sub-elements, and set their :literal:`sat` attribute accordingly. The optional *callable* :literal:`cmp(elmspos, spos[idx])` (default: :literal:`"<"`) is used
    to search for the :math:`s`-position of the installation, where equal :math:`s`-position are installed after (i.e. before with :literal:`"<="`), see :literal:`bsearch` from
-   the :doc:`miscellaneous <mad_mod_miscfuns>` module for details. The *implicit* drifts are checked after each element installation.
+   the :doc:`miscellaneous <mad_mod_miscfuns>` module for details, and then the elements sharing the same entry :math:`s`-position are ordered by increasing lengths, i.e. thin before thick. The *implicit* drifts are checked after each element installation.
 
 **replace**
-   A *method* :literal:`(elm, [rng], [sel])` returning the *list* of replaced elements by the elements in the *list* :literal:`elm` placed at their `element positions`_, and the
-   *list* of their respective indexes, both determined by :literal:`:filter([rng], [sel], true)`. The *list* :literal:`elm` cannot contain instances of :var:`sequence` or :literal:`bline`
-   elements and will be recycled as many times as needed to replace all selected elements. If the arguments are passed in the packed form, the extra attribute
+   A *method* :literal:`(elm, [rng], [sel])` returning the *list* of replaced elements by the elements in the *list* :literal:`elm` placed at their `element positions`_, the
+   *list* of their respective indexes and the *list* of their sub-indexes (:const:`0` for elements), all determined by :literal:`:filter([rng], [sel], true)`. The *list* :literal:`elm` cannot contain instances of :var:`sequence`, :literal:`bline`
+   or :var:`assembly` elements, the markers :literal:`$start` and :literal:`$end` cannot be replaced, and the elements will be recycled as many times as needed to replace all selected elements. If the arguments are passed in the packed form, the extra attribute
    :literal:`elements` will be used as a replacement for the argument :literal:`elm`. The *logical* :literal:`sel.subelem` specifies to replace selected sub-elements too and set
-   their :literal:`sat` attribute to the same value. The *implicit* drifts are checked only once all elements have been replaced.
+   their :literal:`sat` attribute to the same value, the new sub-elements being instances of the elements of :literal:`elm`. The *implicit* drifts are checked only once all elements have been replaced.
 
 **remove**
-   A *method* :literal:`([rng], [sel])` returning the *list* of removed elements and the *list* of their respective indexes, both determined by :literal:`:filter([rng], [sel], true)`.
-   The *logical* :literal:`sel.subelem` specifies to remove selected sub-elements too.
+   A *method* :literal:`([rng], [sel])` returning the *list* of removed elements, the *list* of their respective indexes and the *list* of their sub-indexes (:const:`0` for elements), all determined by :literal:`:filter([rng], [sel], true)`.
+   The *logical* :literal:`sel.subelem` specifies to remove selected sub-elements too. The markers :literal:`$start` and :literal:`$end` are never removed.
 
 **move**
    A *method* :literal:`([rng], [sel])` returning the sequence itself after updating the `element positions`_ at the indexes determined by :literal:`:filter([rng], [sel], true)`. 
@@ -186,18 +187,18 @@ The :var:`sequence` object provides the following methods:
 
 **share**
    A *method* :literal:`(seq2)` returning the *list* of elements removed from the :literal:`seq2` and the *list* of their respective indexes, and replaced by the elements from the
-   sequence with the same name when they are unique in both sequences.
+   sequence with the same name when they are unique in both sequences. The shared elements must have the same lengths and the same offsets between their :literal:`upos` and :literal:`spos`, otherwise an error is raised.
 
 **unique**
-   A *method* :literal:`([fmt])` returning the sequence itself after replacing all non-unique elements by new instances sharing the same parents. 
+   A *method* :literal:`([fmt])` returning the sequence itself after replacing the elements present more than once in the sequence by new instances of them, i.e. their children. 
    The optional :literal:`fmt` must be a *callable* :literal:`(name, cnt, idx)` that returns the mangled name of the new instance build from the element :literal:`name`,
    its count :literal:`cnt` and its index :literal:`idx` in the sequence. If the optional :literal:`fmt` is a *string*, the mangling *callable* is built by binding :literal:`fmt` 
    as first argument to the function :literal:`string.format` from the standard library, see 
    `Lua 5.2 <http://github.com/MethodicalAcceleratorDesign/MADdocs/blob/master/lua52-refman-madng.pdf>`_ §6.4 for details.
 
 **publish**
-   A *method* :literal:`(env, [keep])` returning the sequence after publishing all its elements in the environment :literal:`env`. If the *logical* :literal:`keep` is
-   :const:`true`, the method will preserve existing elements from being overridden. This method is automatically invoked with :literal:`keep=true` when sequences
+   A *method* :literal:`([opt])` returning the sequence after publishing its elements in its environment :literal:`__env` (none if :literal:`nopub` is :const:`true`), except the markers :literal:`$start` and :literal:`$end`. The elements already present in the environment are not overridden, and if the *logical* :literal:`opt.keep_pos` is
+   :const:`true`, they replace (as instances) the elements of the same name in the sequence. This method is automatically invoked with :literal:`keep_pos=true` when sequences
    are created within the :literal:`MADX` environment.
 
 **make_dict**
@@ -215,7 +216,7 @@ The :var:`sequence` object provides the following methods:
 
 **dumpseq**
    A *method* :literal:`([fil], [info])` displaying on the optional file :literal:`fil` (default: :literal:`io.stdout`) information related to the position and length of the elements.
-   Useful to identify negative drifts and badly positioned elements. The optional argument :literal:`info` indicates to display extra information like elements misalignments.
+   Useful to identify negative drifts and badly positioned elements. The optional argument :literal:`info` (:const:`true` or a *number*) indicates to display the elements misalignments: the sum of the alignment errors (bit 0) and of the permanent placements (bit 1), :const:`true` meaning both. If :literal:`fil` is :literal:`'-'`, the dump is returned as a *string* in place of the sequence.
 
 **check_sequ**
    A *method* () checking the integrity of the sequence and its dictionary, for debugging purpose only.
@@ -305,7 +306,7 @@ the selector predicate :literal:`sel` can be built from different types of infor
    :literal:`:select` and :literal:`:deselect`, as both flags can be used together but with different meanings!
 
 **pattern**
-   A *string* interpreted as a pattern to match the element name using :literal:`string.match` from the standard library, see
+   A *string* interpreted as a pattern to match the element name using :literal:`string.find` from the standard library, see
    `Lua 5.2 <http://github.com/MethodicalAcceleratorDesign/MADdocs/blob/master/lua52-refman-madng.pdf>`_ §6.4 for details.
 
 **class**
@@ -326,9 +327,9 @@ the selector predicate :literal:`sel` can be built from different types of infor
    A *boolean* indicating to include or not the sub-elements in the scanning loop. The predicate and the action receive the sub-element and its sub-index as
    first and second argument, and the main element index as third argument.
 
-All these attributes are used in the aforementioned order to incrementally build predicates that are combined with logical conjunctions, i.e. :literal:`and`'ed, 
+All these attributes are used to build predicates that are combined with logical conjunctions, i.e. :literal:`and`'ed, and evaluated in the order :literal:`flag`, :literal:`class`, :literal:`table`, :literal:`list`, :literal:`pattern` and :literal:`select`,
 to give the final predicate used by the :literal:`:foreach` method. If only one of these attributes is needed, it is possible to pass it directly in :literal:`sel`, 
-not as an attribute in a *set*, and its type will be used to determine the kind of predicate to build. For example, :literal:`self:foreach(act, monitor)` is equivalent
+not as an attribute in a *set*, and its type will be used to determine the kind of predicate to build (a *number* for :literal:`flag`, a *string* for :literal:`pattern`, an *element* for :literal:`class`, a *callable* for :literal:`select`, a *boolean* for :literal:`subelem`, and a *mappable* for :literal:`table`). Without predicate, the selection is all the elements, or none if :literal:`not` is :const:`true` and no range is given. For example, :literal:`self:foreach(act, monitor)` is equivalent
 to :literal:`self:foreach\{action=act, class=monitor}`.
 
 Indexes, names and counts
@@ -343,8 +344,7 @@ If an element exists but its name is not unique in the sequence, an *iterable* i
 number of elements with the same name, the indexing operator :literal:`[]` waiting for a count :math:`n` to retrieve the :math:`n`-th element from the start with that name,
 and the iterator :literal:`ipairs` to use with generic :literal:`for` loops.
 
-The returned *iterable* is in practice a proxy, i.e. a fake intermediate object that emulates the expected behavior, and any attempt to access the proxy in 
-another manner should raise a runtime error.
+The returned *iterable* is in practice a proxy, i.e. a fake intermediate object that emulates the expected behavior: a negative count is relative to the last element with that name, reading another key returns the value of this attribute common to all the elements with that name (an error is raised if it differs or is a method), and writing a key sets the attribute of all these elements, while writing a count raises an error.
 
 **Warning:** The indexing operator :literal:`[]` interprets a *number* as a (relative) element index as the method :literal:`:index`, while the method :literal:`:index_of` interprets a 
 *number* as a (relative) element :math:`s`-position [m].
@@ -381,7 +381,7 @@ which accepts an extra *number* of turns to consider in the calculation.
 The sequence iterators are created by the methods :literal:`:iter` and :literal:`:siter`, and both are based on the :literal:`:range_of` method as mentioned in their descriptions
 and includes an extra *number* of turns as for the method :literal:`:length_of`, and a direction :const:`1` (forward) or :const:`-1` (backward) for the iteration.
 The :literal:`:siter` differs from the :literal:`:iter` by its loop, which returns not only the sequence elements but also *implicit* drifts built on-the-fly when a gap 
-:math:`>10^{-10}` m is detected between two sequence elements. Such implicit drift have half-integer indexes and make the iterator "continuous" in :math:`s`-positions.
+longer than the sequence attribute :literal:`minlen` is detected between two sequence elements. Such implicit drifts have the index of the element preceding them in the iteration and make the iterator "continuous" in :math:`s`-positions.
 
 The method :literal:`:foreach` uses the iterator returned by :literal:`:iter` with a range as its sole argument to loop over the elements where to apply the predicate before 
 executing the action. The methods :literal:`:select`, :literal:`:deselect`, :literal:`:filter`, :literal:`:install`, :literal:`:replace`, :literal:`:remove`, :literal:`:move`, and :literal:`:misalign` are all based
