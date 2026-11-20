@@ -95,10 +95,9 @@ Sizes and Orders
 .. function:: damap:nv()
               damap:np()
               damap:maxord()
-              damap:maxlen()
-              damap:ordlen(o)
+              damap:maxlen([o])
 
-   Return the number of variables, the number of parameters, the maximum order, the maximum number of coefficients, and the number of coefficients up to the order :var:`o` of the components.
+   Return the number of variables, the number of parameters, the maximum order, and the number of coefficients of the components up to the order :var:`o` (default: their working order), e.g. :expr:`damap{xy=3}:maxlen()` is :const:`84` and :expr:`damap{xy=3}:maxlen(1)` is :const:`7`.
 
 .. function:: damap:mord([hi])
 
