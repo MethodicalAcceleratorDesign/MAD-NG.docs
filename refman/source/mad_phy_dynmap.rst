@@ -10,7 +10,7 @@ Body maps
 ---------
 
 **drift**
-	The exact drift :math:`x \leftarrow x + l\,p_x/p_z`, :math:`y \leftarrow y + l\,p_y/p_z`, :math:`t \leftarrow t - l\,(1/\beta+p_t)/p_z + l/\beta` with :math:`p_z = \sqrt{(1+\delta)^2 - p_x^2 - p_y^2}`, where the reference time of flight :math:`l/\beta` is removed when :math:`t` is the total path, i.e. with :literal:`totalpath=true` and inside the body of the RF cavities (see their attribute :literal:`no_cavity_totalpath`).
+	The exact drift :math:`x \leftarrow x + l\,p_x/p_z`, :math:`y \leftarrow y + l\,p_y/p_z`, :math:`t \leftarrow t - l\,(1/\beta+p_t)/p_z + l/\beta` with :math:`p_z = \sqrt{(1+\delta)^2 - p_x^2 - p_y^2}`, where the reference time of flight :math:`l/\beta` is not added when :math:`t` is the total path, i.e. with :literal:`totalpath=true` and inside the body of the RF cavities (see their attribute :literal:`no_cavity_totalpath`).
 
 **curved drift**
 	The exact drift in a curved reference of curvature :math:`h`, i.e. the rotation of the frame by the angle :math:`hl` around the :math:`y`-axis, for the model :literal:`'DKD'` of the :var:`sbend`.
@@ -62,7 +62,7 @@ The fringe fields are applied at the ends of the body, in the tilted frame of th
 	The hard-edge fringe fields of the multipoles up to the order :literal:`frngmax` (element or command attribute, default :const:`2`, i.e. quadrupoles).
 
 **qsad** (flag :literal:`fringe.qsad`)
-	The quadrupole fringe field of SAD with the parameters :literal:`f1` and :literal:`f2` (Lee-Whiting formula).
+	The quadrupole fringe field of SAD with the parameters :literal:`f1` and :literal:`f2` (Lee-Whiting formula); the flag includes the bit of :literal:`fringe.mult`.
 
 **wedge**
 	The rotation of the frame back to the reference of the body, with the exact dipole map of the wedge, and for the bending elements with a quadrupole field and pole face angles, the wedge correction of the quadrupole field.
@@ -74,6 +74,11 @@ The fringe fields are applied at the ends of the body, in the tilted frame of th
 	The transverse kicks and the energy change of the longitudinal field at the ends of the RF cavity.
 
 The true parallel :var:`rbend` adds the displacement of its body relative to the chord at the ends.
+
+Module
+------
+
+The module :literal:`MAD.dynmap` provides the maps called by the schemes as :literal:`map(elm, mflw, lw, istp)` with the length weight :literal:`lw` and the step index :literal:`istp`: the drifts and kicks :literal:`strex_drift`, :literal:`strex_kick`, :literal:`strex_kickhs` (straight), :literal:`curex_drift`, :literal:`curex_kick` (curved), :literal:`sbend_thick`, :literal:`sbend_kick`, :literal:`rbend_thick`, :literal:`rbend_kick`, :literal:`quad_thick`, :literal:`quad_kick`, :literal:`quad_thicks`, :literal:`quad_kicks` (skew), :literal:`quad_thickh`, :literal:`quad_kickh` (combined), :literal:`solen_thick`, :literal:`esept_thick`, :literal:`esept_kick`, :literal:`rfcav_kick`, :literal:`rfcav_kickn`, :literal:`acdip_kick`, :literal:`acquad_kick`, :literal:`wire_kick`, :literal:`bbeam_kick`, :literal:`bbeam_kick6D`, :literal:`nllens_kick`, :literal:`linm_thin` and :literal:`genm_thick`; the patches :literal:`xrotation`, :literal:`yrotation`, :literal:`srotation`, :literal:`tilt`, :literal:`translate`, :literal:`changeref`, :literal:`changedir`, :literal:`changenrj`, :literal:`misalign` and :literal:`asmframe`; the fringe fields :literal:`strex_fringe`, :literal:`curex_fringe`, :literal:`solen_fringe`, :literal:`rfcav_fringe` and :literal:`dipeg_fringe`; the fields of the multipoles :literal:`bxby(nmul, knl, ksl, x, y)` and :literal:`bxbyh` (curved); and the *table* :literal:`fringe` of the flags.
 
 Examples
 --------
