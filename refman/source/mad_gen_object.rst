@@ -259,7 +259,7 @@ New attributes can be added to objects using the dot operator :literal:`.` or th
 	
 	mq.comment = "Main Arc Quadrupole"
 	print(qf1.comment)      -- display: Main Arc Quadrupole
-	qf2 = qf { __k1=0.01 }  -- ok, set during creation
+	local qf2 = qf { __k1=0.01 }  -- ok, set during creation
 	qf.__k1 = 0.01          -- ok, first write
 	qf.__k1 = 0.02          -- error, already set
 
