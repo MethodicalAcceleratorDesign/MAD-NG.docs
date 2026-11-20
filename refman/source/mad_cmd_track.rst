@@ -132,7 +132,7 @@ Command synopsis
     Example: :expr:`mapdef = { xy=2, pt=5 }`.
 
 **method** 
-    A *number* specifying the order of integration from 1 to 8, or a *string* specifying a special method of integration. Odd orders are rounded to the next even order to select the corresponding Yoshida integration schemes (orders 2, 4, 6, 8). The special methods are :literal:`'simple'` (Yoshida order 2), :literal:`'collim'` (:literal:`KMK` order 2, i.e. Boole's rule), and :literal:`'teapot2'`, :literal:`'teapot3'`, :literal:`'teapot4'` (Teapot splitting with 2, 3 or 4 kicks per slice), see :doc:`Integrators <mad_phy_integrators>`. This attribute can be locally overridden by the element. (default: :const:`2`). 
+    A *number* specifying the order of integration from 1 to 8, or a *string* specifying a special method of integration. Odd orders are rounded to the next even order to select the corresponding Yoshida integration schemes (orders 2, 4, 6, 8). The special methods are :literal:`'simple'` (Yoshida order 2), :literal:`'collim'` (:literal:`KMK` order 2, i.e. Boole's rule), and :literal:`'teapot2'`, :literal:`'teapot3'`, :literal:`'teapot4'` (Teapot splitting with 2, 3 or 4 kicks per slice), see :doc:`Integrators <mad_phy_integrators>`. This attribute can be locally overridden by the element, and a numerical order lower than :const:`4` is raised to :const:`4` for the multipoles of order higher than quadrupole (sextupole to dodecapole) and for the bending magnets with a too small strength or curvature. (default: :const:`2`). 
 
     Example: :expr:`method = 'teapot2'`.
 
@@ -222,9 +222,9 @@ Command synopsis
     Example: :expr:`savemap = true`.
 
 **apersel**
-    A *callable* :literal:`(elm, mflw, lw, islc)` acting as a predicate on selected elements for checking the aperture, i.e. filtering :literal:`aper`. (default: :const:`fnil`). 
+    A *callable* :literal:`(elm, mflw, lw, islc)` selecting the steps where to check the aperture, replacing the slice selector given by :literal:`aper`. As for :literal:`savesel`, the predicate is also called once without element (:literal:`elm=nil`) to determine the steps to consider, hence it must handle :literal:`elm=nil`. (default: :const:`fnil`). 
 
-    Example: :expr:`apersel = \\e -> e.kind == 'collimator'`.
+    Example: :expr:`apersel = \\e,_,_,i -> i == -4 and (not e or e.kind == 'collimator')`, i.e. at the end of the body of the collimators.
 
 **atentry** 
     A *callable* :literal:`(elm, mflw, lw, islc)` invoked at the entry of the elements, before and after the entry patches. The arguments are in order, the current element, the tracked map flow, the direction :literal:`lw` (:math:`\pm 1`) and the slice index :literal:`islc`, i.e. :literal:`-1` before the entry patches and :literal:`-3` after them (only :literal:`-1` for the elements without body, e.g. markers and patches). (default: :literal:`fnil`). 

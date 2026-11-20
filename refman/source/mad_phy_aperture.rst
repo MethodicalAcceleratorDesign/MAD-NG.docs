@@ -13,7 +13,7 @@ The checks are controlled by the attributes of :var:`track` (also used by :var:`
 	A *logical* or the name of a slice selector specifying where the aperture is checked. The value :const:`true` checks at the end of the body of the elements (index :literal:`-4`, in the frame of the element) and at the exit of the markers, see :ref:`Slice selectors <sec.track.slcsel>`. (default: :const:`true`).
 
 **apersel**
-	A *callable* :literal:`(elm, mflw, lw, islc)` selecting the slices where the aperture is checked, with precedence over :literal:`aper`. (default: :const:`nil`).
+	A *callable* :literal:`(elm, mflw, lw, islc)` selecting the slices where the aperture is checked, with precedence over :literal:`aper`. It is also called once without element (:literal:`elm=nil`) to determine the slices to consider, hence it must handle :literal:`elm=nil`. (default: :const:`nil`).
 
 **aperture**
 	A *mappable* specifying the default aperture used for the elements without aperture. (default: the :literal:`aperture` of the sequence, otherwise :expr:`{kind='circle', 1}`).
