@@ -10,7 +10,7 @@ The :var:`correct` command (i.e. orbit correction) provides a simple interface t
 
 	mlst = correct {
 		sequence=nil,	-- sequence(s) (required)
-		range=nil,  	-- sequence(s) range(s) (or sequence.range)
+		range=nil,  	-- sequence(s) range(s) (or whole sequence(s))
 		model=nil,  	-- mtable(s) with twiss functions (required)
 		orbit=nil,  	-- mtable(s) with measured orbit(s), or use model
 		target=nil,  	-- mtable(s) with target orbit(s), or zero orbit
