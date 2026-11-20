@@ -17,7 +17,7 @@ The classes defined by the :var:`element` module are organized according to the 
 	 The *thin* elements have zero-length and their physics does not depend on it, i.e. the attribute :var:`l` is discarded or forced to zero in the physics.
 
 **thick**
-	 The *thick* elements have a length and their physics depends on it. Elements like :var:`sbend`, :var:`rbend`, :var:`quadrupole`, and :var:`solenoid` trigger a runtime error if they have zero-length. Other thick elements will accept to have zero-length for compatibility with MAD-X [#f1]_ , but their physics will have to be adjusted. [#f2]_ 
+	 The *thick* elements have a length and their physics depends on it. Elements like :var:`sbend`, :var:`rbend`, :var:`wiggler` and :var:`solenoid` (except with the model :literal:`"DKD"` and a positive :literal:`lrad`, then tracked as a thin solenoid) trigger a runtime error if they have zero-length, and :var:`assembly` requires a positive length. Other thick elements will accept to have zero-length for compatibility with MAD-X [#f1]_ , but their physics will have to be adjusted. [#f2]_ 
 
 **drift**
 	 The *drift* elements have a length with a :literal:`drift`-like physics if :math:`l\geq` :var:`minlen` [#f3]_ otherwise they are discarded or ignored. Any space between elements with a length :math:`l\geq` :var:`minlen` is represented by an :var:`implicit` drift created on need by the :math:`s`-iterator of sequences and discarded afterward.
@@ -99,11 +99,12 @@ These classes are not supposed to be used directly, except for extending the hie
 	vackicker   = ackicker      'vackicker'   { }
 
 
-All the classes above, including :var:`element`, define the attributes :expr:`kind = name` and :func:`is_name = true` where :var:`name` corresponds to the class name. These attributes help to identify the kind and the role of an element as shown in the following code excerpt:
+All the classes above define the attributes :expr:`kind = name` and :func:`is_name = true` where :var:`name` corresponds to the class name, while the root :var:`element` defines only :expr:`kind = 'element'`, use the *function* :func:`is_element` instead. These attributes help to identify the kind and the role of an element as shown in the following code excerpt:
 
 .. code-block:: lua
 	
 	local drift, hmonitor, sequence in MAD.element
+	local is_element in MAD.typeid
 	local dft = drift    {}
 	local bpm = hmonitor {}
 	local seq = sequence {}
@@ -115,11 +116,11 @@ All the classes above, including :var:`element`, define the attributes :expr:`ki
 	print(bpm.is_monitor)        -- display: true
 	print(bpm.is_instrument)     -- display: true
 	print(bpm.is_drift_element)  -- display: true
-	print(bpm.is_element)        -- display: true
+	print(is_element(bpm))       -- display: true
 	print(bpm.is_drift)          -- display: true
 	print(bpm.is_thick_element)  -- display: nil (not defined = false)
 	print(seq.kind)              -- display: sequence
-	print(seq.is_element)        -- display: true
+	print(is_element(seq))       -- display: true
 	print(seq.is_extrn_element)  -- display: true
 	print(seq.is_thick_element)  -- display: nil (not defined = false)
 
@@ -347,7 +348,7 @@ The :var:`rbend` element is a rectangular bending magnet with a straight referen
 	 Set to flag :literal:`fringe.bend` to activate the fringe fields by default, see :ref:`Flags <sec.elm.flgs>` for details.
 
 **straight_field**
-	 A *logical* specifying if this :var:`rbend` element behaves like (:const:`false`) a :var:`sbend` element with parallel pole faces, i.e. :math:`e_1=e_2=\alpha/2` in :numref:`figsbend`, or like (:const:`true`) a rectangular bending magnet with a straight field and a straight reference system as shown in :numref:`figrbend`. (default: the value of :var:`true_rbend`, i.e. :const:`false`). With :literal:`straight_field=true`, setting :literal:`e1` (resp. :literal:`e2`) to :const:`false` selects the *true parallel* rbend of PTC with :math:`e_1+e_2=\alpha`, see :doc:`Geometric Maps <mad_phy_geomap>`. [#f6]_
+	 A *logical* specifying if this :var:`rbend` element behaves like (:const:`false`) a :var:`sbend` element with parallel pole faces, i.e. :math:`e_1=e_2=\alpha/2` in :numref:`figsbend`, or like (:const:`true`) a rectangular bending magnet with a straight field and a straight reference system as shown in :numref:`figrbend`. (default: the value of :var:`true_rbend`, i.e. :const:`false`). With :literal:`straight_field=true`, setting :literal:`e1` (resp. :literal:`e2`) to :const:`false` (or to a value larger than :math:`2\pi` in absolute value) selects the *true parallel* rbend of PTC with :math:`e_1+e_2=\alpha`, see :doc:`Geometric Maps <mad_phy_geomap>`. [#f6]_
 
 **true_rbend**
 	 A *logical*, alias of :var:`straight_field` for the :var:`rbend` element (MAD-X, backward compatibility). (default: :const:`false`).
@@ -607,15 +608,18 @@ The :var:`wire` element gives the kick of a current carrying wire parallel to th
 	 A *number* specifying the kicks subtracted to the wire kick [rad]. (default: :const:`0`).
 
 **kckorbit**
-	 A *logical* enabling the orbit kick as for the :var:`beambeam` element. (default: :const:`false`).
+	 A *logical* enabling the orbit kick as for the :var:`beambeam` element. (default: :const:`nil`).
+
+**model, method, nslice**
+	 The integration model, method and number of slices of the element. (default: :literal:`'DKD'`, :const:`2`, :const:`1`).
 
 ACKicker
 """"""""
 
-The :var:`ackicker` element is an AC dipole driving the beam at the tune :literal:`drv_q`, the elements :var:`hackicker` and :var:`vackicker` select the horizontal (:literal:`plane='x'`) and vertical (:literal:`plane='y'`) planes. It defines the following attributes:
+The :var:`ackicker` element is an AC dipole driving the beam at the tune :literal:`drv_q`, the elements :var:`hackicker` and :var:`vackicker` select the horizontal (:literal:`plane='x'`) and vertical (:literal:`plane='y'`) planes, the :var:`ackicker` itself has no plane and cannot be tracked. It defines the following attributes:
 
 **volt, freq, lag**
-	 A *number* specifying respectively the amplitude, the frequency and the phase of the kick. (default: :const:`0`).
+	 A *number* specifying respectively the amplitude, the frequency in unit of the revolution frequency and the phase in unit of :math:`2\pi` of the kick :math:`\Delta p = 0.3\,r\,\text{volt}\,\sin(2\pi(n\,\text{freq}+\text{lag}))/P_0c` at turn :math:`n`, where :math:`r` is the factor of the :literal:`ramp` and the sign follows the charge and the element direction. (default: :const:`0`).
 
 **ramp**
 	 A *list* of four turn numbers :literal:`{t1, t2, t3, t4}` specifying the ramp of the amplitude: :const:`0` before :literal:`t1`, linear up to :literal:`t2`, flat up to :literal:`t3`, linear down to :literal:`t4`, and :const:`0` after. (default: :expr:`{0,0,0,0}`).
@@ -625,6 +629,9 @@ The :var:`ackicker` element is an AC dipole driving the beam at the tune :litera
 
 **ac_bet**
 	 A *number* specifying the beta function at the element to model the AC dipole by its equivalent quadrupole of gradient :math:`2(\cos 2\pi Q_d - \cos 2\pi Q)/(\beta \sin 2\pi Q)` (adiabatic driving), instead of the time dependent kick. (default: :const:`false`).
+
+**model, method, nslice**
+	 The integration model, method and number of slices of the element. (default: :literal:`'DKD'`, :const:`2`, :const:`1`).
 
 NLLens
 """"""
@@ -640,13 +647,16 @@ The :var:`nllens` element is the thin non-linear lens of IOTA, tracked only if :
 LinMap
 """"""
 
-The :var:`linmap` element is the linear map between two sets of optical functions, and defines the following attributes:
+The :var:`linmap` element is the thin uncoupled linear map of the transverse planes between two sets of optical functions (without dispersion, inverted when tracking backward), and defines the following attributes:
 
 **bet0, bet1**
-	 A *beta0* block (or a *mappable* with :literal:`beta11`, :literal:`alfa11`, ... ) specifying the optical functions at the entry and the exit of the element, missing values are taken from the other block (default :literal:`beta=1`, :literal:`alfa=0`). (default: :const:`nil`).
+	 A *beta0* block (or a *mappable* with :literal:`beta11`, :literal:`alfa11`, :literal:`mu1`, :literal:`beta22`, :literal:`alfa22`, :literal:`mu2`) specifying the optical functions at the entry and the exit of the element, missing values are taken from the other block (default :literal:`beta=1`, :literal:`alfa=0`, :literal:`mu=0`). (default: :const:`nil`).
 
 **update**
-	 A *callable* :literal:`(elm, mflw, lw, islc)` invoked before the map to update the element. (default: :const:`nil`).
+	 A *callable* :literal:`(elm, mflw, lw, istp)` invoked before the map to update the element. (default: :const:`false`).
+
+**nslice**
+	 A *number* specifying the number of slices. (default: :const:`1`).
 
 GenMap
 """"""
@@ -657,7 +667,7 @@ The :var:`genmap` element defines the following attributes: [#f8]_
 	 A :var:`damap` used for thick integration.
 
 **update**
-	 A *callable* :literal:`(elm, mflw, lw)` invoked before each step of thick integration to update the :var:`damap`. (default: :const:`nil`)
+	 A *callable* :literal:`(elm, mflw, lw, istp)` invoked before each step of thick integration to update the :var:`damap`. (default: :const:`false`)
 
 **nslice**
 	 A *number* specifying the number of slices or a *list* of increasing relative positions or a *callable* :literal:`(elm, mflw, lw)` returning one of the two previous kind of positions specification to use when tracking through the element and overriding the command attribute, see the :doc:`survey <mad_cmd_survey>` or the :doc:`track <mad_cmd_track>` commands for details. (default: :const:`1`).
@@ -681,7 +691,7 @@ The :var:`slink` element defines the following attributes: [#f9]_
 	 A *number* specifying the :math:`s`-direction of the tracking of the sequence to switch to, as expected by the sequence method :func:`:siter`. (default: :const:`nil`).
 
 **update**
-	 A *callable* :literal:`(elm, mflw)` invoked before retrieving the other attributes when entering the element. (default: :const:`nil`)
+	 A *callable* :literal:`(elm, mflw)` invoked before retrieving the other attributes when entering the element. (default: :const:`false`)
 
 
 Assembly
