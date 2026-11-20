@@ -16,6 +16,27 @@ A differential algebraic map (damap) is a list of GTPSA, one per variable, shari
 
 The 6D damaps have the canonical variables :literal:`x`, :literal:`px`, :literal:`y`, :literal:`py`, :literal:`t`, :literal:`pt` (see :doc:`Optics <mad_phy_optics>`), accessible by index or by name, e.g. :expr:`m[1]` or :expr:`m.x`, and the parameters follow the variables, e.g. :expr:`m[7]` or :expr:`m.k1` if named. The variables and the parameters are GTPSA of the descriptor of the map, the parameters being shared by the copies of the map.
 
+Orders
+------
+
+The monomials kept in the components of a damap are set by the orders of its descriptor (see :func:`gtpsad`): the order of each variable (its maximum exponent, given by :var:`xy` and :var:`pt`, or by :var:`mo` or :var:`no`), the order :var:`mo` of the variables (their maximum total degree), the order :var:`po` of the parameters, the order :var:`ko` of their cross terms, and the total order :var:`to`. Each component is allocated at the total order and holds only the valid monomials, e.g. :expr:`damap{xy=3}` has 84 coefficients per component and :expr:`damap{xy=3, pt=1}` 70, and :expr:`damap{xy=2, np=2, po=2}` has 140 coefficients, 168 with :expr:`ko=2` (cross terms of the two parameters) and 44 with :expr:`to=2`. Reading an invalid monomial is an error.
+
+The products and the functions of the components never lower the exponents, so the coefficients kept do not depend on the monomials removed by the orders: they are those of the map without these limits, e.g. the coefficient of :math:`x^2 p_t` of :math:`(x+p_x+p_t)^3` is the same with or without :expr:`pt=1`. This is the case of the maps computed by :func:`track`, where the orbit is in the constant part of the components. A composition with a map that has a constant part (e.g. :func:`translate`, or :expr:`m*n` with an orbit in :var:`n`) feeds the removed monomials into the kept ones, which are then not exact, as for the truncation at the total order (see :func:`bchpb`).
+
+.. code-block:: mad
+
+    local damap in MAD
+    local a, b = damap { xy=3 }, damap { xy=3, pt=1 }  -- pt limited to the exponent 1
+    print(a:maxlen(), b:maxlen())                      -- 84 70
+    local fa, fb = (a.x+a.px+a.pt)^3, (b.x+b.px+b.pt)^3
+    print(fa:get'200001', fb:get'200001')              -- 3 3 (x^2 pt: exact)
+    print(b.x.d:isvalid'100002')                       -- false (x pt^2 not kept)
+    a.x, b.x = a.x+0.2*a.pt^2, b.x+0.2*b.pt^2          -- the pt^2 term is not kept in b
+    local ta, tb = a:translate{0,0,0,0,0,1e-2}, b:translate{0,0,0,0,0,1e-2}
+    print(ta.x:get'000001', tb.x:get'000001')          -- 0.004 0 (fed by the pt^2 term)
+
+The orders expected by :func:`track` for the physics of beams are given with the constructor below.
+
 Constructors
 ============
 
@@ -27,7 +48,7 @@ The constructors are directly available from the :mod:`MAD` environment.
    Return a real or complex damap set to the identity, specified either by the orders of the planes (6D maps):
 
    - :var:`xy` the order of the transverse variables :literal:`x`, :literal:`px`, :literal:`y`, :literal:`py` (default: :const:`1`);
-   - :var:`pt` the order of the longitudinal variables :literal:`t`, :literal:`pt` (default: :var:`xy`);
+   - :var:`pt` the order of the longitudinal variables :literal:`t`, :literal:`pt` (default: :var:`xy`), the order of the variables being :math:`\max(xy, pt)` and, if :var:`pt` differs from :var:`xy`, the orders of the variables and of the parameters the exponents :var:`no` :expr:`{xy, xy, xy, xy, pt, pt, po, ...}`;
    - :var:`np` the number of parameters (default: :const:`0`), of order :var:`po` (default: :const:`1` if :var:`np` :math:`>0`), with :var:`ko` the order of their cross terms (default: :const:`1`, none) and :var:`to` the total order (default: :var:`mo` + :var:`po`);
 
    or, if one of :var:`mo`, :var:`vo` or :var:`no` is given, by the arguments of :func:`gtpsad`, i.e. :var:`nv` variables of order :var:`mo` (or the orders :var:`no` per variable and parameter), with :var:`np` parameters of order :var:`po`. In both cases:
@@ -44,7 +65,7 @@ Attributes
 
 .. constant:: damap.x, damap.px, damap.y, damap.py, damap.t, damap.pt
 
-   The GTPSA of the variables, also accessible by index, e.g. :expr:`m[1]`, and the parameters by their index or their name. Assigning a number to a variable sets its value and keeps its first order monomial, i.e. :expr:`m.x = 1e-3` sets the orbit, while assigning a GTPSA copies it, e.g. :expr:`m.x = m.x + 0.5*m.px`. The length operator :expr:`#m` returns the number of variables.
+   The GTPSA of the variables, also accessible by index, e.g. :expr:`m[1]`, and the parameters by their index or their name. Assigning a number to a variable resets it to this value plus its own first order monomial and clears its other coefficients, i.e. :expr:`m.x = 1e-3` sets the orbit of an identity component, while assigning a GTPSA copies it, e.g. :expr:`m.x = m.x + 0.5*m.px`. Assigning another value to a new key attaches an extra field, a GTPSA being kept with the components. The length operator :expr:`#m` returns the number of variables.
 
 .. constant:: damap.status
 
@@ -89,23 +110,23 @@ Sizes and Orders
 
 .. function:: damap:getord(o [,r_])
               damap:cutord(o [,r_])
-              damap:clrord(o [,r_])
+              damap:clrord(o)
 
-   Apply the methods of the same names of GTPSA to each component, i.e. keep the order :var:`o`, cut the orders below or above :var:`o`, or clear the order :var:`o`, see :doc:`Differential Algebra <mad_mod_diffalg>`.
+   Apply the methods of the same names of GTPSA to each component, see :doc:`Differential Algebra <mad_mod_diffalg>`, i.e. return the map with only the order :var:`o`, respectively without the orders below or above :var:`o`, or clear the order :var:`o` in place and return the map.
 
 Cloning
 -------
 
 .. function:: damap:same([e])
-              damap:copy([r_])
+              damap:copy([r_] [,e])
 
-   Return a new damap of the same structure, sharing the parameters unless :var:`e` is :const:`true` (or a number or a complex for the type promotion), respectively a copy of the damap.
+   Return a new damap of the same structure, sharing the parameters unless :var:`e` is :const:`true` (or a number for a real damap from a complex one, a complex for a complex damap from a real one), respectively a copy of the damap into :var:`r_`, a damap of the same descriptor, or into :expr:`m:same(e)`. With :var:`e`, the parameters are copied too, otherwise they are shared. The extra fields are copied.
 
 .. function:: damap:real([r_])
               damap:imag([r_])
               damap:cplx(re, im [,r_])
 
-   Return the real part, the imaginary part of a complex damap, or the complex damap built from two real damaps.
+   Return the real part, the imaginary part of a complex damap (a real damap is its own real part and has a zero imaginary part), or the complex damap built from two real damaps, one of them may be :const:`nil` for a zero part. The parameters are not shared with the result.
 
 Orbit and Linear Part
 ---------------------
@@ -113,7 +134,7 @@ Orbit and Linear Part
 .. function:: damap:get0([v])
               damap:set0(v [,a])
 
-   Return the *vector* of the constant terms (the orbit), respectively set them from a number or a *list*.
+   Return the constant terms (the orbit) into the *iterable* :var:`v` (default: a new *vector*), respectively set them to :math:`a\,c + v` where :math:`c` is the current constant term (default :expr:`a=0`), with :var:`v` a number for all the variables, a *list* by index or a *mappable* by name, e.g. :expr:`m:set0{x=1e-3}` sets :literal:`x` and clears the other constant terms, while :expr:`m:set0(x0, 1)` adds :literal:`x0` to the orbit.
 
 .. function:: damap:clr0()
 
@@ -126,7 +147,7 @@ Orbit and Linear Part
 
 .. function:: damap:getm(tbl [,m])
 
-   Return the *matrix* of the coefficients of the monomials listed in :var:`tbl`.
+   Return the *matrix* (into :var:`m` if given) of the coefficients of the monomials listed in the rows of :var:`tbl`, each row :literal:`tbl[i]` being a *list* of monomials of the component :literal:`tbl[i].var` (default: :var:`i`), e.g. :expr:`m:getm{{'1','01'},{'1','01'}}` returns the upper left block of the linear part.
 
 .. function:: damap:setvar(v)
               damap:eye([e])
@@ -157,20 +178,20 @@ Lie Operators
 
 .. function:: damap:logpb([m0] [,r_])
 
-   Return the vector field of the map, i.e. the inverse of :func:`exppb`.
+   Return the vector field of the map, i.e. the inverse of :func:`exppb`, starting from the initial guess :var:`m0` of the vector field if given.
 
 .. function:: damap:lieexppb(fs [,r_ [,inv]])
 
-   Return the product of the exponentials of the vector fields of the *list* :var:`fs`.
+   Return :math:`e^{:f_1:} e^{:f_2:} \cdots \mathcal{M}`, the product of the exponentials of the vector fields of the *list* :var:`fs`, applied from :literal:`fs[1]` to :literal:`fs[fs.n or #fs]`, or in the reverse order if :literal:`fs.dir` is :const:`-1`. With :expr:`inv=-1`, the vector fields are negated in the same order (the inverse also needs :expr:`fs.dir=-1`).
 
-.. function:: damap:factor_map([dir])
+.. function:: damap:factor_map([l] [,dir])
 
-   Return the factorization of the map :math:`\mathcal{M} = \mathcal{L}\, e^{f\cdot\nabla}` or :math:`e^{f\cdot\nabla}\mathcal{L}` with :math:`\mathcal{L}` linear.
+   Return the vector field :math:`f` and the map :math:`\mathcal{L}` of the factorization :math:`\mathcal{M} = \mathcal{L}\, e^{f\cdot\nabla}` if :var:`dir` is :const:`1` (default), or :math:`\mathcal{M} = e^{f\cdot\nabla}\mathcal{L}` otherwise, where :math:`\mathcal{L}` is the damap :var:`l` (default: the linear part :expr:`m:getord(1)`).
 
 .. function:: damap:vec2fld(f [,s] [,r_])
               damap:fld2vec([f] [,s])
 
-   Convert a generating function (Hamiltonian) to its vector field, and conversely.
+   Convert the GTPSA :var:`f` of a generating function (Hamiltonian) to its vector field :math:`-J\nabla f`, and conversely the vector field of the damap to its generating function, into the GTPSA :var:`f` if given. With :expr:`s=true`, the vector field is multiplied by :math:`-2i` (resp. the function by :math:`i/2`), which gives a complex result. With an odd number of variables, the last one (e.g. :literal:`pt` in 5D) is not a canonical pair and is left out.
 
 .. function:: damap:liebra(g [,r_])
               damap:bchpb(g [,n] [,r_])
@@ -184,7 +205,7 @@ Conversions
 
 .. function:: damap:convert(r [,tbl [,pb]])
 
-   Copy the map into the damap :var:`r` of another descriptor, with the variables mapped by :var:`tbl` and the sign of the swapped pairs given by :var:`pb`.
+   Copy the map into the damap :var:`r` of another descriptor (or in place if :var:`r` is :literal:`'in'`), with the variables and parameters mapped by the *list* of indexes :var:`tbl` (component :var:`i` goes to :literal:`tbl[i]`), and the sign of the monomials of the swapped pairs given by :var:`pb` (:const:`0`, :const:`1` or :const:`-1`, default :const:`0`).
 
 .. function:: damap:toptc([r_])
               damap:fromptc([r_])
@@ -194,15 +215,15 @@ Conversions
 Input and Output
 ----------------
 
-.. function:: damap:print([name] [,eps])
-              damap:write(file [,name] [,eps])
-              damap:read(file)
+.. function:: damap:print([name] [,all] [,eps])
+              damap:write(file [,name] [,all] [,eps])
+              damap:read([file] [,kind] [,vname])
 
-   Print or write the components of the map with the coefficients above :var:`eps`, respectively read a damap from a file.
+   Print or write the components of the map (and the parameters if :var:`all` is :const:`true`) with the coefficients above :var:`eps`, under a header with the number of components, the type and the :var:`name` (no header if :var:`name` is :literal:`"no-header"`), respectively read a damap from a file (default: the standard input) written by :func:`write` and return it with its name. The header can be given by :var:`kind` and the names of the variables by :var:`vname`; the parameters of the damap read are its own.
 
 .. function:: damap:dif(m2 [,r_] [,sum])
 
-   Return the relative difference with the damap :var:`m2`, and print its summary if :var:`sum` is :const:`true`.
+   Return the damap of the relative differences :math:`(m_i - m_{2,i})/\max(|m_i|,1)` of the coefficients, and also their summary if :var:`sum` is :const:`true`, a *list* with a method :literal:`print`.
 
 Operators
 =========
@@ -210,19 +231,19 @@ Operators
 .. function:: -m
               m + n, m - n
 
-   Return the negation, the sum and the difference of the damaps term by term (also with numbers and GTPSA).
+   Return the negation, the sum and the difference of the damaps term by term, also with numbers or complex numbers added to each component; a real damap with a complex operand gives a complex damap. GTPSA operands are not supported.
 
 .. function:: m * n, m / n
 
-   Return the composition :math:`m \circ n`, respectively :math:`m \circ n^{-1}`, of two damaps, or the product (resp. division) term by term with a number or a GTPSA.
+   Return the composition :math:`m \circ n`, respectively :math:`m \circ n^{-1}`, of two damaps, or the product (resp. division) of each component by a number or a complex number, and :expr:`a/m` returns :math:`a\,m^{-1}`. GTPSA operands are not supported.
 
 .. function:: m ^ n
 
-   Return the power :math:`n` of the map by composition, where :math:`n=-1` is the inverse.
+   Return the power :math:`n` of the map by composition, for an integer :math:`n`, where :math:`n=0` is the identity and :math:`n<0` the power of the inverse.
 
 .. function:: m == n
 
-   Return :const:`true` if the maps are equal, the method :literal:`m:eq(n, tol)` comparing with the tolerance :var:`tol`.
+   Return :const:`true` if the maps have the same components or the same number of variables and equal components, the method :literal:`m:eq(n, tol)` comparing the coefficients with the tolerance :var:`tol` (default: :const:`0`).
 
 The methods :literal:`add`, :literal:`sub`, :literal:`mul`, :literal:`div`, :literal:`pow`, :literal:`unm` and :literal:`eq` are the named versions of the operators.
 
