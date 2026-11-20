@@ -42,7 +42,12 @@ The tilt of the elements rotates the frame by :math:`R_z(\text{tilt})` around th
 Directions
 ----------
 
-The lengths of the maps are multiplied by the survey direction :math:`s_{\text{dir}}` and the curvatures by the element direction :math:`e_{\text{dir}}`, while the misalignments and the transverse quantities of the patches do not depend on :math:`e_{\text{dir}}`, see :ref:`Directions and misalignments <sec.elm.directions>` in the chapter :doc:`Elements <mad_gen_elements>`. The backward survey (:math:`s_{\text{dir}}=-1`) applies the inverse maps in the reverse order.
+The lengths of the maps are multiplied by the survey direction :math:`s_{\text{dir}}` and the curvatures by the element direction :math:`e_{\text{dir}}`. The angles of :literal:`xrotation` and :literal:`yrotation` and the angles :literal:`dtheta` and :literal:`dphi` of :literal:`changeref` are multiplied by :math:`e_{\text{dir}}` (and :math:`s_{\text{dir}}`), while the tilt, :literal:`srotation`, the translations (:literal:`translate`, :literal:`dx`, :literal:`dy`, :literal:`dz` of :literal:`changeref`), the angle :literal:`dpsi` of :literal:`changeref` and the misalignments do not depend on :math:`e_{\text{dir}}`, see :ref:`Directions and misalignments <sec.elm.directions>` in the chapter :doc:`Elements <mad_gen_elements>`. The backward survey (:math:`s_{\text{dir}}=-1`) applies the inverse maps in the reverse order.
+
+Module
+------
+
+The module :literal:`MAD.geomap` provides the maps called by :var:`survey` as :literal:`map(elm, mflw, lw)` with the element, the map flow and the length weight: the body maps :literal:`strex_thick` (straight), :literal:`curex_thick` (curved) and :literal:`curex_thin` (thin bend), the patches :literal:`xrotation`, :literal:`yrotation`, :literal:`srotation`, :literal:`translate`, :literal:`changeref`, :literal:`changedir`, :literal:`changenrj` and :literal:`mistilt` (tilt of the elements), and the misalignments :literal:`misalign`, :literal:`misassment`, :literal:`misassmset` and :literal:`misassmexi` (assemblies).
 
 Examples
 --------
