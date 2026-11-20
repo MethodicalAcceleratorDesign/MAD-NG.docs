@@ -273,6 +273,9 @@ The root :literal:`object` provides the following attributes:
 **parent**
 	 A *lambda* returning a *reference* to the parent *object*.
 
+**self**
+	 A *lambda* returning a *reference* to the object itself.
+
 
 **Warning**: the private and read-only attributes with names starting by two underscores, present in all objects as part of the object model, should *never be used, set or changed*; breaking this rule would lead to an *undefined behavior*.
 
@@ -315,13 +318,13 @@ The root :literal:`object` provides the following methods:
 	 A *method*	:literal:`([a])` returning :literal:`self` set as read-only if :literal:`a ~= false` or read-write.
 
 **same**
-	 A *method*	:literal:`([name])` returning an empty clone of :literal:`self` and named after the *string* :literal:`name` (default: :const:`nil`).
+	 A *method*	:literal:`([name])` returning a new object with the same parent and operators as :literal:`self` but no attributes, and named after the *string* :literal:`name` (default: the name of :literal:`self`).
 
 **copy**
-	 A *method*	:literal:`([name])` returning a copy of :literal:`self` and named after the *string* :literal:`name` (default: :const:`nil`). The private attributes are not copied, e.g. the final, class or read-only qualifiers are not copied.
+	 A *method*	:literal:`([name])` returning a copy of :literal:`self` and named after the *string* :literal:`name` (default: the name of :literal:`self`). The private attributes are not copied, e.g. the final, class or read-only qualifiers are not copied.
 
 **get_varkeys**
-	 A *method*	:literal:`([cls])` returning both, the *list* of the non-private attributes of :literal:`self` down to :literal:`cls` (default: :literal:`self`) included, and the *set* of their keys in the form of pairs (*key*, *key*).
+	 A *method*	:literal:`([cls], [nofun])` returning both, the *list* of the non-private attributes of :literal:`self` down to :literal:`cls` (default: :literal:`self`) included, and the *set* of their keys in the form of pairs (*key*, *key*). The methods are excluded unless :literal:`nofun == false`.
 
 **get_variables**
 	 A *method*	:literal:`(lst, [set], [noeval])` returning a *set* containing the pairs (*key*, *value*) of the attributes listed in :literal:`lst`. If :literal:`set` is provided, it will be used to store the pairs. If :literal:`noeval == true`, the functions are not evaluated. The full *list* of attributes can be retrieved from :literal:`get_varkeys`. Shortcut :literal:`getvar`.
@@ -353,7 +356,7 @@ The root :literal:`object` provides the following methods:
 	The method converts non-\ *callable* attributes into callables automatically to simplify the user-side, i.e. :literal:`l()` can always be used as a *callable* whatever its original form was. At the end, :var:`k0` and :var:`l` are computed values and updating :var:`angle` affects both as expected.
 
 **clear_variables**
-	 A *method*	:literal:`()` returning :literal:`self` after setting all non-private attributes to :const:`nil`.
+	 A *method*	:literal:`()` returning :literal:`self` after setting all non-private attributes to :const:`nil`, except the *list* part.
 
 **clear_array**
 	 A *method*	:literal:`()` returning :literal:`self` after setting the array slots to :const:`nil`, i.e. clear the *list* part.
