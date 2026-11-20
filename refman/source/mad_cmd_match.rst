@@ -84,7 +84,7 @@ The :literal:`match` command supports the following attributes:
 	Example: :expr:`objective = { method="LD_LMDIF", fmin=1e-10 }`.
 
 **maxcall**
-	A *number* specifying the maximum allowed calls of the :literal:`command` function or the :literal:`objective` function, including the calls for the derivatives, for all methods. (default: :const:`nil`).
+	A *number* specifying the maximum allowed calls of the :literal:`command` function or the :literal:`objective` function, including finite-difference probes and directional-curvature evaluations, for all methods. (default: :const:`nil`).
 
 	Example: :expr:`maxcall = 100`.
 
@@ -120,7 +120,7 @@ The :literal:`match` command returns the following values in this order:
 	 A *number* corresponding to the best minimum reached during the optimization.
 
 **ncall**
-	 The *number* of calls of the :literal:`command` function or the :literal:`objective` function.
+	 The *number* of evaluations, including calls of :literal:`command` or :literal:`objective` and directional-curvature probes.
 
 .. table:: List of :var:`status` (*string*) returned by the :mod:`match` command.
 	:name: tbl.match.status
@@ -221,7 +221,9 @@ Jacobian
 
 The attribute :literal:`jacobian` (default: :const:`nil`) can be a *callable* :literal:`(cres, fgrd, cjac, env)` filling the Jacobian :literal:`cjac` of the constraints (rows: equalities then inequalities, columns: variables) at the current point, e.g. from the damaps of :var:`twiss` with knobs (:literal:`trkopt`), instead of the finite differences, i.e. one call of :literal:`command` per iteration instead of :math:`n_{var}+1`. The Jacobian contains the raw derivatives of the residuals, :literal:`match` applies the weights of the constraints. It may return :literal:`{hessian={H1,...,Hm}}`, the raw second derivatives of each residual (:math:`n\times n`, unweighted).
 
-With a supplied Jacobian, the attribute :literal:`geodesic` of the :literal:`objective` selects the geodesic acceleration of the Levenberg-Marquardt step (:literal:`LD_LMDIF`) or of the full Newton step without rejected variables (:literal:`LD_JACOBIAN`): :literal:`'secant'` (default) estimates the Hessians of the residuals from the successive Jacobians (limited memory symmetric Broyden updates, equality systems with :math:`m \leq n` only, no extra call), :const:`true` uses the Hessians returned by :literal:`jacobian` (:literal:`LD_LMDIF` without inequalities only), :const:`false` disables it. The step becomes :math:`\vec{h}-\vec{a}/2` with the acceleration :math:`\vec{a}` solving the system of the step for the second directional derivatives of the residuals, and is used only if :math:`\|\vec{a}\|_D \leq 0.75\,\|\vec{h}\|_D` (norms scaled by :math:`D^2=\mathrm{diag}(J^TJ)`, Transtrum and Sethna) and if it respects the bounds and the slopes, otherwise the original step is kept. The finite differences, :literal:`objective.exec` and the inequalities keep the original path.
+With a supplied Jacobian, the attribute :literal:`geodesic` of the :literal:`objective` selects the geodesic acceleration of the Levenberg-Marquardt step (:literal:`LD_LMDIF`) or of the full Newton step without rejected variables (:literal:`LD_JACOBIAN`): :literal:`'secant'` (default) estimates the Hessians of the residuals from the successive Jacobians (limited memory symmetric Broyden updates, equality systems with :math:`m \leq n` only, no extra call), :const:`true` uses the Hessians returned by :literal:`jacobian` (LSopt equality systems only), :const:`false` disables it. The step becomes :math:`\vec{h}-\vec{a}/2` with the acceleration :math:`\vec{a}` solving the system of the step for the second directional derivatives of the residuals, and is used only if :math:`\|\vec{a}\|_D \leq 0.75\,\|\vec{h}\|_D` (norms scaled by :math:`D^2=\mathrm{diag}(J^TJ)`, Transtrum and Sethna) and if it respects the bounds and the slopes, otherwise the original step is kept. The finite differences, :literal:`objective.exec` and the inequalities keep the original path.
+
+Instead of full Hessians, :literal:`jacobian` may return :literal:`{curvature=fun}` with :literal:`objective.geodesic=true`. The callable :literal:`fun(h,env)` returns the raw vector of second directional derivatives :math:`H_i[\vec{h},\vec{h}]` at the current point, or :const:`nil` to keep the unaccelerated step. The constraint weights are applied by :literal:`match`. Each invocation counts as one additional evaluation in :literal:`ncall` and :literal:`maxcall`, and its time is included in :literal:`maxtime`. The callback must preserve the variables and the model state. It can compute the derivatives with one order-2 TPSA parameter :math:`u`, setting the variables to :math:`\vec{x}+u\vec{h}` during the evaluation, then restoring them. Full Hessians take priority if both forms are returned. This alternative applies to LSopt equality systems without :literal:`objective.exec` and adds no new tolerance.
 
 .. code-block:: mad
 
