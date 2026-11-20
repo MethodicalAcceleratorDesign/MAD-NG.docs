@@ -216,6 +216,7 @@ The following example builds a ring of 8 FODO cells with one monitor and one cor
 
     local sequence, beam, twiss, correct in MAD
     local quadrupole, sbend, hkicker, vkicker, monitor in MAD.element
+    local printf in MAD.utility
     local els, ang = {}, 2*math.pi/16
     for c=0,7 do
       els[#els+1] = quadrupole('qf'..c) { at=10*c    , l=1, k1= 0.3 }
@@ -236,7 +237,7 @@ The following example builds a ring of 8 FODO cells with one monitor and one cor
     local mtbl  = correct { sequence=seq, model=model, orbit=orbit, method='svd' }
     mtbl:print{'name','s','x_old','x','hkick_old','hkick'}
     local after = twiss { sequence=seq }            -- corrected orbit
-    print(after.x:rms(), after.y:rms(), seq.ch2.chkck, seq.cv5.cvkck)
+    printf("%.4e %.4e %.4e %.4e\n", after.x:rms(), after.y:rms(), seq.ch2.chkck, seq.cv5.cvkck)
     -- 9.3878e-06 7.5160e-06 -9.7957e-05 2.0012e-04
 
 .. rubric:: Footnotes
