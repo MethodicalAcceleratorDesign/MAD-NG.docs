@@ -26,7 +26,12 @@ The kind of the aperture of an element comes from its attribute :literal:`aperty
 Lost particles
 --------------
 
-A particle or a damap outside the aperture gets the status :literal:`"lost"`, its :literal:`spos` and :literal:`turn` record the position and the turn of the loss, and it is removed from the tracking: the tracked objects are :literal:`mflw[1..npar]` and the lost ones are moved to :literal:`mflw[npar+1..tpar]`, where :literal:`tpar` is the initial number of objects, each keeping its :literal:`id` and its coordinates at the loss. The :var:`track` command saves one row with the status :literal:`"lost"` at the position of the loss (with the slice index of the check), then no more row for this object, and the header attribute :literal:`lost` of the *mtable* counts the losses. With :literal:`info>=1`, the losses are printed with the coordinates of the lost objects.
+A particle or a damap outside the aperture gets the status :literal:`"lost"`, its :literal:`spos` and :literal:`turn` record the position and the turn of the loss, and it is removed from the tracking: the tracked objects are :literal:`mflw[1..npar]` and the lost ones are moved to :literal:`mflw[npar+1..tpar]`, where :literal:`tpar` is the initial number of objects, each keeping its :literal:`id` and its coordinates at the loss. A lost object exchanges its place with the last tracked one, i.e. the indexes of the tracked objects change and their :literal:`id` identifies them. The :var:`track` command saves one row with the status :literal:`"lost"` at the position of the loss (with the slice index of the check), then no more row for this object, and the header attribute :literal:`lost` of the *mtable* counts the losses. With :literal:`info>=1`, the losses are printed with the coordinates of the lost objects.
+
+Module
+------
+
+The module :literal:`MAD.aperture` provides the check functions of the shapes :literal:`square`, :literal:`rectangle`, :literal:`circle`, :literal:`ellipse`, :literal:`rectcircle`, :literal:`rectellipse`, :literal:`racetrack`, :literal:`octagon`, :literal:`polygon` and :literal:`bbox`, called as :literal:`check(elm, mflw, aperture, islc)`, and :literal:`apercheck(elm, mflw, lw, islc)`, the action of :var:`track` checking the aperture of the element (or the default aperture). An unknown kind of aperture and :literal:`polygon` vertices of different sizes trigger an error.
 
 Examples
 --------
