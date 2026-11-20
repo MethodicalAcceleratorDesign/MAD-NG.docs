@@ -15,13 +15,13 @@ The :var:`beta0` module extends the :doc:`typeid <mad_mod_types>` module with th
 Attributes
 ----------
 
-The :var:`beta0` *object* provides the following attributes, with the same names and meanings as the columns of the :doc:`twiss <mad_cmd_twiss>` *mtable*:
+The :var:`beta0` *object* provides the following attributes, with the same names and meanings as the columns of the :doc:`twiss <mad_cmd_twiss>` *mtable*. The method :literal:`tomap` uses the orbit, the optical functions of the modes in their planes, the dispersions and, for a coupled block, :literal:`beta12`, :literal:`beta21`, :literal:`alfa12`, :literal:`alfa21`, :literal:`kpa`, :literal:`ev1` and :literal:`ev2`; the other attributes are set by :literal:`frommap` or by :var:`twiss` and are not used to build the normalizing map:
 
 **x**, **px**, **y**, **py**, **t**, **pt**
 	 The *numbers* specifying the orbit [m, 1, m, 1, m, 1]. They can also be given as the first six items of the list, i.e. :expr:`beta0 { x, px, y, py, t, pt }`. (default: :const:`0`).
 
 **beta11**, **beta22**, **beta33**
-	 The *numbers* specifying the optical functions :math:`\beta` of the modes 1, 2 and 3 in their planes [m]. (default: :const:`1`).
+	 The *numbers* specifying the optical functions :math:`\beta` of the modes 1, 2 and 3 in their planes [m], which must be positive. (default: :const:`1`).
 
 **alfa11**, **alfa22**, **alfa33**
 	 The *numbers* specifying the optical functions :math:`\alpha` of the modes 1, 2 and 3 in their planes. (default: :const:`0`).
@@ -30,25 +30,25 @@ The :var:`beta0` *object* provides the following attributes, with the same names
 	 The *numbers* specifying the optical functions :math:`\gamma` of the modes 1, 2 and 3 in their planes [1/m], computed from :math:`\beta` and :math:`\alpha` if not given. (default: :const:`false`).
 
 **betaij**, **alfaij**, **gamaij**
-	 The *numbers* specifying the optical functions of the mode :math:`j` in the plane :math:`i \not= j` (Mais-Ripken), e.g. :literal:`beta12` (mode 2 in the plane :math:`x`), :literal:`alfa21`, :literal:`gama13`. (default: :const:`0` for :literal:`beta` and :literal:`alfa`, :const:`false` for :literal:`gama`).
+	 The *numbers* specifying the optical functions of the mode :math:`j` in the plane :math:`i \not= j` (Mais-Ripken), e.g. :literal:`beta12` (mode 2 in the plane :math:`x`), :literal:`alfa21`, :literal:`gama13`. A non-zero :literal:`beta12` or :literal:`beta21` makes the block coupled for :literal:`tomap`, which uses only the :math:`x`-:math:`y` terms; :literal:`frommap` sets them all if :literal:`cplg` is :const:`true` (the terms of the mode 3 in 6D only). (default: :const:`0` for :literal:`beta` and :literal:`alfa`, :const:`false` for :literal:`gama`).
 
 **dx**, **dpx**, **dy**, **dpy**
 	 The *numbers* specifying the dispersion functions [m, 1, m, 1]. (default: :const:`0`).
 
 **ddx**, **ddpx**, **ddy**, **ddpy**
-	 The *numbers* specifying the second order dispersions. (default: :const:`0`).
+	 The *numbers* specifying the second order dispersions, set by :var:`twiss` with the chromatic functions. (default: :const:`0`).
 
 **wx**, **wxp**, **wy**, **wyp**
-	 The *numbers* specifying the chromatic amplitude and phase functions. (default: :const:`0`).
+	 The *numbers* specifying the chromatic amplitude and phase functions, set by :var:`twiss` with the chromatic functions. (default: :const:`0`).
 
 **mu1**, **mu2**, **mu3**
-	 The *numbers* specifying the phase advances of the modes [:math:`2\pi`]. (default: :const:`0`).
+	 The *numbers* specifying the phase advances of the modes [:math:`2\pi`], cumulated by :literal:`frommap` from :const:`0` for a block not yet set from a damap. (default: :const:`0`).
 
 **dmu1**, **dmu2**, **dmu3**
-	 The *numbers* specifying the chromatic derivatives of the phase advances [:math:`2\pi`]. (default: :const:`0`).
+	 The *numbers* specifying the chromatic derivatives of the phase advances [:math:`2\pi`], set by :var:`twiss` with the chromatic functions. (default: :const:`0`).
 
-**betx**, **alfx**, **bety**, **alfy**, **r11**, **r12**, **r21**, **r22**, **kpa**
-	 The *numbers* specifying the Edwards-Teng parametrization of the coupled optics, see the :ref:`twiss mtable <sec.twiss.mtable>`, with :literal:`ev1` and :literal:`ev2` required for a coupled block. (default: :const:`1` for :literal:`betx` and :literal:`bety`, :const:`false` for :literal:`kpa`, :const:`0` otherwise).
+**betx**, **alfx**, **bety**, **alfy**, **r11**, **r12**, **r21**, **r22**, **kpa**, **ev1**, **ev2**
+	 The Edwards-Teng parametrization of the coupled optics (Lebedev-Bogacz), see the :ref:`twiss mtable <sec.twiss.mtable>`, set by :literal:`frommap` if :literal:`cplg` is :const:`true`: the *numbers* :literal:`betx` to :literal:`r22`, the coupling parameter :literal:`kpa`, and the *complex* :literal:`ev1` and :literal:`ev2` of the phases of the coupled modes. For a coupled block, :literal:`tomap` requires :literal:`ev1` and :literal:`ev2` (error otherwise) and uses :literal:`kpa`, computed from :literal:`beta11`, :literal:`alfa11` and :literal:`gama11` if :const:`false`. (default: :const:`1` for :literal:`betx` and :literal:`bety`, :const:`false` for :literal:`kpa`, none for :literal:`ev1` and :literal:`ev2`, :const:`0` otherwise).
 
 **rank**
 	 A *number* specifying the rank of the normalizing map, i.e. :const:`4` or :const:`6`, deduced from the map if :const:`false`. (default: :const:`false`).
@@ -63,7 +63,7 @@ The :var:`beta0` *object* provides the following attributes, with the same names
 	 A *number* specifying the :math:`s`-direction of the block, i.e. :const:`1` or :const:`-1`, stored with the block (e.g. by :literal:`frommap`). (default: :const:`1`).
 
 **roll**
-	 A *number* specifying the roll angle of the frame of :math:`A` [rad], i.e. the tilt of the element frame where the block is defined. (default: :const:`0`).
+	 A *number* specifying the roll angle of the frame of :math:`A` [rad], i.e. the tilt of the element frame where the block is defined: :literal:`frommap` rotates the orbit and :math:`A` back to the laboratory frame. (default: :const:`0`).
 
 Methods
 -------
@@ -71,10 +71,10 @@ Methods
 The :var:`beta0` object provides the following methods:
 
 **tomap**
-	 A *method*	:literal:`(map, [save])` setting the *damap* :literal:`map` to the normalizing map :math:`A` of the block (orbit and linear part), and returning :literal:`map`. If :literal:`save` is :const:`true`, the rank deduced from the map is stored in the attribute :literal:`rank`.
+	 A *method*	:literal:`(map, [save])` setting the *damap* :literal:`map` to the normalizing map :math:`A` of the block, i.e. the identity around the orbit (higher orders cleared) with the linear part :math:`A`, setting its :literal:`status` to :literal:`"Aset"`, and returning :literal:`map`. The rank is :literal:`rank`, or :const:`6` if the row of :literal:`pt` in :math:`A` is not the identity within :const:`1e-12` (e.g. :literal:`beta33` or :literal:`alfa33` not :const:`1` or :const:`0`) and :const:`4` otherwise, stored in :literal:`rank` if :literal:`save` is :const:`true`. The vector of the orbit and the matrix :math:`A` are stored in the fields :literal:`X` and :literal:`A` of the block, and a warning is emitted if :math:`A` is not symplectic.
 
 **frommap**
-	 A *method*	:literal:`(map, [cplg], [beta], [sdir])` setting the block from the normalizing *damap* :literal:`map` (inverse of :literal:`tomap`), with the attributes :literal:`cplg`, :literal:`beta` and :literal:`sdir` updated first, and returning the block. The phases restart from :const:`0` for a block not yet created from a damap.
+	 A *method*	:literal:`(map, [cplg], [beta], [sdir])` setting the block from the orbit and the linear part of the normalizing *damap* :literal:`map` (inverse of :literal:`tomap`, with the damping of the modes removed), with the attributes :literal:`cplg`, :literal:`beta` and :literal:`sdir` updated first when given, and returning the block. It sets the orbit, the optical functions of the modes in their planes (:literal:`beta33=1`, :literal:`alfa33=0`, :literal:`gama33=1` in 4D), the dispersions, the rank and the phases, which start from :const:`0` for a block not yet set from a damap and are cumulated otherwise, and, if :literal:`cplg` is :const:`true`, the coupling terms and the Edwards-Teng parametrization.
 
 Examples
 --------
