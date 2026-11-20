@@ -1,18 +1,18 @@
 .. index::
-   Differential maps
+   Differential algebraic maps
    Taylor Series
    Truncated Power Series Algebra, TPSA
 
-*****************
-Differential Maps
-*****************
+***************************
+Differential Algebraic Maps
+***************************
 
 This chapter describes real :type:`damap` and complex :type:`cdamap` objects as supported by MAD-NG. They are useful abstractions to represent non-linear parametric multivariate differential maps, i.e. `Diffeomorphisms <https://en.wikipedia.org/wiki/Diffeomorphism>`_, `Vector Fields <https://en.wikipedia.org/wiki/Vector_field>`_, `Exponential Maps <https://en.wikipedia.org/wiki/Exponential_map_(Lie_theory)>`_ and `Lie Derivative <https://en.wikipedia.org/wiki/Lie_algebra>`_.  The module for the differential maps is not exposed, only the constructors are visible from the :mod:`MAD` environment and thus, differential maps are handled directly by their methods.
 
 Introduction
 ============
 
-A differential map (damap) is a list of GTPSA, one per variable, sharing the same descriptor (see :doc:`Differential Algebra <mad_mod_diffalg>`), which represents the truncated Taylor expansion of a map :math:`\vec{z}_{\text{out}} = \mathcal{M}(\vec{z}_{\text{in}})` around a point, the orbit, possibly depending on parameters (knobs). The commands :doc:`track <mad_cmd_track>`, :doc:`cofind <mad_cmd_cofind>` and :doc:`twiss <mad_cmd_twiss>` track damaps through the elements to compute the one-turn maps, the normalizing maps and the optical functions at any order, see the attribute :literal:`mapdef` of :var:`track`. A new damap is the identity map, i.e. each variable is the sum of its value (the orbit, zero by default) and of its own first order monomial.
+A differential algebraic map (damap) is a list of GTPSA, one per variable, sharing the same descriptor (see :doc:`Differential Algebra <mad_mod_diffalg>`), which represents the truncated Taylor expansion of a map :math:`\vec{z}_{\text{out}} = \mathcal{M}(\vec{z}_{\text{in}})` around a point, the orbit, possibly depending on parameters (knobs). The commands :doc:`track <mad_cmd_track>`, :doc:`cofind <mad_cmd_cofind>` and :doc:`twiss <mad_cmd_twiss>` track damaps through the elements to compute the one-turn maps, the normalizing maps and the optical functions at any order, see the attribute :literal:`mapdef` of :var:`track`. A new damap is the identity map, i.e. each variable is the sum of its value (the orbit, zero by default) and of its own first order monomial.
 
 The 6D damaps have the canonical variables :literal:`x`, :literal:`px`, :literal:`y`, :literal:`py`, :literal:`t`, :literal:`pt` (see :doc:`Optics <mad_phy_optics>`), accessible by index or by name, e.g. :expr:`m[1]` or :expr:`m.x`, and the parameters follow the variables, e.g. :expr:`m[7]` or :expr:`m.k1` if named. The variables and the parameters are GTPSA of the descriptor of the map, the parameters being shared by the copies of the map.
 
