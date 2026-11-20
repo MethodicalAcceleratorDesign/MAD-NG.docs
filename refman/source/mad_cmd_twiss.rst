@@ -242,9 +242,9 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`observe = 1`.
 
 **savesel**
-	A *callable* :literal:`(elm, mflw, lw, islc)` acting as a predicate on selected elements for observation, i.e. the element is discarded if the predicate returns :const:`false`. The arguments are in order, the current element, the tracked map flow, the length weight of the slice and the slice index. (default: :const:`nil`) 
+	A *callable* :literal:`(elm, mflw, lw, islc)` selecting the steps where to save in the mtable, replacing the slice selector given by :literal:`save`, see :ref:`slice selectors <sec.track.slcsel>`. The arguments are in order, the current element, the tracked map flow, the length weight of the slice and the slice index. The predicate is also called once without element (:literal:`elm=nil`) and with each kind of slice index to determine the steps to consider, hence it must handle :literal:`elm=nil`. (default: :const:`nil`) 
 
-	Example: :expr:`savesel = \\e -> mylist[e.name] ~= nil`.
+	Example: :expr:`savesel = \\e,_,_,i -> i == -2 and (not e or mylist[e.name] ~= nil)`, i.e. at exit of the elements of :literal:`mylist`.
 
 **savemap**
 	A *logical* indicating to save the damap in the column :literal:`__map` of the *mtable*. (default: :const:`nil`). 

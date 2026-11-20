@@ -130,9 +130,9 @@ The :literal:`survey` command format is summarized in :numref:`fig.survey.synop`
     Example: :expr:`ccs = true`.
 
 **savesel** 
-	 A *callable* :literal:`(elm, mflw, lw, islc)` acting as a predicate on selected elements for observation, i.e. the element is discarded if the predicate returns :const:`false`. The arguments are in order, the current element, the tracked map flow, the length weight of the slice and the slice index. (default: :literal:`fnil`) 
+	 A *callable* :literal:`(elm, mflw, lw, islc)` selecting the steps where to save in the mtable, replacing the slice selector given by :literal:`save`, see :ref:`slice selectors <sec.track.slcsel>`. The arguments are in order, the current element, the tracked map flow, the length weight of the slice and the slice index. The predicate is also called once without element (:literal:`elm=nil`) and with each kind of slice index to determine the steps to consider, hence it must handle :literal:`elm=nil`. (default: :literal:`fnil`) 
 	
-	 Example: :expr:`savesel = \\e -> mylist[e.name] ~= nil`.
+	 Example: :expr:`savesel = \\e,_,_,i -> i == -2 and (not e or mylist[e.name] ~= nil)`, i.e. at exit of the elements of :literal:`mylist`.
 
 **savemap** 
 	 A *logical* indicating to save a copy of the orientation matrix :literal:`W` in the column :literal:`__map` of the *mtable*. (default: :const:`false`). 
@@ -180,7 +180,7 @@ The :literal:`survey` command format is summarized in :numref:`fig.survey.synop`
 	 Example: :expr:`usrdef = { myvar=somevalue }`.
 
 **mflow** 
-	 A *mflow* containing the current state of a :literal:`survey` command. If a map flow is provided, all attributes are discarded except :literal:`nstep`, :literal:`info` and :literal:`debug`, as the command was already set up upon its creation. (default: :const:`nil`). 
+	 A *mflow* containing the current state of a :literal:`survey` command. If a map flow is provided, all attributes are discarded except :literal:`nstep` and :literal:`info`, as the command was already set up upon its creation. (default: :const:`nil`). 
 
 	 Example: :expr:`mflow = mflow0`.
 
