@@ -929,7 +929,7 @@ Two kinds of misalignments are available for a given element and summed beforeha
 
 *	The *relative* misalignments of the element versus a given sequence, and specified by the sequence *method* :meth:`:misalign` or by the :doc:`errors <mad_cmd_errors>` command. These misalignments are held by the sequence for the element, and are used only by the commands with :literal:`misalign=true`.
 
-The relative and absolute misalignments are applied in this order for the outward to inward direction.
+The absolute misalignments of the attribute :literal:`misalign` of the element take precedence over the permanent placements of the sequence (:literal:`seq:misalign('place', ...)`), and the absolute and relative misalignments are summed component by component, i.e. they form a single misalignment.
 
 .. _sec.elm.directions:
 
