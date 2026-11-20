@@ -36,7 +36,7 @@ Functions
 
 .. function:: is_randgen(a)
 
-   Return :const:`true` if :var:`a` is a PRNG, :const:`false` otherwise. This function is also available from the module :mod:`MAD.typeid`.
+   Return :const:`true` if :var:`a` is a PRNG, :const:`false` otherwise. This function is only available from the module :mod:`MAD.typeid`.
 
 .. function:: is_xrandgen(a)
 
