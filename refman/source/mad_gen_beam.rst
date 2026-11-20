@@ -127,7 +127,7 @@ The :var:`beam` *object* also implements a special protect-and-update mechanism 
 		
 		:literal:`exn` :math:`>0`, :literal:`eyn` :math:`>0`, :literal:`etn` :math:`>0`.
 
-*	 The attributes :literal:`pc2`, :literal:`beta2` and :literal:`betgam2` are derived quantities that must not be set.
+*	 The attributes :literal:`pc2`, :literal:`beta2` and :literal:`betgam2` are derived quantities that must not be set: setting them is not checked and breaks the consistency with :literal:`energy`.
 
 *	 The values are checked when they are set, an invalid value raises an error, e.g. an energy below the mass of the particle. Changing the particle checks that the energy stays above the new mass.
 
