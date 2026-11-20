@@ -18,15 +18,15 @@ The constructors for :type:`range` and :type:`logrange` are directly available f
 
 .. function:: nrange([start_,] stop, size_)
 
-   Return a :type:`range` object starting at :var:`start`, ending at :var:`stop` (included), with :var:`size` increments. Default: :expr:`start_ = 1, size_ = 100`.
+   Return a :type:`range` object starting at :var:`start`, ending at :var:`stop` (included), with :var:`size` values. Default: :expr:`start_ = 1, size_ = 100`.
 
 .. function:: logrange([start_,] stop, step_)
 
-   Return a :type:`logrange` object starting at :var:`start`, ending at :var:`stop` (included), with increments of size :var:`step`. Default: :expr:`start_ = 1, step_ = 1`.
+   Return a :type:`logrange` object starting at :var:`start`, ending at :var:`stop` (included), with increments of factor :var:`step`. The arguments must be positive and :var:`step` different from :const:`1`. Default: :expr:`start_ = 1, step_ = e`.
 
 .. function:: nlogrange([start_,] stop, size_)
 
-   Return a :type:`logrange` object starting at :var:`start`, ending at :var:`stop` (included), with :var:`size` increments. Default: :expr:`start_ = 1, size_ = 100`.
+   Return a :type:`logrange` object starting at :var:`start`, ending at :var:`stop` (included), with :var:`size` values, where :var:`start` and :var:`stop` must be positive. Default: :expr:`start_ = 1, size_ = 100`.
 
 .. function:: torange(str)
 
@@ -53,17 +53,17 @@ Attributes
 .. constant:: rng.start
               rng.logstart
 
-   The component *start* of the :type:`range` and the :type:`logrange` on a linear scale. 
+   The component *start* of the :type:`range` on a linear scale, and of the :type:`logrange` on a logarithmic scale (natural logarithm), see :func:`rng:ranges()` for the linear values. 
 
 .. constant:: rng.stop
               rng.logstop
 
-   The component *stop* of the :type:`range` and the :type:`logrange` on a linear scale. 
+   The component *stop* of the :type:`range` on a linear scale, and of the :type:`logrange` on a logarithmic scale. 
 
 .. constant:: rng.step
               rng.logstep
 
-   The component *step* of the :type:`range` and the :type:`logrange` on a linear scale, which may slightly differ from the value provided to the constructors due to adjustment. 
+   The component *step* of the :type:`range` on a linear scale, and of the :type:`logrange` on a logarithmic scale, which may slightly differ from the value provided to the constructors due to adjustment. 
 
 Functions
 =========
@@ -140,7 +140,7 @@ Unless specified, the object :var:`rng` that owns the methods represents either 
 
 .. function:: rng:log()
 
-   Return a :type:`logrange` built by converting the :type:`range` :var:`rng` to logarithmic scale.
+   Return a :type:`logrange` with the components :expr:`log(start)`, :expr:`log(stop)` and :expr:`log(step)` (:const:`1` if :var:`step` is :const:`1`, i.e. a factor :math:`e`) of the :type:`range` :var:`rng`, without check nor adjustment, i.e. a raw conversion: the logrange is valid only for positive :var:`start` and :var:`stop`, e.g. :expr:`range(1,1000,10):log() == logrange(1,1000,10)`.
 
 .. function:: rng:unm()
 
