@@ -13,12 +13,14 @@ The radiation is computed from the field seen by the particle, i.e. the curvatur
 	The average energy loss :math:`\Delta p_t = \frac{2}{3} r_c \gamma^3 (1+p_t)^3 h^2 \frac{l}{2}` with :math:`r_c` the classical radius of the particle (beam attribute :literal:`emrad`). The backward tracking applies the exact inverse of the forward kick. The value :literal:`'average'` and the value :const:`true` are equivalent to :literal:`'damping'`.
 
 **quantum**
-	The number of photons emitted in the half slice is drawn from a Poisson distribution of mean :math:`a_{\text{phot}}(1+\delta)\,h\,\frac{l}{2}` with :math:`a_{\text{phot}}` the number of photons per radian (beam attribute :literal:`aphot`), and the energy of each photon is drawn from the synchrotron radiation spectrum of critical energy :math:`\frac{3}{2}\hbar c\gamma^3 h`. The random numbers come from the default generator of the :doc:`random <mad_mod_randnum>` module.
+	The number of photons emitted in the half slice is drawn from a Poisson distribution of mean :math:`a_{\text{phot}}(1+\delta)\,h\,\frac{l}{2}` with :math:`a_{\text{phot}}` the number of photons per radian (beam attribute :literal:`aphot`), and the energy of each photon is drawn from the synchrotron radiation spectrum of critical energy :math:`\frac{3}{2}\hbar c\gamma^3 h`. The random numbers come from the default generator of the :doc:`random <mad_mod_randnum>` module. The backward tracking gives back the energy of the photons, i.e. it has no exact inverse.
 
 **photon**
-	The :literal:`'quantum'` model with the tracking of the emitted photons, added to the tracked objects with a beam of particle :literal:`'photon'`, emitted at the position of the particle along its direction, and lost at the apertures.
+	The :literal:`'quantum'` model with the tracking of the emitted photons, added to the tracked objects with a beam of particle :literal:`'photon'` of the energy lost, emitted at the position and with the :literal:`t` of the particle along its direction (:literal:`px`, :literal:`py` of the photon), and lost at the apertures. With :literal:`info>=2`, the emissions are printed.
 
 A trailing :literal:`'+'` (e.g. :literal:`'damping+'`) radiates at the entry of each slice, tracks again the slice from the radiated entry, then radiates at the exit, which is more accurate for thick slices. The damaps support only the :literal:`'damping'` model (an error is raised otherwise), and the tapering (:literal:`taper`) enforces it. With :literal:`info>=3`, the energy lost in each slice is printed, with a warning when more than 2 (resp. 5) photons are emitted in a slice, i.e. when a finer slicing is recommended.
+
+The module :literal:`MAD.synrad` provides the actions installed by :var:`track` at the slices, :literal:`srad_damp` (single pass), :literal:`srad_dampp` (double pass, :literal:`'+'`) and :literal:`srad_save`, called as :literal:`act(elm, mflw, lw, islc)`. An invalid value of :literal:`radiate` triggers an error.
 
 The radiated one-turn map is not symplectic: :var:`twiss` prints its symplectic deviation, and the damping per mode gives the equilibrium emittances from the quantum excitation accumulated along the ring, see :doc:`Emittances <mad_cmd_emit>`.
 
