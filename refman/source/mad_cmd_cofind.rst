@@ -115,7 +115,7 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`nslice = 5`.
 
 **mapdef**
-	A *logical*, a *number* or a *damap* specification as defined by the :doc:`DAmap <mad_mod_diffmap>` module to track DA maps instead of particles coordinates, see :doc:`track <mad_cmd_track>`. A value of :const:`true` is equivalent to :expr:`{xy=1}`, and the damaps are always truncated to the first order during the search. A value of :const:`false` or :const:`nil` disables the use of damaps and forces :var:`cofind` to replace each particle by seven particles (the particle and six shifted copies) to approximate its Jacobian by finite differences. (default: :const:`true`). 
+	A *logical*, a *number* or a *damap* specification as defined by the :doc:`DAmap <mad_mod_diffmap>` module to track DA maps instead of particles coordinates, see :doc:`track <mad_cmd_track>`. A value of :const:`true` is equivalent to :expr:`{xy=1}`, and the damaps are always truncated to the first order during the search. A value of :const:`false` disables the use of damaps and forces :var:`cofind` to replace each particle by seven particles (the particle and six shifted copies) to approximate its Jacobian by finite differences. (default: :const:`true`). 
 
 	Example: :expr:`mapdef = { xy=2, pt=5 }`.
 
@@ -260,7 +260,7 @@ The :var:`cofind` command supports the following attributes:
 	Example: :expr:`usrdef = { myvar=somevalue }`.
 
 **mflow** 
-	A *mflow* containing the current state of a :var:`cofind` command. If a map flow is provided, all attributes are discarded except :literal:`info` and :literal:`debug`, as the command was already set up upon its creation. (default: :const:`nil`). 
+	A *mflow* containing the current state of a :var:`cofind` command. If a map flow is provided, all attributes are discarded except :literal:`nstep`, :literal:`info` and :literal:`debug`, as the command was already set up upon its creation. (default: :const:`nil`). 
 
 	Example: :expr:`mflow = mflow0`.
 
