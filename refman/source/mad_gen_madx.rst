@@ -24,10 +24,11 @@ The :literal:`MADX` environment contains:
   - :literal:`hacdipole` and :literal:`vacdipole`, the AC dipoles with the MAD-X ramps :literal:`ramp1` to :literal:`ramp4` [turn] mapped to :literal:`ramp`;
   - :literal:`matrix`, a :literal:`genmap` built from the MAD-X attributes :literal:`kick1..6`, :literal:`rm11..rm66` (default identity) and :literal:`tm111..tm666`, i.e. :math:`x_i = k_i + R_{ij} x_j + T_{ijk} x_j x_k`;
 
+- the MAD-X keywords used as values, e.g. :literal:`apertype=circle` or :literal:`refer=entry`, which hold their name as a *string*: :literal:`centre`, :literal:`circle`, :literal:`ellipse`, :literal:`rectangle`, :literal:`rectcircle`, :literal:`rectellipse`, :literal:`racetrack`, :literal:`octagon`, :literal:`entry` and :literal:`exit`, with :literal:`center` equal to :literal:`'centre'` and :literal:`lhcscreen` to :literal:`'rectcircle'`;
 - the *table* :literal:`MADX.option` with the fields :literal:`debug` (default: :const:`false`), :literal:`info` (default: :const:`false`), :literal:`warn` (default: :const:`true`), :literal:`rbarc` (default: :const:`false`), which converts the lengths of the :literal:`rbend` from chord to arc, and :literal:`nopub` (default: :const:`false`), which disables the publication of the elements of the sequences in :literal:`MADX`;
 - the methods :literal:`load`, :literal:`open_env` and :literal:`close_env` described below.
 
-The undefined variables of :literal:`MADX` evaluate to :const:`0` as in MAD-X, with a warning useful to detect mistyped names. The sequences created inside the environment, i.e. between :literal:`MADX:open_env()` and :literal:`MADX:close_env()` or during :literal:`MADX:load`, publish their elements in :literal:`MADX` (unless :literal:`nopub`) and have a default :literal:`minlen` of :math:`10^{-6}` m. The option :literal:`MAD.option.madxenv` holds :literal:`MADX` during these phases.
+The undefined variables of :literal:`MADX` evaluate to :const:`0` as in MAD-X, with a warning useful to detect mistyped names (if :literal:`MADX.option.warn` is :const:`true`), and are then defined to :const:`0`, i.e. the warning is emitted once per name. The sequences created inside the environment, i.e. between :literal:`MADX:open_env()` and :literal:`MADX:close_env()` or during :literal:`MADX:load`, publish their elements in :literal:`MADX` (unless :literal:`nopub`) and have a default :literal:`minlen` of :math:`10^{-6}` m. The option :literal:`MAD.option.madxenv` holds :literal:`MADX` between :literal:`MADX:open_env()` and :literal:`MADX:close_env()`, while the sequences translated by :literal:`MADX:load` are attached to :literal:`MADX` by their translation.
 
 Names
 -----
@@ -54,6 +55,9 @@ The method :literal:`MADX:load(src, [dst], [cfg])` translates the MAD-X file :li
 
 **nopub**
 	A *logical* specifying to not publish the elements of the sequences in :literal:`MADX`. (default: :literal:`MADX.option.nopub`).
+
+**chunksz**
+	A *number* specifying the number of translated lines compiled together, i.e. the size of the chunks that keep each compilation within the limits of the compiler on large files. (default: :const:`4000`).
 
 If the *string* :literal:`dst` is given, the translation is saved in this file (extension :literal:`.mad`), and the later calls load directly :literal:`dst` without translation if it is newer than :literal:`src`, unless :literal:`reload=true`. A source file with the extension :literal:`.mad` is loaded without translation. The legacy form :literal:`MADX:load(src, dst, reload, mad8, rbarc, nopub)` is also accepted.
 
