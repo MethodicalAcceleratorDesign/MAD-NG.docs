@@ -161,7 +161,7 @@ Environment
 The :literal:`match` command creates a matching environment, which is passed as argument to user's functions invoked during an iteration. It contains some useful attributes that can be read or changed during the optimization process (with care):
 
 **ncall**
-	 The current *number* of calls of the :literal:`command` and/or the :literal:`objective` functions.
+	 The current *number* of evaluations, including calls of :literal:`command` or :literal:`objective` and directional-curvature probes.
 **dtime**
 	 A *number* reporting the current elapsed time.
 **stop**
