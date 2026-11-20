@@ -2,7 +2,7 @@ Guide
 =====
 .. _ch.gen.guide:
 
-This chapter chains the commands of MAD-NG on a small electron ring to show the usual workflow of the design of a ring: build a stable lattice, match its tunes and chromaticities, compute and reduce its resonance driving terms up to order 4, add RF cavities, and compute its optics with radiation. The five parts below form one script that runs as is (a few seconds), the outputs are given in comments. The details of each command are in the chapters :doc:`Elements <mad_gen_elements>`, :doc:`Sequences <mad_gen_sequence>`, :doc:`Twiss <mad_cmd_twiss>`, :doc:`Match <mad_cmd_match>` and :doc:`Taper <mad_cmd_taper>`, and in the online help, e.g. :expr:`help 'twiss'` or :expr:`help('**', 'madng-help.txt')` to write the whole help into a file.
+This chapter chains the commands of MAD-NG on a small electron ring to show the usual workflow of the design of a ring: build a stable lattice, match its tunes and chromaticities, compute and reduce its resonance driving terms up to order 4, choose the orders of the maps and compute derivatives with respect to knobs, add RF cavities, and compute its optics with radiation. The six parts below form one script that runs as is (a few seconds), the outputs are given in comments. The details of each command are in the chapters :doc:`Elements <mad_gen_elements>`, :doc:`Sequences <mad_gen_sequence>`, :doc:`Twiss <mad_cmd_twiss>`, :doc:`Match <mad_cmd_match>`, :doc:`Differential Algebraic Maps <mad_mod_diffmap>` and :doc:`Taper <mad_cmd_taper>`, and in the online help, e.g. :expr:`help 'twiss'` or :expr:`help('**', 'madng-help.txt')` to write the whole help into a file.
 
 Lattice
 -------
@@ -95,6 +95,39 @@ The RDTs of order 3 and 4 are computed from the normal form of the one-turn map 
     -- f3000=3.219e-02 f2100=1.313e-01 f1020=1.206e-01 f1002=2.060e-01 f4000=1.544e-02
     -- f3100=1.324e-02 f2020=9.338e-02 f2002=1.534e-01 f0040=9.108e-03           (after)
     -- MAXCALL 50 dq1=0.999999 dq2=0.999997
+
+Map orders and knobs
+--------------------
+
+The damap given in :literal:`X0` sets the orders of the Taylor expansion of the maps tracked by :var:`twiss`. Each variable has its own order: :expr:`damap{nv=6, mo=4}` keeps the monomials up to order 4 in all the variables, while :expr:`damap{xy=4, pt=1}` keeps the transverse variables at order 4 and :literal:`t`, :literal:`pt` at order 1, i.e. only the terms linear in :literal:`pt`. Without RF cavities nor radiation, :literal:`pt` is constant (5D) and the coefficients kept are exactly those of the full map, here with 155 coefficients per component instead of 210: the RDTs are identical. With RF cavities or radiation (6D), :literal:`t` and :literal:`pt` need the order of the transverse variables, :var:`track` warns otherwise.
+
+The knobs become parameters of the map: the damap :expr:`damap{xy=2, np=2, pn={'dkqf','dkqd'}}` adds two parameters of order 1, which are added to the knobs, such that :var:`twiss` propagates the derivatives of the optics with respect to the knobs. The optical functions listed in :literal:`trkopt` are saved as columns, e.g. :literal:`mu1_10` is :math:`d\mu_1/dk_{qf}` (the exponents of the parameters follow :literal:`_`), whose last row is the derivative of the tune. Linear optics derivatives need the order 2 of the variables (mixed variable-knob terms). The knobs must be restored to numbers afterwards. The derivatives agree with the finite differences of the tunes.
+
+.. code-block:: mad
+
+    local function rdt4 (X0)
+      local t = twiss { sequence=ring, X0=X0, trkrdt={'f2002','f0040'}, observe=1 }
+      return t.f2002[1]:cabs(), t.f0040[1]:cabs(), X0.x:maxlen()
+    end
+    printf("f2002=%.10e f0040=%.10e ncoef=%d\n", rdt4(damap { nv=6, mo=4 }))
+    printf("f2002=%.10e f0040=%.10e ncoef=%d\n", rdt4(damap { xy=4, pt=1 }))
+    -- f2002=1.5341674680e-01 f0040=9.1079848923e-03 ncoef=210
+    -- f2002=1.5341674680e-01 f0040=9.1079848923e-03 ncoef=155
+
+    local X0 = damap { xy=2, np=2, pn={'dkqf','dkqd'} } -- knobs as parameters
+    v.kqf, v.kqd = v.kqf+X0.dkqf, v.kqd+X0.dkqd
+    local tk = twiss { sequence=ring, X0=X0, trkopt={'mu1_10','mu1_01','mu2_10','mu2_01'} }
+    v.kqf, v.kqd = v.kqf:get0(), v.kqd:get0()            -- restore the numbers
+    printf("dq1/dkqf=%.6f dq1/dkqd=%.6f dq2/dkqf=%.6f dq2/dkqd=%.6f\n",
+           tk.mu1_10[#tk], tk.mu1_01[#tk], tk.mu2_10[#tk], tk.mu2_01[#tk])
+    -- dq1/dkqf=9.874750 dq1/dkqd=4.778913 dq2/dkqf=-6.293936 dq2/dkqd=-12.749835
+
+    local h, k0 = 1e-6, v.kqf                            -- finite differences
+    v.kqf = k0+h ; local tp = twiss { sequence=ring }
+    v.kqf = k0-h ; local tm = twiss { sequence=ring }
+    v.kqf = k0
+    printf("dq1/dkqf=%.6f dq2/dkqf=%.6f\n", (tp.q1-tm.q1)/(2*h), (tp.q2-tm.q2)/(2*h))
+    -- dq1/dkqf=9.874750 dq2/dkqf=-6.293936
 
 RF cavities
 -----------
