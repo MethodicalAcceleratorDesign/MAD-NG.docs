@@ -24,9 +24,10 @@ Particles and Map Flows
 
    Convert the coordinates :literal:`{x,px,y,py,t,pt}` (a *list* or a *mappable* with these keys) to a *vector*, respectively the inverse.
 
-.. function:: msort(mflw)
+.. function:: msort(mflw [,cmp])
+              mcmp(ma, mb)
 
-   Sort the particles and the damaps of the map flow by status (stable, unstable, singular, lost), then by :literal:`id`.
+   Sort the particles and the damaps of the map flow with the ordering function :var:`cmp` (default: :func:`mcmp`), and set :literal:`mflw.npar` to the number of objects still tracked; respectively compare two objects by the rank of their status given by the *table* :literal:`mrnk` (:literal:`Xset`, :literal:`Mset`, :literal:`Aset` and :literal:`stable` first, then :literal:`unstable`, :literal:`singular` and :literal:`lost`), then by :literal:`id`.
 
 .. function:: mchklost(mtbl, ...)
 
@@ -119,8 +120,9 @@ Optical Functions
 
 .. function:: bet2map(b0, m)
               map2bet(m [,b0])
+              map2bet(m [,rank] [,cplg] [,beta] [,sdir])
 
-   Convert a :doc:`beta0 <mad_gen_beta0>` block to a normalizing map, respectively the inverse, with the cumulated phases if :var:`b0` is given.
+   Convert a :doc:`beta0 <mad_gen_beta0>` block to a normalizing map, respectively the inverse, with the cumulated phases if :var:`b0` is given, otherwise in a new beta0 block created with the attributes :literal:`rank`, :literal:`cplg`, :literal:`beta` and :literal:`sdir`.
 
 .. function:: unroll(m, roll)
 

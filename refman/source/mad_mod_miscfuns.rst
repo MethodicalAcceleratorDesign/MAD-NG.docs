@@ -30,7 +30,7 @@ Files Functions
 
 .. function:: openfile (filename_, mode_, extension_)
 
-   Return the file :var:`filename_` opened with the *string* :var:`mode_` (default: :literal:`"r"`). If the *string* (or *list* of strings) :var:`extension_` is given and :var:`filename_` does not end with it, the extension (or its first item) is appended. Without :var:`filename_`, it returns :literal:`io.stdin` or :literal:`io.stdout` depending on the mode, an integer :literal:`n` opens the file :literal:`"fort.n"`, and an open file is returned as is.
+   Return the file :var:`filename_` opened with the *string* :var:`mode_` (default: :literal:`"r"`). If the *string* (or *list* of strings) :var:`extension_` is given and :var:`filename_` does not end with it, the extension (or its first item) is appended. Without :var:`filename_`, it returns :literal:`io.stdin` or :literal:`io.stdout` depending on the mode, an integer :literal:`n` opens the file :literal:`"fort.n"`, and an open file (or :literal:`mockfile`, a file-like object whose methods do nothing, e.g. to discard an output) is returned as is. A missing file opened for reading returns :const:`nil`.
 
 .. function:: fileexists (filename)
 

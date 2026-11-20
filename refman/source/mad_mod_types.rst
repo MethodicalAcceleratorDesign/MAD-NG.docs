@@ -200,7 +200,7 @@ Concepts                     Associated metamethods
 :const:`not_copiable`        :func:`__copy` and :func:`__same`
 :const:`not_tablable`        :func:`__totable`
 :const:`not_stringable`      :func:`__tostring`
-:const:`not_mutable`         :func:`__metatable` and :func:`__newindex`
+:const:`not_mutable`         :func:`__metatable` (protected), and the metatable itself becomes read-only
 :const:`not_negatable`       :func:`__unm`
 :const:`not_addable`         :func:`__add`
 :const:`not_subtractable`    :func:`__sub`
