@@ -89,7 +89,7 @@ and the following methods, where the orders are Taylor coefficients (without the
               nf:dq2([ord])
               nf:dq3([ord])
 
-   Return the chromaticities of order :var:`ord` (default: :const:`1`) in :math:`p_t`, i.e. :math:`\frac{1}{o!}\partial^o q/\partial p_t^o`, and with :expr:`nf:dq1{o, k}` with the knob :var:`k`. The damap must be of order :math:`\geq o+1`, and the normal form of a damap of order 1 has no chromaticity.
+   Return the chromaticities of order :var:`ord` (default: :const:`1`) in :math:`p_t`, i.e. the derivatives :math:`\partial^o q/\partial p_t^o`, and with :expr:`nf:dq1{o, k}` with the knob :var:`k`. The damap must be of order :math:`\geq o+1`, and the normal form of a damap of order 1 has no chromaticity.
 
 .. function:: nf:anhx{i, j, k [,knob]}
               nf:anhy{i, j, k [,knob]}
