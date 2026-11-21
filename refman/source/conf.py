@@ -14,9 +14,9 @@ lexers['mad'] = MadLexer()
 
 master_doc = 'index'
 project = 'MAD-NG Reference Manual'
-copyright = '2023, Laurent Deniau'
+copyright = '2016-2026, Laurent Deniau'
 author = 'Laurent Deniau'
-version = release = '0.9.7'
+version = release = '1.2'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
@@ -51,7 +51,7 @@ html_css_files = [
     'css/custom.css',
 ]
 
-pygments_style = 'sphinx'
+pygments_style = 'pygments_mad_style.MadStyle'
 
 html_theme = 'sphinx_rtd_theme'
 # html_theme_path = [sphinx_rtd_theme.get_html_theme_path()]
@@ -72,6 +72,15 @@ latex_elements = {
     'fvset': '\\fvset{fontsize=\\footnotesize}', # code blocks: ~95 columns per line
     'preamble': '''
     \\usepackage{nameref} % For getting chapter name
+    \\hypersetup{pdftitle={MAD-NG Reference Manual 1.2}, pdfauthor={Laurent Deniau},
+      pdfsubject={MAD-NG Reference Manual},
+      pdfkeywords={MAD-NG, Accelerator Beam Physics, Computational Physics},
+      bookmarksnumbered=true, bookmarksopen=true, bookmarksopenlevel=1}
+    \\makeatletter % sections numbered chapter.section, e.g. 4.7, also in the toc
+    \\renewcommand\\thesection{\\thechapter.\\@arabic\\c@section}
+    \\renewcommand*\\l@section{\\@dottedtocline{1}{1.5em}{2.8em}}
+    \\makeatother
+    \\definecolor{madtitle}{RGB}{200,70,10} % titles, as the orange of the Practical Guide
     \\makeatletter % space in the captions of the figures and tables
     \\renewcommand{\\fnum@figure}{\\figurename~\\thefigure}
     \\renewcommand{\\fnum@table}{\\tablename~\\thetable}
@@ -85,9 +94,9 @@ latex_elements = {
     %\\renewcommand{\\arraystretch}{1.5} % Default value: 1
 
     %Change the title formats
-    \\titleformat{\\chapter      }{\\normalfont\\LARGE\\bfseries}{Chapter \\thechapter . }{1em}{}
+    \\titleformat{\\chapter      }{\\normalfont\\LARGE\\bfseries\\color{madtitle}}{Chapter \\thechapter. }{1em}{}
     \\titlespacing*{\\chapter}{0pt}{-20pt}{10pt}
-    \\titleformat{\\section      }{\\normalfont\\Large\\bfseries}{\\thesection      }{1em}{}
+    \\titleformat{\\section      }{\\normalfont\\Large\\bfseries\\color{madtitle}}{\\thesection      }{1em}{}
     \\titleformat{\\subsection   }{\\normalfont\\large\\bfseries}{\\thesubsection   }{1em}{}
     \\titleformat{\\subsubsection}{\\normalfont\\large\\bfseries}{\\thesubsubsection}{1em}{}
     
@@ -107,7 +116,11 @@ latex_elements = {
     \\makeatother
     ''',
     'fncychap': '',
-    'sphinxsetup':  "InnerLinkColor={rgb}{0,0,1}, OuterLinkColor={rgb}{0,0,1}",#'verbatimwithframe = false', #Remove border around code blocks
+    'sphinxsetup': "InnerLinkColor={rgb}{0,0.25,0.65}, OuterLinkColor={rgb}{0,0.25,0.65}, "
+                   "VerbatimColor={rgb}{0.973,0.973,0.973}, VerbatimBorderColor={rgb}{0.8,0.8,0.8}, "
+                   "TitleColor={RGB}{200,70,10}, noteBorderColor={rgb}{0.8,0.8,0.8}, "
+                   "hintBorderColor={rgb}{0.8,0.8,0.8}, warningBorderColor={RGB}{200,70,10}",
+    'papersize': 'a4paper',
     'tableofcontents': '\\tableofcontents',
     'maketitle': """
     \\institute{
