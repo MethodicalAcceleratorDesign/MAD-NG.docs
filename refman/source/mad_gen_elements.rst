@@ -973,6 +973,54 @@ The transverse axes :math:`x` and :math:`y` are shared by both element direction
 
 	Displacements in the :math:`(x, y)` plane.
 
+Examples
+--------
+
+The following example defines a class of quadrupoles and two families, shows that the attributes are read through the inheritance chain (a change of the class is seen by its children), uses a deferred expression for a strength, sets a flag on one element, and builds a sequence from a beam line repeated three times:
+
+.. code-block:: mad
+
+    local sequence in MAD
+    local quadrupole, marker in MAD.element
+    local observed in MAD.element.flags
+    local mq = quadrupole 'mq' { l=1.5, k1=0.2 }      -- class of quadrupoles
+    local qf = mq 'qf' {}                             -- inherits l and k1
+    local qd = mq 'qd' { k1=-0.2 }                    -- overrides k1
+    print(qf.l, qf.k1, qd.k1, qd.kind)                -- 1.5 0.2 -0.2 quadrupole
+    mq.l = 2                                          -- the children follow
+    print(qf.l, qd.l, qf:is_instanceOf(mq))           -- 2 2 true
+    local knob = { k=0.1 }
+    local qx = mq 'qx' { k1 := knob.k }               -- deferred expression
+    knob.k = 0.3
+    print(qx.k1)                                      -- 0.3
+    qf:select(observed)                               -- flag of qf only, not inherited
+    print(qf:is_observed(), qd:is_observed())         -- true false
+    local cell = qf + marker 'm' {} + qd              -- beam line (qf + m) + qd
+    local seq = sequence 'ring' { refer='entry', 3*cell }
+    print(#seq, seq.l)                                -- 11 12
+
+The sequence contains the 9 elements of the three cells and its markers :literal:`$start` and :literal:`$end`, and its length is computed from the positions of the elements since it is not given.
+
+The following example places a thin kicker as a sub-element at the centre of a quadrupole, and checks that the tracking gives the same result as the quadrupole split in two halves with the kicker between them. The slicing :literal:`nslice` applies to each part of the body between the sub-elements, i.e. to each half here:
+
+.. code-block:: mad
+
+    local sequence, beam, track in MAD
+    local quadrupole, multipole in MAD.element
+    local q = quadrupole 'q' { l=2, k1=0.1,           -- thick element with
+      multipole 'mk' { sat=0.5, knl={0.001} } }       -- a thin kicker at its centre
+    local qh = quadrupole 'qh' { l=1, k1=0.1 }        -- same layout, element by element
+    local s1 = sequence 's1' { l=2, refer='entry', q { at=0 } }
+    local s2 = sequence 's2' { l=2, refer='entry',
+      qh 'qh1' { at=0 }, multipole 'mk' { at=1, knl={0.001} }, qh 'qh2' { at=1 } }
+    s1.beam = beam
+    s2.beam = beam
+    local t1 = track { sequence=s1, X0={x=1e-3}, nslice=4 }
+    local t2 = track { sequence=s2, X0={x=1e-3}, nslice=4 }
+    print(#q, q[1].sat)                               -- 1 0.5
+    print(string.format("%.10e %.10e", t1.px[#t1], t2.px[#t2]))
+    -- -1.1373460530e-03 -1.1373460530e-03
+
 .. rubric:: Footnotes
 
 .. [#f1] In MAD-X, zero-length :var:`sextupole` and :var:`octupole` are valid but may have surprising effects...

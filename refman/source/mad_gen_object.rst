@@ -498,7 +498,7 @@ Things defined in this workspace will be stored in the object, and accessible fr
 	obj.a = 4
 	print(obj.a, obj.b, obj.c)    -- display: 4   2   4:2
 
-Uncommenting the line :literal:`local a = 1` would change the last displayed column to :literal:`1:2` for the three prints because the *lambda* defined for :literal:`obj.c` would capture the local :literal:`a` as it would exist in its scope. As seen hereabove, once the environment is closed, the object still holds the variables as attributes.
+Uncommenting the line :literal:`local a = 1` would change the last displayed column to :literal:`1:2` for the three prints because the *lambda* defined for :literal:`obj.c` would capture the local :literal:`a` as it would exist in its scope. As seen above, once the environment is closed, the object still holds the variables as attributes.
 
 The :doc:`MADX <mad_gen_madx>` environment is an object that relies on this feature to load MAD-X lattices, their settings and their "business logic", and provides functions, constants and elements to mimic the behavior of the global workspace of MAD-X.
 

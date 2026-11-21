@@ -1,6 +1,6 @@
 Introduction
 ============
-.. _ch.prg.intro:
+.. _ch.phy.intro:
 
 This part describes the physics implemented by the commands: the reference systems, the maps of the elements used by the survey (:doc:`Geometric Maps <mad_phy_geomap>`) and by the tracking (:doc:`Dynamic Maps <mad_phy_dynmap>`), their integration (:doc:`Integrators <mad_phy_integrators>`), the closed orbit (:doc:`Orbit <mad_phy_orbit>`), the optical functions (:doc:`Optics <mad_phy_optics>`), the normal forms (:doc:`Normal Forms <mad_phy_nforms>`), the misalignments (:doc:`Misalignments <mad_phy_alignments>`), the aperture (:doc:`Aperture <mad_phy_aperture>`) and the synchrotron radiation (:doc:`Radiation <mad_phy_radiation>`).
 
