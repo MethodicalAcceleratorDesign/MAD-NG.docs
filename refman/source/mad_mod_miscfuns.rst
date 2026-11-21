@@ -86,7 +86,7 @@ All the string parsers accept a starting index :var:`ini_` (default: :const:`1`)
 
 .. function:: strident (str, ini_)
 
-   Return the identifier at the start of :var:`str` (after spaces), its length and the index of the next character.
+   Return the identifier at the start of :var:`str` (after spaces), its length, the index of the next character and the index of the next character after the following spaces, e.g. :expr:`strident '  abc1 d'` returns :literal:`"abc1"`, :const:`4`, :const:`7`, :const:`8`.
 
 .. function:: strquote (str, ini_)
 
@@ -139,9 +139,9 @@ Tables Functions
 
    Return the concatenation of the *lists* and of the values passed as arguments, e.g. :expr:`tblncat({1}, {2,3}, 4)` returns :literal:`{1, 2, 3, 4}`.
 
-.. function:: tblkcat (tbl1, tbl2)
+.. function:: tblkcat (tbl1, tbl2, mtflag_, tbldst_)
 
-   Return the concatenation of the *tables* :var:`tbl1` and :var:`tbl2`, i.e. the *list* parts appended and the keys merged.
+   Return the concatenation of the *tables* :var:`tbl1` and :var:`tbl2` in :var:`tbldst_` (default: :literal:`{}`), i.e. the *list* parts appended and the keys merged (those of :var:`tbl2` win). The metatable of :var:`tbl1` (or :var:`tbl2`) is set if :expr:`mtflag_ == true`.
 
 .. function:: tblorder (tbl, key, n_)
 
@@ -155,9 +155,9 @@ Tables Functions
 
    Return :var:`a` after removing its indexes :var:`i_` to :var:`j_` (default: all the *list* part).
 
-.. function:: setidxs (a, k_, i_, j_)
+.. function:: setidxs (a, k, i_, j_)
 
-   Return :var:`a` after setting :expr:`a[i] = a[k[i-i_+1]]` for :literal:`i` from :var:`i_` to :var:`j_` (default: :const:`1` and :expr:`#a`), i.e. the indexes are filled with the values of the keys of the *list* :var:`k_`.
+   Return :var:`a` after setting :expr:`a[i] = a[k[i-i_+1]]` for :literal:`i` from :var:`i_` to :var:`j_` (default: :const:`1` and :expr:`#a`), i.e. the indexes are filled with the values of the keys of the *list* :var:`k`.
 
 .. function:: clearkeys (a, pred_)
 
