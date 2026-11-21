@@ -86,7 +86,7 @@ The :var:`aper_n1` command returns an *mtable* named and of type :literal:`"n1"`
 Aperture margin
 ---------------
 
-The optics is computed by :var:`twiss` at the slices of the elements given by :literal:`interval`, or given by :literal:`mtable`. To prepare this table separately, the :var:`twiss` command must use :expr:`save='atfull', atsave=aper_n1:var_get'atsave', savesel=aper_n1:var_get'savesel'`, where :literal:`savesel` includes the end of the body of the thin elements and :literal:`atsave` adds the column :literal:`roll` [rad] (zero for an unrolled frame) to keep when writing a TFS file. A table without :literal:`roll` is accepted for the sequences without :literal:`tilt` or :literal:`dpsi`, and raises an error otherwise. The thin elements use their end of body before restoring the frame of the element (the last core row if there is no end row), and the markers use their exit.
+The optics is computed by :var:`twiss` at the slices of the elements given by :literal:`interval`, or given by :literal:`mtable`. To prepare this table separately, the :var:`twiss` command must use :expr:`save='atfull', atsave=aper_n1.atsave, savesel=aper_n1.savesel`, where :literal:`savesel` includes the end of the body of the thin elements and :literal:`atsave` adds the column :literal:`roll` [rad] (zero for an unrolled frame) to keep when writing a TFS file. A table without :literal:`roll` is accepted for the sequences without :literal:`tilt` or :literal:`dpsi`, and raises an error otherwise. The thin elements use their end of body before restoring the frame of the element (the last core row if there is no end row), and the markers use their exit.
 
 The halo, the dispersions and the orbit tolerances use the unrolled transverse axes of the optical functions of :var:`twiss`, the local orbit and pipe being rotated into these axes by :math:`x_u = x\cos(\text{roll}) - y\sin(\text{roll})` and :math:`y_u = x\sin(\text{roll}) + y\cos(\text{roll})`. The halo polygon given by :literal:`halo` is scaled by the beam sizes :math:`\text{bbeat}\sqrt{\epsilon\beta}`, shifted by the orbit, the design dispersion :math:`D\cdot dp` (both signs), the parasitic dispersion :math:`\text{dpar}\sqrt{\beta/\text{betaqfx}}\;\text{dqf}\,(|p_t|+dp)`, and the tolerances, i.e. the radial uncertainty :literal:`cor` of the orbit and the attribute :literal:`aper_tol` :literal:`{r, x, y}` of the elements, combined in a racetrack sampled by :literal:`nco` azimuths per quadrant.
 
@@ -112,8 +112,8 @@ The following example computes :math:`n_1` along a FODO cell, then from a :var:`
 
     local twiss in MAD
     local tws = twiss { sequence=seq, nslice=2, save='atfull',
-                        atsave=aper_n1:var_get'atsave',
-                        savesel=aper_n1:var_get'savesel' }
+                        atsave=aper_n1.atsave,
+                        savesel=aper_n1.savesel }
     local again = aper_n1 { sequence=seq, mtable=tws }
     printf("%.4f\n", again.n1min)                     -- 31.6071
 
