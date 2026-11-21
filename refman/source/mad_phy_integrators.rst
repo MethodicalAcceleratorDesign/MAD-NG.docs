@@ -126,6 +126,56 @@ Module
 
 The module :literal:`MAD.symint` provides the schemes by order in the tables :literal:`DKD` and :literal:`TKT` (Yoshida, orders 1 to 8) and :literal:`KMK` (Boole, orders 1 to 12), indexed also by the names :literal:`simple`, :literal:`collim`, :literal:`teapot2`, :literal:`teapot3` and :literal:`teapot4`, the single step schemes :literal:`thinonly`, :literal:`driftonly` and :literal:`thickonly`, the selectors :literal:`slcsel`, their bits :literal:`slcbit` and :literal:`getslcbit`, and the helpers :literal:`get_slicing`, :literal:`actionat`, :literal:`action`, :literal:`redo` and :literal:`noredo`. A scheme is called as :literal:`integrate(elm, mflw, elw, thick, kick)`, where the maps :literal:`thick` and :literal:`kick` are called as :literal:`map(elm, mflw, slw, stp)` at each step and the action :literal:`mflw.atslice` after each slice. The functions :literal:`actionat(act, sel)` and :literal:`action(act)` build actions calling :literal:`mflw[act]` at the selected slices, and :literal:`redo` and :literal:`noredo` select the slices that are repeated (radiation with :literal:`'+'`).
 
+Runge-Kutta Integrators
+-----------------------
+
+The module :literal:`MAD.rkint` provides explicit Runge-Kutta integrators, which are not symplectic and serve as references, e.g. to check a map or to integrate a field given by its equations of motion, by refining the number of steps:
+
+.. function:: rkint.rk4(rhs, s, z, h)
+              rkint.rk6(rhs, s, z, h)
+              rkint.rk8(rhs, s, z, h)
+
+   Return the state at :math:`s+h` integrated by one step of length :var:`h` from the state :var:`z` at :var:`s`, where :literal:`rhs(s, z)` returns the derivative :math:`dz/ds`. The schemes are the classical scheme of order 4, the scheme of Butcher of order 6 (seven stages) and the scheme of Cooper-Verner of order 8 (eleven stages). The state and its derivative can be of any type supporting the addition and the multiplication by a scalar, e.g. *numbers*, *vectors* or *damaps*, and each result of :literal:`rhs` must remain valid until the end of the step.
+
+.. function:: rkint.integrate(rhs, s0, s1, z, [opt])
+
+   Return the state at :var:`s1` integrated from the state :var:`z` at :var:`s0` with :literal:`opt.nstep` equal steps (default: :const:`1`) of the scheme of order :literal:`opt.order` (:const:`4`, :const:`6` or :const:`8`, default: :const:`4`). An invalid order or number of steps raises an error.
+
+.. function:: rkint.body(rhs, [opt])
+
+   Return a scheme with the calling convention of the schemes of :literal:`MAD.symint` that integrates the body of an element with the derivative :literal:`rhs(elm, u, z, beam)` with respect to the normalized position :math:`u\in[0,1]` in the element (:math:`u=s/l`, i.e. :literal:`rhs` includes the length of the element and its sign conventions), using :literal:`opt.order` as for :literal:`integrate`. The derivative receives the coordinates :math:`(x, p_x, y, p_y, t, p_t)` of each particle in a *vector* (each damap as it is) and the beam of the particle. The scheme can be installed in a named slot of the schemes of :literal:`MAD.symint`, e.g. :expr:`symint.DKD.rk4 = rkint.body(rhs)`, and selected by the attributes :literal:`model` and :literal:`method` of :var:`track` (or of the element), with :literal:`cmap=false` and the radiation off (an error is raised otherwise). Only the body of the element is integrated: the patches, the fringe fields and the actions at the slices follow the regular tracking, and the repeated slices (:literal:`redo`) are not supported.
+
+The following example integrates a harmonic oscillator over a quarter of period with 10 steps of each order and prints the errors versus the exact solution :math:`(0,-1)`, then integrates the body of a drift with the exact equations of motion by a scheme installed in the slot :literal:`rk4` of the schemes :literal:`DKD`, which gives the exact drift of :var:`track` (the drift is linear in :math:`u`):
+
+.. code-block:: mad
+
+    local rkint, symint, sequence, beam, track, vector in MAD
+    local drift in MAD.element
+    local printf in MAD.utility
+    local sqrt in math
+    local rhs = \s,z -> vector{z[2], -z[1]}              -- harmonic oscillator
+    for _,p in ipairs{4, 6, 8} do
+      local z = rkint.integrate(rhs, 0, math.pi/2, vector{1,0}, {order=p, nstep=10})
+      printf("%d %.1e %.1e\n", p, z[1], z[2]+1)
+    end                                    -- 4 7.9e-06 1.0e-06
+                                           -- 6 -1.5e-08 -2.4e-09
+                                           -- 8 2.0e-12 2.9e-13
+    local function drift_rhs (e, u, z, b)                -- dz/du of a drift
+      local px, py, pt, _b = z[2], z[4], z[6], 1/b.beta
+      local pz = sqrt(1 + 2*_b*pt + pt^2 - px^2 - py^2)
+      return e.l*vector{px/pz, 0, py/pz, 0, _b - (_b+pt)/pz, 0}
+    end
+    local previous = symint.DKD.rk4
+    symint.DKD.rk4 = rkint.body(drift_rhs, {order=4})
+    local seq = sequence { l=2, refer='entry', drift 'd' { at=0, l=2 } }
+    local bm  = beam { particle='proton', energy=2 }
+    local X0  = { x=1e-3, px=2e-3, y=-1e-3, py=1e-3, t=0, pt=1e-2 }
+    local _, m1 = track { sequence=seq, beam=bm, X0=X0, model='DKD', method='rk4',
+                          cmap=false, save=false }
+    local _, m2 = track { sequence=seq, beam=bm, X0=X0, save=false }
+    symint.DKD.rk4 = previous
+    printf("%.12e %.12e\n", m1[1].x, m2[1].x)  -- 4.955277715742e-03 4.955277715742e-03
+
 Examples
 --------
 
