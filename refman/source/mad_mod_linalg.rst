@@ -564,11 +564,11 @@ The following table lists the methods built from the application of :func:`mat:m
 =============================  ===============================
 Functions                      Equivalent Mapping
 =============================  ===============================
-:func:`mat:erf([rtol_,]r_)`    :expr:`mat:map2(rtol_,erf,r_)`
-:func:`mat:erfc([rtol_,]r_)`   :expr:`mat:map2(rtol_,erfc,r_)`
-:func:`mat:erfcx([rtol_,]r_)`  :expr:`mat:map2(rtol_,erfcx,r_)`
-:func:`mat:erfi([rtol_,]r_)`   :expr:`mat:map2(rtol_,erfi,r_)`
-:func:`mat:wf([rtol_,]r_)`     :expr:`mat:map2(rtol_,wf,r_)`
+:func:`mat:erf(r_)`            :expr:`mat:map(erf,r_)`
+:func:`mat:erfc(r_)`           :expr:`mat:map(erfc,r_)`
+:func:`mat:erfcx(r_)`          :expr:`mat:map(erfcx,r_)`
+:func:`mat:erfi(r_)`           :expr:`mat:map(erfi,r_)`
+:func:`mat:wf(r_)`             :expr:`mat:map(wf,r_)`
 
 =============================  ===============================
 
@@ -813,9 +813,9 @@ Special Methods
 
    Equivalent to :expr:`(mat - mat:mean()):sumsqr()/(#mat-1)`, i.e. return the unbiased estimator of the variance with second order `Bessel's correction <https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance>`_, interpreting the matrix as a vector.
 
-.. function:: mat:dawson ([rtol_,] r_)
+.. function:: mat:dawson (r_)
 
-   Equivalent to :expr:`mat:map2(rtol_, dawson, r_)`, i.e. the Dawson function of the elements, see :doc:`Functions <mad_mod_functions>`.
+   Equivalent to :expr:`mat:map(dawson, r_)`, i.e. the Dawson function of the elements, see :doc:`Functions <mad_mod_functions>`.
 
 .. function:: mat:stddev ()
 
