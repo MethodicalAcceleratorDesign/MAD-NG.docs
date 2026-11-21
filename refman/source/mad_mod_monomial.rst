@@ -79,7 +79,7 @@ The optional argument :var:`r_` represents a destination placeholder for results
 
 .. function:: mono:sub(mono2, r_)
 
-   Return the difference of the monomials :var:`mono` and :var:`mono2`, that is the subtraction of all their variable orders, i.e. :math:`(o_1 - o_2) \mod 256` where :math:`o_1` and :math:`o_2` are two variable orders at the same index in :var:`mono` and :var:`mono2`.
+   Return the difference of the monomials :var:`mono` and :var:`mono2`, that is the subtraction of all their variable orders, i.e. :math:`\max(o_1 - o_2, 0)` where :math:`o_1` and :math:`o_2` are two variable orders at the same index in :var:`mono` and :var:`mono2`.
 
 .. function:: mono:concat(mono2, r_)
 
