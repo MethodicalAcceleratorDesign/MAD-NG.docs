@@ -52,9 +52,9 @@ This module provides mostly constructors to create functors from functions, func
 
    Return a :type:`functor` that encapsulates :var:`f` and binds :var:`a`, :var:`b` and :var:`c` as its three first arguments. Calling the returned functor is like calling :math:`f(a,b,c,\dots)`.
 
-.. function:: bottom()
+.. data:: bottom
 
-   Return a :type:`functor` that encapsulates the identity function :func:`ident` to define the *bottom* symbol of functors. Bottom is also available in the operator strings table :mod:`opstr` as :const:`"_|_"`.
+   The :type:`functor` that encapsulates the identity function :func:`ident` to define the *bottom* symbol of functors, i.e. :expr:`bottom(a)` returns :var:`a`. Bottom is also available in the operator strings table :mod:`opstr` as :const:`"_|_"`.
 
 Functions
 =========
