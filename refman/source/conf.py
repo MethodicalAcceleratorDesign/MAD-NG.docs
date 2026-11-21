@@ -122,21 +122,33 @@ latex_elements = {
                    "hintBorderColor={rgb}{0.8,0.8,0.8}, warningBorderColor={RGB}{200,70,10}",
     'papersize': 'a4paper',
     'tableofcontents': '\\tableofcontents',
-    'maketitle': """
-    \\institute{
-    Accelerator Beam Physics,\\\\
-    CERN, Meyrin, Switzerland.}
+    'maketitle': r'''
+    \begin{titlepage}
+    \centering
+    \vspace*{2.5cm}
+    {\Huge\bfseries\color{madtitle} Methodical Accelerator Design\\[6pt] Next Generation\par}
+    \vspace{1.2cm}
+    {\LARGE\bfseries Reference Manual\par}
+    \vspace{0.4cm}
+    {\Large Release ''' + release + r'''\par}
+    \vspace{1.5cm}
+    {\large Laurent Deniau\par}
+    \vspace{0.2cm}
+    {Accelerator Beam Physics, CERN, Meyrin, Switzerland\par}
+    \vspace{0.4cm}
+    {\today\par}
+    \vfill
+    \begin{minipage}{0.85\textwidth}
+    \small
+    \textbf{Abstract}\par\smallskip
+    The Methodical Accelerator Design -- Next Generation application is an all-in-one standalone versatile tool for particle accelerator design, modeling, and optimization, and for beam dynamics and optics studies. Its general purpose scripting language is based on the simple yet powerful Lua programming language (with a few extensions) and embeds the state-of-the-art Just-In-Time compiler LuaJIT. Its physics is based on symplectic integration of differential maps made out of GTPSA (Generalized Truncated Power Series Algebra). The physics of the transport maps and the normal form analysis were both strongly inspired by the PTC/FPP library from E. Forest. MAD-NG development started in 2016 by the author as a side project of MAD-X, hence MAD-X users should quickly become familiar with its ecosystem, e.g. lattice definitions.\par\medskip
+    \textbf{Keywords}\par\smallskip
+    Methodical Accelerator Design; Accelerator beam physics; Scientific computing; JIT compiler; C/C++ and Lua programming.
+    \end{minipage}
+    \vspace{1cm}
 
-    \\begin{abstract}
-    The Methodical Accelerator Design -- Next Generation application is an all-in-one standalone versatile tool for particle accelerator design, modeling, and optimization, and for beam dynamics and optics studies. Its general purpose scripting language is based on the simple yet powerful Lua programming language (with a few extensions) and embeds the state-of-art Just-In-Time compiler LuaJIT. Its physics is based on symplectic integration of differential maps made out of GTPSA (Generalized Truncated Power Series). The physics of the transport maps and the normal form analysis were both strongly inspired by the PTC/FPP library from E. Forest. MAD-NG development started in 2016 by the author as a side project of MAD-X, hence MAD-X users should quickly become familiar with its ecosystem, e.g. lattices definition.
-    \\begin{center}
-    \\texttt{http://cern.ch/mad}
-    \\end{center}
-    \\end{abstract}
-
-    \\keywords{Methodical Accelerator Design; Accelerator beam physics; Scientific computing; JIT compiler; C/C++ and Lua programming.}
-
-    \\maketitle""",
+    {\small\texttt{https://github.com/MethodicalAcceleratorDesign/MAD} \qquad \texttt{http://cern.ch/mad}\par}
+    \end{titlepage}''',
     'extraclassoptions': "oneside"
 }
 latex_table_style = ['booktabs']
