@@ -108,9 +108,6 @@ The *table* :literal:`MAD.option` holds the global options of MAD, reading or wr
 **madxenv**
 	A *logical* or the :literal:`MADX` environment, set inside the MAD-X environment, see :doc:`MADX <mad_gen_madx>`. (default: :const:`false`).
 
-**objmodel**
-	A *string* specifying the object model in use, :literal:`'object'` or :literal:`'objalt'`. (default: :literal:`'object'`).
-
 **debug**
 	A *number* specifying the trace level, see :literal:`trace` and the command line option :literal:`-Mt`. (default: :const:`0`).
 
