@@ -39,7 +39,7 @@ The :var:`aper_n1` command supports the following attributes:
     The reference *beam* providing the geometric emittances :literal:`ex` and :literal:`ey`. (default: the beam of the sequence).
 
 **mtable**
-    The *mtable* of a :var:`twiss` command saved at the slices, see :ref:`Aperture margin <sec.apern1.n1>`, otherwise :var:`twiss` is run by the command. (default: :const:`nil`).
+    The *mtable* of a :var:`twiss` command saved at the slices, see :ref:`Aperture margin <sec.apern1.n1>`, otherwise :var:`twiss` is run by the command. The *mtable* must be in derivatives with respect to :math:`p_t` (an error is raised if it was converted by :literal:`dpder`). (default: :const:`nil`).
 
 **interval**
     A *number* specifying the length of the slices [m], i.e. :math:`n_{\text{slice}} = \max(1, \lfloor l/\text{interval}\rfloor)` for each element. (default: :const:`1`).
