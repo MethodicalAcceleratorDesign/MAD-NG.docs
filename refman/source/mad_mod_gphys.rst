@@ -26,7 +26,7 @@ Particles and Map Flows
 .. function:: par2vec(X [,V])
               vec2par(V [,X])
 
-   Convert the coordinates :literal:`{x,px,y,py,t,pt}` (a *list* or a *mappable* with these keys) to a *vector*, respectively the inverse.
+   Convert the coordinates :literal:`{x,px,y,py,t,pt}` (a *list* or a *mappable* with these keys, which have the priority, the missing coordinates being :const:`0`, or a *number* for all the coordinates) to a *vector* (:var:`V` if given), respectively the inverse (into :var:`X` if given).
 
 .. function:: msort(mflw [,cmp])
               mcmp(ma, mb)
@@ -35,25 +35,28 @@ Particles and Map Flows
 
 .. function:: mchklost(mtbl, ...)
 
-   Return its arguments if no particle was lost in the *mtable* :var:`mtbl`, :const:`nil` otherwise, e.g. to stop a :doc:`match <mad_cmd_match>` command.
+   Return :var:`mtbl` followed by the other arguments if no particle was lost in the *mtable* :var:`mtbl` (:literal:`lost` of the header is :const:`0`), otherwise :const:`nil` followed by the other arguments, e.g. to stop a :doc:`match <mad_cmd_match>` command.
 
 .. function:: melmcol(mtbl, cols)
 
-   Add to the *mtable* the generated columns :var:`cols` of the attributes of the elements, e.g. :literal:`'angle'`, or the integrated strengths :literal:`'k1l'`, :literal:`'k1sl'`, :literal:`'ksl'`.
+   Add to the *mtable* the generated columns :var:`cols` of the attributes of the elements (:const:`0` for the implicit drifts), e.g. :literal:`'angle'`, or the integrated strengths :literal:`'k0l'` to :literal:`'k6l'` and :literal:`'k0sl'` to :literal:`'k6sl'` (:math:`k_n l` plus the thin multipole :literal:`knl[n+1]`, respectively :literal:`ksl[n+1]`), and :literal:`'ksl'` for the solenoids (:literal:`ks*l+ksi`), and return the *mtable*. The key of an item of :var:`cols` gives the name of the column.
 
 Eigen Systems
 -------------
 
-.. function:: get_eigval(M)
-              make_stable(M)
+.. function:: get_eigval(M, V, W)
+
+   Return the *cvector* :var:`W` filled with the eigenvalues of the 4D or 6D one-turn matrix :var:`M` computed from the pairs of eigenvectors in the columns of the matrix :var:`V` (real and imaginary parts).
+
+.. function:: make_stable(M)
               make_symp(M)
 
-   Return the eigenvalues of the one-turn matrix :var:`M`, stabilize it, respectively symplectify it (method of L. Healey), see the tolerances below.
+   Set to zero in place the transverse coupling blocks of the one-turn matrix :var:`M` if all their terms are below :literal:`stab_tol` (numerical noise, e.g. equal tunes without coupling), unless :literal:`MAD.option.dontstab`, respectively symplectify :var:`M` in place (method of L. Healey) when its symplectic deviation is between :literal:`symp_tol` and :literal:`damp_tol`, see the tolerances below.
 
-.. function:: has_dpt(M)
-              has_cpl(M)
+.. function:: has_dpt(m [,tol])
+              has_cpl(M [,tol])
 
-   Return :const:`true` if the map depends on :math:`p_t`, respectively if its transverse planes are coupled.
+   Return :const:`true` if the 6th row of the linear part of the matrix or damap :var:`m` differs from the identity by more than :var:`tol` (default: :literal:`dpt_tol`), i.e. the map changes :math:`p_t` (6D), :const:`false` for less than 6 variables, respectively if a term of the transverse coupling blocks of the 4D or 6D matrix :var:`M` is :math:`\geq` :var:`tol` (default: :literal:`cplg_tol`).
 
 The functions :func:`degen_eigen`, :func:`order_eigen`, :func:`norml_eigen`, :func:`phase_eigen` and :func:`is_eigsys` handle the degenerated eigenvalues, the assignment of the eigenvectors to the modes (planes, see :literal:`MAD.option.eigen123`), their normalization and their phases.
 
@@ -62,7 +65,7 @@ Normal Forms
 
 .. function:: normal(m [,stop|rdts])
 
-   Return the normal form of the one-turn damap :var:`m` (status :literal:`"Xset"` or :literal:`"Mset"`, e.g. the damap of :var:`track` with :literal:`mapdef` or the one-turn map of :var:`cofind`) computed with the method of PTC (E. Forest): :math:`\mathcal{M} = \mathcal{A}\,\mathcal{R}\,\mathcal{A}^{-1}` with :math:`\mathcal{A}` the normalizing map and :math:`\mathcal{R}` the amplitude dependent rotation in the phasors basis, which gives the tunes, the chromaticities and the amplitude detuning. The second argument stops the computation after the closed form (:literal:`'close'`, :math:`\mathcal{A}=\mathcal{A}_0` the fixed point) or after the linear normal form (:literal:`'linear'`, :math:`\mathcal{A}=\mathcal{A}_0\mathcal{A}_1`, also for the maps of order 1), or gives the *list* of the RDTs to compute. An error is raised if :var:`m` is not a damap or is a normalizing map (status :literal:`"Aset"`), and a warning is emitted for inconsistent eigentunes. The function :func:`is_nform` of :mod:`MAD.typeid` checks for a normal form.
+   Return the normal form of the one-turn damap :var:`m` (status :literal:`"Xset"` or :literal:`"Mset"`, e.g. the damap of :var:`track` with :literal:`mapdef` or the one-turn map of :var:`cofind`) computed with the method of PTC (E. Forest): :math:`\mathcal{M} = \mathcal{A}\,\mathcal{R}\,\mathcal{A}^{-1}` with :math:`\mathcal{A}` the normalizing map and :math:`\mathcal{R}` the amplitude dependent rotation in the phasors basis, which gives the tunes, the chromaticities and the amplitude detuning. The second argument stops the computation after the closed form (:literal:`'close'`, :math:`\mathcal{A}=\mathcal{A}_0` the fixed point) or after the linear normal form (:literal:`'linear'`, :math:`\mathcal{A}=\mathcal{A}_0\mathcal{A}_1`, also for the maps of order 1), or gives the *list* of the RDTs to compute. An error is raised if :var:`m` is neither a damap nor a normal form, or is a normalizing map (status :literal:`"Aset"`), and a warning is emitted for inconsistent eigentunes. The function :func:`is_nform` of :mod:`MAD.typeid` checks for a normal form.
 
 The normal form :var:`nf` has the following fields:
 
@@ -73,15 +76,15 @@ The normal form :var:`nf` has the following fields:
 	The orbit and the one-turn map.
 
 **q1_**, **q2_**, **q3_**
-	The fractional eigentunes of the modes 1, 2 and 3, :const:`0` for an unstable plane, i.e. hyperbolic (moduli of the pair differ) or, for a symplectic map, with a modulus above 1 (e.g. coupled instability, where the normalization of the mode does not exist). The (anti)damped planes of a map with radiation keep the phases of their eigenvalues.
+	The fractional eigentunes of the modes 1, 2 (in :math:`[0,1)`) and 3 (signed as PTC, positive above the transition energy, in :math:`[-0.5,0.5)`), :const:`0` for an unstable plane, i.e. hyperbolic (moduli of the pair differ) or, for a symplectic map, with a modulus above 1 (e.g. coupled instability, where the normalization of the mode does not exist). The (anti)damped planes of a map with radiation keep the phases of their eigenvalues.
 
 **rk**, **nv**, **nn**
-	The rank (4 or 6) of the map, and the number of variables, without and with the parameters.
+	The rank of the map, 4 if it does not change :math:`p_t` (4D, 5D, 56D) or 6, and the number of variables, without and with the parameters.
 
 **anh**, **gnf**, **ham**
 	The *table* of the amplitude dependent tune terms, and the generating function and the Hamiltonian (after :func:`analyse`).
 
-and the following methods, where the orders are Taylor coefficients (without the factorials of the monomials) and a knob is given by its index or by a *string* of exponents of the knobs:
+and the following methods, where the orders in the actions and in :math:`p_t` are derivatives (including the factorials of the exponents), the orders of the knobs are Taylor coefficients (without the factorials), and a knob is given by its index or by a *string* of exponents of the knobs. Only :func:`q1`, :func:`q2`, :func:`q3` and :func:`copy` exist for the normal form of a damap of order 1 or stopped by :literal:`'linear'`, and only :func:`copy` when stopped by :literal:`'close'`:
 
 .. function:: nf:q1([ord])
               nf:q2([ord])
@@ -93,17 +96,17 @@ and the following methods, where the orders are Taylor coefficients (without the
               nf:dq2([ord])
               nf:dq3([ord])
 
-   Return the chromaticities of order :var:`ord` (default: :const:`1`) in :math:`p_t`, i.e. the derivatives :math:`\partial^o q/\partial p_t^o`, and with :expr:`nf:dq1{o, k}` with the knob :var:`k`. The damap must be of order :math:`\geq o+1`, and the normal form of a damap of order 1 has no chromaticity.
+   Return the chromaticities of order :var:`ord` (default: :const:`1`) in :math:`p_t`, i.e. the derivatives :math:`\partial^o q/\partial p_t^o`, and with :expr:`nf:dq1{o, k}` with the knob :var:`k`. The damap must be of order :math:`\geq o+1`.
 
 .. function:: nf:anhx{i, j, k [,knob]}
               nf:anhy{i, j, k [,knob]}
               nf:anht{i, j, k [,knob]}
 
-   Return the coefficients of the amplitude detuning of the tunes :math:`q_1`, :math:`q_2`, :math:`q_3` for the orders :var:`i`, :var:`j`, :var:`k` in the actions of the planes :math:`x`, :math:`y`, :math:`t` (PTC convention), with the knob monomial as 4th item. The damap must be of order :math:`\geq 2(i+j+k)+1`.
+   Return the coefficients of the amplitude detuning of the tunes :math:`q_1`, :math:`q_2`, :math:`q_3` for the orders :var:`i`, :var:`j` in the actions of the planes :math:`x`, :math:`y`, and :var:`k` in the action of the plane :math:`t` (6D) or in :math:`p_t` (4D, 5D: chromatic detuning), with the knob monomial as 4th item. The damap must be of order :math:`\geq 2(i+j+k)+1` (6D), respectively :math:`\geq 2(i+j)+k+1`.
 
 .. function:: nf:analyse([kind] [,a [,nq]])
 
-   Compute the generating function (:literal:`'gnf'`), the Hamiltonian (:literal:`'ham'`), the amplitude detuning (:literal:`'anh'`) or all of them (:literal:`'all'`, default) of the normalizing map :var:`a` (default: :literal:`nf.a`). Only the nonlinear terms of degree :math:`\geq 3` are stored, the linear coupling terms :literal:`f1001` and :literal:`f1010` being given by :var:`twiss` with :literal:`coupling=true` (or :func:`optfun`).
+   Compute the generating function (:literal:`'gnf'`), or the generating function and the Hamiltonian (:literal:`'ham'` or :literal:`'all'`, default), of the normalizing map :var:`a` with the planes rotated by :var:`nq` quarters of turn, and return the normal form, a copy for :var:`a` if given (default: :literal:`nf.a`, the generating function being computed once). The amplitude detuning is computed by :func:`normal` (:literal:`'anh'` computes nothing more). Only the nonlinear terms of degree :math:`\geq 3` are stored, the linear coupling terms :literal:`f1001` and :literal:`f1010` being given by :var:`twiss` with :literal:`coupling=true` (or :func:`optfun`).
 
 .. function:: nf:gnfu(ms [,ki [,ko]])
               nf:haml(ms [,ki [,ko]])
