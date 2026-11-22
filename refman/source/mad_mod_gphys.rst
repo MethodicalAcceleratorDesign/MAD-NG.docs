@@ -16,6 +16,10 @@ Momentum
 
    Return the relativistic :math:`\beta` of the particle of energy deviation :math:`p_t`.
 
+.. function:: tw2dp(mtbl)
+
+   Convert in place the twiss *mtable* from derivatives with respect to :math:`p_t` to derivatives with respect to :math:`\delta`, using :math:`d^kp_t/d\delta^k` at the :math:`p_t` of each row (:math:`dp_t/d\delta = \beta`), and return it. The first derivatives :literal:`dx`, :literal:`dpx`, :literal:`dy`, :literal:`dpy`, :literal:`dmu1` to :literal:`dmu3`, :literal:`Dx` to :literal:`Dpy`, :literal:`wx`, :literal:`wy` and the chromaticities :literal:`dq1` to :literal:`dq3` of the header (at the initial :math:`p_t` of each damap) are multiplied by :math:`\beta`, the halves of the second derivatives :literal:`ddx` to :literal:`ddpy` become :math:`\beta^2 dd + \frac{1}{2}\frac{d^2p_t}{d\delta^2} d`, :literal:`sigt` and :literal:`sigpt` become the rms of :math:`\ell = (t-t_0)\beta` and :math:`\delta`, and in 6D :literal:`beta31` to :literal:`beta33` and :literal:`gama31` to :literal:`gama33` are multiplied by :math:`\beta^2` and :math:`1/\beta^2`. The parametric optical functions of :literal:`trkopt` are converted with their orders in :math:`p_t` (Faà di Bruno), the lower orders of the same function must be in :literal:`trkopt`; a function of a 6D map with exponents is not convertible. The other columns and fields are unchanged, e.g. :literal:`alfap` and :literal:`etap` are already per relative momentum. The field :literal:`dpder` of the header is set to :const:`true`. It is an error if the *mtable* is already converted, if the particle or the energy of the beam of the twiss differ from the header, or if it contains RDTs (:literal:`trkrdt`), normal forms (:literal:`saveanf`) or maps (:literal:`savemap`).
+
 Particles and Map Flows
 -----------------------
 

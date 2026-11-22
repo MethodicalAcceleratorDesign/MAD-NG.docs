@@ -32,6 +32,7 @@ The :var:`twiss` command proceeds in four phases: the search of the closed orbit
 		trkopt=false,   -- list of parametric optical functions to track
 		trkrdt=false,   -- list of RDTs to track (names starting by 'f' or 'h')
 		beamsize=false, -- compute rms beam sizes from the emittances
+		dpder=false,    -- derivatives with respect to delta instead of pt
 		nturn=nil,      -- number of turns to track
 		nstep=nil,      -- number of elements to track (last phase)
 		nslice=nil,     -- number of slices (or weights) for each element
@@ -150,6 +151,11 @@ The :var:`twiss` command supports the following attributes:
 	A *logical* specifying to calculate the rms beam sizes from the emittances :literal:`ex`, :literal:`ey`, :literal:`et` of the header. (default: :const:`false`). 
 
 	Example: :expr:`beamsize = true`.
+
+**dpder**
+	A *logical* specifying to convert the *mtable* to derivatives with respect to :math:`\delta = \Delta P/P_0` instead of :math:`p_t`, see :func:`tw2dp` of :doc:`gphys <mad_mod_gphys>`. It cannot be used with :literal:`trkrdt`, :literal:`saveanf` or :literal:`savemap`. (default: :const:`false`). 
+
+	Example: :expr:`dpder = true`.
 
 **saveanf**
 	A *logical* specifying to save the analysed normal forms in the column :literal:`__nf`, e.g. to compute other RDTs afterwards with :literal:`mtbl.__nf[i]:gnfu'0040'`. (default: :const:`nil`). 
@@ -372,6 +378,9 @@ The header of the *mtable* contains the fields of the :ref:`track mtable <sec.tr
 	The longitudinal damping partition number :math:`J_\epsilon = 2 + I_4/I_2` from the synchrotron radiation integrals (Sands), :const:`0` without bends or without :literal:`radint=true`.
 **ex**, **ey**, **et**
 	The emittances of the modes 1, 2 and 3 [m]. With :literal:`radiate`, the equilibrium emittances :math:`\epsilon_k = \lambda_k^2\langle\Delta J_k\rangle / (1-\lambda_k^2)`, with :math:`\lambda_k^2` the squared moduli of the eigenvalues of the radiating one-turn map and :math:`\langle\Delta J_k\rangle` the excitation of the invariants of the modes by the variance of the photons energy at each radiation kick of the tracking, :const:`0` for an undamped mode. Otherwise the emittances of the beam.
+
+**dpder**
+	:const:`true` if the *mtable* was converted to derivatives with respect to :math:`\delta` (attribute :literal:`dpder` or :func:`tw2dp`), absent otherwise.
 
 The values of the fields from :literal:`q1` to :literal:`et` are lists with one value per tracked object of :literal:`X0` (and :literal:`deltap`), or the value itself if there is only one object. They are computed only when the whole range was tracked, i.e. not when :literal:`nstep` stopped the command before the end.
 
