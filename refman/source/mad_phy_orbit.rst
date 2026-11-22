@@ -10,7 +10,7 @@ Closed Orbit
 
 The closed orbit is searched by the Newton algorithm: starting from the initial coordinates :literal:`X0` (one closed orbit per object and per :literal:`deltap`), the command tracks one turn, computes the Jacobian :math:`R` of the one-turn map at the current orbit, and updates the orbit :math:`X_0 \leftarrow X_0 + \Delta X` with :math:`(R - I)\,\Delta X = -(\mathcal{M}(X_0) - O_1 - X_0)`, where :math:`O_1` is an optional final translation (attribute :literal:`O1`, e.g. to search a closed orbit with a given offset), up to the convergence or to the maximum number of iterations :literal:`coitr` (default: :const:`25`). The tolerance :literal:`cotol` (default: :const:`1e-8`) applies to the Newton step :math:`\Delta X` and not only to the residual, since :math:`(R-I)^{-1}` amplifies the residual when a tune is close to an integer, and the last step is applied.
 
-The Jacobian comes from the linear part of the damaps tracked with the orbit (:literal:`mapdef=true`, default), i.e. exactly, or from the finite differences of six secondary particles per orbit with the relative step :literal:`costp` (default: :const:`1e-8`) when :literal:`mapdef=false`. The damaps are truncated at order 1 during the search and restored after.
+The Jacobian comes from the linear part of the damaps tracked with the orbit (:literal:`mapdef=true`, default), i.e. exactly, or from the finite differences of six secondary particles per orbit with the step :literal:`costp` (default: :const:`1e-8`) times the norm of the orbit (:math:`\max(` :literal:`costp`, :literal:`cotol` :math:`)` at the origin) when :literal:`mapdef=false`. The damaps are truncated at order 1 during the search and restored after.
 
 The dimension of the search depends on the one-turn map:
 
@@ -22,7 +22,7 @@ The dimension of the search depends on the one-turn map:
 
 The radiation is restricted to the damping model during the search, i.e. :literal:`radiate=true` gives the closed orbit with the energy lost by radiation, compensated by the RF cavities.
 
-At the end, each object gets the status :literal:`"stable"` (converged), :literal:`"singular"` (rank deficient :math:`R-I`, with a warning), :literal:`"unstable"` (not converged in :literal:`coitr` iterations, with a warning) or :literal:`"lost"` (lost during the search, with a warning), with its number of iterations in :literal:`coitr` and the rank of :math:`R-I` in :literal:`rank`. The objects are sorted by status, then by :literal:`id`.
+At the end, each object gets the status :literal:`"stable"` (converged, also for a rank deficient :math:`R-I` with a residual below :literal:`cotol`), :literal:`"singular"` (rank deficient :math:`R-I` with a larger residual, with a warning), :literal:`"unstable"` (not converged in :literal:`coitr` iterations, with a warning) or :literal:`"lost"` (lost during the search, with a warning), with its number of iterations in :literal:`coitr` and the rank of :math:`R-I` in :literal:`rank`. The objects are sorted by status, then by :literal:`id`.
 
 Orbit Correction
 ----------------

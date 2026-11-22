@@ -2,7 +2,7 @@ Generic Physics
 ===============
 .. _ch.mod.gphys:
 
-This chapter describes the module :mod:`MAD.gphys`, which provides the physics functions used by the commands, mainly the normal forms of the one-turn maps (tunes, chromaticities, amplitude detuning, resonance driving terms), the optical functions of the normalizing maps, the conversions between damaps and :doc:`beta0 <mad_gen_beta0>` blocks, and the conversions of the momentum. The functions are retrieved from the module, e.g. :expr:`local normal, dp2pt in MAD.gphys`, and work for 4D, 5D (with :math:`p_t` as parameter), 56D and 6D maps, possibly with parameters (knobs).
+This chapter describes the module :mod:`MAD.gphys`, which provides the physics functions used by the commands, mainly the normal forms of the one-turn maps (tunes, chromaticities, amplitude detuning, resonance driving terms), the optical functions of the normalizing maps, the conversions between damaps and :doc:`beta0 <mad_gen_beta0>` blocks, and the conversions of the momentum. The functions are retrieved from the module, e.g. :expr:`local normal, dp2pt in MAD.gphys`, and work for damaps of at least 6 variables, 6D or without change of :math:`p_t` (4D, 5D, with :math:`t` and :math:`p_t` as parameters), possibly with parameters (knobs).
 
 Momentum
 --------
@@ -79,7 +79,7 @@ The normal form :var:`nf` has the following fields:
 	The fractional eigentunes of the modes 1, 2 (in :math:`[0,1)`) and 3 (signed as PTC, positive above the transition energy, in :math:`[-0.5,0.5)`), :const:`0` for an unstable plane, i.e. hyperbolic (moduli of the pair differ) or, for a symplectic map, with a modulus above 1 (e.g. coupled instability, where the normalization of the mode does not exist). The (anti)damped planes of a map with radiation keep the phases of their eigenvalues.
 
 **rk**, **nv**, **nn**
-	The rank of the map, 4 if it does not change :math:`p_t` (4D, 5D, 56D) or 6, and the number of variables, without and with the parameters.
+	The rank of the map, 4 if it does not change :math:`p_t` (4D, 5D) or 6, and the number of variables, without and with the parameters.
 
 **anh**, **gnf**, **ham**
 	The *table* of the amplitude dependent tune terms, and the generating function and the Hamiltonian (after :func:`analyse`).
