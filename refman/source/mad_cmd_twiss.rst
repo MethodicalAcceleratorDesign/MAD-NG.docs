@@ -102,12 +102,12 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`s0 = 5000`.
 
 **X0**
-	A *mappable* (or a list of *mappable*) specifying initial coordinates :literal:`{x,px,y,py, t,pt}`, damap, or beta0 block for each tracked object, i.e. particle or damap. The beta0 blocks are converted to damaps, while the coordinates are converted to damaps only if :literal:`mapdef` is specified, but both will use :literal:`mapdef` to setup the damap constructor. A closed orbit is searched for each object that is not a normalizing damap (beta block or normal form, status :literal:`"Aset"`), unless the object has the attribute :expr:`cofind=false`. Each tracked object may also contain a :var:`beam` to override the reference beam, a *logical* :literal:`nosave` to discard this object from being saved in the mtable, and its own :literal:`O1` and :literal:`rfdf` (see :var:`cofind`). (default: :const:`nil`, i.e. the origin). 
+	A *mappable* (or a list of *mappable*) specifying initial coordinates :literal:`{x,px,y,py, t,pt}`, damap, or beta0 block for each tracked object, i.e. particle or damap. The beta0 blocks and the coordinates are converted to damaps with :literal:`mapdef`, as :var:`twiss` always uses damaps. A closed orbit is searched for each object that is not a normalizing damap (beta block or normal form, status :literal:`"Aset"`), unless the object has the attribute :expr:`cofind=false`. Each tracked object may also contain a :var:`beam` to override the reference beam, a *logical* :literal:`nosave` to discard this object from being saved in the mtable, and its own :literal:`O1` and :literal:`rfdf` (see :var:`cofind`). (default: :const:`nil`, i.e. the origin). 
 
 	Example: :expr:`X0 = { x=1e-3, px=-1e-5 }`.
 
 **O0** 
-	A *mappable* specifying initial coordinates :literal:`{x,px,y,py,t,pt}` of the reference orbit around which X0 definitions take place. If it has the attribute :literal:`cofind == true`, it will be used as an initial guess to search for the reference closed orbit. (default: :const:`0`). 
+	A *mappable* specifying initial coordinates :literal:`{x,px,y,py,t,pt}` of the reference orbit around which X0 definitions take place. If it has the attribute :literal:`cofind == true` (or :expr:`O0 = true` for the origin), it will be used as an initial guess to search for the reference closed orbit. (default: :const:`0`). 
 
 	Example: :expr:`O0 = { x=1e-4, px=-2e-5, y=-2e-4, py=1e-5 }`.
 
@@ -138,7 +138,7 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`radint = true`.
 
 **trkopt**
-	A *list* of *string* specifying the parametric optical functions to save as columns, computed as polynomials of the map and of its parameters (knobs, see :literal:`mapdef` and :doc:`DAmap <mad_mod_diffmap>`). The name is the function (:literal:`alfa`, :literal:`beta`, :literal:`gama`, :literal:`mu`, :literal:`dmu`, :literal:`dx`, :literal:`dpx`, :literal:`dy`, :literal:`dpy`, :literal:`wx`, :literal:`wxp`, :literal:`wy`, :literal:`wyp`, :literal:`alfx`, :literal:`betx`, :literal:`alfy`, :literal:`bety`, :literal:`kpa`, :literal:`ev`, :literal:`f`, :literal:`r`, :literal:`disp`) followed by its plane(s), then :literal:`'_'` and the exponents of the parameters (empty for the value), or :literal:`'-'` and the exponents of the variables and parameters, e.g. :literal:`'beta11_'` (value), :literal:`'beta11_1'` (:math:`\partial\beta_{11}/\partial k_1` for the first knob), :literal:`'mu1-000001'` (:math:`\partial\mu_1/\partial p_t` in 6D). The coefficients are partial derivatives, i.e. including the factorials of the repeated exponents. The damaps must be of order high enough, e.g. :literal:`mo=2` and :literal:`po=1` for the first derivatives of the linear optics with respect to a knob. (default: :const:`false`). 
+	A *list* of *string* specifying the parametric optical functions to save as columns, computed as polynomials of the map and of its parameters (knobs, see :literal:`mapdef` and :doc:`DAmap <mad_mod_diffmap>`). The name is the function (:literal:`alfa`, :literal:`beta`, :literal:`gama`, :literal:`mu`, :literal:`dmu`, :literal:`dx`, :literal:`dpx`, :literal:`dy`, :literal:`dpy`, :literal:`wx`, :literal:`wxp`, :literal:`wy`, :literal:`wyp`, :literal:`alfx`, :literal:`betx`, :literal:`alfy`, :literal:`bety`, :literal:`kpa`, :literal:`ev`, :literal:`f`, :literal:`c`, :literal:`r`, :literal:`disp`) followed by its plane(s), then :literal:`'_'` and the exponents of the parameters (empty for the value), or :literal:`'-'` and the exponents of the variables and parameters, e.g. :literal:`'beta11_'` (value), :literal:`'beta11_1'` (:math:`\partial\beta_{11}/\partial k_1` for the first knob), :literal:`'mu1-000001'` (:math:`\partial\mu_1/\partial p_t` in 4D and 5D, while in 6D the exponents of the variables are those of the normal coordinates, :literal:`'dmu1_'` giving :math:`\partial\mu_1/\partial p_t`). The coefficients are partial derivatives, i.e. including the factorials of the repeated exponents. The damaps must be of order high enough, e.g. :literal:`mo=2` and :literal:`po=1` for the first derivatives of the linear optics with respect to a knob. (default: :const:`false`). 
 
 	Example: :expr:`trkopt = {'beta11_', 'beta11_1', 'mu1_1'}`.
 
@@ -288,7 +288,7 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`atdebug = myaction`.
 
 **costp**
-	A *number* specifying the relative finite difference step to approximate the Jacobian, see :var:`cofind`. As :var:`twiss` always uses damaps, it is not used. (default: :const:`nil`, i.e. :const:`1e-8`). 
+	A *number* specifying the relative finite difference step to approximate the Jacobian, see :var:`cofind`. If it is given (:const:`true` for the default :const:`1e-8` of :var:`cofind`), the closed orbits are searched with this Jacobian instead of the damaps. (default: :const:`nil`, i.e. the damaps). 
 
 	Example: :expr:`costp = 1e-10`.
 
@@ -363,7 +363,7 @@ The header of the *mtable* contains the fields of the :ref:`track mtable <sec.tr
 **q1**, **q2**, **q3**
 	The tunes of the modes 1, 2 and 3, i.e. the total phase advances in units of :math:`2\pi`. The sign of the tune of mode 3 follows PTC: positive above the transition energy, negative below. They are :const:`0` for a mode that does not exist or is unstable.
 **dq1**, **dq2**, **dq3**
-	The chromaticities of the modes 1, 2 and 3, i.e. the derivatives of the tunes with respect to :math:`p_t`, see the attribute :literal:`chrom`. They are :const:`0` if the tune is :const:`0`.
+	The chromaticities of the modes 1, 2 and 3, i.e. the derivatives of the tunes with respect to :math:`p_t` (:math:`\delta` with :literal:`dpder`), see the attribute :literal:`chrom`. They are :const:`0` if the tune is :const:`0` or if they are below :literal:`MAD.gphys.tol.ofun_tol`.
 **alfap**
 	The momentum compaction factor of the closed orbit :math:`\alpha_p = \frac{p}{C}\frac{dC}{dp} = 1/\gamma^2 + \eta_p`, with :math:`\gamma` of the closed orbit.
 **etap**
@@ -391,7 +391,7 @@ The core of the *mtable* contains the columns of the :ref:`track mtable <sec.tra
 **mu1**
 	The phase advance :math:`\mu` of mode 1 at the :math:`s`-position, in units of :math:`2\pi`.
 **dx**, **dpx**
-	The dispersion functions of :math:`x` [m] and :math:`p_x` [1] at the :math:`s`-position, i.e. derivatives with respect to :math:`p_t`.
+	The dispersion functions of :math:`x` [m] and :math:`p_x` [1] at the :math:`s`-position, i.e. derivatives with respect to :math:`p_t` (:math:`\delta` with :literal:`dpder`).
 **alfa22**, **beta22**, **gama22**
 	The optical functions :math:`\alpha` [1], :math:`\beta` [m] and :math:`\gamma` [1/m] of the mode 2 in the plane :math:`y` at the :math:`s`-position.
 **mu2**
@@ -399,9 +399,9 @@ The core of the *mtable* contains the columns of the :ref:`track mtable <sec.tra
 **dy**, **dpy**
 	The dispersion functions of :math:`y` [m] and :math:`p_y` [1] at the :math:`s`-position.
 **alfa33**, **beta33**, **gama33**
-	The optical functions :math:`\alpha`, :math:`\beta` and :math:`\gamma` of the mode 3 in the plane :math:`t` at the :math:`s`-position.
+	The optical functions :math:`\alpha`, :math:`\beta` and :math:`\gamma` of the mode 3 in the plane :math:`t` at the :math:`s`-position, :const:`0`, :const:`1`, :const:`1` without longitudinal mode (4D, 5D).
 **mu3**
-	The phase advance :math:`\mu` of mode 3 at the :math:`s`-position, in units of :math:`2\pi`, signed as the tune :literal:`q3`.
+	The phase advance :math:`\mu` of mode 3 at the :math:`s`-position, in units of :math:`2\pi`, signed as the tune :literal:`q3`, :const:`0` without longitudinal mode.
 **__map**
 	The damap at the :math:`s`-position, only if :literal:`savemap` is set. [#f5]_
 **__nf**
@@ -427,7 +427,7 @@ The :literal:`coupling` attribute adds the following columns to the *mtable*:
 **alfa21**, **beta21**, **gama21**, **alfa23**, **beta23**, **gama23**
 	The optical functions of the modes 1 and 3 in the plane :math:`y` at the :math:`s`-position.
 **alfa31**, **beta31**, **gama31**, **alfa32**, **beta32**, **gama32**
-	The optical functions of the modes 1 and 2 in the plane :math:`t` at the :math:`s`-position.
+	The optical functions of the modes 1 and 2 in the plane :math:`t` at the :math:`s`-position. The functions involving the mode or the plane 3 are :const:`0` without longitudinal mode (4D, 5D).
 **betx**, **bety**, **alfx**, **alfy**
 	The optical functions of the modes in the Edwards-Teng parametrization, i.e. :math:`\beta_{11}(1+\delta)/\kappa`, :math:`\beta_{22}(1+\delta)/\kappa`, :math:`\alpha_{11}/\kappa` and :math:`\alpha_{22}/\kappa`, with :math:`\delta` the relative momentum deviation of the orbit, see :doc:`Optics <mad_phy_optics>`.
 **kpa**
@@ -442,7 +442,7 @@ The :literal:`coupling` attribute adds the following columns to the *mtable*:
 The :literal:`beamsize` attribute adds the following columns to the *mtable*, with :math:`\sigma_r^2 = \sum_k \epsilon_k (A_{r,2k-1}^2 + A_{r,2k}^2)` for the normalizing map :math:`A` at the :math:`s`-position, the emittances :math:`\epsilon_k` of the header and, with :literal:`radiate`, the excitation since the start added to compensate the damping of :math:`A`. Without longitudinal mode (4D), the mode 3 is replaced by :math:`\langle t^2\rangle =` :literal:`sigt`:math:`^2` and :math:`\langle p_t^2\rangle = (`:literal:`sige`:math:`/\beta)^2` of the beam:
 
 **sigx**, **sigpx**, **sigy**, **sigpy**, **sigt**, **sigpt**
-	The rms beam sizes of :math:`x` [m], :math:`p_x` [1], :math:`y` [m], :math:`p_y` [1], :math:`t` [m] and :math:`p_t` [1] at the :math:`s`-position.
+	The rms beam sizes of :math:`x` [m], :math:`p_x` [1], :math:`y` [m], :math:`p_y` [1], :math:`t` [m] and :math:`p_t` [1] at the :math:`s`-position (:math:`\ell = (t-t_0)\beta` and :math:`\delta` for :literal:`sigt` and :literal:`sigpt` with :literal:`dpder`).
 
 The :literal:`trkopt` and :literal:`trkrdt` attributes add one column per name of their lists.
 
