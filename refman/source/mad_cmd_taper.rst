@@ -64,7 +64,7 @@ Taper mtable
 
 The :var:`taper` command returns an *mtable* if :literal:`save` is set (:const:`nil` otherwise), named after the sequence, of type :literal:`"taper"`, with the columns :literal:`name`, :literal:`kind`, :literal:`s` (position of the entry of the element [m]), :literal:`l` (length [m]), :literal:`ktap`, and the generated column :literal:`ename` (the name of the element). The markers :literal:`$start` and :literal:`$end` are not saved.
 
-The rows with the same name follow the order of the occurrences in the sequence, and an explicit name such as :literal:`MQ[2]` addresses the second occurrence directly. A range or a selection of the table keeps the ranks of the occurrences of the complete table, and the partial saves decorate the names when needed to preserve these ranks. The elements of the table not found in the sequence are ignored with a warning if their :literal:`ktap` is not zero.
+The rows with the same name follow the order of the occurrences in the sequence, and an explicit name such as :literal:`MQ[2]` addresses the second occurrence directly. A range or a selection of the table keeps the ranks of the occurrences of the complete table, and the partial saves decorate the names when needed to preserve these ranks. The elements of the table not found in the sequence are ignored with a warning if their :literal:`ktap` is not zero (or if the column :literal:`ktap` is missing).
 
 Tapering
 --------
