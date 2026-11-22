@@ -681,6 +681,8 @@ The :literal:`match` command will stop the iteration of the algorithm and return
 	:literal:`MAXCALL`
 		Check :literal:`env.ncall >= maxcall` if :literal:`maxcall > 0`.
 
+	For a non feasible point (:math:`c_{\text{fail}} > 0`), the criteria :literal:`FTOL`, :literal:`XTOL` and :literal:`ROUNDOFF` stop the command only when the Jacobian is fresh, otherwise (e.g. after a Broyden update) the Jacobian is recomputed first and the criteria are checked again.
+
 	:literal:`MAXTIME`
 		Check :literal:`env.dtime >= maxtime` if :literal:`maxtime > 0`.
 
