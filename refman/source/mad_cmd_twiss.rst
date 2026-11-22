@@ -359,9 +359,9 @@ The header of the *mtable* contains the fields of the :ref:`track mtable <sec.tr
 **dq1**, **dq2**, **dq3**
 	The chromaticities of the modes 1, 2 and 3, i.e. the derivatives of the tunes with respect to :math:`p_t`, see the attribute :literal:`chrom`. They are :const:`0` if the tune is :const:`0`.
 **alfap**
-	The momentum compaction factor :math:`\alpha_p = 1/\gamma^2 + \eta_p`.
+	The momentum compaction factor of the closed orbit :math:`\alpha_p = \frac{p}{C}\frac{dC}{dp} = 1/\gamma^2 + \eta_p`, with :math:`\gamma` of the closed orbit.
 **etap**
-	The phase slip factor :math:`\eta_p = -R_{56}\beta^2/L`, with :math:`R_{56}` the path length per unit of :math:`p_t` of the one-turn map (without the cavities) and :math:`L` the length.
+	The phase slip factor :math:`\eta_p = -(1+\delta)\beta^2 R_{56}/C`, with :math:`R_{56} = \partial t/\partial p_t` of the one-turn map (without the cavities), :math:`\beta` and :math:`\delta` of the closed orbit, and :math:`C = \beta(L/\beta_0 - \Delta t)` its path length, :math:`L` the length and :math:`\Delta t` the change of :math:`t` over the turn. With :literal:`deltap=0`, :math:`\eta_p = -R_{56}\beta_0^2/L`.
 **gammatr**
 	The gamma of transition :math:`\gamma_{\text{tr}} = \text{sign}(\alpha_p)/\sqrt{|\alpha_p|}`, i.e. negative for a negative momentum compaction.
 **synch_1**, ..., **synch_6**, **synch_8**
