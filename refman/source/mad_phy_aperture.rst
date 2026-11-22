@@ -21,7 +21,7 @@ The checks are controlled by the attributes of :var:`track` (also used by :var:`
 **ataper**
 	A *callable* :literal:`(elm, mflw, lw, islc)` called after each aperture check. (default: :const:`nil`).
 
-The kind of the aperture of an element comes from its attribute :literal:`apertype` (MAD-X), which defaults to the :literal:`kind` of its :literal:`aperture`, itself defaulting to :literal:`'circle'`. A :literal:`circle` of radius :const:`0` is undefined as in MAD-X and the default aperture of the command is used instead, and the extents that are zero or missing do not limit the aperture. The positions on the boundary are inside.
+The kind of the aperture of an element comes from its attribute :literal:`apertype` (MAD-X), which defaults to the :literal:`kind` of its :literal:`aperture`, itself defaulting to :literal:`'circle'`. A :literal:`circle` of radius :const:`0` is undefined as in MAD-X and the default aperture of the command is used instead, and the half widths that are zero or missing do not limit the aperture (the extents 1 of :literal:`square`, 1 and 2 of :literal:`rectangle`, :literal:`ellipse`, :literal:`racetrack` and :literal:`octagon`, 1 to 3 of :literal:`rectcircle` and 1 to 4 of :literal:`rectellipse`). The positions on the boundary are inside.
 
 Lost particles
 --------------
