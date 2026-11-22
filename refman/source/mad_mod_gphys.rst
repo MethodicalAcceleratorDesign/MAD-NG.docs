@@ -56,7 +56,7 @@ Eigen Systems
 .. function:: has_dpt(m [,tol])
               has_cpl(M [,tol])
 
-   Return :const:`true` if the 6th row of the linear part of the matrix or damap :var:`m` differs from the identity by more than :var:`tol` (default: :literal:`dpt_tol`), i.e. the map changes :math:`p_t` (6D), :const:`false` for less than 6 variables, respectively if a term of the transverse coupling blocks of the 4D or 6D matrix :var:`M` is :math:`\geq` :var:`tol` (default: :literal:`cplg_tol`).
+   Return :const:`true` if the 6th row of the linear part of the matrix or damap :var:`m` differs from the identity by more than :var:`tol` (default: :literal:`dpt_tol`), i.e. the map changes :math:`p_t` (6D), :const:`false` for a matrix smaller than 6 (a damap must have at least 6 variables), respectively if a term of the transverse coupling blocks of the 4D or 6D matrix :var:`M` is :math:`\geq` :var:`tol` (default: :literal:`cplg_tol`).
 
 The functions :func:`degen_eigen`, :func:`order_eigen`, :func:`norml_eigen`, :func:`phase_eigen` and :func:`is_eigsys` handle the degenerated eigenvalues, the assignment of the eigenvectors to the modes (planes, see :literal:`MAD.option.eigen123`), their normalization and their phases.
 
@@ -65,7 +65,7 @@ Normal Forms
 
 .. function:: normal(m [,stop|rdts])
 
-   Return the normal form of the one-turn damap :var:`m` (status :literal:`"Xset"` or :literal:`"Mset"`, e.g. the damap of :var:`track` with :literal:`mapdef` or the one-turn map of :var:`cofind`) computed with the method of PTC (E. Forest): :math:`\mathcal{M} = \mathcal{A}\,\mathcal{R}\,\mathcal{A}^{-1}` with :math:`\mathcal{A}` the normalizing map and :math:`\mathcal{R}` the amplitude dependent rotation in the phasors basis, which gives the tunes, the chromaticities and the amplitude detuning. The second argument stops the computation after the closed form (:literal:`'close'`, :math:`\mathcal{A}=\mathcal{A}_0` the fixed point) or after the linear normal form (:literal:`'linear'`, :math:`\mathcal{A}=\mathcal{A}_0\mathcal{A}_1`, also for the maps of order 1), or gives the *list* of the RDTs to compute. An error is raised if :var:`m` is neither a damap nor a normal form, or is a normalizing map (status :literal:`"Aset"`), and a warning is emitted for inconsistent eigentunes. The function :func:`is_nform` of :mod:`MAD.typeid` checks for a normal form.
+   Return the normal form of the one-turn damap :var:`m` (status :literal:`"Xset"` or :literal:`"Mset"`, e.g. the damap of :var:`track` with :literal:`mapdef` or the one-turn map of :var:`cofind`) computed with the method of PTC (E. Forest): :math:`\mathcal{M} = \mathcal{A}\,\mathcal{R}\,\mathcal{A}^{-1}` with :math:`\mathcal{A}` the normalizing map and :math:`\mathcal{R}` the amplitude dependent rotation in the phasors basis, which gives the tunes, the chromaticities and the amplitude detuning. The second argument stops the computation after the closed form (:literal:`'close'`, :math:`\mathcal{A}=\mathcal{A}_0` the fixed point) or after the linear normal form (:literal:`'linear'`, :math:`\mathcal{A}=\mathcal{A}_0\mathcal{A}_1`, also for the maps of order 1), or gives the *list* of the RDTs to compute. An error is raised if :var:`m` is neither a damap nor a normal form, has less than 6 variables, or is a normalizing map (status :literal:`"Aset"`), and a warning is emitted for inconsistent eigentunes. The function :func:`is_nform` of :mod:`MAD.typeid` checks for a normal form.
 
 The normal form :var:`nf` has the following fields:
 
