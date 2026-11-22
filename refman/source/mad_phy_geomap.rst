@@ -10,13 +10,13 @@ A thick slice of length :math:`l` moves the frame by :math:`V \leftarrow V + W V
 	:math:`V_e = (0, 0, l)` and :math:`W_e = I`, for the elements without :literal:`angle`.
 
 **curved**
-	:math:`V_e = (\rho(\cos\alpha - 1), 0, \rho\sin\alpha)` and :math:`W_e = R_y(-\alpha)` with :math:`\alpha` the angle of the slice and :math:`\rho = l/\alpha`, for the :var:`sbend` and the elements with an :literal:`angle` and :literal:`straight_field=false`.
+	:math:`V_e = (\rho(\cos\alpha - 1), 0, \rho\sin\alpha)` and :math:`W_e = R_y(-\alpha)` with :math:`\alpha` the angle of the slice and :math:`\rho = l/\alpha`, for the :var:`sbend` and the elements with an :literal:`angle` and :literal:`straight_field=false`, e.g. the :var:`rbend` by default (:literal:`straight_field=true_rbend`, :literal:`true_rbend=false`).
 
 **thin**
 	:math:`V_e = 0` and :math:`W_e = R_y(-\alpha)`, for the elements of zero length with an :literal:`angle`, e.g. a :var:`multipole`.
 
 **rectangular**
-	The straight body of length the chord :math:`2\rho\sin(\alpha/2)` between two rotations :math:`R_y(-\alpha/2)` at the entry and the exit, for the :var:`rbend` and the elements with an :literal:`angle` and :literal:`straight_field=true`. If :literal:`e1` (resp. :literal:`e2`) is :const:`false`, the *true parallel* rbend has :math:`e_1+e_2=\alpha`, a body of length the chord times :math:`\cos(\alpha/2-e_2)` (resp. :math:`\cos(\alpha/2-e_1)`), and a translation and a rotation at the entry (resp. exit) that join the chord.
+	The straight body of length the chord :math:`2\rho\sin(\alpha/2)` between two rotations :math:`R_y(-\alpha/2)` at the entry and the exit, for the elements with an :literal:`angle` and :literal:`straight_field=true`, e.g. the :var:`rbend` with :literal:`true_rbend=true`. If :literal:`e1` (resp. :literal:`e2`) is :const:`false`, the *true parallel* rbend has :math:`e_1+e_2=\alpha`, a body of length the chord times :math:`\cos(\alpha/2-e_2)` (resp. :math:`\cos(\alpha/2-e_1)`), and a translation and a rotation at the entry (resp. exit) that join the chord.
 
 The elements that have no curved map in the tracking (:var:`solenoid`, :var:`wiggler`, kickers, :var:`elseparator`, :var:`rfcavity`, :var:`ackicker`, :var:`wire`, :var:`nllens`, :var:`beambeam`) are straight and ignore their :literal:`angle`, as in the tracking.
 
