@@ -57,7 +57,7 @@ Functions                  Return :const:`true` if :var:`a`
 :func:`is_nznatural(a)`    is an :type:`integer` with :math:`a > 0`
 :func:`is_even(a)`         is an even :type:`integer`
 :func:`is_odd(a)`          is an odd :type:`integer`
-:func:`is_decimal(a)`      is not an :type:`integer`
+:func:`is_decimal(a)`      is a :type:`number` that is not an :type:`integer`
 :func:`is_emptystring(a)`  is a :type:`string` with :expr:`#a == 0`
 :func:`is_identifier(a)`   is a :type:`string` with valid identifier characters, i.e. :expr:`%s*[_%a][_%w]*%s*`
 :func:`is_rawtable(a)`     is a :type:`table`  with no metatable
@@ -187,7 +187,7 @@ Setting Concepts
 Concepts                     Associated metamethods
 ===========================  ====================================
 :const:`not_lengthable`      :func:`__len`
-:const:`not_iterable`        :func:`__ipairs`
+:const:`not_iterable`        :func:`__ipairs` (and :func:`__pairs`, see :func:`set_concept`)
 :const:`not_mappable`        :func:`__ipairs` and :func:`__pairs`
 :const:`not_scannable`       :func:`__len`, :func:`__ipairs` and :func:`__pairs`
 :const:`not_indexable`       :func:`__index`
@@ -214,7 +214,7 @@ Concepts                     Associated metamethods
 
 .. function:: set_concept(mt, concepts, strict_)
 
-   Return the metatable :var:`mt` after setting the metamethods associated to the combination of concepts set in :var:`concepts` to prevent their use. The concepts can be combined together by adding them, e.g. :expr:`not_comparable = not_equalable + not_orderable`. Metamethods can be overridden if :expr:`strict = false`, otherwise the overload is silently discarded. If :var:`concepts` requires :type:`iterable` but not :type:`mappable` then :func:`pairs` is equivalent to :func:`ipairs`.
+   Return the metatable :var:`mt` after setting the metamethods associated to the combination of concepts set in :var:`concepts` to prevent their use. The concepts can be combined together by adding them, e.g. :expr:`not_comparable = not_equalable + not_orderable`. Metamethods can be overridden if :expr:`strict = false`, otherwise the overload is silently discarded. If :var:`concepts` contains :const:`not_iterable` or :const:`not_mappable` and :func:`__ipairs` is defined after the update, then :func:`__pairs` is set to :func:`__ipairs` whatever :var:`strict` is, i.e. :func:`pairs` is equivalent to :func:`ipairs`.
 
 .. function:: wrestrict(a)
 
