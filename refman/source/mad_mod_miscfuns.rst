@@ -293,4 +293,4 @@ Special Functions
 
 .. function:: collectlocal (fun_, env_)
 
-   Return the *table* :var:`env_` (default: :literal:`{}`) filled with the local variables of the caller, or of the function :var:`fun_`, or of the call level :var:`fun_` if it is a *number*.
+   Return the *table* :var:`env_` (default: :literal:`{}`) filled with the local variables active in the caller, or at the call level :var:`fun_` if it is a *number* (:const:`1` is the caller). A function :var:`fun_` collects nothing, as only the names of its parameters are visible, without values. Note that a tail call :expr:`return collectlocal()` collects the locals of the caller of the caller.
