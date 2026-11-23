@@ -41,11 +41,11 @@ The optional argument :var:`r_` represents a destination placeholder for results
 
 .. function:: mono:copy(r_)
 
-   Return a copy of :var:`mono`.
+   Return a copy of :var:`mono`. If :var:`r_` is provided, only its first :expr:`min(#mono, #r_)` variable orders are overwritten.
 
 .. function:: mono:fill(ord_)
 
-   Return :var:`mono` with the variable orders set to the values given by :var:`ord`. Default: :expr:`ord_ = 0`.
+   Return :var:`mono` with the variable orders set to the values given by :var:`ord`. Default: :expr:`ord_ = 0`. For a :type:`list` or a :type:`string`, only the first :expr:`min(#mono, #ord)` variable orders are set, the others are left unchanged.
 
    - If :var:`ord` is a :type:`number` then all variable orders are set to the value of :var:`ord`.
    
@@ -99,6 +99,8 @@ The optional argument :var:`r_` represents a destination placeholder for results
 
 Operators
 =========
+
+The binary operators accept monomials of different lengths, the missing variable orders of the shorter monomial being considered as zeros; the result of :expr:`+` and :expr:`-` has the length of the longer monomial.
 
 .. function:: #mono
 
