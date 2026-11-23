@@ -46,7 +46,7 @@ Functions                        Return values
 :func:`hypot3(x,y,z,r_)`         :math:`\sqrt{x^2+y^2+z^2}`
 :func:`inv(x,v_,r_)` [#f2]_      :math:`\frac{v}{x}`
 :func:`invsqrt(x,v_,r_)` [#f2]_  :math:`\frac{v}{\sqrt x}`
-:func:`lgamma(x,tol_,r_)`        :math:`\ln|\Gamma(x)|`
+:func:`lgamma(x,r_)`             :math:`\ln|\Gamma(x)|`
 :func:`log(x,r_)`                :math:`\log x`
 :func:`log10(x,r_)`              :math:`\log_{10} x`
 :func:`powi(x,n,r_)`             :math:`x^n`
@@ -60,7 +60,7 @@ Functions                        Return values
 :func:`sqrt(x,r_)`               :math:`\sqrt{x}`
 :func:`tan(x,r_)`                :math:`\tan x`
 :func:`tanh(x,r_)`               :math:`\tanh x`
-:func:`tgamma(x,tol_,r_)`        :math:`\Gamma(x)`
+:func:`tgamma(x,r_)`             :math:`\Gamma(x)`
 :func:`trunc(x,r_)`              :math:`\lfloor x \rfloor, x\geq 0;\lceil x \rceil, x<0`
 :func:`unit(x,r_)`               :math:`\frac{x}{|x|}`
 ===============================  =======================================================
@@ -78,7 +78,7 @@ Functions                Return values
 :func:`conj(z,r_)`       :math:`z^*`
 :func:`cplx(x,y,r_)`     :math:`x+i\,y`
 :func:`imag(z,r_)`       :math:`\Im(z)`
-:func:`polar(z,r_)`      :math:`|z|\,e^{i \arg z}`
+:func:`polar(z,r_)`      :math:`|z|+i\arg z`, i.e. the polar coordinates
 :func:`proj(z,r_)`       :math:`\operatorname{proj}(z)`
 :func:`real(z,r_)`       :math:`\Re(z)`
 :func:`rect(z,r_)`       :math:`\Re(z)\cos \Im(z)+i\,\Re(z)\sin \Im(z)`
@@ -115,12 +115,12 @@ Error-like generic functions forward the call to the method of the same name fro
 ==========================  ==========================================================
 Functions                   Return values
 ==========================  ==========================================================
-:func:`erf(z,rtol_,r_)`     :math:`\frac{2}{\sqrt\pi}\int_0^z e^{-t^2} dt`
-:func:`erfc(z,rtol_,r_)`    :math:`1-\operatorname{erf}(z)`
-:func:`erfi(z,rtol_,r_)`    :math:`-i\operatorname{erf}(i z)`
-:func:`erfcx(z,rtol_,r_)`   :math:`e^{z^2}\operatorname{erfc}(z)`
-:func:`wf(z,rtol_,r_)`      :math:`e^{-z^2}\operatorname{erfc}(-i z)`
-:func:`dawson(z,rtol_,r_)`  :math:`\frac{-i\sqrt\pi}{2}e^{-z^2}\operatorname{erf}(iz)`
+:func:`erf(z,r_)`           :math:`\frac{2}{\sqrt\pi}\int_0^z e^{-t^2} dt`
+:func:`erfc(z,r_)`          :math:`1-\operatorname{erf}(z)`
+:func:`erfi(z,r_)`          :math:`-i\operatorname{erf}(i z)`
+:func:`erfcx(z,r_)`         :math:`e^{z^2}\operatorname{erfc}(z)`
+:func:`wf(z,r_)`            :math:`e^{-z^2}\operatorname{erfc}(-i z)`
+:func:`dawson(z,r_)`        :math:`\frac{-i\sqrt\pi}{2}e^{-z^2}\operatorname{erf}(iz)`
 ==========================  ==========================================================
 
 Special Functions
@@ -195,17 +195,17 @@ Basic functions for arc and cord lengths conversion rely on the following elemen
 
     l_{\text{cord}} &= 2 r \sin \frac{a}{2} = l_{\text{arc}} \operatorname{sinc} \frac{a}{2} 
 
-where :math:`r` stands for the radius and :math:`a` for the angle of the `Circular Sector <https://en.wikipedia.org/wiki/Circular_sector>`_.
+where :math:`r` stands for the radius and :math:`a` for the angle of the `Circular Sector <https://en.wikipedia.org/wiki/Circular_sector>`_, and the length :math:`l` of the functions below is the cord projected on the entrance tangent, i.e. :math:`l = l_{\text{cord}} \cos \frac{a}{2}`.
 
 =====================  =====================================
 Functions              Return values
 =====================  =====================================
 :func:`arc2cord(l,a)`  :math:`l_{\text{arc}} \operatorname{sinc} \frac{a}{2}`
-:func:`arc2len(l,a)`   :math:`l_{\text{arc}} \operatorname{sinc} \frac{a}{2}\, \cos a`
+:func:`arc2len(l,a)`   :math:`l_{\text{arc}} \operatorname{sinc} \frac{a}{2}\, \cos \frac{a}{2}`
 :func:`cord2arc(l,a)`  :math:`\frac{l_{\text{cord}}}{\operatorname{sinc} \frac{a}{2}}`
-:func:`cord2len(l,a)`  :math:`l_{\text{cord}} \cos a`
-:func:`len2arc(l,a)`   :math:`\frac{l}{\operatorname{sinc} \frac{a}{2}\, cos a}`
-:func:`len2cord(l,a)`  :math:`\frac{l}{\cos a}`
+:func:`cord2len(l,a)`  :math:`l_{\text{cord}} \cos \frac{a}{2}`
+:func:`len2arc(l,a)`   :math:`\frac{l}{\operatorname{sinc} \frac{a}{2}\, \cos \frac{a}{2}}`
+:func:`len2cord(l,a)`  :math:`\frac{l}{\cos \frac{a}{2}}`
 =====================  =====================================
 
 .. ----------------------------------------------
@@ -277,8 +277,8 @@ Functions         Return values              Operator string                 Met
 :func:`ne(x,y)`   :math:`x \neq y`           :const:`"!="` or :const:`"~="`  :func:`__eq(x,y)`
 :func:`lt(x,y)`   :math:`x < y`              :const:`"<"`                    :func:`__lt(x,y)`
 :func:`le(x,y)`   :math:`x \leq y`           :const:`"<="`                   :func:`__le(x,y)`
-:func:`gt(x,y)`   :math:`x > y`              :const:`">"`                    :func:`__le(y,x)`
-:func:`ge(x,y)`   :math:`x \geq y`           :const:`">="`                   :func:`__lt(y,x)`
+:func:`gt(x,y)`   :math:`x > y`              :const:`">"`                    :func:`__lt(y,x)`
+:func:`ge(x,y)`   :math:`x \geq y`           :const:`">="`                   :func:`__le(y,x)`
 :func:`cmp(x,y)`  :math:`(x > y) - (x < y)`  :const:`"?="`
 ================  =========================  ==============================  =================
 
@@ -338,8 +338,8 @@ Functions            Return values
 :func:`fcut(x,...)`  Return the flag :var:`x` with enabled states flipped if disabled in any flag passed as argument 
 :func:`fclr(x,f)`    Return the flag :var:`x` with enabled states flipped if enabled in :var:`f`
 :func:`ftst(x,f)`    Return :const:`true` if all states enabled in :var:`f` are enabled in :var:`x`, :const:`false` otherwise 
-:func:`fall(x)`      Return :const:`true` if all states are enabled in :var:`x`, :const:`false` otherwise       
-:func:`fany(x)`      Return :const:`true` if any state is enabled in :var:`x`, :const:`false` otherwise    
+:func:`fall(x,...)`  Return :const:`true` if all states enabled in any flag passed as argument are enabled in :var:`x` (:const:`true` without flag), :const:`false` otherwise       
+:func:`fany(x,...)`  Return :const:`true` if any state enabled in any flag passed as argument is enabled in :var:`x` (:const:`false` without flag), :const:`false` otherwise    
 ===================  ====================================================
 
 Special Functions
