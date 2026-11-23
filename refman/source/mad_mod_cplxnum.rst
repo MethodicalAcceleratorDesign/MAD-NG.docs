@@ -35,7 +35,7 @@ The constructors for :type:`complex` numbers are directly available from the :mo
 
 .. function:: tocomplex(str)
 
-   Return the :type:`complex` number decoded from the string :var:`str` containing the literal complex number :const:`"a+bi"` (with no spaces) where :var:`a` and :var:`b` are literal numbers, i.e. the strings :const:`"1"`, :const:`"2i"` and :const:`"1+2i"` will give respectively the :type:`complex` numbers :math:`1+0i`, :math:`0+2i` and :math:`1+2i`.
+   Return the :type:`complex` number decoded from the string :var:`str` containing the literal complex number :const:`"a+bi"` where :var:`a` and :var:`b` are literal numbers, i.e. the strings :const:`"1"`, :const:`"2i"` and :const:`"1+2i"` will give respectively the :type:`complex` numbers :math:`1+0i`, :math:`0+2i` and :math:`1+2i`, or :const:`nil` if :var:`str` does not have this form. The suffix :const:`I` is also accepted, and spaces are allowed only around the string and before the sign of the imaginary part.
 
 Attributes
 ==========
@@ -75,7 +75,7 @@ Functions          Return values         Metamethods
 :func:`z:div(z2)`  :math:`z / z_2`       :func:`__div(z,z2)` [#f1]_
 :func:`z:mod(z2)`  :math:`z \mod z_2`    :func:`__mod(z,z2)`
 :func:`z:pow(z2)`  :math:`z ^ {z_2}`     :func:`__pow(z,z2)`
-:func:`z:eq(z2)`   :math:`z = z_2`       :func:`__eq(z,z2)`
+:func:`z:eq(z2)`   :math:`z = z_2`       :func:`__eq(z,z2)` [#f3]_
 =================  ===================   ===================
 
 Real-like Methods
@@ -120,7 +120,7 @@ Functions                      Return values
 :func:`z:tan()`                :math:`\tan z`
 :func:`z:tanh()`               :math:`\tanh z`
 :func:`z:trunc()`              :math:`\operatorname{trunc} \Re(z)+i\,\operatorname{trunc} \Im(z)`
-:func:`z:unit()`               :math:`\frac{z}{|z|}`
+:func:`z:unit()`               :math:`\frac{z}{|z|}`, :math:`0` for :math:`z=0`
 =============================  ====================================================================
 
 In methods :func:`inv()` and :func:`invsqrt()`, default is :expr:`v_ = 1`.
@@ -147,17 +147,17 @@ Functions          Return values
 Error-like Methods
 ------------------
 
-Error-like methods call C wrappers to the corresponding functions from the `Faddeeva library <http://ab-initio.mit.edu/Faddeeva>`_ from the MIT, considered as one of the most accurate and fast implementation over the complex plane [FADDEEVA]_ (see :file:`mad_num.c`).
+Error-like methods call C wrappers to the corresponding functions, at machine precision, from the `Faddeeva library <http://ab-initio.mit.edu/Faddeeva>`_ from the MIT, considered as one of the most accurate and fast implementation over the complex plane [FADDEEVA]_ (see :file:`mad_num.c`).
 
 =======================  ==========================================================
 Functions                Return values
 =======================  ==========================================================
-:func:`z:erf(rtol_)`     :math:`\frac{2}{\sqrt\pi}\int_0^z e^{-t^2} dt`
-:func:`z:erfc(rtol_)`    :math:`1-\operatorname{erf}(z)`
-:func:`z:erfi(rtol_)`    :math:`-i\operatorname{erf}(i z)`
-:func:`z:erfcx(rtol_)`   :math:`e^{z^2}\operatorname{erfc}(z)`
-:func:`z:wf(rtol_)`      :math:`e^{-z^2}\operatorname{erfc}(-i z)`
-:func:`z:dawson(rtol_)`  :math:`\frac{-i\sqrt\pi}{2}e^{-z^2}\operatorname{erf}(iz)`
+:func:`z:erf()`          :math:`\frac{2}{\sqrt\pi}\int_0^z e^{-t^2} dt`
+:func:`z:erfc()`         :math:`1-\operatorname{erf}(z)`
+:func:`z:erfi()`         :math:`-i\operatorname{erf}(i z)`
+:func:`z:erfcx()`        :math:`e^{z^2}\operatorname{erfc}(z)`
+:func:`z:wf()`           :math:`e^{-z^2}\operatorname{erfc}(-i z)`
+:func:`z:dawson()`       :math:`\frac{-i\sqrt\pi}{2}e^{-z^2}\operatorname{erf}(iz)`
 =======================  ==========================================================
 
 Operators
@@ -240,5 +240,6 @@ The following example shows the arithmetic, the generic functions and the method
 .. rubric:: Footnotes
 
 .. [#f1] Division and inverse use a robust and fast complex division algorithm, see [CPXDIV]_ and [CPXDIV2]_ for details. 
+.. [#f3] The method :func:`z:eq(z2, tol_)` compares the real and imaginary parts within the absolute tolerance :var:`tol_`. Default: :expr:`tol_ = 0`.
 .. [#f2] Hypot and hypot3 methods use a trivial implementation that may lead to numerical overflow/underflow.
 
