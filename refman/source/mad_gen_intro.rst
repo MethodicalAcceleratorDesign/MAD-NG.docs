@@ -52,7 +52,7 @@ To run MAD-NG in interactive mode, just type its name at the shell prompt like a
 
   $ rlwrap ./mad
      ____  __   ______    ______     |   Methodical Accelerator Design
-      /  \/  \   /  _  \   /  _  \   |   release: 1.1.15 (OSX 64)
+      /  \/  \   /  _  \   /  _  \   |   release: 1.2.0 (OSX 64)
      /  __   /  /  /_/ /  /  /_/ /   |   support: MAD-NG on GitHub
     /__/  /_/  /__/ /_/  /_____ /    |   licence: GNU GPL v3 (C) 2016+
                                      |   started: 2026-11-16 10:43:36

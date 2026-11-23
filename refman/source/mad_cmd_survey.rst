@@ -213,7 +213,7 @@ The header of the *mtable* contains the fields in the default order:
 **type**
 	 The type of the *mtable*, i.e. :literal:`"survey"`.
 **origin**
-	 The origin of the application that created the *mtable*, e.g. :literal:`"MAD 1.1.15 OSX 64"`.
+	 The origin of the application that created the *mtable*, e.g. :literal:`"MAD 1.2.0 OSX 64"`.
 **date**
 	 The date of the creation of the *mtable*, e.g. :literal:`"16/11/26"`.
 **time**
