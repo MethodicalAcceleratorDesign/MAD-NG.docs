@@ -30,7 +30,7 @@ The constructors for :type:`range` and :type:`logrange` are directly available f
 
 .. function:: torange(str)
 
-   Return a :type:`range` decoded from the string :var:`str` containing a literal numerical ranges of the form :const:`"a..b"` or :const:`"a..b..c"` where :var:`a`,  :var:`b` and :var:`c` are literal numbers.
+   Return a :type:`range` decoded from the string :var:`str` containing a literal numerical ranges of the form :const:`"a..b"` or :const:`"a..b..c"` where :var:`a`,  :var:`b` and :var:`c` are literal numbers, or :const:`nil` if :var:`str` does not have this form.
 
 Empty Ranges
 ^^^^^^^^^^^^
@@ -45,7 +45,7 @@ Singleton Ranges
 Constant Ranges
 ^^^^^^^^^^^^^^^
 
-   Constant ranges of infinite size can be created by fulfilling the constraints :expr:`start == stop` and :expr:`step == 0` in :type:`range` constructor or :expr:`size == inf` in :type:`nrange` constructor. The user must satisfy the constraint :expr:`start == stop` in both constructors to show its intention.
+   Constant ranges of infinite size can be created by fulfilling the constraints :expr:`start == stop` and :expr:`step == 0` in :type:`range` constructor, where :expr:`step == 0` with :expr:`start ~= stop` is an error, or :expr:`start == stop` or :expr:`size == inf` in :type:`nrange` constructor, where :var:`step` is set to :const:`0` and the range is constant at :var:`start` whatever :var:`stop` and :var:`size` are, e.g. :expr:`#nrange(1) == inf`.
 
 Attributes
 ==========
@@ -80,7 +80,7 @@ Functions
 Methods
 =======
 
-Unless specified, the object :var:`rng` that owns the methods represents either a :type:`range` or a :type:`logrange`.
+Unless specified, the object :var:`rng` that owns the methods represents either a :type:`range` or a :type:`logrange`. For a :type:`logrange`, the methods :func:`reverse`, :func:`unm`, :func:`add`, :func:`sub`, :func:`mul` and :func:`div` and the corresponding operators apply to the components on the logarithmic scale, e.g. :expr:`logrange(1,100,10)+1` has :var:`start` and :var:`stop` multiplied by :math:`e`.
 
 .. function:: rng:is_empty()
 
@@ -128,7 +128,7 @@ Unless specified, the object :var:`rng` that owns the methods represents either 
 
 .. function:: rng:bounds()
 
-   Return the values of :var:`start`, :var:`last` (as computed by :func:`rng:last()`) and :var:`step` (made positive) characterising the boundaries of the range :var:`rng`, i.e. interpreted as an interval, :const:`nil` otherwise.
+   Return the lower bound, the upper bound and the step made positive (the factor made greater than one for :type:`logrange`) characterising the boundaries of the range :var:`rng` interpreted as an interval, i.e. :var:`start` and :var:`last` (as computed by :func:`rng:last()`) in increasing order, or :const:`nil` if :var:`rng` is empty.
 
 .. function:: rng:overlap(rng2)
 
@@ -209,7 +209,7 @@ Operators
 
 .. function:: rng == rng2
 
-   Return :const:`true` if :var:`rng` and :var:`rng2` are of same kind, have equal :var:`start` and :var:`stop`, and their :var:`step` are within one :const:`eps` from each other, :const:`false` otherwise.
+   Return :const:`true` if :var:`rng` and :var:`rng2` are of same kind, have equal :var:`start` and :var:`stop`, and their :var:`step` have a relative difference below :math:`10^{-12}`, :const:`false` otherwise.
 
 Iterators
 =========
