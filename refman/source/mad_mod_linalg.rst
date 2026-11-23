@@ -799,7 +799,7 @@ Special Methods
 
 .. function:: mat:minmax (abs_)
 
-   Return the minimum and maximum values of the elements of the real, complex or integer matrix :var:`mat`. If :expr:`abs = true`, it returns the minimum and maximum absolute values of the elements. Default: :expr:`abs_ = false`.
+   Return the minimum and maximum values of the elements of the real, complex or integer matrix :var:`mat`, and their difference. If :expr:`abs = true`, it returns the minimum and maximum absolute values of the elements. Default: :expr:`abs_ = false`.
 
 .. function:: mat:iminmax (abs_)
 
@@ -887,7 +887,7 @@ Solvers and Decompositions
 
 .. function:: mat:svdcnd (ns_, rcond_, tol_)
 
-   Return the integer column vector :var:`ic` containing the indexes of the columns to remove from the real or complex :math:`[ m \times n ]` matrix :var:`mat` based on the analysis of the right matrix :math:`V` from the SVD decomposition :math:`U S V`. The argument :var:`ns` is the maximum number of singular values to consider and :var:`rcond` is the conditioning number used to select the singular values versus the largest one, i.e. consider the :var:`ns` larger singular values :math:`\sigma_i` such that :math:`\sigma_i > \sigma_{\max}\times`:var:`rcond`. The argument :var:`tol` is a threshold similar to :var:`rcond` used to reject components in :math:`V` that have similar or opposite effect than components already encountered. This method also returns the real :math:`[ \min(m,n) \times 1 ]` vector of singular values. Default: :expr:`ns_ = min(nrow,ncol)`, :expr:`rcond_ = eps`.
+   Return the integer column vector :var:`ic` containing the indexes of the columns to remove from the real or complex :math:`[ m \times n ]` matrix :var:`mat` based on the analysis of the right matrix :math:`V` from the SVD decomposition :math:`U S V`. The argument :var:`ns` is the maximum number of singular values to consider and :var:`rcond` is the conditioning number used to select the singular values versus the largest one, i.e. consider the :var:`ns` larger singular values :math:`\sigma_i` such that :math:`\sigma_i > \sigma_{\max}\times`:var:`rcond`. The argument :var:`tol` is a threshold similar to :var:`rcond` used to reject components in :math:`V` that have similar or opposite effect than components already encountered. This method also returns the real :math:`[ \min(m,n) \times 1 ]` vector of singular values. Default: :expr:`ns_ = 5` (at most :expr:`min(nrow,ncol)`, all if :expr:`ns <= 0`), :expr:`rcond_ = eps`, :expr:`tol_ = 0.02`.
 
 .. function:: mat:svd ()
 
