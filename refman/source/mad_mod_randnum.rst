@@ -21,7 +21,7 @@ Constructors
 
 .. function:: randnew ()
 
-   Return a new Xoshiro256\*\* PRNG with a period of :math:`2^{128}` that is guaranteed to not overlap with any other Xoshiro256\*\* PRNGs, unless it is initialized with a seed.
+   Return a new Xoshiro256\*\* PRNG whose state is jumped by :math:`2^{128}` from the PRNG returned by the previous call, i.e. a stream of :math:`2^{128}` numbers that does not overlap with the streams of the other PRNGs returned by :func:`randnew`, nor with the initial global PRNG, unless it is initialized with a seed. The sequence of streams is the same for each run.
 
 .. function:: xrandnew ()
 
