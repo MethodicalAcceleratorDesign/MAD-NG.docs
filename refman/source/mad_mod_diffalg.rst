@@ -182,7 +182,7 @@ The constructors for GTPSA are directly available from the :mod:`MAD` environmen
 .. function:: tpsa ([td_,] mo_)
               ctpsa ([td_,] mo_)
 
-   Return a real or complex GTPSA filled with zeros. If the GTPSA descriptor :var:`td` is omitted, the current descriptor is used, see :func:`gtpsad`. If :var:`mo` is omitted, the maximum order of the descriptor is used. 
+   Return a real or complex GTPSA filled with zeros. If the GTPSA descriptor :var:`td` is omitted, the current descriptor is used, see :func:`gtpsad`, and if :var:`td` is a GTPSA, its descriptor is used. If :var:`mo` is omitted, the maximum order of the descriptor is used, or the order of the GTPSA :var:`td`. 
 
 .. function:: gtpsad (nv_, mo_, np_, po_, no_, ko_, to_)
               gtpsad ({nv=, mo=, np=, po=, no=, ko=, to=})
@@ -201,7 +201,7 @@ The constructors for GTPSA are directly available from the :mod:`MAD` environmen
 
    - :var:`to` defines the maximum total order, with :math:`mo \leq to \leq mo+po` (default :math:`mo+po`, e.g. :expr:`to=mo` for parametric orders below :var:`mo`); it is the maximum order :literal:`d.mo` of the descriptor.
 
-   - :var:`no` defines the maximum order of each variable and parameter individually. The list holds up to :var:`nv+np` :math:`\leq 100000` orders, the missing orders are set to :var:`mo` for the variables and to :var:`po` for the parameters, and :var:`mo` and :var:`po` are at least the largest orders in :var:`no`.
+   - :var:`no` defines the maximum order of each variable and parameter individually. The list holds up to :var:`nv+np` :math:`\leq 100000` orders, the missing orders are set to :var:`mo` for the variables and to :math:`\max(po,1)` for the parameters, and :var:`mo` and :var:`po` are at least the largest orders in :var:`no`.
 
    A monomial :math:`x^a p^b` is valid if :math:`a \leq no_{vars}`, :math:`|a| \leq mo`, :math:`b \leq no_{pars}`, :math:`|b| \leq po`, :math:`|b| \leq ko` if :math:`p^b` has two or more parameters, and :math:`|a|+|b| \leq to`.
 
@@ -278,8 +278,8 @@ Orders
 
 - :literal:`tpsa:trunc([o])` changes the working order of the GTPSA and returns its previous order, the order cannot exceed the allocated order and omitting :var:`o` restores that limit. Reducing the order discards the higher terms, the other GTPSA and the descriptor are unchanged.
 - :literal:`tpsa:getord(o)` keeps only the order :var:`o`, :literal:`tpsa:cutord(o)` keeps the orders :math:`< o` (:math:`o > 0`) or :math:`> -o` (:math:`o < 0`), :literal:`tpsa:clrord(o)` clears the order :var:`o` in place.
-- :literal:`tpsa:sclord([inv, [prm]])` multiplies (divides if :var:`inv`) the coefficients of order :math:`k` by :math:`k`.
-- :literal:`tpsa:maxbyord([v])` returns the index of the largest coefficient of each order.
+- :literal:`tpsa:sclord([inv, [prm]])` returns the GTPSA with the coefficients of order :math:`k` multiplied (divided if :var:`inv`) by :math:`k`, where :math:`k` includes the orders of the parameters only if :var:`prm` is :const:`true`, the coefficients with :math:`k=0` being cleared when dividing.
+- :literal:`tpsa:maxbyord([v])` returns the index of the largest coefficient in absolute value, and the *ivector* :var:`v` (default size :expr:`tpsa.mo+1`) of the indexes of the largest coefficient of each order (:const:`0` for a null order).
 
 Cloning
 -------
