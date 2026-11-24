@@ -557,7 +557,7 @@ The :var:`wiggler` element is a single body of length :literal:`l` made of :lite
 BeamBeam
 """"""""
 
-The :var:`beambeam` element is a thin element giving the kick of a Gaussian bunch of the opposite beam. It is tracked only if :literal:`enabled` is :const:`true` (it is a marker otherwise), and defines the following attributes:
+The :var:`beambeam` element is a thin element giving the kick of a Gaussian bunch of the opposite beam. The velocity factor :math:`(1+\beta\beta_b)/(\beta+\beta_b)` of the force is evaluated at the reference :math:`\beta` of the tracked beam, i.e. the kick does not depend on :math:`p_t` (4D kick, symplectic in 6D). It is tracked only if :literal:`enabled` is :const:`true` (it is a marker otherwise), and defines the following attributes:
 
 **enabled**
 	 A *logical* enabling the kick of the element. (default: :const:`false`).

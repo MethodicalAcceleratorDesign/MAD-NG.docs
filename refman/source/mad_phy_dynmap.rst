@@ -56,7 +56,7 @@ The fringe fields are applied at the ends of the body, in the tilted frame of th
 	The rotation of the frame by the pole face angle :literal:`e1` (resp. :literal:`e2`) of the bending elements, and the exact map of the pole face curvature :literal:`h1` (resp. :literal:`h2`).
 
 **bend** (flag :literal:`fringe.bend`)
-	The fringe field of the dipole field of finite extent :math:`2\,\text{hgap}\cdot\text{fint}` (resp. :literal:`fintx`, :literal:`fint` if :const:`false`), through second order in the field strength.
+	The fringe field of the dipole field of finite extent :math:`2\,\text{hgap}\cdot\text{fint}` (resp. :literal:`fintx`, :literal:`fint` if :const:`false`), through second order in the field strength. At normal incidence its vertical focusing is :math:`k_0^2\,2\,\text{hgap}\cdot\text{fint}/(1+\delta)`, i.e. it varies as the inverse of the momentum, as given by the integration of the Lorentz force through a soft fringe.
 
 **mult** (flag :literal:`fringe.mult`)
 	The hard-edge fringe fields of the multipoles up to the order :literal:`frngmax` (element or command attribute, default :const:`2`, i.e. quadrupoles).
