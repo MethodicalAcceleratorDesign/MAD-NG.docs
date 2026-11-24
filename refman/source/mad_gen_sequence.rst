@@ -205,7 +205,7 @@ The :var:`sequence` object provides the following methods:
    A *method* :literal:`()` rebuilding the index of the names of the elements of the sequence, e.g. after renaming elements. Returns the sequence.
 
 **copy**
-   A *method* :literal:`([name])` returning a new sequence from a copy of :literal:`self` with the optional :literal:`name`, sharing the same elements.
+   A *method* :literal:`([name])` returning a new sequence from a copy of :literal:`self` with the optional :literal:`name` and copies of its elements, an element shared by several positions being copied once and shared by the same positions in the copy.
 
 **save_flags**
    A *method* :literal:`([flgs])` saving the flags of all the elements to the optional *iterable* :literal:`flgs` (default: :literal:`{}`) and return it.

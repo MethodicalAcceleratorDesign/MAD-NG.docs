@@ -1137,24 +1137,9 @@ Operators
 
 .. function:: imat / idx
 
-   Return a :type:`imatrix` resulting from the division of the left and right operands, where the operator will be applied individually to all elements of the matrix.
+   Return a :type:`imatrix` resulting from the division of the left and right operands, where the operator will be applied individually to all elements of the matrix, the quotients being truncated toward zero. An error is raised if :var:`idx` is zero.
 
-.. function:: mat % num
-              mat % mat
-
-   Return a :type:`matrix` resulting from the modulo between the elements of the left and right operands that must have compatible sizes. If the right operand is a scalar, the operator will be applied individually to all elements of the matrix.
-
-.. function:: cmat % num
-              cmat % cpx
-              cmat % mat
-              cmat % cmat
-
-   Return a :type:`cmatrix` resulting from the modulo between the elements of the left and right operands that must have compatible sizes. If the right operand is a scalar, the operator will be applied individually to all elements of the matrix.
-
-.. function:: imat % idx
-              imat % imat
-
-   Return a :type:`imatrix` resulting from the modulo between the elements of the left and right operands that must have compatible sizes. If the right operand is a scalar, the operator will be applied individually to all elements of the matrix.
+The modulo operator :literal:`%` is not defined for the matrices, the element-wise modulo is given by :func:`mat:emod()`.
 
 .. function:: mat ^ n
               cmat ^ n

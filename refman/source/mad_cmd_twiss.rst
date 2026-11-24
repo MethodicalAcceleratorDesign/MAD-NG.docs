@@ -158,7 +158,7 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`dpder = true`.
 
 **saveanf**
-	A *logical* specifying to save the analysed normal forms in the column :literal:`__nf`, e.g. to compute other RDTs afterwards with :literal:`mtbl.__nf[i]:gnfu'0040'`. (default: :const:`nil`). 
+	A *logical* specifying to save the analysed normal forms in the column :literal:`__nf`, e.g. to compute other RDTs afterwards with :literal:`mtbl.__nf[i]:gnfu'0040'`. As for :literal:`trkrdt`, the damaps must be of order :math:`\geq 2` (an error is raised otherwise, e.g. for :expr:`mapdef=1`). (default: :const:`nil`). 
 
 	Example: :expr:`saveanf = true`.
 
@@ -288,7 +288,7 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`atdebug = myaction`.
 
 **costp**
-	A *number* specifying the relative finite difference step to approximate the Jacobian, see :var:`cofind`. If it is given (:const:`true` for the default :const:`1e-8` of :var:`cofind`), the closed orbits are searched with this Jacobian instead of the damaps. (default: :const:`nil`, i.e. the damaps). 
+	A *number* specifying the relative finite difference step to approximate the Jacobian, see :var:`cofind`. If it is given (:const:`true` for the default :const:`1e-8` of :var:`cofind`), the closed orbits are searched with this Jacobian instead of the damaps, :const:`false` being as :const:`nil`. (default: :const:`nil`, i.e. the damaps). 
 
 	Example: :expr:`costp = 1e-10`.
 
