@@ -674,6 +674,8 @@ The :var:`genmap` element defines the following attributes: [#f8]_
 **nslice**
 	 A *number* specifying the number of slices or a *list* of increasing relative positions or a *callable* :literal:`(elm, mflw, lw)` returning one of the two previous kind of positions specification to use when tracking through the element and overriding the command attribute, see the :doc:`survey <mad_cmd_survey>` or the :doc:`track <mad_cmd_track>` commands for details. (default: :const:`1`).
 
+The :var:`damap` is composed with the tracked damaps, which must have the same GTPSA descriptor (an error is raised otherwise), and evaluated at the coordinates of the tracked particles. A map that depends on the tracked objects or on the beam is therefore built by :literal:`update` from the map flow, see the thin dipole in the Examples section.
+
 
 SLink
 """""
@@ -1022,6 +1024,37 @@ The following example places a thin kicker as a sub-element at the centre of a q
     print(#q, q[1].sat)                               -- 1 0.5
     print(string.format("%.10e %.10e", t1.px[#t1], t2.px[#t2]))
     -- -1.1373460530e-03 -1.1373460530e-03
+
+The following example uses a :var:`genmap` of zero length to build the first order (paraxial) thin dipole of the MAD-X track, i.e. its thin multipole with :literal:`knl[0]` equal to :literal:`angle` (:math:`k_n`) and :literal:`ksl[0]` (:math:`k_s`): :math:`p_x \mathrel{+}= k_n \delta`, :math:`p_y \mathrel{-}= k_s \delta` with :math:`1+\delta = \sqrt{1+2p_t/\beta+p_t^2}`, and the term in :math:`t` that makes the map symplectic, i.e. the kick of the Hamiltonian :math:`H = -(k_n x - k_s y)\,\delta`. The function :literal:`update` builds the map at the orders of the tracked damaps (:literal:`m[1]:same()`), or at order 8 for the particles. The reference orbit is kept and the frame is not rotated, the survey seeing a straight element. At first order in the angle, a :var:`multipole` with :literal:`knl[1]` equal to :literal:`angle`, which rotates the frame as the survey, is the kick of :math:`H = k_n x\,(1-p_z)` with :math:`p_z = \sqrt{(1+\delta)^2-p_x^2-p_y^2}`, i.e. this map plus the kinematic term :math:`k_n x\,(1+\delta-p_z) \approx k_n x\,(p_x^2+p_y^2)/(2(1+\delta))` neglected by the paraxial approximation.
+
+.. code-block:: mad
+
+    local sequence, beam, track, damap in MAD
+    local genmap in MAD.element
+    local is_damap in MAD.typeid
+    local function thindip (name, kn, ks)            -- first order thin dipole
+      local function update (elm, m)                 -- map at the orders of m
+        local X = is_damap(m[1]) and m[1]:same() or damap {mo=8}
+        for i=1,6 do X[i]:setvar(0, i) end           -- identity map
+        local x, y, pt = X.x:copy(), X.y:copy(), X.pt:copy()
+        local beta = m.beam.beta
+        local dp1 = (1 + 2/beta*pt + pt^2):sqrt()    -- 1 + delta
+        X.px = X.px + kn*(dp1-1)                     -- kn delta
+        X.py = X.py - ks*(dp1-1)                     -- -ks delta
+        X.t  = X.t  - (kn*x - ks*y)*(1/beta+pt)/dp1  -- symplectic
+        elm.damap = X
+      end
+      return genmap(name) { l=0, update=update }
+    end
+    local seq = sequence 'line' { l=2, refer='entry',
+      thindip('d1', 1e-2, 2e-3) { at=1 } }
+    seq.beam = beam { particle='proton', pc=1 }
+    local _, mp = track { sequence=seq, X0={pt=1e-3}, save=false }
+    local _, mm = track { sequence=seq, X0=damap{}, save=false }
+    print(mp[1].px, mp[1].py)       -- 1.3708206164184e-05 -2.7416412328367e-06
+    print(mm[1].px:get'000001')     -- 0.013712601909996 (kn/beta)
+
+The off-momentum particle gets :math:`p_x = k_n\delta` and :math:`p_y = -k_s\delta`, and the damap :math:`\partial p_x/\partial p_t = k_n/\beta` at :math:`p_t=0`.
 
 .. rubric:: Footnotes
 
