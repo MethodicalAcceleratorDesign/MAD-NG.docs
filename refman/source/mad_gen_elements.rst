@@ -439,7 +439,7 @@ The :var:`multipole` element is a thin element and defines the following attribu
 **ksi**
 	 A *number* specifying the integrated strength of a thin solenoid [rad]. (default: :const:`0`).
 
-With a non-zero :var:`angle`, :literal:`knl[1]` of a :var:`multipole` gives the curvature of the reference orbit: the survey rotates by :var:`angle`, and the tracking removes the kick of :literal:`knl[1]` on the reference particle (only its momentum dependent part remains). :literal:`ksl[1]` stays a plain kick of the reference particle, with or without :var:`angle`.
+With a non-zero :var:`angle`, the tracking of a :var:`multipole` rotates the frame by :var:`angle` exactly as the survey, in two half rotations around the kick of all its multipoles (:literal:`knl` and :literal:`ksl`). With :literal:`knl[1]` equal to :var:`angle`, the reference particle follows the orbit of the survey up to a residual angle of order :math:`\text{angle}^3/24`, a kick not being a rotation, and a non-zero :var:`lrad` adds the field curvature term :math:`-\text{knl}[1]^2 x/\text{lrad}` to :math:`p_x`. :literal:`ksl[1]` is a plain kick of the reference particle, with or without :var:`angle`.
 
 
 TKicker
