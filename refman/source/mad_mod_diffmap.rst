@@ -286,3 +286,31 @@ The following example builds the map of a thin sextupole from its Hamiltonian, a
     printf("%.6e %.6e\n", z[1], z[2]) -- 1.000000e-03 -5.000000e-08
     local field = -id:vec2fld(H)
     print(kick:eq(id:exppb(field))) -- true
+
+The following example checks the physics of a native element against the theory: the map of a thin :var:`multipole` with :literal:`knl[1]` equal to :literal:`angle`, tracked as a damap, is compared coefficient by coefficient with the flows :math:`e^{:H:}` built by :func:`exppb` on the identity damap, for the Hamiltonian of the thin bend :math:`H = \theta x\,(1-p_z)` (exact) and for its paraxial limit :math:`H = -\theta x\,\delta` (:math:`p_z \approx 1+\delta`, the first order thin dipole of the MAD-X track). The comparison stops at the degree 4, below the order 5 of the damap, as the Hamiltonian needs one more order than its flow. The difference with the exact flow is divided by 8 when the angle is halved, i.e. it is of order :math:`\theta^3`, the error of the symmetric splitting of the multipole in a half rotation, the kick and a half rotation (see :doc:`elements <mad_gen_elements>`). The difference with the paraxial flow is divided by 2, i.e. it is of order :math:`\theta`: it is the kinematic term :math:`\theta x\,(1+\delta-p_z) \approx \theta x\,(p_x^2+p_y^2)/(2(1+\delta))` neglected by the paraxial approximation.
+
+.. code-block:: mad
+
+    local damap, beam, sequence, track in MAD
+    local multipole in MAD.element
+    local sqrt in MAD.gmath
+    local printf in MAD.utility
+    local bm = beam { particle='proton', energy=1.2 }
+    local id = damap { nv=6, mo=5 }
+    local dp1 = sqrt(1 + 2*id.pt/bm.beta + id.pt^2)     -- 1+delta
+    local pz  = sqrt(dp1^2 - id.px^2 - id.py^2)
+    for _,ang in ipairs{0.02, 0.01} do
+      local He  = ang*id.x*(1-pz)                       -- exact thin bend
+      local Hp  = ang*id.x*(1-dp1)                      -- paraxial thin bend
+      local seq = sequence { l=1, refer='entry',
+                    multipole 'b' { at=0, knl={ang}, angle=ang } }
+      local _, mf = track { sequence=seq, beam=bm, X0=id, range='b', save=false }
+      local fe, fp = id:exppb(He), id:exppb(Hp)         -- flows exp(:H:) id
+      local de, dp = 0, 0
+      for i=1,6 do                       -- degrees < 5: H needs one more order
+        de = math.max(de, (mf[1][i]-fe[i]):cutord(5):norm())
+        dp = math.max(dp, (mf[1][i]-fp[i]):cutord(5):norm())
+      end
+      printf("%.3e %.3e\n", de, dp)
+    end                                 -- 1.136e-04 1.676e-01
+                                        -- 1.417e-05 8.350e-02
