@@ -58,7 +58,9 @@ The constructors are directly available from the :mod:`MAD` environment.
 
    The variables are allocated at the total order :var:`to` (:literal:`d.mo`), the parameters at :expr:`max(no[i], ko)`, so that their products keep the allowed pure and mixed powers (e.g. with :expr:`no=1` for each parameter, :expr:`po=2` and :expr:`ko=2`, :expr:`a*b` is kept but not :expr:`a^2`). The orders :var:`no` limit the exponent of each variable and parameter in the monomials (e.g. :expr:`pt=1` keeps the terms linear in :literal:`pt`), so the coefficients of the allowed monomials are those of the map without these limits. The command :func:`track` expects :literal:`x`, :literal:`px`, :literal:`y`, :literal:`py` at the variables order :var:`mo`, and :literal:`t`, :literal:`pt` of order at most :var:`mo` when :literal:`pt` stays constant (5D) or exactly :var:`mo` when :literal:`pt` changes (6D: RF cavities, radiation); it warns otherwise. If the closed orbit depends on the parameters (e.g. orbit knobs), the map at the closed orbit is exact up to the total order :var:`mo` only: use :expr:`to=mo` with :var:`mo` the total order needed.
 
-   Example: :expr:`damap{xy=2, pt=3}`, :expr:`damap{nv=4, mo=3}`, :expr:`damap{np=2, pn={'k1','k2'}}`.
+   With :expr:`mo=0` (or :expr:`vo=0`) the damap has parameters only: the variables are not set to the identity and their terms stay zero, the total order is :expr:`to <= po` (default: :var:`po`), and :var:`no` is not allowed. The command :func:`track` then gives the orbit (as the tracking of a particle) and its derivatives with respect to the parameters up to the order :var:`po`, e.g. :expr:`damap{nv=6, mo=0, np=N, po=1}` for the first order response of the orbit to :literal:`N` kickers. The commands :func:`cofind`, :func:`twiss` and the normal forms need the variables part.
+
+   Example: :expr:`damap{xy=2, pt=3}`, :expr:`damap{nv=4, mo=3}`, :expr:`damap{np=2, pn={'k1','k2'}}`, :expr:`damap{mo=0, np=2, pn={'k1','k2'}}`.
 
 Attributes
 ==========
