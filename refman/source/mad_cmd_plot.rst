@@ -53,7 +53,7 @@ Command synopsis
 	  laydisty    = 0,          -- y >= 0 | { y1, y2, ... }
 	  laydistx    = 0,          -- x >= 0 | { x1, x2, ... }
 	  layshift    = 0,          -- x >= 0
-	  layproj     = nil,        -- custom matrix or string (only XZ or ZX so far) 
+	  layproj     = nil,        -- 3x3 matrix or string ("XZ", "-XZ", "X-Z", ..., "-Z-X")
 	  layangle    = true,       -- boolean
 	  elemsel     = ftrue,      -- element selector (i.e. predicate)
 	  elemname    = true,       -- boolean
@@ -136,7 +136,7 @@ Command synopsis
 
 The :literal:`plot` command format is summarized in :numref:`fig-plot-synop`, including the default setup of the attributes. The command generates a Gnuplot script from its attributes and sends it to a Gnuplot instance managed by the :ref:`gplot <sec.plot.gplot>` object. The data come from the columns of an *mtable* or from *vectors* and *lists*, and the layout of one or several sequences can be drawn above, below or inside the plot. A plot created with :expr:`exec=false` is not executed and keeps its setup for later plots by inheritance, e.g. :expr:`local myplt = plot { ..., exec=false }` then :expr:`myplt { table=tbl }`.
 
-The :literal:`plot` command returns itself, and raises an error for invalid attributes (e.g. unknown columns, :literal:`sid` out of range, element kinds without shape) or if Gnuplot cannot be started.
+The :literal:`plot` command returns itself, and raises an error for invalid attributes (e.g. unknown columns of the abscissa or of the ordinates, :literal:`sid` out of range, element kinds without shape) or if Gnuplot cannot be started.
 
 Output and windows
 ------------------
@@ -203,7 +203,7 @@ Layout
 ------
 
 **sequence**
-	A *sequence* or a *list* of sequences to display in the layout part of the plot, or :literal:`"keep"` to keep the layout of the previous plot of the same Gnuplot instance. (default: :const:`nil`).
+	A *sequence* or a *list* of sequences to display in the layout part of the plot, or :literal:`"keep"` to keep the layout of the previous plot of the same Gnuplot instance, the attribute :literal:`range` being then ignored with a warning. (default: :const:`nil`).
 
 **range**
 	A *range* (or a *list* of ranges matching the list of sequences) restricting the layout of each sequence. (default: :const:`nil`).
@@ -305,9 +305,9 @@ The script sent to Gnuplot has the structure :literal:`[prolog]`, setup, objects
 .. code-block:: text
 
     ${cmd${id}}${data${id}}${index${id}}${using${id}}with 
-    ${style${id}}${lines${id}}${points${id}}${color${id}}${title${id}}${axes${id}}
+    ${style${id}}${lines${id}}${points${id}}${color${id}}${title${id}}${axes${id}}${smooth${id}}
 
-where :literal:`${id}` is first replaced by the index of the plot command, then the numbered variables :literal:`cmd#`, :literal:`data#`, :literal:`index#`, :literal:`using#`, :literal:`style#`, :literal:`lines#`, :literal:`points#`, :literal:`color#`, :literal:`title#` and :literal:`axes#` are replaced by the values prepared by the command or given in :literal:`plotvar`. For example, :expr:`plotvar={color3="linecolor 'pink' "}` overrides the color of the third data set, and :literal:`data1` holds the name of the Gnuplot datablock of the columns, e.g. for :expr:`plotcmd="splot ${data1} matrix"`.
+where :literal:`${id}` is first replaced by the index of the plot command, then the numbered variables :literal:`cmd#`, :literal:`data#`, :literal:`index#`, :literal:`using#`, :literal:`style#`, :literal:`lines#`, :literal:`points#`, :literal:`color#`, :literal:`title#`, :literal:`axes#` and :literal:`smooth#` are replaced by the values prepared by the command or given in :literal:`plotvar`. For example, :expr:`plotvar={color3="linecolor 'pink' "}` overrides the color of the third data set, and :literal:`data1` holds the name of the Gnuplot datablock of the columns, e.g. for :expr:`plotcmd="splot ${data1} matrix"`.
 
 .. _sec.plot.gplot:
 

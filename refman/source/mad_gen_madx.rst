@@ -11,12 +11,13 @@ Environment
 The :literal:`MADX` environment contains:
 
 - the constants of the :doc:`constant <mad_mod_const>` module and the elements of the :doc:`element <mad_gen_elements>` module;
+- the MAD-X constants with their MAD-X names and values: :literal:`degrad` and :literal:`raddeg` (the MAD constants :literal:`rad2deg` and :literal:`deg2rad`), :literal:`erad` (:literal:`eradius`), :literal:`prad` (:math:`\text{erad}\,\text{emass}/\text{pmass}`), and :literal:`emass`, :literal:`mumass` and :literal:`hbar` with the literal values of MAD-X, which differ from the MAD constants by 1 ulp;
 - the MAD-X mathematical functions :literal:`abs`, :literal:`sqrt`, :literal:`exp`, :literal:`log`, :literal:`log10`, :literal:`sin`, :literal:`cos`, :literal:`tan`, :literal:`sinh`, :literal:`cosh`, :literal:`tanh`, :literal:`asin`, :literal:`acos`, :literal:`atan`, :literal:`asinh`, :literal:`acosh`, :literal:`atanh`, :literal:`floor`, :literal:`ceil`, :literal:`round`, :literal:`frac`, :literal:`fact`, :literal:`erf`, :literal:`erfc` and :literal:`sinc`;
 - the MAD-X random functions :literal:`ranf()` (uniform in :math:`[0,1)`), :literal:`gauss()` (normal), :literal:`tgauss(cut)` (truncated normal), :literal:`poisson(lambda)` and :literal:`seed(n)`, drawn from a dedicated MAD-X generator of the :doc:`random <mad_mod_randnum>` module, independent of the default generator of MAD-NG;
 - the functions :literal:`cord2arc(l, angle)` and :literal:`arc2cord(l, angle)` converting the length of a bending magnet between chord and arc;
 - the MAD-X elements that are not in MAD-NG, or differ from MAD-NG:
 
-  - :literal:`multipole` with the attribute :literal:`angle` equal to :literal:`knl[1]`, as in the survey of MAD-X;
+  - :literal:`multipole` with the attribute :literal:`angle` equal to :literal:`knl[1]`, as in the survey of MAD-X: :literal:`knl[1]` bends the reference orbit in the survey and in the tracking, and :literal:`ksl[1]` does not move the reference orbit of the survey. In the tracking, :literal:`ksl[1]` is removed from the reference particle with :literal:`knl[1]` when :literal:`knl[1]` is not zero (only its momentum dependent part remains), but it kicks the reference particle vertically when :literal:`knl[1]` is zero (:literal:`angle` zero);
   - :literal:`rcollimator` and :literal:`ecollimator`, aliases of :literal:`collimator`;
   - :literal:`translation`, a :literal:`translate` with the MAD-X attribute :literal:`ds` mapped to :literal:`dz`;
   - :literal:`elseparator` with the MAD-X attributes :literal:`ex_l` and :literal:`ey_l` mapped to :literal:`exl` and :literal:`eyl`;
@@ -37,7 +38,8 @@ The MAD-X names are not case sensitive and can contain the characters :literal:`
 
 - the variables and the classes of elements of :literal:`MADX` are in lower case with :literal:`.` and :literal:`$` replaced by :literal:`_`, e.g. :literal:`k.qf` becomes :literal:`MADX.k_qf` and the element :literal:`mq.1` becomes :literal:`MADX.mq_1`;
 - the names of the elements and of the sequences, i.e. their attribute :literal:`name` and the rows of the mtables, are in upper case and keep their characters, e.g. the element :literal:`MADX.mq_1` has the name :literal:`'MQ.1'`, accessible in its sequence by :expr:`seq['MQ.1']` and in the mtables of the commands by :expr:`tbl['MQ.1']`;
-- the type qualifiers :literal:`const`, :literal:`int`, :literal:`real` and :literal:`shared` are removed, and the attribute accesses :literal:`name->attr` (e.g. :literal:`lhcb1->l`) become attribute accesses :literal:`name.attr`.
+- the names that are Lua keywords (:literal:`and`, :literal:`break`, :literal:`do`, :literal:`else`, :literal:`elseif`, :literal:`end`, :literal:`for`, :literal:`function`, :literal:`goto`, :literal:`in`, :literal:`local`, :literal:`nil`, :literal:`not`, :literal:`or`, :literal:`repeat`, :literal:`then`, :literal:`until`) get a trailing :literal:`_`, e.g. :literal:`end` becomes :literal:`MADX.end_` (:expr:`MADX['end']` and :literal:`MADX.END` also work), while :literal:`true` and :literal:`false` stay the logicals of MAD-X;
+- the type qualifiers :literal:`const`, :literal:`int`, :literal:`real` and :literal:`shared` are removed, the attribute accesses :literal:`name->attr` (e.g. :literal:`lhcb1->l`) become attribute accesses :literal:`name.attr`, and the power is left associative as in MAD-X, i.e. :literal:`a^b^c` becomes :literal:`(a^b)^c` (e.g. :literal:`2^3^2` is :const:`64`).
 
 Importing Sequences
 -------------------

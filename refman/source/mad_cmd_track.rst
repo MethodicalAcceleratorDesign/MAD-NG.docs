@@ -182,7 +182,7 @@ Command synopsis
     Example: :expr:`nocavity = true`.
 
 **totalpath** 
-    A *logical* indicating to use the totalpath for the fifth variable :literal:`'t'` instead of the local path, i.e. :math:`t=-cT` with :math:`T` the total time of flight (:math:`-s/\beta` for the reference particle), while the local path is :math:`t=s/\beta_0-cT`. (default: :const:`false`). 
+    A *logical* indicating to use the totalpath for the fifth variable :literal:`'t'` instead of the local path, i.e. :math:`t=-cT` with :math:`T` the total time of flight (:math:`-s/\beta` for the reference particle), while the local path is :math:`t=s/\beta_0-cT`. The column :literal:`t` of the *mtable* is then :math:`cT` (see :ref:`track mtable <sec.track.mtable>`). (default: :const:`false`). 
 
     Example: :expr:`totalpath = true`.
 
@@ -327,6 +327,8 @@ The header of the *mtable* contains the fields in the default order:
     The value of the command attribute :literal:`misalign`.
 **radiate**
     The type of radiation, i.e. :const:`false`, :literal:`"damping"`, :literal:`"quantum"` or :literal:`"photon"`, with a trailing :literal:`"+"` if requested, see the command attribute :literal:`radiate`.
+**totalpath**
+    The value of the command attribute :literal:`totalpath`.
 **particle**
     The name of the particle of the reference beam, e.g. :literal:`"positron"`.
 **energy**
@@ -359,7 +361,7 @@ The core of the *mtable* contains the columns in the default order:
 **py**
     The local coordinate :math:`p_y` at the :math:`s`-position [1].
 **t**
-    The local coordinate :math:`t` at the :math:`s`-position [m].
+    The local coordinate :math:`t` at the :math:`s`-position [m], or with :literal:`totalpath=true` its opposite :math:`cT`, i.e. :math:`c` times the time of flight (e.g. :math:`L/\beta` for a drift of length :math:`L`), while the objects keep :math:`t=-cT`.
 **pt**
     The local coordinate :math:`p_t` at the :math:`s`-position [1].
 **pc**

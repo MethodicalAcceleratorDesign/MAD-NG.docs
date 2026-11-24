@@ -644,36 +644,17 @@ The method :func:`mat:accumulate()` is also available as an alias for :func:`mat
 Matrix Functions
 ----------------
 
-The following table lists the methods built from the application of :func:`mat:mfun()` to the real-like functions from the module :mod:`MAD.gmath` for :type:`matrix` and :type:`cmatrix`.
+The matrix functions return the primary function of the real or complex square matrix :var:`mat` (principal branches, as the functions of Matlab and Octave), copied into the optional matrix :var:`r` if it is given (e.g. :expr:`mat:mexp(r)`). The result is complex if :var:`mat` is complex or if its imaginary part is not negligible (:math:`\|\Im\| > 10\,\epsilon\,\|y\|`), and real otherwise, e.g. :expr:`matrix{{-1,0},{0,2}}:mlog()` is complex. The functions are valid for the defective matrices (Jordan blocks), except those computed by :func:`mat:mfun()`, and return :const:`nil` if they fail.
 
-==========================  ===============================
-Functions                   Equivalent Matrix Function
-==========================  ===============================
-:func:`mat:macos()`         :expr:`mat:mfun(acos)`
-:func:`mat:macosh()`        :expr:`mat:mfun(acosh)`
-:func:`mat:macot()`         :expr:`mat:mfun(acot)`
-:func:`mat:macoth()`        :expr:`mat:mfun(acoth)`
-:func:`mat:masin()`         :expr:`mat:mfun(asin)`
-:func:`mat:masinh()`        :expr:`mat:mfun(asinh)`
-:func:`mat:masinc()`        :expr:`mat:mfun(asinc)`
-:func:`mat:masinhc()`       :expr:`mat:mfun(asinhc)`
-:func:`mat:matan()`         :expr:`mat:mfun(atan)`
-:func:`mat:matanh()`        :expr:`mat:mfun(atanh)`
-:func:`mat:mcos()`          :expr:`mat:mfun(cos)`
-:func:`mat:mcosh()`         :expr:`mat:mfun(cosh)`
-:func:`mat:mcot()`          :expr:`mat:mfun(cot)`
-:func:`mat:mcoth()`         :expr:`mat:mfun(coth)`
-:func:`mat:mexp()`          :expr:`mat:mfun(exp)`
-:func:`mat:mlog()`          :expr:`mat:mfun(log)`
-:func:`mat:mlog10()`        :expr:`mat:mfun(log10)`
-:func:`mat:msin()`          :expr:`mat:mfun(sin)`
-:func:`mat:msinc()`         :expr:`mat:mfun(sinc)`
-:func:`mat:msinh()`         :expr:`mat:mfun(sinh)`
-:func:`mat:msinhc()`        :expr:`mat:mfun(sinhc)`
-:func:`mat:msqrt()`         :expr:`mat:mfun(sqrt)`
-:func:`mat:mtan()`          :expr:`mat:mfun(tan)`
-:func:`mat:mtanh()`         :expr:`mat:mfun(tanh)`
-==========================  ===============================
+- :func:`mat:mexp()` by scaling and squaring with a Padé [13/13] approximant;
+- :func:`mat:msqrt()` by the Denman-Beavers iteration, and :func:`mat:mlog()` by inverse scaling and squaring (square roots, then Gauss-Legendre quadrature of :math:`\log(I+Y)`), both computed by :func:`mat:mfun()` if they do not converge (e.g. eigenvalue on the negative real axis);
+- :func:`mat:mlog10()` as :math:`\log(A)/\log(10)`;
+- :func:`mat:msin()`, :func:`mat:mcos()`, :func:`mat:mtan()` and :func:`mat:mcot()` from :math:`e^{\pm iA}`, and :func:`mat:msinh()`, :func:`mat:mcosh()`, :func:`mat:mtanh()` and :func:`mat:mcoth()` from :math:`e^{\pm A}`;
+- :func:`mat:masin()` as :math:`-i\log(iA+\sqrt{I-A^2})`, :func:`mat:macos()` as :math:`\frac{\pi}{2}I-\arcsin(A)`, :func:`mat:matan()` as :math:`\frac{i}{2}(\log(I-iA)-\log(I+iA))`, :func:`mat:macot()` as :math:`\arctan(A^{-1})`;
+- :func:`mat:masinh()` as :math:`\log(A+\sqrt{A^2+I})`, :func:`mat:macosh()` as :math:`\log(A+\sqrt{A+I}\sqrt{A-I})`, :func:`mat:matanh()` as :math:`\frac{1}{2}(\log(I+A)-\log(I-A))`, :func:`mat:macoth()` as :math:`\text{artanh}(A^{-1})`;
+- :func:`mat:msinc()`, :func:`mat:msinhc()`, :func:`mat:masinc()` and :func:`mat:masinhc()` by :func:`mat:mfun()` with the functions :literal:`sinc`, :literal:`sinhc`, :literal:`asinc` and :literal:`asinhc` of :mod:`MAD.gmath`.
+
+For example, :expr:`matrix{{2,1},{0,2}}:mexp()` returns :math:`e^2` :expr:`{{1,1},{0,1}}` (Jordan block) and :expr:`matrix{{0,-1},{1,0}}:mexp()` the rotation of one radian.
 
 Operator-like Methods
 ---------------------
@@ -903,7 +884,7 @@ Solvers and Decompositions
 
 .. function:: mat:mfun (fun)
 
-   Return the real or complex matrix resulting from the matrix function :var:`fun` applied to the real or complex matrix :var:`mat`. So far, :func:`mat:mfun()` uses the eigen decomposition of the matrix :var:`mat`, which must be `Diagonalizable <https://en.wikipedia.org/wiki/Diagonalizable_matrix>`_. See the section :ref:`matrix-functions` for the list of matrix functions already provided. Future versions of this method may be extended to use the more general Schur-Parlett algorithm [MATFUN]_, and other specialized versions for :func:`msqrt()`, :func:`mpow`, :func:`mexp`, and :func:`mlog` may be implemented too.
+   Return the real or complex matrix :math:`V\,\text{diag}(f(w))\,V^{-1}` resulting from the function :var:`fun` applied to the eigenvalues :math:`w` of the real or complex square matrix :var:`mat` :math:`= V\,\text{diag}(w)\,V^{-1}`, where :var:`fun` receives the eigenvalues as *complex* numbers (e.g. :literal:`MAD.gmath.log10`, not :literal:`math.log10`). The result is real if :var:`mat` is real and its imaginary part is negligible. The matrix must be `Diagonalizable <https://en.wikipedia.org/wiki/Diagonalizable_matrix>`_ with a well-conditioned basis of eigenvectors: otherwise (e.g. Jordan block) it warns and returns :const:`nil` followed by a non-zero status :var:`info`. See the section :ref:`matrix-functions` for the matrix functions provided.
 
 Fourier Transforms and Convolutions
 -----------------------------------
@@ -1259,7 +1240,6 @@ References
 
 .. [MICADO] B. Autin, and Y. Marti, *"Closed Orbit Correction of Alternating Gradient Machines using a Small Number of Magnets"*, CERN ISR-MA/73-17, Mar. 1973.
 
-.. [MATFUN] N.J. Higham, and X. Liu, *"A Multiprecision Derivative-Free Schur–Parlett Algorithm for Computing Matrix Functions"*, SIAM J. Matrix Anal. Appl., Vol. 42, No. 3, pp. 1401-1422, 2021.
 
 .. rubric:: Footnotes
 
