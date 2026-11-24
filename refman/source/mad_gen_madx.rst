@@ -17,7 +17,7 @@ The :literal:`MADX` environment contains:
 - the functions :literal:`cord2arc(l, angle)` and :literal:`arc2cord(l, angle)` converting the length of a bending magnet between chord and arc;
 - the MAD-X elements that are not in MAD-NG, or differ from MAD-NG:
 
-  - :literal:`multipole` with the attribute :literal:`angle` equal to :literal:`knl[1]`, as in the survey of MAD-X: :literal:`knl[1]` bends the reference orbit in the survey and in the tracking, while :literal:`ksl[1]` is a vertical kick of the reference particle on the straight reference orbit of the survey, as for the :var:`multipole` of MAD-NG. The tracking of MAD-X removes :literal:`ksl[1]` from the reference particle (only its momentum dependent part remains): the orbits differ for the MAD-X multipoles with :literal:`ksl[1]` not zero;
+  - :literal:`multipole` with the attribute :literal:`angle` equal to :literal:`knl[1]`, as in the survey of MAD-X: :literal:`knl[1]` bends the reference orbit in the survey and in the tracking, and :literal:`ksl[1]` does not move the reference orbit of the survey. In the tracking, :literal:`ksl[1]` is removed from the reference particle with :literal:`knl[1]` when :literal:`knl[1]` is not zero (only its momentum dependent part remains), but it kicks the reference particle vertically when :literal:`knl[1]` is zero (:literal:`angle` zero);
   - :literal:`rcollimator` and :literal:`ecollimator`, aliases of :literal:`collimator`;
   - :literal:`translation`, a :literal:`translate` with the MAD-X attribute :literal:`ds` mapped to :literal:`dz`;
   - :literal:`elseparator` with the MAD-X attributes :literal:`ex_l` and :literal:`ey_l` mapped to :literal:`exl` and :literal:`eyl`;
