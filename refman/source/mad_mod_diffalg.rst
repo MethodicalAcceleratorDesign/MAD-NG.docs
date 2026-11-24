@@ -277,8 +277,8 @@ Orders
 ------
 
 - :literal:`tpsa:trunc([o])` changes the working order of the GTPSA and returns its previous order, the order cannot exceed the allocated order and omitting :var:`o` restores that limit. Reducing the order discards the higher terms, the other GTPSA and the descriptor are unchanged.
-- :literal:`tpsa:getord(o)` keeps only the order :var:`o`, :literal:`tpsa:cutord(o)` keeps the orders :math:`< o` (:math:`o > 0`) or :math:`> -o` (:math:`o < 0`), :literal:`tpsa:clrord(o)` clears the order :var:`o` in place.
-- :literal:`tpsa:sclord([inv, [prm]])` returns the GTPSA with the coefficients of order :math:`k` multiplied (divided if :var:`inv`) by :math:`k`, where :math:`k` includes the orders of the parameters only if :var:`prm` is :const:`true`, the coefficients with :math:`k=0` being cleared when dividing.
+- :literal:`tpsa:getord(o, [r])` keeps only the order :var:`o`, :literal:`tpsa:cutord(o, [r])` keeps the orders :math:`< o` (:math:`o > 0`) or :math:`> -o` (:math:`o < 0`), :literal:`tpsa:clrord(o)` clears the order :var:`o` in place.
+- :literal:`tpsa:sclord([inv, [prm], [r]])` returns the GTPSA with the coefficients of order :math:`k` multiplied (divided if :var:`inv`) by :math:`k`, where :math:`k` includes the orders of the parameters only if :var:`prm` is :const:`true`, the constant term being kept and the other coefficients with :math:`k=0` (monomials of the parameters only, when :var:`prm` is not :const:`true`) being cleared.
 - :literal:`tpsa:maxbyord([v])` returns the index of the largest coefficient in absolute value, and the *ivector* :var:`v` (default size :expr:`tpsa.mo+1`) of the indexes of the largest coefficient of each order (:const:`0` for a null order).
 
 Cloning
@@ -286,7 +286,7 @@ Cloning
 
 .. function:: tpsa:copy (r_)
 
-   Return a GTPSA or :var:`r` filled with a copy of the real or complex GTPSA :var:`tpsa`. An existing :var:`r` must have the same descriptor and an equal or lower order.
+   Return a GTPSA or :var:`r` filled with a copy of the real or complex GTPSA :var:`tpsa`. An existing :var:`r` must have the same descriptor (an error is raised otherwise) and can have any order: the result is truncated at the order of :var:`r` if it is lower, and its higher orders are zero if it is higher. The same holds for the result :var:`r` of :literal:`getord`, :literal:`cutord` and :literal:`sclord`.
 
 .. function:: tpsa:same (v_, mo_)
 
