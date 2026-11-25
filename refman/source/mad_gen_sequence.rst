@@ -83,14 +83,14 @@ The :var:`sequence` object provides the following methods:
 **name_of**
    A *method* :literal:`(idx, [ref])` returning a *string* corresponding to the (mangled) name of the element at the index :literal:`idx` or :const:`nil`. An element 
    name appearing more than once in the sequence will be mangled with an absolute count, e.g. :literal:`mq[3]`, or a relative count versus the optional 
-   reference element :literal:`ref` determined by :literal:`:index_of`, e.g. :literal:`mq{-2}`.
+   reference element :literal:`ref` determined by :literal:`:index_of`, e.g. :literal:`mq{-2}`. With a reference, a name appearing once is mangled as :literal:`mq{-1}` if the element is before the reference, such that :literal:`:index_of(:name_of(idx, ref), ref)` returns :literal:`idx` for every element and every reference, and two elements never get the same name.
 
 **index_of**
    A *method* :literal:`(a, [ref], [dir])` returning a *number* corresponding to the positive index of the element determined by the first argument or :const:`nil`. 
    If :literal:`a` is a *number* (or a *string* representing a *number*), it is interpreted as the :math:`s`-position of an element and returned as a second 
    *number*. If :literal:`a` is a *string*, it is interpreted as the (mangled) name of an element as returned by :literal:`:name_of`. Finally, :literal:`a` can be a *reference* 
    to an element to search for. The argument :literal:`ref` (default: :literal:`nil)` specifies the reference element determined by :literal:`:index_of(ref)` to use for 
-   relative :math:`s`-positions, for decoding mangled names with relative counts, or as the element to start searching from. The argument :literal:`dir` 
+   relative :math:`s`-positions, for decoding mangled names with relative counts, or as the element to start searching from. A positive relative count :literal:`{n}` counts the elements of that name from the reference included, i.e. :literal:`{1}` is the first at or after the reference, and a negative count :literal:`{-n}` counts them strictly before the reference, i.e. :literal:`{-1}` is the first before it, the element on the reference being excluded. The same rule applies to a relative :literal:`from` and to :literal:`:range_of` with a reference. The argument :literal:`dir` 
    (default: :literal:`1)` specifies the direction of the search with values :const:`1` (forward), :const:`-1` (backward), or :const:`0` (no direction). The :literal:`dir=0`
    case may return an index at half-integer if :literal:`a` is interpreted as an :math:`s`-position pointing to an *implicit drift*.
 
@@ -366,7 +366,7 @@ The following example shows how to access to the elements through indexing and t
 
    -- print name of drift with id=3 in absolute and relative to id=6.
    print(seq:name_of(4))       -- display: df[2]  (2nd df from start)
-   print(seq:name_of(2, -2))   -- display: df{-3} (3rd df before last mk)
+   print(seq:name_of(4, -2))   -- display: df{-2} (2nd df before last mk)
 
 
 The last two lines of code display the name of the same element but mangled with absolute and relative counts.

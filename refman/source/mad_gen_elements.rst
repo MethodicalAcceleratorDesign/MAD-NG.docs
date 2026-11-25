@@ -362,7 +362,7 @@ The :var:`rbend` element is a rectangular bending magnet with a straight referen
 Quadrupole
 """"""""""
 
-The :var:`quadrupole` element is a straight focusing element and defines the following attributes:
+The :var:`quadrupole` element is a straight focusing element and defines the following attributes. With a zero length, it is tracked as a thin kick of its integrated strengths :literal:`knl` and :literal:`ksl`, identical to a :var:`multipole` and as the other straight magnets, while its strengths :literal:`k0`, :literal:`k1`, :literal:`k2` and their skew counterparts are ignored with a warning:
 
 **k0, k0s**
 	 A *number* specifying respectively the dipolar and skew strengths of the element [m\ :math:`^{-1}`]. (default: :const:`0`).
