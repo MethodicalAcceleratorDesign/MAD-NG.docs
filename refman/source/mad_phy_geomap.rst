@@ -39,6 +39,8 @@ The patches change the frame without slices:
 
 The tilt of the elements rotates the frame by :math:`R_z(\text{tilt})` around the body, i.e. the curvature of a tilted bending element is in the tilted plane, and the misalignments move the frame from the global frame to the element frame at the entry and back at the exit, see :ref:`Misalignment <sec.elm.misalign>` of the chapter :doc:`Elements <mad_gen_elements>`.
 
+The :doc:`Dynamic Maps <mad_phy_dynmap>` of the misalignments, of the tilt and of the patches are the exact inverses, on the side of the particles, of these changes of frame, hence the survey and the tracking with :literal:`misalign=true` give a continuous physical ray: the point :math:`V + W\,(x, y, 0)` and the direction :math:`W\,(p_x, p_y, p_z)` built from the rows of the same element and slice of the two *mtables* do not change through the patches, while the local orbit :math:`(x, p_x, y, p_y)` jumps. E.g. for a tilted quadrupole, :var:`sbend` and :var:`rbend` misaligned by :math:`(dx, dy, dz, d\theta, d\phi, d\psi) = (1, -0.5, 2, 1, -2, 3)\cdot 10^{-3}`, the ray is continuous to :math:`10^{-16}` for :math:`e_{\text{dir}}=\pm 1` while :math:`x` jumps by :math:`3\cdot 10^{-3}`. The examples :literal:`ex-survey-*` and :literal:`ex-track-*` of MAD-NG check this property for all the kinds of elements, the sub-elements, the assemblies and an LHC cell, forward and backward.
+
 Directions
 ----------
 

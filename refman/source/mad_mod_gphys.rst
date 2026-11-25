@@ -151,7 +151,15 @@ Beam Sizes
 Tolerances
 ----------
 
-The tolerances of the module are in the *table* :literal:`MAD.gphys.tol`, e.g. :literal:`symp_tol` (default: :const:`1e-12`) and :literal:`damp_tol` (default: :const:`1e-8`), i.e. :func:`make_symp` symplectifies the map when its symplectic deviation is between these two values, a larger deviation meaning a damped map, e.g. with radiation (the option :literal:`MAD.option.dontsymp` disables the symplectification).
+The tolerances of the module are in the *table* :literal:`MAD.gphys.tol`, e.g. :literal:`symp_tol` (default: :const:`1e-12`) and :literal:`damp_tol` (default: :const:`1e-8`), i.e. :func:`make_symp` symplectifies the map when its symplectic deviation is between these two values, a larger deviation meaning a damped map, e.g. with radiation (the option :literal:`MAD.option.dontsymp` disables the symplectification). The function :func:`normal` applies :func:`make_stable` and :func:`make_symp` to a copy of the linear part of the one-turn map before computing its eigenvectors, the damap itself being unchanged. The other tolerances are:
+
+- :literal:`damp_tol` also separates the damped maps, whose tunes are the phases of the eigenvalues, from the symplectic ones, the pairs of eigenvalues whose moduli differ by more than :literal:`damp_tol` (relative) being hyperbolic (tune :const:`0`), and a modulus above :math:`1+` :literal:`damp_tol` emitting the warning "unstable motion in plane".
+- :literal:`stab_tol` (:const:`1e-16`): the transverse coupling blocks are set to zero if all their terms are below it, i.e. only the numerical noise of equal tunes without coupling is removed.
+- :literal:`cplg_tol` (:const:`1e-14`): below this coupling ratio of the normalizing map, the optical functions use the uncoupled formulas.
+- :literal:`ofun_tol` (:const:`1e-14`): the :math:`\alpha`, :math:`\beta`, :math:`\gamma` of :func:`map2bet` below it are set to :const:`0`.
+- :literal:`degn_tol` (:const:`1e-12`): the eigenvalues closer than it are degenerate.
+- :literal:`pha_tol` (:const:`1e-12`): a phase advance within it of a half turn is taken as an exact half turn, alternately :math:`-1/2` and :math:`+1/2`.
+- :literal:`dpt_tol` (:const:`1e-12`): the threshold of :func:`has_dpt`, see above.
 
 Examples
 --------
