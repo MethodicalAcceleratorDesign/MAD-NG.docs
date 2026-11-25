@@ -176,7 +176,8 @@ New particles can be added to the database, either explicitly using the :literal
 	
 	-- create a new beam and a new nucleus
 	-- (the energy must be above the mass, default energy is 1 GeV)
-	local pbbeam = beam { particle='pb208', mass=82*pmass+126*nmass, charge=82,
+	-- (mass of the nucleus, not the sum of its nucleons 82*pmass+126*nmass)
+	local pbbeam = beam { particle='pb208', mass=193.68715, charge=82,
 	                      energy=82*6800 }
 
 The particles database can be displayed with the :func:`showdb` method at any time from any beam:
@@ -189,7 +190,11 @@ The particles database can be displayed with the :func:`showdb` method at any ti
 Particle charges
 ----------------
 
-The physics of MAD-NG is aware of particle charges. To enable the compatibility with codes like MAD-X that ignore the particle charges, the global option :var:`nocharge` can be used to control the behavior of created beams as shown by the following example:
+The strengths of the elements are normalized by the reference momentum :math:`P_0/e` of a unit charge, and every kick is multiplied by the charge :math:`q` of the particle: the magnetic kicks, the electric fields of the separators, the RF cavities (:math:`qV/P_0c`), the beam-beam, and the synchrotron radiation (:math:`q^2/m`), as in PTC. The strengths of the sbends default to their curvature, :literal:`k0 = angle/l`, i.e. for a positive unit charge.
+
+MAD-X normalizes the strengths by the rigidity :math:`P_0/q` of the beam, i.e. they are the strengths seen by the beam: its magnetic kicks and RF cavities ignore the charge (only the sign :literal:`bv` of the beam), while its electrostatic separators, its radiation (:literal:`arad`) and its beam-beam use it. MADX-PTC receives the charge :const:`1` by default (:literal:`ptc_setswitch, nocharge=true`), and the charge of the beam with :literal:`nocharge=false`. Hence a MAD-X lattice of particles of charge :math:`Z` needs in MAD-NG every magnetic strength divided by :math:`Z`, including :literal:`k0 = angle/(l Z)` of the sbends, or the equivalent beam of charge :const:`1`, mass :math:`M/Z` and energy :math:`E/Z`, which gives the same maps (e.g. to :const:`1e-13` at order :const:`2` through an sbend, a quadrupole, a sextupole, a separator and an RF cavity for the ions :math:`^{208}\mathrm{Pb}^{82+}`) except for the synchrotron radiation, which is then divided by :math:`Z`, see the section Ions of the chapter :doc:`MADX <mad_gen_madx>`.
+
+The global option :var:`nocharge` replaces the charge of the particles of the beams created afterward by its absolute value, i.e. it removes only the sign of the charge, e.g. an electron behaves as a positron, including in the electric fields and the beam-beam. It does not make a MAD-X lattice of ions of charge :math:`Z \neq \pm 1` usable. The option controls the behavior of the created beams as shown by the following example:
 
 .. code-block:: lua
 	
@@ -209,22 +214,23 @@ This approach ensures consistency of beams behavior during their entire lifetime
 Examples
 --------
 
-The following code snippet creates the LHC lead beams made of bare nuclei :math:`^{208}\mathrm{Pb}^{82+}`
+The following code snippet creates the LHC lead beams made of bare nuclei :math:`^{208}\mathrm{Pb}^{82+}` of :math:`82\times 6800` GeV, the beam of the ions for the lattices of MAD-NG and the equivalent beam of charge :const:`1` for the lattices of MAD-X, e.g. :literal:`MADX.lhcb1`, whose strengths are those seen by the beam:
 
 .. code-block:: lua
 	
 	local beam in MAD
-	local lhcb1, lhcb2 in MADX
-	local nmass, pmass, amass in MAD.constant
-	local pbmass = 82*pmass+126*nmass
+	local amass in MAD.constant
+	local pbmass = 193.68715 -- mass of the nucleus [GeV]
 	
-	-- attach a new beam with a new particle to lhcb1 and lhcb2.
-	lhcb1.beam = beam 'Pb208' { particle='pb208', mass=pbmass, charge=82, energy=82*6800 }
-	lhcb2.beam = lhcb1.beam -- let sequences share the same beam...
+	-- beam of the ions, for the strengths normalized to a unit charge (MAD-NG)
+	local pb = beam 'Pb208' { particle='pb208', mass=pbmass, charge=82, energy=82*6800 }
 	
-	-- print Pb208 nuclei energy-mass in GeV and unified atomic mass.
-	-- display: 195.32355421464  209.68844967155
-	print(lhcb1.beam.mass, lhcb1.beam.mass/amass)
+	-- equivalent beam, for the strengths seen by the beam (MAD-X)
+	local pbx = beam 'Pb208x' { particle='pb208x', mass=pbmass/82, charge=1, energy=6800 }
+	
+	-- print the mass in GeV and in unified atomic mass, and the rigidities.
+	-- display: 193.68715  207.93169757791  22682.35710507  22682.35710507
+	print(pb.mass, pb.mass/amass, pb.brho, pbx.brho)
 
 
 .. rubric:: Footnotes

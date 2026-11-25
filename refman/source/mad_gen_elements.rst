@@ -952,7 +952,7 @@ Four directions are involved when surveying or tracking through the elements of 
 	The *time* direction :math:`t = e\,s`. It affects the angles.
 
 **bdir**
-	The *beam* direction :math:`b = e\,s\,q`, where :math:`q` is the sign of the beam charge. It affects the strengths.
+	The *beam* direction :math:`b = e\,s\,q`, where :math:`q` is the charge of the beam (its absolute value with the option :var:`nocharge`). It affects the strengths, i.e. they are multiplied by the charge itself, not by its sign.
 
 The misalignments :var:`dx`, :var:`dy`, :var:`dz`, :var:`dtheta`, :var:`dphi` and :var:`dpsi` are physical placements in the common frame of the machine, hence they are **not** sensitive to :math:`e`, including for an assembly and its named lines: the same misalignments displace the element identically for :math:`e=\pm1`. Only the track direction :math:`s` acts on them, by inverting the transformation when the elements are traversed backward (:math:`s=-1`) so that the exit frame is recovered from the entry frame.
 
