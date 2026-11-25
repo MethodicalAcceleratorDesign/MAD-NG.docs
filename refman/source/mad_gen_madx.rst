@@ -86,7 +86,7 @@ Only the definitions of the MAD-X files are translated: the assignments of varia
 Converting Macros
 -----------------
 
-The MAD-X macros, the control statements :literal:`while` and :literal:`if`, and the commands with arguments are not supported by the translation. Their logic must be written in MAD-NG, e.g. with functions and loops of the scripting language.
+The MAD-X macros, the control statements :literal:`while` and :literal:`if`, and the commands with arguments are not supported by the translation: a block :literal:`if`, :literal:`elseif`, :literal:`else`, :literal:`while` or :literal:`macro` is ignored up to its closing brace with a warning, none of its statements being executed. Their logic must be written in MAD-NG, e.g. with functions and loops of the scripting language.
 
 Ions
 ----

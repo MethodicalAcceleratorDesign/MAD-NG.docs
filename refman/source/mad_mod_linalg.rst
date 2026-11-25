@@ -292,7 +292,7 @@ Cloning and Reshaping
 
 .. function:: mat:copy (r_)
 
-   Return a matrix or :var:`r` filled with a copy of the real, complex or integer matrix :var:`mat`.
+   Return a matrix or :var:`r` filled with a copy of the real, complex or integer matrix :var:`mat`. An existing :var:`r` must have at least the numbers of rows and columns of :var:`mat` (an error is raised otherwise) and receives :var:`mat` at its top-left corner, its other elements being unchanged.
 
 .. function:: mat:same ([nr_, nc_,] v_)
 
@@ -840,7 +840,7 @@ Special Methods
 Solvers and Decompositions
 --------------------------
 
-   Except for :func:`nsolve()`, the solvers hereafter are wrappers around the library `Lapack <https://netlib.org/lapack/explore-html/index.html>`_ [#f2]_.
+   Except for :func:`nsolve()`, the solvers hereafter are wrappers around the library `Lapack <https://netlib.org/lapack/explore-html/index.html>`_ [#f2]_. The drivers that check their input, e.g. :func:`eigen` and :func:`svd`, raise an error for a matrix with non finite values (e.g. NaN), while others, e.g. :func:`solve` and :func:`det`, return non finite results.
 
 .. function:: mat:solve (b, rcond_)
 
