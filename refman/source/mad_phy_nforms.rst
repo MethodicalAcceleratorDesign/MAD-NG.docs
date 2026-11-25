@@ -14,7 +14,7 @@ The normalizing map is built in three steps, :math:`\mathcal{A} = \mathcal{A}_0\
 	The translation to the fixed point of the map, including the dispersion (dependence on :math:`p_t`) for the maps that do not change :math:`p_t` (4D, 5D).
 
 **linear normal form** :math:`\mathcal{A}_1`
-	The linear map to the Courant-Snyder basis built from the eigenvectors of the linear part, which gives the eigentunes of the modes (assigned to the planes by their eigenvectors), the Mais-Ripken optical functions and the dispersions, see :doc:`Optics <mad_phy_optics>`.
+	The linear map to the Courant-Snyder basis built from the eigenvectors of the linear part, after its stabilization and symplectification (Cayley transform) controlled by the tolerances of the section Tolerances of :doc:`Generic Physics <mad_mod_gphys>`, which gives the eigentunes of the modes (assigned to the planes by their eigenvectors), the Mais-Ripken optical functions and the dispersions, see :doc:`Optics <mad_phy_optics>`.
 
 **nonlinear normal form** :math:`\mathcal{A}_2`
 	The map, expressed in the basis of the complex phasors of the modes, that removes order by order the non-resonant terms of the map, i.e. the terms of the vector field with the denominator :math:`1 - \lambda^{m}` (:math:`\lambda` the eigenvalues), while the resonant terms (the kernel, same exponents for the two phasors of each mode) remain in :math:`\mathcal{N}` and give the amplitude detuning. The resonances given in the second argument of :func:`normal` are also kept in :math:`\mathcal{N}` (normal form near a resonance), and a warning is emitted when a small denominator is met.

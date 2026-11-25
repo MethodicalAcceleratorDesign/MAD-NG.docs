@@ -122,7 +122,7 @@ Command synopsis
     Example: :expr:`nslice = 5`.
 
 **secnmul**
-    A *number* specifying the number of degrees of the curved multipole fields of the bending elements, or a strategy: :const:`-1` (default) chooses the smallest number reaching the precision of the full series for the order of the damaps and the largest amplitude of the orbits in the element, including the deviation of the drifts of the :literal:`DKD` model (truncation error :math:`\propto (hr)^n`), :const:`-2` uses the order of the damaps plus the number of multipoles plus one. The number is capped at 22. This attribute can be locally overridden by the element. (default: :const:`false`, i.e. :const:`-1`).
+    A *number* specifying the number of degrees of the curved multipole fields of the bending elements, or a strategy: :const:`-1` (default) chooses the smallest number reaching the precision of the full series for the order of the damaps and the largest amplitude of the orbits in the element, including the deviation of the drifts of the :literal:`DKD` model (truncation error :math:`\propto (hr)^n`), :const:`-2` uses the order of the damaps plus the number of multipoles plus one. The number is capped at 22. An explicit number below the number of multipoles drops the highest multipoles, see :doc:`Dynamic Maps <mad_phy_dynmap>`. This attribute can be locally overridden by the element. (default: :const:`false`, i.e. :const:`-1`).
 
     Example: :expr:`secnmul = 8`.
 
