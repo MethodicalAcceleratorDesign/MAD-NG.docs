@@ -447,6 +447,10 @@ The :literal:`beamsize` attribute adds the following columns to the *mtable*, wi
 The :literal:`trkopt` and :literal:`trkrdt` attributes add one column per name of their lists.
 
 
+.. rubric:: Frames of the rows
+
+The rows saved inside the body of an element (e.g. with :expr:`save='atbody'`) give the orbit columns :literal:`x`, :literal:`px`, :literal:`y`, :literal:`py` in the frame of the element, i.e. rolled by its :literal:`tilt` and by the :literal:`dpsi` of its misalignment (or of its assembly), as the tracked coordinates, while the optical functions (Mais-Ripken and Edwards-Teng functions, phase advances, dispersions, coupling) and the columns of :literal:`trkopt`, :literal:`trkrdt` and :literal:`saveanf` are computed from the map rotated back to the frame of the sequence (laboratory frame), i.e. they are continuous through the element. For example, in a drift-like quadrupole of tilt :math:`\pi/2` with the orbit :math:`x=10^{-3}`, the row of the body has :math:`x=0`, :math:`y=-10^{-3}`, and the same :literal:`beta11`, :literal:`beta22` and :literal:`dx` as without tilt.
+
 .. rubric:: Exchange of the planes (mode flip)
 
 When the coupling is so strong that the modes exchange their planes (frame rotator :literal:`srotation` of 90 degrees, skew quadrupoles), the phase advances :literal:`mu1`, :literal:`mu2` and the coupled functions (:literal:`betx`, :literal:`bety`, :literal:`alfx`, :literal:`alfy`, :literal:`kpa`, :literal:`ev1`, :literal:`ev2`, :literal:`r11` to :literal:`r22`, :literal:`f1001`, :literal:`f1010`) follow the modes in the way of the *mode flip* of MAD-X: they are read in the planes rotated by a quarter of turn, :math:`(x,y) \to (y,-x)`, as soon as :math:`\kappa = 1-\det C` of Edwards-Teng is below 0.1. The same holds for the functions and the RDTs of the damaps (:literal:`trkopt`, :literal:`trkrdt`, :literal:`saveanf`). The Mais-Ripken functions (:literal:`beta11`, :literal:`beta12`, ...) and the orbit are always the ones of the planes :math:`x` and :math:`y` of the frame of the beam.

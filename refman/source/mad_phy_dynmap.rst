@@ -16,7 +16,7 @@ Body maps
 	The exact drift in a curved reference of curvature :math:`h`, i.e. the rotation of the frame by the angle :math:`hl` around the :math:`y`-axis, for the model :literal:`'DKD'` of the :var:`sbend`.
 
 **kick**
-	The kick of the multipoles :literal:`knl` and :literal:`ksl` of the element (including its strengths :literal:`k0`, :literal:`k1`, ... converted to integrated strengths, and the field errors), i.e. the transverse field :math:`B_y + iB_x = \sum_n (k_n + i k_{sn}) (x+iy)^n/n!` integrated over the length of the step. In a curved reference, the kick includes the curvature terms of the exact Hamiltonian and the multipoles of the curved field expanded up to the order :literal:`secnmul` (element or command attribute).
+	The kick of the multipoles :literal:`knl` and :literal:`ksl` of the element (including its strengths :literal:`k0`, :literal:`k1`, ... converted to integrated strengths, and the field errors), i.e. the transverse field :math:`B_y + iB_x = \sum_n (k_n + i k_{sn}) (x+iy)^n/n!` integrated over the length of the step. In a curved reference, the kick includes the curvature terms of the exact Hamiltonian and the multipoles of the curved field expanded up to the order :literal:`secnmul` (element or command attribute). For a thin element with an :literal:`angle` (e.g. a :var:`multipole`), the kick is applied between two exact half rotations of the frame :math:`R_y(\alpha/2)`, as in the survey, which is the symmetric splitting of the exact thin bend :math:`\exp(:\alpha x (1-p_z):)` with an error :math:`O(\alpha^3)`, e.g. :math:`1.1\cdot 10^{-4}` on the coefficients of the map up to order :const:`4` for :math:`\alpha = 0.02` and :math:`1.4\cdot 10^{-5}` for :math:`\alpha=0.01`, see the example of :literal:`exppb` in :doc:`DAmap <mad_mod_diffmap>`.
 
 **sbend**
 	The exact map of the sector bending magnet with the dipole field :math:`k_0` in the curved reference, without expansion, used by the model :literal:`'TKT'`, the other multipoles being in the kicks.
@@ -56,7 +56,7 @@ The fringe fields are applied at the ends of the body, in the tilted frame of th
 	The rotation of the frame by the pole face angle :literal:`e1` (resp. :literal:`e2`) of the bending elements, and the exact map of the pole face curvature :literal:`h1` (resp. :literal:`h2`).
 
 **bend** (flag :literal:`fringe.bend`)
-	The fringe field of the dipole field of finite extent :math:`2\,\text{hgap}\cdot\text{fint}` (resp. :literal:`fintx`, :literal:`fint` if :const:`false`), through second order in the field strength. At normal incidence its vertical focusing is :math:`k_0^2\,2\,\text{hgap}\cdot\text{fint}/(1+\delta)`, i.e. it varies as the inverse of the momentum, as given by the integration of the Lorentz force through a soft fringe.
+	The fringe field of the dipole field of finite extent :math:`2\,\text{hgap}\cdot\text{fint}` (resp. :literal:`fintx`, :literal:`fint` if :const:`false`), through second order in the field strength. At normal incidence its vertical focusing is :math:`k_0^2\,2\,\text{hgap}\cdot\text{fint}/(1+\delta)`, i.e. it varies as the inverse of the momentum, as given by the integration of the Lorentz force through a soft fringe. PTC (FPP) takes this term proportional to :math:`p_z` instead, i.e. both agree on momentum and differ by a relative :math:`2\delta` off momentum.
 
 **mult** (flag :literal:`fringe.mult`)
 	The hard-edge fringe fields of the multipoles up to the order :literal:`frngmax` (element or command attribute, default :const:`2`, i.e. quadrupoles).
