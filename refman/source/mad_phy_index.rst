@@ -15,3 +15,4 @@ PHYSICS
    /mad_phy_alignments.rst
    /mad_phy_aperture.rst
    /mad_phy_radiation.rst
+   /mad_phy_differences.rst
