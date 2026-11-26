@@ -155,7 +155,7 @@ The :var:`element` *object* provides the following attributes:
 	 A *number* specifying the number of curved multipoles of the bending elements or a strategy (:const:`-1` or :const:`-2`), overriding the command attribute, see the :doc:`track <mad_cmd_track>` command for details. (default: :const:`false`, i.e. :literal:`cmd.secnmul`).
 
 **frngmax**
-	 A *number* specifying the maximum multipole order of the fringe fields, overriding the command attribute. (default: :const:`false`, i.e. :literal:`cmd.frngmax`, :const:`2` for the thick elements).
+	 A *number* specifying the maximum multipole order of the fringe fields, overriding the command attribute. (default: :const:`false`, i.e. :literal:`cmd.frngmax`).
 
 **refpos**
 	 A *string* holding one of :literal:`"entry"`, :literal:`"centre"` or :literal:`"exit"`, or a *number* specifying a position in [m] from the start of the element, all of them resulting in an offset to subtract from the :literal:`at` attribute to find the :math:`s`-position of the element entry when inserted in a sequence, see :ref:`element positions <elpos>` for details. (default: :const:`nil` :math:`\equiv` :literal:`seq.refer`).
@@ -201,7 +201,7 @@ The :var:`drift_element`, :var:`patch_element`, :var:`extrn_element` and :var:`s
 	 A *number* specifying the bitmask to activate fringe fields of the element, see :ref:`Flags <sec.elm.flgs>` for details. (default: :const:`0`).
 
 **frngmax**
-	 A *number* specifying the maximum order for multipolar fringe fields of the element. (default: :const:`2`).
+	 A *number* specifying the maximum order for multipolar fringe fields of the element, overriding the command attribute. (default: :const:`false`, inherited from :var:`element`, i.e. the :literal:`frngmax` of the command, :const:`2` by default).
 
 **kill_ent_fringe**
 	 A *logical* specifying to kill the entry fringe fields of the element. (default: :const:`false`).

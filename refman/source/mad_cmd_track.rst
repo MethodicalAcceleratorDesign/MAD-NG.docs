@@ -162,7 +162,7 @@ Command synopsis
     Example: :expr:`fringe = false`.
 
 **frngmax**
-    A *number* specifying the maximum multipole order of the fringe fields for the elements without their own :literal:`frngmax`, i.e. not for the thick elements, which set it to :const:`2` by default and take precedence. (default: :const:`2`, i.e. quadrupole). 
+    A *number* specifying the maximum multipole order of the fringe fields for the elements without their own :literal:`frngmax`, a value set on an element taking precedence. (default: :const:`2`, i.e. quadrupole). 
 
     Example: :expr:`frngmax = 4`.
 
