@@ -215,7 +215,7 @@ Layout
 	A *string* specifying the position of the layout among :literal:`"top"`, :literal:`"bottom"`, :literal:`"middle"`, :literal:`"middle0"` (at :math:`y=0`) and :literal:`"in"`, or a *number* in :math:`]0,1[` specifying its relative position along the :math:`y`-axis in screen coordinates. The value :literal:`"in"` draws the layout inside the plot using the survey of the sequences to place the elements. (default: :literal:`"top"`).
 
 **laysize**
-	A *number* in :math:`]0,1[` specifying the size taken by the layout along the :math:`y`-axis in screen coordinates. (default: :const:`nil`, i.e. :const:`0.15`).
+	A *number* in :math:`]0,1[` specifying the size taken by the layout along the :math:`y`-axis in screen coordinates. (default: :const:`nil`, i.e. :const:`0.15`, plus :const:`0.05` per sequence for a *list* of sequences, or :const:`1` if :literal:`layonly`).
 
 **layonly**
 	A *logical* specifying to draw only the layout. (default: :const:`nil`, i.e. :const:`true` if there is no data to plot).
@@ -227,10 +227,10 @@ Layout
 	A *number* specifying a shift of all the sequences along the :math:`x`-axis, similar to :literal:`s0` for the survey. (default: :const:`0`).
 
 **layproj**
-	A *string* (:literal:`"XZ"`, :literal:`"-XZ"`, :literal:`"X-Z"`, :literal:`"-X-Z"`, :literal:`"ZX"`, ...) or a :math:`3\times 3` *matrix* specifying the projection of the survey for :expr:`laypos="in"`. (default: :const:`nil`, i.e. :literal:`"XZ"`).
+	A *string* (:literal:`"XZ"`, :literal:`"-XZ"`, :literal:`"X-Z"`, :literal:`"-X-Z"`, :literal:`"ZX"`, ...) or a :math:`3\times 3` *matrix* specifying the projection of the survey for :expr:`laypos="in"`, the first letter giving the plot :math:`x`-axis and the second the plot :math:`y`-axis, e.g. :literal:`"XZ"` plots :math:`Z` against :math:`X` as :expr:`x1y1={x='z'}` for a survey table. (default: :const:`nil`, i.e. :literal:`"XZ"`).
 
 **layangle**
-	A *logical* enabling the flags :literal:`layangle` of the elements to take into account their angle in the layout, e.g. to draw the layouts of two beams around an interaction point. (default: :const:`true`).
+	A *logical* enabling the flags :literal:`layangle` of the elements to take into account their angle in the layout drawn outside the plot, e.g. to draw the layouts of two beams around an interaction point. No element has this flag by default, it is set with :expr:`elm:select(MAD.element.flags.layangle)`, e.g. for the separation dipoles in :file:`examples/ex-lhc/ex-lhc.mad`. The beam line then turns by the angle of each flagged element at its centre, i.e. the vertical position changes by :math:`-\tan(\text{dir}\sum\text{angle})\,\Delta s` downstream, the :math:`y`-axis of the layout being the :math:`x`-axis of the survey (a positive angle bends downward). (default: :const:`true`).
 
 **elemsel**
 	A *callable* :literal:`(elm)` acting as a predicate selecting the elements to draw. (default: :literal:`ftrue`).
@@ -239,10 +239,10 @@ Layout
 	A *logical* enabling the labels of the elements (name and kind) displayed in the interactive terminals when the mouse is over the centre of an element. (default: :const:`true`).
 
 **elemwidth**, **elemscale**
-	A *number* specifying the base width of the elements and its multiplier. (default: :const:`nil`, i.e. :const:`0.07` or :const:`0.02` for :expr:`laypos="in"`, and :const:`1`).
+	A *number* specifying the base width of the elements and its multiplier. (default: :const:`nil`, i.e. :const:`0.07` of the layout size, or :const:`0.02` of the diagonal of the survey for :expr:`laypos="in"`, and :const:`1`).
 
 **elemshift**
-	A *logical* specifying to shift the elements above or below the line depending on the sign of their strength, e.g. focusing or defocusing quadrupoles. (default: :const:`true`).
+	A *logical* specifying to shift the elements above or below the line depending on the sign of their main strength (:literal:`k1` for the quadrupoles, :literal:`k2` for the sextupoles, ..., :literal:`ks` for the solenoids), e.g. above for :math:`k_1>0`, i.e. horizontally focusing for a positive charge. The charge of the beam is not taken into account: in an electron ring, the horizontally focusing quadrupoles (:math:`k_1<0`) are drawn below the line. The bends are drawn as trapezoids whose orientation follows the sign of :literal:`angle` times the direction of the sequence. (default: :const:`true`).
 
 **kindcolor**
 	A *mappable* specifying the fill color (or a *mappable* with the fields :literal:`fillcolor`, :literal:`fillstyle`, :literal:`linecolor` and :literal:`dashtype`) of the elements per kind, :const:`true` for the default colors, :const:`false` for no color. (default: :const:`true`).
@@ -378,3 +378,12 @@ The following example plots the survey of a ring with its layout inside the plot
            styles={z='lines'}, title='survey', output='ring.pdf' }
 
 The unit tests :file:`tests/utests/plot.mad` contain many other examples.
+
+Verified properties
+-------------------
+
+The scripts generated for the examples above were saved with :literal:`scrdump` and the coordinates of the objects compared with the survey and the sequence:
+
+- With :expr:`laypos="in"`, each element starts at the survey position of its entry along its direction, e.g. the quadrupole :literal:`qf0` of the ring example spans :math:`Z=0` to :math:`1` at :math:`X=0`, drawn on the side :math:`X>0` (outside the ring) for :math:`k_1>0` and :literal:`qd0` inside the ring. The bends are drawn along their chord, i.e. their entry direction rotated by half their angle (direction :math:`(-1,1)/\sqrt 2` for the bends of :math:`\pi/2`), as a trapezoid centred at :math:`l/2` along the chord with a long side of :math:`1.2\,l`, while the chord has the length :math:`2\rho\sin(\theta/2)`: the centre of the symbol of a strong bend is beyond the middle of the chord by half the difference, i.e. 0.20 m for the bends of the ring example (chord 3.60 m for :math:`l=4` m), and :math:`l\theta^2/48` for small angles (:math:`5\times 10^{-7}` relative for an LHC dipole).
+- With the layout outside the plot, each element is centred at :math:`s_0+s+l/2+` :literal:`layshift`, e.g. 6 for a bend of length 2 at 5, and 106 with :expr:`layshift=100`. Without flag :literal:`layangle` the line stays straight, with the flag on a bend of angle 0.1 the line goes down linearly downstream of its centre with the slope :math:`\tan 0.1`, the vertical scale of the layout being that of :literal:`laysize`.
+- :math:`k_1>0` focuses horizontally a positron and defocuses an electron (tracking of a quadrupole), while the layout draws both above the line.
