@@ -122,5 +122,5 @@ With :literal:`radiate=true`, :var:`twiss` searches for the closed orbit with th
     taper { sequence=ring6, taper=true }      -- compensates the energy sawtooth
     local tt = twiss { sequence=ring6, radiate=true }
     printf("q1=%.6f q2=%.6f ex=%.4e\n", tt.q1, tt.q2, tt.ex)
-    -- ex=5.1140e-07 et=2.8647e-06 jx=0.5547 je=2.4453 sigx=3.3052e-03
-    -- q1=2.410687 q2=1.862671 ex=5.1139e-07
+    -- ex=4.9998e-07 et=2.8646e-06 jx=0.5547 je=2.4453 sigx=3.2750e-03
+    -- q1=2.410687 q2=1.862671 ex=4.9997e-07
