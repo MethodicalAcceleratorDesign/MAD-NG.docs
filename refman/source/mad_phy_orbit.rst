@@ -24,6 +24,16 @@ The radiation is restricted to the damping model during the search, i.e. :litera
 
 At the end, each object gets the status :literal:`"stable"` (converged, also for a rank deficient :math:`R-I` with a residual below :literal:`cotol`), :literal:`"singular"` (rank deficient :math:`R-I` with a larger residual, with a warning), :literal:`"unstable"` (not converged in :literal:`coitr` iterations, with a warning) or :literal:`"lost"` (lost during the search, with a warning), with its number of iterations in :literal:`coitr` and the rank of :math:`R-I` in :literal:`rank`. The objects are sorted by status, then by :literal:`id`.
 
+Verified properties
+-------------------
+
+The closed orbits of :doc:`cofind <mad_cmd_cofind>` were checked against formulas independent of the search. The ring is made of 20 FODO cells with 40 sector bends of 2 m and :math:`\pi/20`, and quadrupoles of 0.5 m with :math:`k_1=\pm 0.6`, whose optics was checked against analytic matrices (see :ref:`Optics <sec.optics.verif>`):
+
+- **Orbit of a kicker:** a thin kick :math:`\theta = 10^{-6}` gives the closed orbit :math:`x(s) = \theta\sqrt{\beta(s)\beta_k}\cos(2\pi|\mu(s)-\mu_k| - \pi Q)/(2\sin\pi Q)` at all the rows to :math:`5\cdot 10^{-7}` (relative, protons of 2 GeV).
+- **Off momentum:** the orbit for :literal:`deltap` equals the dispersion times :math:`p_t` at all the rows, with a deviation of :math:`1.3\cdot 10^{-12}` for :math:`\delta=10^{-6}` and :math:`1.3\cdot 10^{-8}` for :math:`10^{-4}`, i.e. growing as :math:`\delta^2` (dispersion of order 2).
+- **Energy loss:** with :literal:`radiate=true` and one RF cavity, the energy given by the cavity on the 6D closed orbit equals the energy lost per turn of Sands :math:`U_0 = C_\gamma E^4 I_2/2\pi` to :math:`2.8\cdot 10^{-6}` (positrons of 3 GeV, :math:`U_0 = 0.563` MeV).
+- **RF frequency shift:** the momentum of the closed orbit for :literal:`rfdf` equals :math:`p_t = -\beta_0\,\text{rfdf}/\eta` with the slip factor :math:`\eta` = :literal:`alfap` :math:`-1/\gamma_0^2` of :var:`twiss`, to :math:`1.2\cdot 10^{-6}` for :math:`\text{rfdf}=10^{-7}` and :math:`1.2\cdot 10^{-5}` for :math:`10^{-6}`, i.e. the deviation of order 2 grows linearly with the shift.
+
 Orbit Correction
 ----------------
 
