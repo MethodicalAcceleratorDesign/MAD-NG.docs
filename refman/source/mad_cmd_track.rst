@@ -434,6 +434,22 @@ Particles status
 
 The :var:`track` command initializes the map flow with particles or damaps or both, depending on the attributes :var:`X0` and :literal:`mapdef`. The :literal:`status` attribute of each particle or damap will be set to one of :literal:`"Xset"`, :literal:`"Mset"`, and :literal:`"Aset"` to track the origin of its initialization: coordinates, damap, or normalizing damap (normal form or beta block). After the tracking, some particles or damaps may have the status :literal:`"lost"` and their number being recorded in the counter :literal:`lost` from TFS table header. Other commands like :var:`cofind` or :var:`twiss` may add extra tags to the status value, like :literal:`"stable"`, :literal:`"unstable"` and :literal:`"singular"`.
 
+.. _sec.track.verif:
+
+Verified properties
+"""""""""""""""""""
+
+The following properties of :var:`track` were checked on a ring of 20 FODO cells (sector bends of 2 m, quadrupoles of 0.5 m, :math:`k_1=\pm 0.6`, with or without thick sextupoles) for a proton of 2 GeV, at :math:`(x, p_x, y, p_y, t, p_t) = (2\cdot 10^{-3}, -10^{-4}, 10^{-3}, 5\cdot 10^{-5}, 10^{-3}, 10^{-4})`, against references independent of the tracking where possible:
+
+- **Particles and damaps:** the constant part of a damap of order 1 equals the particle tracked from the same coordinates bit for bit. The compiled maps (:literal:`cmap=true`) and the maps of Lua give bit-identical particles and Jacobians. The Jacobian agrees with finite differences of order 4 of the particles to :math:`10^{-8}`, the accuracy of the differences.
+- **Reversibility:** 10 turns forward and then 10 turns backward (:literal:`dir=-1`) from the final coordinates return to the initial coordinates to :math:`7\cdot 10^{-15}`, with the sextupoles.
+- **Long-term tracking:** over :math:`5\cdot 10^4` turns at :math:`x=10^{-3}`, the Courant-Snyder invariant of the linear optics oscillates by :math:`3\cdot 10^{-4}` without sextupoles and by 1% with them. This comes from the nonlinearities of the exact drifts and bends, and of the sextupoles. There is no secular drift, as expected from symplectic maps: the means over the first and the last 5000 turns differ by :math:`4\cdot 10^{-11}` and :math:`1.3\cdot 10^{-6}`.
+- **Total path:** the column :literal:`t` of :literal:`totalpath=true` (i.e. :math:`cT`) and the local path :math:`t` satisfy :math:`t + cT = s/\beta_0` at every row to :math:`5\cdot 10^{-13}` m (:math:`s/\beta_0 \approx 200` m).
+- **Slip factor:** the slip of the one-turn map along the closed orbit, :math:`R_{56} + R_{51}D_x + R_{52}D_{px}` (dispersion per :math:`p_t`), equals :math:`(C/\gamma_0^2 - I_1)/\beta_0^2` with the analytic :math:`I_1` of the bends to :math:`2.4\cdot 10^{-15}`, i.e. :math:`-\eta C/\beta_0^2` with :math:`\eta` = :literal:`alfap` :math:`- 1/\gamma_0^2`.
+- **Synchrotron tune:** with a thin cavity (5 MV, :literal:`harmon=40`, :literal:`lag=0`), the tune :literal:`q3` of :var:`twiss` equals to 12 digits the eigentune of the one-turn matrix multiplied by the analytic kick :math:`dp_t/dt = -(qV/P_0c)\,2\pi h\beta_0/C` (eigenvalues computed by numpy), i.e. :math:`|q_3| = 0.059538089029`, negative below the transition energy. The usual estimate with the slip alone, :math:`\cos 2\pi q_3 = 1 + R\,dp_t/dt/2`, gives :const:`0.059506`: the difference of :math:`5\cdot 10^{-4}` is the synchro-betatron coupling of the dispersion at the cavity.
+
+See also the verifications of the maps in :ref:`Dynamic Maps <sec.dynmap.verif>`, of the optics in :ref:`Optics <sec.optics.verif>`, and the differences with MAD-X, MADX-PTC and PTC in :doc:`Differences with MAD-X and PTC <mad_phy_differences>`.
+
 Examples
 --------
 
