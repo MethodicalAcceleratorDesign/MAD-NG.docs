@@ -48,6 +48,19 @@ Synchrotron radiation integrals
 
 With :literal:`radint=true`, the synchrotron radiation integrals :math:`I_1` to :math:`I_6` and :math:`I_8` (header :literal:`synch_1` to :literal:`synch_6` and :literal:`synch_8`) are computed from the optics in the bending elements, and give the damping partition numbers :math:`J_x = 1 - I_4/I_2` and :math:`J_\epsilon = 2 + I_4/I_2` (header :literal:`jx` and :literal:`je`). The momentum compaction factor :literal:`alfap`, the phase slip factor :literal:`etap` and the gamma of transition :literal:`gammatr` are computed from the path length of the one-turn map, see :doc:`Twiss <mad_cmd_twiss>`.
 
+.. _sec.optics.verif:
+
+Verification against first principles
+-------------------------------------
+
+The optical functions, the dispersions, the chromaticities and the radiation integrals of :var:`twiss` (module :doc:`gphys <mad_mod_gphys>`) are compared with independent computations. These use the analytic transfer matrices of the sector bends, the thick quadrupoles and the drifts (at :math:`\delta` for the chromaticities), and the eigenvectors of the one-turn matrix given by an external linear algebra library (numpy) for the coupling. The lattices are rings of 20 cells for a proton of 2 GeV (:math:`\beta_0 = 0.883`). The FODO cells have quadrupoles of 0.5 m with :math:`k_1=\pm 0.6`, drifts of 1 m and, for the optics with dispersion, sector bends of 2 m and :math:`2\pi/40` each:
+
+- **Twiss functions and tunes:** :math:`\beta_{11}`, :math:`\alpha_{11}`, the dispersions and the fractional tunes agree to :math:`10^{-14}`. The dispersion :literal:`dx` of :var:`twiss` is per :math:`p_t`, hence :math:`D_\delta = \beta_0\,` :literal:`dx`.
+- **Conditioning near a half-integer tune:** in this ring the vertical tune is 4.49997, close to a half integer (:math:`\cos\mu_y = -0.99999998`), hence :math:`\beta_{22}` and :math:`\alpha_{22}` agree only to :math:`5\cdot 10^{-11}` and :math:`2\cdot 10^{-11}`. The one-turn matrix agrees to :math:`8\cdot 10^{-14}`, the optical functions :math:`\beta = R_{34}/\sin\mu` amplifying its rounding by :math:`1/\sin\mu`, a property of the optics itself, not of the method.
+- **Radiation integrals:** :math:`I_2 = 2\pi h` and :math:`I_3 = 2\pi h^2` (isomagnetic ring), and :math:`I_1`, :math:`I_4` and :math:`I_5` integrated by Simpson's rule on the analytic optics inside the bends, agree to :math:`2.4\cdot 10^{-15}` (relative). :literal:`jx` equals :math:`1 - I_4/I_2` and :literal:`alfap` equals :math:`I_1/C` to :math:`2.4\cdot 10^{-14}`.
+- **Chromaticities:** for the FODO cells without bends, the chromaticities of the normal form (per :math:`p_t`) give :math:`dq/d\delta = \beta_0\,dq/dp_t = -2.370908911246`. They give also :math:`d^2q/d\delta^2 = \beta_0^2\,d^2q/dp_t^2 + \beta_0/\gamma_0^2\,dq/dp_t`. These agree with the tunes of the exact linear maps at :math:`\delta` (focusing :math:`k_1/(1+\delta)`, drifts :math:`l/(1+\delta)`) differentiated by Richardson to :math:`2\cdot 10^{-12}` and :math:`7\cdot 10^{-10}`, the accuracy of the finite differences.
+- **Coupling:** with a thin skew quadrupole (:literal:`ksl[2]=0.05`) in a cell with :math:`k_1 = 0.6, -0.48`, the Mais-Ripken functions :literal:`beta11`, :literal:`beta12`, :literal:`beta21`, :literal:`beta22` and the corresponding :math:`\alpha` agree with :math:`\beta^j_i = |v_j(i)|^2` and :math:`\alpha^j_i = -\mathrm{Re}(\bar{v}_j(i)\,v_j(p_i))`. These come from the eigenvectors :math:`v_j` normalized by :math:`\bar{v}^T S v = 2i`, and they agree to :math:`8\cdot 10^{-14}`, the eigentunes to :math:`10^{-16}`.
+
 Examples
 --------
 

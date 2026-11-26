@@ -135,6 +135,8 @@ Optical Functions
 
    Return the map of a rolled frame expressed in the laboratory frame.
 
+The optical functions, the dispersions, the chromaticities, the coupling and the radiation integrals computed by these functions are checked against analytic transfer matrices and an independent eigen decomposition, see :ref:`Verification <sec.optics.verif>` in the chapter :doc:`Optics <mad_phy_optics>`.
+
 The functions :func:`phasor`, :func:`chr2bet` (chromatic functions by finite difference), :func:`syn2bet` (synchrotron radiation integrals) and the lists of names :literal:`ofname`, :literal:`ofcname`, :literal:`ofhname`, :literal:`ofchname` (optical functions saved by :var:`twiss` without or with coupling and chromatic functions) are used by :var:`twiss`.
 
 Beam Sizes
