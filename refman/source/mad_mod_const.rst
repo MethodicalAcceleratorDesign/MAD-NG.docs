@@ -82,8 +82,8 @@ The following table lists some physical constants from the `CODATA 2018 <https:/
 MAD constants      Values                  Description
 =================  ======================  ====================================================================
 :const:`clight`    299792458               Speed of light in vacuum :math:`c` [m/s]
-:const:`mu0`       1.2566370614359173e-06  Permeability of vacuum :math:`\mu_0` [T.m/A]
-:const:`epsilon0`  8.8541878176203892e-12  Permittivity of vacuum :math:`\epsilon_0` [F/m]
+:const:`mu0`       1.2566370621199999e-06  Permeability of vacuum :math:`\mu_0` [T.m/A]
+:const:`epsilon0`  8.8541878128003851e-12  Permittivity of vacuum :math:`\epsilon_0` [F/m]
 :const:`qelect`    1.602176634e-19         Elementary electric charge :math:`e` [C]
 :const:`hbar`      6.582119569e-25         Reduced Planck's constant :math:`\hbar` [GeV.s]
 :const:`amass`     0.93149410242           Unified atomic mass :math:`m_u\,c^2` [GeV]
@@ -97,7 +97,7 @@ MAD constants      Values                  Description
 :const:`alphaem`   0.0072973525693         Fine-structure constant :math:`\alpha`
 =================  ======================  ====================================================================
 
-The values of the masses, of :const:`qelect`, :const:`hbar`, :const:`clight` and :const:`eradius` agree with CODATA 2018 to the last digit. The permeability :const:`mu0` is :math:`4\pi\cdot 10^{-7}`, its exact value before the revision of the SI of 2019, and :const:`epsilon0` :math:`= 1/(\mu_0 c^2)`: they differ from the measured values of CODATA 2018 (:math:`1.25663706212\cdot 10^{-6}` and :math:`8.8541878128\cdot 10^{-12}`) by :math:`-5.4\cdot 10^{-10}` and :math:`5.4\cdot 10^{-10}` (relative), e.g. in the kick of the :var:`wire`.
+The values agree with CODATA 2018 to the last digit, including :const:`mu0` (the measured value of the SI of 2019, no longer :math:`4\pi\cdot 10^{-7}`) and :const:`epsilon0` :math:`= 1/(\mu_0 c^2)` (to :math:`4\cdot 10^{-14}`). The classical radius :literal:`emrad` and the photon emission :literal:`aphot` of the :doc:`beam <mad_gen_beam>`, the kick of the :var:`wire` and the beam-beam derive from them.
 
 .. ------------------------------------------------------------
 
