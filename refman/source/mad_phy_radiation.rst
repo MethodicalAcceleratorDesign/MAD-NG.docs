@@ -24,6 +24,16 @@ The module :literal:`MAD.synrad` provides the actions installed by :var:`track` 
 
 The radiated one-turn map is not symplectic: :var:`twiss` prints its symplectic deviation, and the damping per mode gives the equilibrium emittances from the quantum excitation accumulated along the ring, see :doc:`Emittances <mad_cmd_emit>`.
 
+Verified properties
+-------------------
+
+The radiation of positrons of 3 GeV in a sector bend of 2 m and :math:`\pi/20` (10 slices) was checked against the formulas of the synchrotron radiation:
+
+- **Damping:** the energy loss :math:`-\Delta p_t = 4.68978\cdot 10^{-6}` equals :math:`\frac{2}{3}r_c\gamma^3h^2L` to :math:`4.5\cdot 10^{-6}`.
+- **Quantum:** for :math:`10^5` particles (1 s), each emitting on average :math:`a_{\text{phot}}\theta = 9.71` photons, the mean loss agrees with the damping to :math:`7\cdot 10^{-4}`, within the statistical error of :math:`2.1\cdot 10^{-3}`. The variance of the loss agrees with the quantum excitation :math:`\frac{55}{24\sqrt{3}}r_c\bar\lambda\gamma^5|h|^3L` (:math:`\bar\lambda = \hbar/mc`) to :math:`2.8\cdot 10^{-3}`, also within the statistics.
+
+The emittances of equilibrium, the energy loss per turn on the closed orbit and the radiation integrals are checked against the formulas of Sands in :doc:`Emittances <mad_cmd_emit>` and :doc:`Orbit <mad_phy_orbit>`.
+
 Examples
 --------
 
