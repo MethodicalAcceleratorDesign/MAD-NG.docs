@@ -97,6 +97,8 @@ MAD constants      Values                  Description
 :const:`alphaem`   0.0072973525693         Fine-structure constant :math:`\alpha`
 =================  ======================  ====================================================================
 
+The values of the masses, of :const:`qelect`, :const:`hbar`, :const:`clight` and :const:`eradius` agree with CODATA 2018 to the last digit. The permeability :const:`mu0` is :math:`4\pi\cdot 10^{-7}`, its exact value before the revision of the SI of 2019, and :const:`epsilon0` :math:`= 1/(\mu_0 c^2)`: they differ from the measured values of CODATA 2018 (:math:`1.25663706212\cdot 10^{-6}` and :math:`8.8541878128\cdot 10^{-12}`) by :math:`-5.4\cdot 10^{-10}` and :math:`5.4\cdot 10^{-10}` (relative), e.g. in the kick of the :var:`wire`.
+
 .. ------------------------------------------------------------
 
 Examples
