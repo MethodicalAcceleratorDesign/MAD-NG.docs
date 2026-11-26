@@ -73,6 +73,15 @@ The tapering is computed by tracking the reference particle (the first object of
 
 The :var:`track` command with :literal:`taper=n` (:const:`true` means 3) computes :literal:`ktap` on the fly during the :math:`n` first turns from the object of :literal:`X0` marked :literal:`ref=true` (the first tracked object by default), and stops updating :literal:`ktap` if this reference is lost.
 
+Verified properties
+-------------------
+
+The effect of the tapering on the closed orbit with radiation was checked on a ring of 20 FODO cells (40 sector bends of 2 m and :math:`\pi/20`, positrons of 3 GeV, one RF cavity of 3 MV at the start, :literal:`nslice=4`). Without tapering, the energy sawtooth of :math:`\pm 9.4\cdot 10^{-5}` gives a horizontal closed orbit up to :math:`4.5\cdot 10^{-4}` m (:math:`10^{-11}` without radiation):
+
+- **Distinct elements:** with one element per position, the tapering reduces the closed orbit to :math:`3.2\cdot 10^{-8}` m, i.e. by a factor :math:`1.4\cdot 10^4`, the energy sawtooth being unchanged.
+- **Shared elements:** with a ring built from repeated cells (:expr:`N*cell`), the 20 occurrences of each element share one :literal:`ktap`, which cannot follow the sawtooth along the ring. The tapering then only scales all the strengths by a common factor, which shifts the energy of the closed orbit and leaves the orbit unchanged (:math:`4.5\cdot 10^{-4}` m). A ring to taper needs distinct elements, e.g. built in a loop with one name per cell.
+- **Reference particle:** the :literal:`ktap` follow the reference particle tracked from :literal:`X0`. Starting from :literal:`X0=0` instead of the 6D closed orbit adds a common offset to all the :literal:`ktap`. With the RF cavity at the start, this offset is the energy given by the cavity at :math:`t=0`, which shifts the energy of the tapered closed orbit by :math:`4\cdot 10^{-4}` but does not change the corrected orbit (:math:`3.3\cdot 10^{-8}` m). The closed orbit of :var:`cofind` with :literal:`radiate=true` as :literal:`X0`, or the RF cavities at the end of the sequence as in the example below, avoid this offset.
+
 Examples
 --------
 
