@@ -866,7 +866,7 @@ The supported aperture shapes are listed hereafter. The parameters defining the 
 	 A rectangular shape with corners truncated by a triangular shape with four parameters defining the :math:`x`\ , :math:`y`\ -half lengths and the triangle :math:`x`\ , :math:`y`\ -side lengths. An octagon can model hexagon or diamond shapes by equating the triangle lengths to the rectangle half-lengths.
 
 **polygon**
-	 A polygonal shape defined by two vectors :var:`vx` and :var:`vy` holding the vertices coordinates. The polygon does not need to be convex, simple or closed, but in the latter case it will be closed automatically by joining the first and the last vertices.
+	 A polygonal shape defined by two vectors :var:`vx` and :var:`vy` holding the vertices coordinates. The polygon does not need to be convex, simple or closed, but in the latter case it will be closed automatically by joining the first and the last vertices. A position is inside when its winding number is not zero, e.g. the centre of a pentagram is inside, as is every point of its five branches.
 
 **bbox**
 	 A 4D bounding box with four parameters defining the upper limits of the absolute values of :math:`x`, :math:`p_x`, :math:`y` and :math:`p_y`.

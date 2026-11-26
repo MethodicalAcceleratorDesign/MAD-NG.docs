@@ -28,6 +28,16 @@ Lost particles
 
 A particle or a damap outside the aperture gets the status :literal:`"lost"`, its :literal:`spos` and :literal:`turn` record the position and the turn of the loss, and it is removed from the tracking: the tracked objects are :literal:`mflw[1..npar]` and the lost ones are moved to :literal:`mflw[npar+1..tpar]`, where :literal:`tpar` is the initial number of objects, each keeping its :literal:`id` and its coordinates at the loss. A lost object exchanges its place with the last tracked one, i.e. the indexes of the tracked objects change and their :literal:`id` identifies them. The :var:`track` command saves one row with the status :literal:`"lost"` at the position of the loss (with the slice index of the check), then no more row for this object, and the header attribute :literal:`lost` of the *mtable* counts the losses. With :literal:`info>=1`, the losses are printed with the coordinates of the lost objects.
 
+Verified properties
+-------------------
+
+The checks were compared with predicates written independently from the definitions of the shapes in :ref:`Aperture <sec.elm.aper>`, for 4000 random positions per case:
+
+- **Shapes:** :literal:`square`, :literal:`rectangle`, :literal:`circle`, :literal:`ellipse`, :literal:`rectcircle`, :literal:`rectellipse`, :literal:`racetrack` and :literal:`octagon` give the same lost particles as the predicates. This holds without tilt and offsets, and with :literal:`tilt=0.3`, :literal:`xoff=2e-3`, :literal:`yoff=-1e-3` applied as in the formula of :math:`(x_a, y_a)`.
+- **Boundary:** the positions on the boundary are inside, e.g. the corner :math:`(0.02, 0.01)` of a rectangle is kept and :math:`x = 0.02+10^{-15}` is lost.
+- **Polygon:** the inside of a polygon is given by a nonzero winding number. For a convex hexagon it agrees with the even-odd rule. For a pentagram it agrees with the nonzero winding rule and not with the even-odd rule, i.e. its centre is inside.
+- **Octagon of MAD-X:** the conversion of the MAD-X parameters :math:`(w, h, a_1, a_2)` (angles of the vertices :math:`(w, w\tan a_1)` and :math:`(h/\tan a_2, h)`) gives the MAD-NG lengths :math:`l_1 = w - h\tan(\pi/2 - a_2)` and :math:`l_2 = h - w\tan a_1` of the same cut.
+
 Module
 ------
 
