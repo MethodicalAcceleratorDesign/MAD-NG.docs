@@ -29,7 +29,7 @@ The attributes are read through the inheritance chain at each use, so changing a
 
 Elements with new physics that cannot be expressed by the existing elements can be modeled with the generic elements:
 
-- :var:`genmap`, a thick or thin element tracked with a user-defined :doc:`damap <mad_mod_diffmap>`, possibly updated by the user function :literal:`update` before each step;
+- :var:`genmap`, a thin lens tracked with a user-defined :doc:`damap <mad_mod_diffmap>` applied once, possibly updated by the user function :literal:`update` before, with the thin multipoles :literal:`knl`, :literal:`ksl` as two half kicks around the map;
 - :var:`linmap`, the linear map between two sets of optical functions;
 - :var:`multipole` and the thin elements with the multipolar strengths :literal:`knl` and :literal:`ksl`,
 

@@ -666,15 +666,17 @@ GenMap
 The :var:`genmap` element defines the following attributes: [#f8]_
 
 **damap**
-	 A :var:`damap` used for thick integration.
+	 A :var:`damap` applied once to the tracked objects (thin lens).
 
 **update**
-	 A *callable* :literal:`(elm, mflw, lw, istp)` invoked before each step of thick integration to update the :var:`damap`. (default: :const:`false`)
+	 A *callable* :literal:`(elm, mflw, lw, istp)` invoked once before the map is applied, to update the :var:`damap`. (default: :const:`false`)
 
 **nslice**
-	 A *number* specifying the number of slices or a *list* of increasing relative positions or a *callable* :literal:`(elm, mflw, lw)` returning one of the two previous kind of positions specification to use when tracking through the element and overriding the command attribute, see the :doc:`survey <mad_cmd_survey>` or the :doc:`track <mad_cmd_track>` commands for details. (default: :const:`1`).
+	 A *number* specifying the number of slices, without effect on the map (thin lens). (default: :const:`1`).
 
 The :var:`damap` is composed with the tracked damaps, which must have the same GTPSA descriptor (an error is raised otherwise), and evaluated at the coordinates of the tracked particles. A map that depends on the tracked objects or on the beam is therefore built by :literal:`update` from the map flow, see the thin dipole in the Examples section.
+
+The :var:`genmap` is a thin lens that generalizes the :literal:`matrix` element of MAD-X and behaves as a multipole: the :var:`damap` is applied once whatever the method and :literal:`nslice`, between the two half kicks of its thin multipoles :literal:`knl` and :literal:`ksl` (radiating with :literal:`lrad` as a multipole), without curvature nor fringe fields. Its length :literal:`l` and its :literal:`angle` only set the geometry, i.e. the positions, the survey and the length of the misalignment, so a non-zero :literal:`angle` rotates the frame of the survey and the :var:`damap` must include this change of frame. Backward (:literal:`sdir=-1`), the half kicks and the map are inverted, the map being exact to the order of the :var:`damap`. A static :var:`damap` is an expansion around zero: composed with a damap whose orbit is far from zero, its high order coefficients are those of the truncated expansion, which :literal:`update` can rebuild.
 
 
 SLink
