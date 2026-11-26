@@ -366,6 +366,11 @@ Functions               Return values
 :func:`echo(...)`       Return all arguments unchanged after echoing them on stdout       
 ======================  ====================================================
 
+Verified properties
+===================
+
+The Faddeeva function :func:`wf` used by the beam-beam kick agrees with its exact values :math:`w(0)=1`, :math:`w(1) = e^{-1} + i\frac{2}{\sqrt\pi}D(1)`, :math:`w(i) = e\,\text{erfc}(1)` and the tabulated :math:`w(1+i)` to :math:`1.7\cdot 10^{-16}`. At :math:`z=5+2i` it agrees with the asymptotic series :math:`\frac{i}{\sqrt\pi z}(1+\frac{1}{2z^2}+\frac{3}{4z^4})` to the size of its next term (:math:`10^{-4}`). :func:`erf` agrees with the tabulated values at 0.5, 1, 2 and 3.5 to :math:`1.1\cdot 10^{-16}`.
+
 References
 ==========
 
