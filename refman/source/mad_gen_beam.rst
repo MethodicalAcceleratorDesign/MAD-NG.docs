@@ -23,15 +23,21 @@ The :var:`beam` *object* provides the following attributes:
 **spin**
 	 A *number* specifying the spin of the particle, i.e. a half integer in :math:`[0,2]`. (default: :const:`1/2`).
 
+**nchg**
+	 A *number* specifying the number of unit charges merged by the option :var:`nocharge`, i.e. :math:`|q|` of the particle for a beam created with :var:`nocharge`, :const:`1` otherwise (readonly). (default: :const:`1`).
+
+**echarge**
+	 A *number* specifying the charge seen by the electric fields of the electrostatic separators and by the beam-beam, i.e. the sign of :math:`q` for a beam created with :var:`nocharge`, :literal:`charge` otherwise (readonly). (default: :const:`1`).
+
 **emrad**
 	 A *lambda* returning the electromagnetic radius of the particle [m], 
 
-	 :math:`\mathrm{emrad} = \mathrm{krad_GeV}\times\mathrm{charge}^2/\mathrm{mass}` where :math:`\mathrm{krad_GeV} = 10^{-9} (4 \pi\varepsilon_0)^{-1} q`.
+	 :math:`\mathrm{emrad} = \mathrm{krad_GeV}\times\mathrm{charge}^2\times\mathrm{nchg}/\mathrm{mass}` where :math:`\mathrm{krad_GeV} = 10^{-9} (4 \pi\varepsilon_0)^{-1} q`.
 
 **aphot**
 	 A *lambda* returning the average number of photons emitted per radian of bending [1/rad], 
 
-	 :math:`\mathrm{aphot} = \mathrm{kpht_GeV}\times\mathrm{charge}^2\times\mathrm{betgam}` where :math:`\mathrm{kpht_GeV}` :math:`= \frac{5}{2\sqrt{3}}` :math:`\mathrm{krad_GeV}` :math:`(\hbar c)^{-1}`.
+	 :math:`\mathrm{aphot} = \mathrm{kpht_GeV}\times(\mathrm{charge}\times\mathrm{nchg})^2\times\mathrm{betgam}` where :math:`\mathrm{kpht_GeV}` :math:`= \frac{5}{2\sqrt{3}}` :math:`\mathrm{krad_GeV}` :math:`(\hbar c)^{-1}`.
 
 **energy**
 	 A *number* specifying the particle energy [GeV]. (default: :const:`1`).
@@ -192,45 +198,56 @@ Particle charges
 
 The strengths of the elements are normalized by the reference momentum :math:`P_0/e` of a unit charge, and every kick is multiplied by the charge :math:`q` of the particle: the magnetic kicks, the electric fields of the separators, the RF cavities (:math:`qV/P_0c`), the beam-beam, and the synchrotron radiation (:math:`q^2/m`), as in PTC. The strengths of the sbends default to their curvature, :literal:`k0 = angle/l`, i.e. for a positive unit charge.
 
-MAD-X normalizes the strengths by the rigidity :math:`P_0/q` of the beam, i.e. they are the strengths seen by the beam: its magnetic kicks and RF cavities ignore the charge (only the sign :literal:`bv` of the beam), while its electrostatic separators, its radiation (:literal:`arad`) and its beam-beam use it. MADX-PTC receives the charge :const:`1` by default (:literal:`ptc_setswitch, nocharge=true`), and the charge of the beam with :literal:`nocharge=false`. Hence a MAD-X lattice of particles of charge :math:`Z` needs in MAD-NG every magnetic strength divided by :math:`Z`, including :literal:`k0 = angle/(l Z)` of the sbends, or the equivalent beam of charge :const:`1`, mass :math:`M/Z` and energy :math:`E/Z`, which gives the same maps (e.g. to :const:`1e-13` at order :const:`2` through an sbend, a quadrupole, a sextupole, a separator and an RF cavity for the ions :math:`^{208}\mathrm{Pb}^{82+}`) except for the synchrotron radiation, which is then divided by :math:`Z`, see the section Ions of the chapter :doc:`MADX <mad_gen_madx>`.
+MAD-X normalizes the strengths by the rigidity :math:`P_0/q` of the beam, i.e. they are the strengths seen by the beam: its magnetic kicks and RF cavities ignore the charge (only the sign :literal:`bv` of the beam), while its electrostatic separators, its radiation (:literal:`arad`) and its beam-beam use it. MADX-PTC receives the charge :const:`1` by default (:literal:`ptc_setswitch, nocharge=true`), and the charge of the beam with :literal:`nocharge=false`. Hence a MAD-X lattice of particles of charge :math:`Z` needs in MAD-NG every magnetic strength divided by :math:`Z`, including :literal:`k0 = angle/(l Z)` of the sbends, the voltages and the electric fields being unchanged, or a beam created with the option :var:`nocharge` described below, see also the section Ions of the chapter :doc:`MADX <mad_gen_madx>`.
 
-The global option :var:`nocharge` replaces the charge of the particles of the beams created afterward by its absolute value, i.e. it removes only the sign of the charge, e.g. an electron behaves as a positron, including in the electric fields and the beam-beam. It does not make a MAD-X lattice of ions of charge :math:`Z \neq \pm 1` usable. The option controls the behavior of the created beams as shown by the following example:
+The global option :var:`nocharge` makes the MAD-X lattices usable unchanged. A beam created with :expr:`option.nocharge=true` replaces the particle of charge :math:`q \neq 0` and mass :math:`m` by the equivalent particle of charge :const:`1` and mass :math:`m/|q|`, with :literal:`nchg` :math:`=|q|` and :literal:`echarge` the sign of :math:`q`. Its energies are per unit charge, i.e. :literal:`energy` :math:`=E/|q|` and :literal:`pc` :math:`=P_0c/|q|`, while :literal:`beta`, :literal:`gamma`, :literal:`brho`, :literal:`emrad` and :literal:`aphot` are those of the particle, hence:
+
+- the magnetic kicks and the RF cavities use the charge :const:`1`, i.e. the strengths are those seen by the beam and the sign of the charge is removed, as in MAD-X;
+- the electrostatic separators and the beam-beam use :literal:`echarge`, i.e. the sign of the charge is kept, e.g. an electron has :literal:`charge=1` and :literal:`echarge=-1`;
+- the synchrotron radiation is that of the particle (charge and mass), and the energy of the emitted photons is multiplied by :literal:`nchg`;
+- the energy change :literal:`dnrj` of :var:`changenrj` is per unit charge.
+
+E.g. for the ions :math:`^{208}\mathrm{Pb}^{82+}`, the beam of the ions with the strengths divided by :const:`82` and the beam created with :var:`nocharge` with the strengths of MAD-X give the same orbit through an sbend, a quadrupole, a sextupole, a separator and an RF cavity to :const:`3e-17`, and the same energy radiated in an sbend, equal to :math:`\frac{2}{3} r_c m\beta^3\gamma^4 h^2 L` to 7 digits. The option acts on the beams created after it is set, and does not change the beams created before, as shown by the following example:
 
 .. code-block:: lua
 	
 	local beam, option in MAD
 	local beam1 = beam { particle="electron" } -- beam with negative charge
-	print(beam1.charge, option.nocharge)       -- display: -1  false
+	print(beam1.charge, beam1.echarge, option.nocharge) -- display: -1 -1 false
 	
-	option.nocharge = true                     -- disable particle charges
+	option.nocharge = true                     -- MAD-X convention of the charges
 	local beam2 = beam { particle="electron" } -- beam with negative charge
-	print(beam2.charge, option.nocharge)       -- display:  1  true
+	print(beam2.charge, beam2.echarge, option.nocharge) -- display:  1 -1 true
 	
 	-- beam1 was created before nocharge activation...
-	print(beam1.charge, option.nocharge)       -- display: -1  true
+	print(beam1.charge, beam1.echarge, option.nocharge) -- display: -1 -1 true
 
 This approach ensures consistency of beams behavior during their entire lifetime. [#f2]_ 
 
 Examples
 --------
 
-The following code snippet creates the LHC lead beams made of bare nuclei :math:`^{208}\mathrm{Pb}^{82+}` of :math:`82\times 6800` GeV, the beam of the ions for the lattices of MAD-NG and the equivalent beam of charge :const:`1` for the lattices of MAD-X, e.g. :literal:`MADX.lhcb1`, whose strengths are those seen by the beam:
+The following code snippet creates the LHC lead beams made of bare nuclei :math:`^{208}\mathrm{Pb}^{82+}` of :math:`82\times 6800` GeV, the beam of the ions for the lattices of MAD-NG and the equivalent beam created with :var:`nocharge` for the lattices of MAD-X, e.g. :literal:`MADX.lhcb1`, whose strengths are those seen by the beam:
 
 .. code-block:: lua
 	
-	local beam in MAD
+	local beam, option in MAD
 	local amass in MAD.constant
 	local pbmass = 193.68715 -- mass of the nucleus [GeV]
 	
 	-- beam of the ions, for the strengths normalized to a unit charge (MAD-NG)
 	local pb = beam 'Pb208' { particle='pb208', mass=pbmass, charge=82, energy=82*6800 }
 	
-	-- equivalent beam, for the strengths seen by the beam (MAD-X)
-	local pbx = beam 'Pb208x' { particle='pb208x', mass=pbmass/82, charge=1, energy=6800 }
+	-- equivalent beam, for the strengths seen by the beam (MAD-X), energy per charge
+	option.nocharge = true
+	local pbx = beam 'Pb208x' { particle='pb208', energy=6800 }
+	option.nocharge = false
 	
 	-- print the mass in GeV and in unified atomic mass, and the rigidities.
 	-- display: 193.68715  207.93169757791  22682.35710507  22682.35710507
 	print(pb.mass, pb.mass/amass, pb.brho, pbx.brho)
+	-- display: 1  1  82  2.3620384146341  6800
+	print(pbx.charge, pbx.echarge, pbx.nchg, pbx.mass, pbx.energy)
 
 
 .. rubric:: Footnotes

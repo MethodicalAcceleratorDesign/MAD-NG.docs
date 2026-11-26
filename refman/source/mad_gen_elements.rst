@@ -744,7 +744,7 @@ ChangeNrj
 The :var:`changenrj` element is a patch element and defines the following attributes:
 
 **dnrj**
-	 A *number* specifying the change by :math:`\delta_E` of the *reference* beam energy [GeV]. The momenta of the particles or damaps belonging to the reference beam (i.e. not owning a beam) are updated, while other particles or damaps owning their beam are ignored. (default: :const:`0`)
+	 A *number* specifying the change by :math:`\delta_E` of the *reference* beam energy [GeV], per unit charge for a beam created with the option :var:`nocharge`. The momenta of the particles or damaps belonging to the reference beam (i.e. not owning a beam) are updated, while other particles or damaps owning their beam are ignored. (default: :const:`0`)
 
 .. _sec.elm.flgs:
 
@@ -949,7 +949,7 @@ Four directions are involved when surveying or tracking through the elements of 
 	The *time* direction :math:`t = e\,s`. It affects the angles.
 
 **bdir**
-	The *beam* direction :math:`b = e\,s\,q`, where :math:`q` is the charge of the beam (its absolute value with the option :var:`nocharge`). It affects the strengths, i.e. they are multiplied by the charge itself, not by its sign.
+	The *beam* direction :math:`b = e\,s\,q`, where :math:`q` is the charge of the beam (:const:`1` with the option :var:`nocharge`, the electric fields and the beam-beam using then :literal:`echarge`, the sign of the charge, see :doc:`beam <mad_gen_beam>`). It affects the strengths, i.e. they are multiplied by the charge itself, not by its sign.
 
 The misalignments :var:`dx`, :var:`dy`, :var:`dz`, :var:`dtheta`, :var:`dphi` and :var:`dpsi` are physical placements in the common frame of the machine, hence they are **not** sensitive to :math:`e`, including for an assembly and its named lines: the same misalignments displace the element identically for :math:`e=\pm1`. Only the track direction :math:`s` acts on them, by inverting the transformation when the elements are traversed backward (:math:`s=-1`) so that the exit frame is recovered from the entry frame.
 

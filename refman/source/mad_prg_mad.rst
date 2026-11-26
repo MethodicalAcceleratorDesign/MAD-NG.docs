@@ -88,7 +88,7 @@ The *table* :literal:`MAD.option` holds the global options of MAD, reading or wr
 	A *number* specifying the width of the names of the header and of the columns of the :literal:`mtable` when written. (default: :const:`18`).
 
 **nocharge**
-	A *logical* specifying to replace the charge of the particles of the beams created afterward by its absolute value, i.e. to remove its sign, see :doc:`beam <mad_gen_beam>`. (default: :const:`false`).
+	A *logical* specifying that the beams created afterward replace their particle of charge :math:`q` and mass :math:`m` by the equivalent particle of charge :const:`1` and mass :math:`m/|q|` (energies per unit charge, :literal:`nchg` :math:`=|q|`, :literal:`echarge` the sign of :math:`q` for the electric fields and the beam-beam), i.e. the convention of MAD-X for its lattices, see :doc:`beam <mad_gen_beam>`. (default: :const:`false`).
 
 **dontstab**
 	A *logical* specifying to not stabilize the one-turn map in :var:`cofind` and :var:`twiss`. (default: :const:`false`).

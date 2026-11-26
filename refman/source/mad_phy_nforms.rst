@@ -33,7 +33,7 @@ The actions follow the convention of PTC, :math:`J = \gamma x^2 + 2\alpha x p_x 
 Orders of the Map
 -----------------
 
-The normal form gives the exact Taylor coefficients of the tunes and of the RDTs of the map: a coefficient depends only on the terms of the map up to a given order, and keeps all its digits for any higher order of the map, e.g. the tune, the chromaticities and the detunings of a ring with sextupoles are bit-identical for the orders 3 to 7 of the map. A coefficient needing a higher order than the order of the map is returned as :const:`0`, without error nor warning. The orders needed are:
+The normal form gives the exact Taylor coefficients of the tunes and of the RDTs of the map: a coefficient depends only on the terms of the map up to a given order, and keeps all its digits for any higher order of the map, e.g. the tune, the chromaticities and the detunings of a ring with sextupoles are bit-identical for the orders 3 to 7 of the map. A coefficient needing a higher order than the orders of the map, i.e. whose monomial is not representable in the GTPSA descriptor of the map (total order, orders per variable or of the knobs), is returned as :const:`0` with the warning :literal:`normal form: term <monomial> is beyond the orders of the map, 0 returned`. A term within the orders but absent from the normal form, e.g. :literal:`gnfu'110000'` of the kernel or a knob that changes nothing, is :const:`0` without warning. The orders needed are:
 
 ======================================================================================  =================================================================================================
 Quantity                                                                                Order of the map
