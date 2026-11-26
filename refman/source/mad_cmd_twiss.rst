@@ -180,7 +180,7 @@ The :var:`twiss` command supports the following attributes:
 **mapdef** 
 	A *logical*, a *number* or a *damap* specification as defined by the :doc:`DAmap <mad_mod_diffmap>` module for the damaps tracked by :var:`twiss`, which always uses damaps. A *number* :math:`n` is equivalent to :literal:`{xy=n}` and :const:`true` to :literal:`{xy=1}`, while the value :const:`false` raises an error. The default order 2 gives the chromaticities from the normal form. (default: :const:`2`). 
 
-	Example: :expr:`mapdef = { xy=2, pt=5 }`.
+	Example: :expr:`mapdef = { xy=3, pt=2 }`.
 
 **method**
 	A *number* specifying the order of integration from 1 to 8, or a *string* specifying a special method of integration, see :doc:`Integrators <mad_phy_integrators>`. (default: :const:`nil`). 

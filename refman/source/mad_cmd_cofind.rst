@@ -117,7 +117,7 @@ The :var:`cofind` command supports the following attributes:
 **mapdef**
 	A *logical*, a *number* or a *damap* specification as defined by the :doc:`DAmap <mad_mod_diffmap>` module to track DA maps instead of particles coordinates, see :doc:`track <mad_cmd_track>`. A value of :const:`true` is equivalent to :expr:`{xy=1}`, and the damaps are always truncated to the first order during the search. A value of :const:`false` disables the use of damaps and forces :var:`cofind` to replace each particle by seven particles (the particle and six shifted copies) to approximate its Jacobian by finite differences. (default: :const:`true`). 
 
-	Example: :expr:`mapdef = { xy=2, pt=5 }`.
+	Example: :expr:`mapdef = { xy=3, pt=2 }`.
 
 **method**
 	A *number* specifying the order of integration from 1 to 8, or a *string* specifying a special method of integration, see :doc:`Integrators <mad_phy_integrators>`. (default: :const:`nil`). 

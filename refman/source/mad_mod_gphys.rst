@@ -96,13 +96,13 @@ and the following methods, where the orders in the actions and in :math:`p_t` ar
               nf:dq2([ord])
               nf:dq3([ord])
 
-   Return the chromaticities of order :var:`ord` (default: :const:`1`) in :math:`p_t`, i.e. the derivatives :math:`\partial^o q/\partial p_t^o`, and with :expr:`nf:dq1{o, k}` with the knob :var:`k`. The damap must be of order :math:`\geq o+1`.
+   Return the chromaticities of order :var:`ord` (default: :const:`1`) in :math:`p_t`, i.e. the derivatives :math:`\partial^o q/\partial p_t^o`, and with :expr:`nf:dq1{o, k}` with the knob :var:`k`. The damap must be of order :math:`\geq o+1` (and :literal:`pt` :math:`\geq o`), otherwise :const:`0` is returned, as for the 6D maps, see :ref:`Orders of the Map <sec.nform.orders>`.
 
 .. function:: nf:anhx{i, j, k [,knob]}
               nf:anhy{i, j, k [,knob]}
               nf:anht{i, j, k [,knob]}
 
-   Return the coefficients of the amplitude detuning of the tunes :math:`q_1`, :math:`q_2`, :math:`q_3` for the orders :var:`i`, :var:`j` in the actions of the planes :math:`x`, :math:`y`, and :var:`k` in the action of the plane :math:`t` (6D) or in :math:`p_t` (4D, 5D: chromatic detuning), with the knob monomial as 4th item. The damap must be of order :math:`\geq 2(i+j+k)+1` (6D), respectively :math:`\geq 2(i+j)+k+1`.
+   Return the coefficients of the amplitude detuning of the tunes :math:`q_1`, :math:`q_2`, :math:`q_3` for the orders :var:`i`, :var:`j` in the actions of the planes :math:`x`, :math:`y`, and :var:`k` in the action of the plane :math:`t` (6D) or in :math:`p_t` (4D, 5D: chromatic detuning), with the knob monomial as 4th item. The damap must be of order :math:`\geq 2(i+j+k)+1` (6D), respectively :math:`\geq 2(i+j)+k+1`, otherwise :const:`0` is returned. The actions follow the convention of PTC, i.e. twice the Courant-Snyder actions.
 
 .. function:: nf:analyse([kind] [,a [,nq]])
 
@@ -111,7 +111,7 @@ and the following methods, where the orders in the actions and in :math:`p_t` ar
 .. function:: nf:gnfu(ms [,ki [,ko]])
               nf:haml(ms [,ki [,ko]])
 
-   Return the complex resonance driving term of the generating function, respectively the Hamiltonian term, of the monomial :var:`ms` (e.g. :literal:`'3000'`, :literal:`'2100'`, :literal:`'210000'`), with the knob :var:`ki` of order :var:`ko`, or :const:`0` if absent. The command :var:`twiss` uses them to propagate the RDTs along the lattice (attribute :literal:`trkrdt`).
+   Return the complex resonance driving term of the generating function, respectively the Hamiltonian term, of the monomial :var:`ms` (e.g. :literal:`'3000'`, :literal:`'2100'`, :literal:`'210000'`), with the knob :var:`ki` of order :var:`ko`, or :const:`0` if absent. The damap must be of order :math:`\geq` the degree of :var:`ms`, and of total order :math:`\geq` this degree plus :var:`ko`, otherwise :const:`0` is returned. The command :var:`twiss` uses them to propagate the RDTs along the lattice (attribute :literal:`trkrdt`).
 
 .. function:: nf:optfun(name [,ki [,ko]] [,mt])
               nf:copy([a])
