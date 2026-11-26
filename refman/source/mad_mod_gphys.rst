@@ -90,7 +90,7 @@ and the following methods, where the orders in the actions and in :math:`p_t` ar
               nf:q2([ord])
               nf:q3([ord])
 
-   Return the fractional tunes (eigentunes) of the modes 1, 2 and 3, and with :expr:`nf:q1{1, k}` the first order coefficient of the knob :var:`k`, e.g. :expr:`nf:q1{1, '20'}` for the quadratic term of the first of two knobs. The planes of the modes follow their eigenvectors.
+   Return the fractional tunes (eigentunes) of the modes 1, 2 and 3, and with :expr:`nf:q1{1, k}` the first order coefficient of the knob :var:`k`, e.g. :expr:`nf:q1{1, '20'}` for the quadratic term of the first of two knobs. The planes of the modes follow their eigenvectors. For the normal form stopped by :literal:`'linear'`, the terms of higher order or of the knobs, e.g. :expr:`nf:q1{2}` or :expr:`nf:q1{1, '1'}`, return :const:`0` with the warning :literal:`normal form: term <monomial> is not computed (linear normal form), 0 returned`, and for a damap of order 1 with the warning of the terms beyond the orders of the map.
 
 .. function:: nf:dq1([ord])
               nf:dq2([ord])
