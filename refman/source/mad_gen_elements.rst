@@ -806,9 +806,6 @@ The :var:`element` module exposes the following flags through :literal:`MAD.elem
 **combqs**
 	 Control the element fringe fields for combined bending and multipolar fields with extra terms for quadrupolar fields for compatibility with SAD.
 
-**mad8**
-	 The value :const:`true` selecting the special MAD8 mode of the fringe fields.
-
 The default value of the attribute :literal:`fringe` is :literal:`bend` for :var:`sbend` and :var:`rbend`, :literal:`solen` for :var:`solenoid`, and :const:`0` for the other thick elements.
 
 The *element* :var:`thick_element` provides a dozen of attributes to parametrize the aforementioned fringe fields. Note that in some future, part of these attributes may be grouped into a *mappable* to ensure a better consistency of their parametrization.
