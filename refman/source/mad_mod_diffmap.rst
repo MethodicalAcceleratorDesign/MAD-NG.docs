@@ -253,6 +253,15 @@ Iterators
 
 The components of a damap are iterated by their indexes, e.g. :expr:`for i=1,#m do ... m[i] ... end` for the variables, while :func:`pairs` iterates over the extra fields attached to the damap (e.g. :literal:`status`).
 
+Verified properties
+===================
+
+The following properties were checked on the one-turn damap of order 4 of a FODO cell with a thin sextupole and octupole (protons of 450 GeV):
+
+- **Inverse:** :math:`\mathcal{M}\circ\mathcal{M}^{-1}` and :math:`\mathcal{M}^{-1}\circ\mathcal{M}` equal the identity to :math:`3.9\cdot 10^{-12}` and :math:`5.8\cdot 10^{-10}`, i.e. :math:`2\cdot 10^{-13}` relative to the largest coefficients (:math:`7\cdot 10^2` and :math:`2.8\cdot 10^3`).
+- **Evaluation:** :func:`eval` of the map at a deviation of amplitude :math:`a` agrees with the particle tracked from the same coordinates to :math:`2.7\cdot 10^{-15}`, :math:`8.7\cdot 10^{-14}` and :math:`2.8\cdot 10^{-12}` for :math:`a = 1, 2, 4` mm. The residual grows as :math:`a^5`, the truncation at order 4.
+- **Lie generator:** the map of a thin sextupole :literal:`knl[3]` :math:`=k_2l` is a pure kick, hence it is exactly :math:`e^{:f:}`. :func:`logpb` followed by :func:`fld2vec` gives the generating function :math:`-k_2l\,(x^3 - 3xy^2)/6`, i.e. minus the Hamiltonian of the kick, consistently with :expr:`id:exppb(H) == id:exppb(-id:vec2fld(H))`, to the last bit. :func:`exppb` of this vector field gives back the map exactly.
+
 Examples
 ========
 
