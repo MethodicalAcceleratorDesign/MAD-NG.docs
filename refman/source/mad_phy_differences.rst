@@ -81,6 +81,9 @@ MAD-X
 **Directions**
 	The tilts, the :literal:`srotation` and the translations of MAD-NG do not depend on the direction of the elements, as in MAD-X with :literal:`bv=-1`, and neither do the misalignments, see :ref:`Directions and misalignments <sec.elm.directions>`.
 
+**Length of the RBEND**
+	MAD-X takes the length of an :literal:`RBEND` as its chord by default (:literal:`RBARC=true`) and converts it to the arc, while MAD-NG takes the length of an :var:`rbend` as the arc. :literal:`MADX:load` converts the lengths of the :literal:`RBEND` of the sequences only with :literal:`rbarc=true` (default :const:`false`), and never for a :literal:`LINE`, e.g. an :literal:`RBEND` of 2 m and angle 0.2 is 0.17% shorter without the conversion, see :doc:`MADX <mad_gen_madx>`.
+
 **Chromaticities**
 	MAD-X defines :literal:`dq1` :math:`= \partial Q_1/\partial p_t` (section Conventions of its user guide), as MAD-NG. The derivatives with respect to :math:`\delta` are obtained with :literal:`dpder` of :var:`twiss` or :func:`tw2dp`, i.e. :math:`dq/d\delta = \beta_0\,dq/dp_t` on momentum.
 
