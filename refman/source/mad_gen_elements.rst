@@ -974,6 +974,15 @@ The transverse axes :math:`x` and :math:`y` are shared by both element direction
 
 	Displacements in the :math:`(x, y)` plane.
 
+Verified properties
+-------------------
+
+The conventions of the strengths were checked against their formulas (protons of 10 GeV); the maps of the bodies are checked in :ref:`Verification <sec.dynmap.verif>` of :doc:`Dynamic Maps <mad_phy_dynmap>`:
+
+- **Thin multipole:** with :literal:`knl` and :literal:`ksl` up to the decapole, at :math:`(x,y) = (3, -2)` mm, the kick is :math:`p_x \leftarrow p_x - \mathrm{Re}\,B` and :math:`p_y \leftarrow p_y + \mathrm{Im}\,B` with :math:`B = \sum_n (\text{knl}[n+1] + i\,\text{ksl}[n+1])(x+iy)^n/n!` to :math:`3\cdot 10^{-20}`.
+- **Kickers:** :var:`hkicker` and :var:`vkicker` add :literal:`kick` to :math:`p_x`, respectively :math:`p_y`, and :var:`kicker` adds :literal:`hkick` to :math:`p_x` and :literal:`vkick` to :math:`p_y`, with their signs.
+- **RF cavity:** a thin :var:`rfcavity` gives at :math:`t=0` the energy :math:`p_t = qV\sin(2\pi\,\text{lag})/(P_0c)` exactly.
+
 Examples
 --------
 
