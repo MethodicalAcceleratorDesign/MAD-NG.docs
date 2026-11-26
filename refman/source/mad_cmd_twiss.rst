@@ -258,7 +258,7 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`savemap = true`.
 
 **atentry**
-	A *callable* :literal:`(elm, mflw, lw, islc)` invoked at the entry of the elements, before and after the entry patches. The arguments are in order, the current element, the tracked map flow, the direction :literal:`lw` (:math:`\pm 1`) and the slice index :literal:`islc`, i.e. :literal:`-1` before the entry patches and :literal:`-3` after them (only :literal:`-1` for the elements without body, e.g. markers and patches). (default: :const:`nil`). 
+	A *callable* :literal:`(elm, mflw, lw, islc)` invoked at the entry of the elements, before and after the entry patches. The arguments are in order, the current element, the tracked map flow, the direction :literal:`lw` (:math:`\pm 1`) and the slice index :literal:`islc`, i.e. :literal:`-1` before the entry patches and :literal:`-3` after them (only :literal:`-1` for the patches, and never called for the markers). (default: :const:`nil`). 
 	  
 	Example: :expr:`atentry = myaction`.
 
@@ -268,7 +268,7 @@ The :var:`twiss` command supports the following attributes:
 	Example: :expr:`atslice = myaction`.
 
 **atexit** 
-	A *callable* :literal:`(elm, mflw, lw, islc)` invoked at the exit of the elements, before and after the exit patches. The arguments are in order, the current element, the tracked map flow, the opposite direction :literal:`lw` (:math:`\mp 1`) and the slice index :literal:`islc`, i.e. :literal:`-4` before the exit patches and :literal:`-2` after them (only :literal:`-2` for the elements without body, e.g. markers and patches). (default: :const:`nil`). 
+	A *callable* :literal:`(elm, mflw, lw, islc)` invoked at the exit of the elements, before and after the exit patches. The arguments are in order, the current element, the tracked map flow, the opposite direction :literal:`lw` (:math:`\mp 1`) and the slice index :literal:`islc`, i.e. :literal:`-4` before the exit patches and :literal:`-2` after them (only :literal:`-2` for the patches and the markers, see :ref:`slice selectors <sec.track.slcsel>`). (default: :const:`nil`). 
 
 	Example: :expr:`atexit = myaction`.
 

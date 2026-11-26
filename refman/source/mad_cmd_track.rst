@@ -227,7 +227,7 @@ Command synopsis
     Example: :expr:`apersel = \\e,_,_,i -> i == -4 and (not e or e.kind == 'collimator')`, i.e. at the end of the body of the collimators.
 
 **atentry** 
-    A *callable* :literal:`(elm, mflw, lw, islc)` invoked at the entry of the elements, before and after the entry patches. The arguments are in order, the current element, the tracked map flow, the direction :literal:`lw` (:math:`\pm 1`) and the slice index :literal:`islc`, i.e. :literal:`-1` before the entry patches and :literal:`-3` after them (only :literal:`-1` for the elements without body, e.g. markers and patches). (default: :literal:`fnil`). 
+    A *callable* :literal:`(elm, mflw, lw, islc)` invoked at the entry of the elements, before and after the entry patches. The arguments are in order, the current element, the tracked map flow, the direction :literal:`lw` (:math:`\pm 1`) and the slice index :literal:`islc`, i.e. :literal:`-1` before the entry patches and :literal:`-3` after them (only :literal:`-1` for the patches, and never called for the markers). (default: :literal:`fnil`). 
 
     Example: :expr:`atentry = myaction`.
 
@@ -237,7 +237,7 @@ Command synopsis
     Example: :expr:`atslice = myaction`.
 
 **atexit** 
-    A *callable* :literal:`(elm, mflw, lw, islc)` invoked at the exit of the elements, before and after the exit patches. The arguments are in order, the current element, the tracked map flow, the opposite direction :literal:`lw` (:math:`\mp 1`) and the slice index :literal:`islc`, i.e. :literal:`-4` before the exit patches and :literal:`-2` after them (only :literal:`-2` for the elements without body, e.g. markers and patches). (default: :literal:`fnil`). 
+    A *callable* :literal:`(elm, mflw, lw, islc)` invoked at the exit of the elements, before and after the exit patches. The arguments are in order, the current element, the tracked map flow, the opposite direction :literal:`lw` (:math:`\mp 1`) and the slice index :literal:`islc`, i.e. :literal:`-4` before the exit patches and :literal:`-2` after them (only :literal:`-2` for the patches and the markers, see :ref:`slice selectors <sec.track.slcsel>`). (default: :literal:`fnil`). 
 
     Example: :expr:`atexit = myaction`.
 
@@ -389,7 +389,7 @@ The *mtable* has also the computed column :literal:`ename`, which returns the el
 Dynamical tracking
 ------------------
 
-:numref:`fig track trkslc` presents the scheme of the dynamical tracking through an element sliced with :literal:`nslice=3`. The actions :literal:`atentry` (index :literal:`-1` before the entry patches, index :literal:`-3` after the entry patches, i.e. at the beginning of the body), :literal:`atslice` (indexes :literal:`0..3` in the body), and :literal:`atexit` (index :literal:`-4` before the exit patches, i.e. at the end of the body, index :literal:`-2` after the exit patches) are reversed between the forward tracking (:literal:`dir=1` with increasing :math:`s`-position) and the backward tracking (:literal:`dir=-1` with decreasing :math:`s`-position). By default, the action :literal:`atsave` is attached to the exit (index :literal:`-2`) and the action :literal:`ataper` to the end of the body (index :literal:`-4`, in the frame of the element), and hence they are also both reversed in the backward tracking.
+:numref:`fig track trkslc` presents the scheme of the dynamical tracking through an element sliced with :literal:`nslice=3`. The actions :literal:`atentry` (index :literal:`-1` before the entry patches, index :literal:`-3` after the entry patches, i.e. at the beginning of the body), :literal:`atslice` (indexes :literal:`0..3` in the body), and :literal:`atexit` (index :literal:`-4` before the exit patches, i.e. at the end of the body, index :literal:`-2` after the exit patches) are reversed between the forward tracking (:literal:`dir=1` with increasing :math:`s`-position) and the backward tracking (:literal:`dir=-1` with decreasing :math:`s`-position). By default, the action :literal:`atsave` is attached to the exit (index :literal:`-2`) and the action :literal:`ataper` to the end of the body (index :literal:`-4`, in the frame of the element), and hence they are also both reversed in the backward tracking. A marker has a single step, its exit (index :literal:`-2`), see :ref:`slice selectors <sec.track.slcsel>`.
 
 .. _fig track trkslc:
 

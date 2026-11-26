@@ -292,7 +292,7 @@ Some elements define new attributes or override the default values provided by t
 Marker
 """"""
 
-The :var:`marker` element is a special element of zero length that marks a place in the sequence, e.g. an observation point, without physics. Its aperture is checked at its exit when :literal:`aper=true`, and the sequences start and end with the markers :literal:`$start` and :literal:`$end`.
+The :var:`marker` element is a special element of zero length that marks a place in the sequence, e.g. an observation point, without physics. It has a single step, its exit: the actions :literal:`atentry` and :literal:`atslice` are not called, its tilt and misalignment are ignored, it gives one row in the *mtables* of :var:`track` and :var:`survey` whatever the selector of :literal:`save` (see :ref:`slice selectors <sec.track.slcsel>`), and its aperture is checked there when :literal:`aper=true`. The :var:`multipole` without strength and the :var:`nllens` and :var:`beambeam` not enabled are tracked as markers, and the sequences start and end with the markers :literal:`$start` and :literal:`$end`.
 
 Drift, Collimator, Instrument, Placeholder
 """"""""""""""""""""""""""""""""""""""""""
@@ -428,7 +428,7 @@ The :var:`solenoid` element defines the following attributes:
 Multipole
 """""""""
 
-The :var:`multipole` element is a thin element and defines the following attributes: 
+The :var:`multipole` element is a thin element, tracked as a marker when it has no strength, i.e. :literal:`knl`, :literal:`ksl`, :literal:`dknl`, :literal:`dksl`, :literal:`ksi` and :literal:`angle` are all zero, and defines the following attributes: 
 
 **knl, ksl**
 	 A *list* specifying respectively the multipolar and skew integrated strengths of the element [m\ :math:`^{-i+1}`]. (default: :literal:`{}`).
@@ -638,7 +638,7 @@ The :var:`ackicker` element is an AC dipole driving the beam at the tune :litera
 NLLens
 """"""
 
-The :var:`nllens` element is the thin non-linear lens of IOTA, tracked only if :literal:`enabled` is :const:`true`, and defines the following attributes:
+The :var:`nllens` element is the thin non-linear lens of IOTA, tracked only if :literal:`enabled` is :const:`true` (it is a marker otherwise), and defines the following attributes:
 
 **knll, cnll**
 	 A *number* specifying respectively the integrated strength and the dimensional parameter of the lens. (default: :const:`0`).

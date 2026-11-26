@@ -119,6 +119,8 @@ Selector                Slice indexes selected
 :literal:`atnone`       no index
 ======================  ======================================================================
 
+A marker has a single step, its exit (index :literal:`-2`), without slice, tilt or misalignment: only the action :literal:`atexit` is called, and it gives one row whatever the selector of :literal:`save`, while a predicate :literal:`savesel` saves it if it accepts the element at one of the indexes :literal:`-2`, :literal:`-1`, :literal:`0`, :literal:`1`, :literal:`-3` or :literal:`-4`. The multipoles without strength (:literal:`knl`, :literal:`ksl`, :literal:`dknl`, :literal:`dksl`, :literal:`ksi` and :literal:`angle` all zero) and the :var:`nllens` and :var:`beambeam` elements not enabled (default) are markers. The commands :var:`survey` and :var:`track` use the same steps for all the elements, hence their *mtables* have the same rows for the same selectors, e.g. with :expr:`nslice=3` the selectors :literal:`atentry`, :literal:`atexit`, :literal:`atmid`, :literal:`atbody`, :literal:`atslice`, :literal:`atbound` and :literal:`atall` give 1, 1, 1, 2, 4, 6, 8 rows for a thick quadrupole, 1, 1, 1, 1, 2, 6, 6 rows for a thin multipole or a monitor, and 1 row for a marker.
+
 The selectors are predicates :literal:`(elm, mflw, lw, islc)` and can be combined with the functions :literal:`ochain` and :literal:`achain` to build user-defined selectors for the attributes :literal:`savesel` and :literal:`apersel` of the commands.
 
 Module
@@ -179,7 +181,7 @@ The following example integrates a harmonic oscillator over a quarter of period 
 Examples
 --------
 
-The following example saves the slices of a quadrupole sliced in 4, then only its middle slice with 3 slices:
+The following example saves the slices of a quadrupole sliced in 4, then only its middle slice with 3 slices, the markers :literal:`$start` and :literal:`$end` having one row each:
 
 .. code-block:: mad
 
@@ -191,11 +193,11 @@ The following example saves the slices of a quadrupole sliced in 4, then only it
     seq.beam = beam { particle='proton', energy=1 }
     local t = track { sequence=seq, X0={x=1e-3}, nslice=4, save='atslice',
                       observe=0 }                 -- observe all elements
-    print(t[1].name, t[1].slc, t[3].slc, t.s[3])  -- q 0 2 0.5
+    print(t[2].name, t[2].slc, t[4].slc, t.s[4])  -- q 0 2 0.5 (t[1]: $start)
     local t = track { sequence=seq, X0={x=1e-3}, nslice=3, savesel=atmid,
                       observe=0 }
-    print(#t, t[1].slc, t.s[1])                   -- 2 2 0.66666666666667
-                                                  -- (q and the next implicit drift)
+    print(#t, t[2].slc, t.s[2])                   -- 4 2 0.66666666666667
+                  -- ($start, q, the next implicit drift, $end: one marker row)
 
 The following example compares the kick of a thick sextupole tracked with the schemes of order 2 and 4 and the TEAPOT scheme with 3 kicks:
 
