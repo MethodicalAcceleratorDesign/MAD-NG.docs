@@ -531,7 +531,7 @@ The :var:`elseparator` element defines the following attributes:
 **exl, eyl**
 	 A *number* specifying respectively the integrated electric field :math:`x`\ , :math:`y`\ -strength of the element [MV]. (default: :const:`0`).
 
-The electric field :math:`(E_x, E_y)` pushes a positive charge along :math:`(x, y)` and is not sensitive to the element direction. With a zero length, :var:`exl` and :var:`eyl` define a thin electrostatic kick, the limit of the thick element at first order in the field.
+The electric field :math:`(E_x, E_y)` pushes a positive charge along :math:`(x, y)` and is not sensitive to the element direction. With a zero length, :var:`exl` and :var:`eyl` define a thin electrostatic kick, the limit of the thick element at first order in the field. The fields, the integrated fields and the length can be knobs (parameters of the tracked damaps), also with a zero nominal field, which keep the map of the separator and are tracked by the compiled maps.
 
 
 Wiggler
