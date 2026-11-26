@@ -53,7 +53,7 @@ The method :literal:`MADX:load(src, [dst], [cfg])` translates the MAD-X file :li
 	A *logical* specifying that :literal:`src` is a MAD8 file, i.e. with statements ended by the end of lines and continued by :literal:`&`. (default: :const:`nil`).
 
 **rbarc**
-	A *logical* converting the lengths of the :literal:`rbend` from chord to arc. (default: :literal:`MADX.option.rbarc`).
+	A *logical* converting the lengths of the :literal:`rbend` from chord to arc. MAD-X has :literal:`RBARC=true` by default, i.e. the length of its :literal:`RBEND` is the chord, converted to the arc internally, while the default of MAD-NG is :const:`false`, i.e. the length is taken as the arc. Hence a MAD-X lattice of :literal:`RBEND` needs :literal:`rbarc=true` to reproduce MAD-X, e.g. an :literal:`RBEND` of 2 m and angle 0.2 gets the arc 2.003337 m with :literal:`rbarc=true` and 2 m without (0.17% shorter). The conversion applies to the elements of the :literal:`SEQUENCE` of MAD-X, not to the :literal:`RBEND` of a :literal:`LINE`, which keeps its length. (default: :literal:`MADX.option.rbarc`).
 
 **nopub**
 	A *logical* specifying to not publish the elements of the sequences in :literal:`MADX`. (default: :literal:`MADX.option.nopub`).
