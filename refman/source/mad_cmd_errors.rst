@@ -78,6 +78,11 @@ The :var:`errors` command returns an *mtable* if :literal:`save` is set (:const:
 
 The :literal:`table` attribute loads the same columns from an *mtable* or a TFS file, e.g. from the MAD-X :literal:`ESAVE` command, with the required column :literal:`name`, where the names of the columns are not case sensitive, :literal:`dz` has precedence over :literal:`ds` (even zero), and the MAD-X columns :literal:`mrex`, :literal:`mrey`, :literal:`mscalx`, :literal:`mscaly` are accepted for the monitor read errors. The loaded errors replace the existing ones, and the elements of the table not found in the sequence are ignored with a warning if they have non-zero errors. The rows with the same name follow the order of the occurrences in the sequence, an explicit name such as :literal:`MQ[2]` addresses the second occurrence directly, a range or a selection of the table keeps the ranks of the occurrences of the complete table, and the partial saves decorate the names when needed to preserve these ranks when reloading.
 
+Verified properties
+-------------------
+
+A field error :literal:`fcomp={dknl={0, dk}}` assigned to the quadrupole :literal:`qf` of the first example below (proton of 450 GeV) is an integrated gradient added to the thick quadrupole. The tune shift of :var:`twiss` equals the first order :math:`\Delta Q_1 = \frac{dk}{4\pi l}\int\beta_{11}\,ds` (Simpson's rule on 100 slices) to :math:`2.7\cdot 10^{-6}` for :math:`dk=10^{-5}` and :math:`2.7\cdot 10^{-5}` for :math:`10^{-4}`, i.e. the deviation of order 2 grows linearly with the error. The alignment errors are verified in :doc:`Misalignments <mad_phy_alignments>`.
+
 Examples
 --------
 
