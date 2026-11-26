@@ -45,7 +45,7 @@ The following table compares the three codes for each difference, the column MAD
      - Full series by default.
      - Truncated to degree 3 for a bend with :literal:`k1` (setting of MAD-X).
      - 11 degrees by default.
-     - MAD-NG and PTC. MADX-PTC is less accurate off axis.
+     - MAD-NG (adaptive default) and PTC, at the level of rounding. MADX-PTC degrades off axis in strongly curved bends, e.g. :const:`5e-8` on :math:`p_x` at :math:`x=2\cdot 10^{-2}` for :math:`h=0.05`.
    * - Exit fringe of the quadrupoles and kickers with the DKD model
      - Once per edge.
      - Applied twice at the exit.
