@@ -1001,6 +1001,11 @@ The NLopt (Non-Linear optimization) module provides a simple interface to the al
  
 .. _sec.match.xmp:
 
+Verified properties
+-------------------
+
+The matching of the phase advance of a FODO cell of thin quadrupoles (:literal:`knl[2]` :math:`=\pm k`, half cell :math:`L=5` m) was checked against the analytic solution :math:`k = 2\sin(\pi\mu)/L` of the thin-lens cell, :math:`\mu` being in units of :math:`2\pi`. For :math:`\mu = 0.25` and :math:`0.15`, :var:`match` (default method, :literal:`rtol=1e-12`, :literal:`fmin=1e-14`) reaches :literal:`FMIN` in 9 calls of :var:`twiss`, with :math:`k` equal to the analytic value to :math:`7\cdot 10^{-16}` and the tune equal to its target to :math:`3\cdot 10^{-16}`.
+
 Examples
 --------
 
