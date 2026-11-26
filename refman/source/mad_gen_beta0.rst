@@ -76,6 +76,11 @@ The :var:`beta0` object provides the following methods:
 **frommap**
 	 A *method*	:literal:`(map, [cplg], [beta], [sdir])` setting the block from the orbit and the linear part of the normalizing *damap* :literal:`map` (inverse of :literal:`tomap`, with the damping of the modes removed), with the attributes :literal:`cplg`, :literal:`beta` and :literal:`sdir` updated first when given, and returning the block. It sets the orbit, the optical functions of the modes in their planes (:literal:`beta33=1`, :literal:`alfa33=0`, :literal:`gama33=1` in 4D), the dispersions, the rank and the phases, which start from :const:`0` for a block not yet set from a damap and are cumulated otherwise, and, if :literal:`cplg` is :const:`true`, the coupling terms and the Edwards-Teng parametrization.
 
+Verified properties
+-------------------
+
+A :var:`beta0` block built from the first row of the periodic :var:`twiss` of a ring of 8 FODO cells, used as :literal:`X0` of :var:`twiss` on the same ring as a line, gives back the periodic optics at all the rows (:literal:`beta11`, :literal:`alfa11`, :literal:`beta22`, :literal:`alfa22`, :literal:`dx`, :literal:`dpx`, :literal:`mu1`, :literal:`mu2`). For the uncoupled ring, the block holds :literal:`beta11`, :literal:`alfa11`, :literal:`beta22`, :literal:`alfa22`, :literal:`dx`, :literal:`dpx`, :literal:`dy`, :literal:`dpy`, and the agreement is :math:`7\cdot 10^{-15}`. For the ring coupled by a thin skew quadrupole per cell, the block also holds :literal:`beta12`, :literal:`alfa12`, :literal:`beta21`, :literal:`alfa21`, :literal:`ev1`, :literal:`ev2` and :literal:`kpa` (or :literal:`gama11`), and the agreement is :math:`1.1\cdot 10^{-14}`. Without :literal:`kpa` and :literal:`gama11`, :literal:`gama11` is computed from :literal:`beta11` and :literal:`alfa11` by the uncoupled relation, which gives a wrong coupling parameter: the optics then differs by :const:`0.24` without warning. A coupled block must therefore be completed with :literal:`kpa` or :literal:`gama11` of :var:`twiss`.
+
 Examples
 --------
 
