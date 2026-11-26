@@ -460,6 +460,17 @@ Tracking linear normal form
 
 The optical functions are computed by tracking the normalizing map of the one-turn map along the sequence, see the chapter :doc:`Generic Physics <mad_mod_gphys>` for the normal forms and the functions :literal:`map2bet` and :literal:`bet2map`.
 
+.. _sec.twiss.verif:
+
+Verified properties
+-------------------
+
+The following properties of :var:`twiss` were checked against independent computations. These use the analytic transfer matrices of the sector bends, the quadrupoles and the drifts, for the FODO cells of 0.5 m quadrupoles with :math:`k_1=\pm 0.6`, 1 m drifts and sector bends of 2 m and :math:`\pi/20`. See also the optics of the rings, the dispersion, the chromaticities, the coupling and the radiation integrals in :ref:`Optics <sec.optics.verif>`.
+
+- **Transfer line:** from a :doc:`beta0 <mad_gen_beta0>` block (:math:`\beta_{11}=12`, :math:`\alpha_{11}=-1.5`, :math:`\beta_{22}=3`, :math:`\alpha_{22}=0.7`, :math:`D_x=0.3`, :math:`D_{px}=-0.02`) through 3 cells, :literal:`beta11`, :literal:`beta22`, :literal:`alfa11`, :literal:`dx`, :literal:`mu1` and :literal:`mu2` at the exit of all the 24 elements agree with the analytic propagation :math:`\beta = M_{11}^2\beta_0 - 2M_{11}M_{12}\alpha_0 + M_{12}^2\gamma_0` and :math:`\Delta\mu = \text{atan2}(M_{12}, M_{11}\beta_0 - M_{12}\alpha_0)/2\pi` to :math:`6\cdot 10^{-15}`.
+- **Chromatic functions:** with :literal:`chrom=true`, the functions :literal:`wx`, :literal:`wy` and their phases :literal:`wxp`, :literal:`wyp` at the start of a ring of quadrupoles agree with the centred differences of the analytic :math:`\beta` and :math:`\alpha` of the exact linear maps at :math:`\pm\delta`, to :math:`2.4\cdot 10^{-6}`. This is the accuracy of the finite difference of :var:`twiss`, whose shift of the momentum is :math:`10^{-6}`.
+- **Equilibrium emittances:** with :literal:`radiate=true`, :literal:`ex` converges to the emittance of Sands as :math:`1/\text{nslice}^2`, e.g. 5.5% too large with one slice per bend. The slicing of the bends is therefore needed, see :doc:`Emittances <mad_cmd_emit>`.
+
 Examples
 --------
 
