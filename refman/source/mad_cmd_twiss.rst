@@ -300,6 +300,8 @@ The :var:`twiss` command supports the following attributes:
 **cotol**
 	A *number* specifying the closed orbit tolerance. If all the coordinates of the Newton step of a particle or a damap are smaller than :literal:`cotol` in absolute value, then it is tagged as :literal:`"stable"`, see :var:`cofind`. (default: :const:`nil`, i.e. :const:`1e-8`). 
 
+	With damaps, :var:`twiss` calls :var:`cofind` with :expr:`copred = min(1e-12, cotol)`: the search stops when the next Newton step is predicted below this bound, and the one-turn map, tracked from this orbit at the order of :var:`twiss`, measures this step. If the measured step is above the bound, the orbit is searched again with measured steps and the one-turn map is tracked again (message "orbit(s) not closed by the one-turn-map(s)" with :literal:`info>=2`). The orbit reported is thus within this bound of the fixed point, not closed by a last measured step: on a ring of 100 m with sextupoles and orbit kicks (:math:`x=-8.5\times 10^{-3}` m), the search takes 3 passes instead of 4, the orbit is :math:`9.3\times 10^{-15}` m from the orbit of :expr:`cotol=1e-15` and :literal:`q1` :math:`1.4\times 10^{-14}` from it, while the finite differences search (:literal:`costp`, unchanged) gives :math:`1.3\times 10^{-16}` m. At :literal:`deltap=0.01` the prediction is not reached before the fourth pass and the search is unchanged. A smaller :literal:`cotol` tightens the bound.
+
 	Example: :expr:`cotol = 1e-6`.
 
 **O1**

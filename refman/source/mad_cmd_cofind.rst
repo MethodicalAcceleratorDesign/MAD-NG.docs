@@ -51,6 +51,7 @@ Command synopsis
 		apersel=nil,    -- aperture selector (predicate)
 		coitr=25,       -- maximum number of iterations
 		cotol=1e-8,     -- closed orbit tolerance (i.e. max |dX|)
+		copred=false,   -- stop on the predicted step (damaps)
 		costp=1e-8,     -- relative finite differences step for jacobian
 		O1=0,           -- optional final coordinates translation
 		info=nil,       -- information level (output on terminal)
@@ -238,6 +239,11 @@ The :var:`cofind` command supports the following attributes:
 	A *number* specifying the closed orbit tolerance. If all the coordinates of the Newton step of a particle or a damap are smaller than :literal:`cotol` in absolute value, then it is tagged as :literal:`"stable"` (the last step is applied). If the Jacobian :math:`R-I` is singular, the object is tagged as :literal:`"stable"` if the residual :math:`X_1-X_0` is smaller than :literal:`cotol`, otherwise as :literal:`"singular"` with a warning. (default: :const:`1e-8`). 
 
 	Example: :expr:`cotol = 1e-6`.
+
+**copred**
+	A *number* stopping the search of a damap as soon as its next Newton step is predicted below :literal:`copred`, without the pass that would measure and apply this step, or :const:`false` to disable the prediction. The prediction is :math:`c\,d^2`, where :math:`d` is the largest coordinate of the last step in absolute value and :math:`c` the largest of the two estimates :math:`|dx|/|dx_p|^2` given by the last three steps (Newton converges quadratically), hence the search never stops on a prediction before the third pass. The orbit is then at the predicted step of the fixed point, i.e. not closed to :literal:`cotol` by a measured step, and the damap is marked with the field :literal:`copred=true`, which the caller must check, as :var:`twiss` does with its one-turn maps. The finite differences Jacobian (:literal:`mapdef=false`) is not concerned. (default: :const:`false`).
+
+	Example: :expr:`copred = 1e-12`.
 
 **O1**
 	A *mappable* specifying the coordinates :literal:`{x,px,y,py,t,pt}` to *subtract* from the final coordinates of the particles or the damaps, i.e. a translation forced at the end of the tracking before the closure, the orbit found satisfies :math:`X_1 = X_0 + O_1`. It allows e.g. to turn a linac into a ring. Each tracked object can hold its own :literal:`O1` and :literal:`rfdf`: with :literal:`rfdf` :math:`=e`, the orbit is the fixed point of the ring with all the RF frequencies scaled by :math:`1+e`, i.e. :literal:`t` is shifted per turn by :math:`\text{sdir}\,l/\beta\,e/(1+e)` with the relative time (:literal:`totalpath=false`), or closed modulo the RF period scaled by :math:`1/(1+e)` with the total path. (default: :const:`0`). 
