@@ -210,7 +210,7 @@ The :var:`drift_element`, :var:`patch_element`, :var:`extrn_element` and :var:`s
 	 A *logical* specifying to kill the exit fringe fields of the element. (default: :const:`false`).
 
 **kill_body**
-	 A *logical* specifying to skip the body of the element when tracking, i.e. only the frame changes and the fringe fields are applied. (default: :const:`false`).
+	 A *logical* specifying to skip the body of the element when tracking, i.e. only the frame changes and the fringe fields are applied. The survey skips the body too: the frame moves neither by the length nor by the angle of the body, while :math:`s` still advances by the length of the element. Hence the global trajectory (survey plus track) stays continuous, but :math:`s` is no longer the geometric abscissa after the element, see :doc:`Geometric Maps <mad_phy_geomap>`. (default: :const:`false`).
 
 **ktap**
 	 A *number* specifying the tapering factor of the element, i.e. its strengths are scaled by :math:`1+\text{ktap}` when the radiation is on, see the :doc:`taper <mad_cmd_taper>` command. (default: :const:`0`).
