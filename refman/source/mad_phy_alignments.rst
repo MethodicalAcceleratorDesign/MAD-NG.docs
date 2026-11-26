@@ -41,6 +41,17 @@ The elements of the assembly are inserted in the sequence between two occurrence
 
 An assembly can hold a *list* of elements per sequence, named by the name of the sequence, e.g. :expr:`assembly 'mb' { l=15, lhcb1={...}, lhcb2={...} }`, to share the same assembly between several sequences. The attribute :literal:`misalign` of such a named list gives the position of this line in the frame of the assembly, e.g. the horizontal offset of a beam in a twin aperture magnet, such that the misalignments of the assembly (e.g. a roll :literal:`dpsi`) act around the axis of the assembly.
 
+Verified properties
+-------------------
+
+The maps of the misalignments were checked against exact properties (proton of 2 GeV at :math:`(x, p_x, y, p_y, t, p_t) = (2\cdot 10^{-3}, -3\cdot 10^{-4}, 10^{-3}, 2\cdot 10^{-4}, 10^{-3}, 10^{-3})`, :literal:`misalign=true`):
+
+- **Field-free element:** a particle moves on a straight line whatever the placement of a field-free element, hence a misaligned drift of 2 m must give a plain drift. It does to :math:`6\cdot 10^{-16}` for each of :literal:`dx`, :literal:`dy`, :literal:`dz`, :literal:`dtheta`, :literal:`dphi` and :literal:`dpsi` (:math:`10^{-3}` to :math:`0.3`), for the six together, and for :literal:`dir=-1`.
+- **Translation:** a quadrupole displaced by :math:`(dx, dy)` gives exactly the map :math:`M(X-d)+d` of the quadrupole :math:`M` centred on the displaced axis.
+- **Roll:** the roll :literal:`dpsi` of a straight element gives exactly its :literal:`tilt` of the same angle.
+
+The continuity of the global ray between :var:`survey` and :var:`track` through the misaligned elements, the tilts and the patches is checked in :doc:`Geometric Maps <mad_phy_geomap>`.
+
 Examples
 --------
 
