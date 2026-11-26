@@ -325,6 +325,16 @@ The following example shows how to access to the rows with the :literal:`:foreac
 	--           p11   4.2   true
 
 
+Verified properties
+-------------------
+
+A :var:`twiss` *mtable* of a ring (74 rows, with the complex RDT columns :literal:`f3000` and :literal:`f2100`) written to a TFS file and read back with :literal:`mtable:read` gives:
+
+- **Default format** (:literal:`MAD.option.numfmt` :math:`=` :literal:`"% -.10g"`): the numbers keep 10 significant digits. The real columns, the complex columns and the header (e.g. :literal:`q1`) differ by up to :math:`4.6\cdot 10^{-10}` (relative), i.e. the rounding of the format.
+- **Full precision** (:expr:`colfmt = { numfmt='%.17g' }`): the real columns, the complex columns and the header are read back bit for bit.
+
+Hence the TFS files written with the default format are not suited to restart a computation at the precision of the tracking, e.g. a :doc:`beta0 <mad_gen_beta0>` block built from a row read back. The format :literal:`%.17g` is needed for that.
+
 Examples
 --------
 
