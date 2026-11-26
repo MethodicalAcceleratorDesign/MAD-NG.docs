@@ -12,6 +12,61 @@ The names PTC and MADX-PTC are used with a strict meaning in this manual:
 
 A difference can be referenced to both PTC and MADX-PTC when possible. A difference measured with MADX-PTC is attributed to PTC only if its mechanism is found in the sources of PTC, otherwise it is attributed to MADX-PTC. Where MAD-NG differs from PTC, its choice is justified by a computation from first principles independent of both codes, e.g. by the integration of the Lorentz force in a field built from the Maxwell equations, see :ref:`Verification <sec.dynmap.verif>` in :doc:`Dynamic Maps <mad_phy_dynmap>` and the example :literal:`ex-rk-edge` in :doc:`Integrators <mad_phy_integrators>`. The track tests of MAD-NG against MADX-PTC and their reproduction are described in :literal:`tests/utests/twiss_ptc/PTC_DIFFERENCES.md`.
 
+Summary
+-------
+
+The following table compares the three codes for each difference, the column MADX-PTC giving what the tests measured with MAD-X 5.08.01, and the column PTC what its sources do. The last column says which one is the most accurate and why, the details being in the sections below.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 14 22 22 22 20
+
+   * - Difference
+     - MAD-NG
+     - MADX-PTC (measured)
+     - PTC (according to its code)
+     - Most accurate
+   * - Gradient in the wedge of a pole face (bends with :literal:`k1` and :literal:`e1`, :literal:`e2`)
+     - Exact kick :math:`k_1\tan e`.
+     - Small angle kick :math:`k_1 e`.
+     - Small angle kick :math:`k_1 e` (:literal:`MAD8_WEDGE`, on by default).
+     - MAD-NG: it matches a soft edge integrated from Maxwell. PTC errs by :math:`2k_1(\tan e - e)` at order 2, e.g. 0.108 for :math:`k_1=1` at 30 degrees.
+   * - Gap term of the dipole fringe off momentum (:literal:`fint`, :literal:`hgap`)
+     - Decreases as :math:`1/(1+\delta)`.
+     - Grows as :math:`1+\delta`.
+     - Grows as :math:`p_z \approx 1+\delta`.
+     - MAD-NG: it matches a soft edge integrated from Maxwell. All agree on momentum.
+   * - Methods 4 and 6 of the thick elements
+     - Yoshida schemes, of order 4 and 6.
+     - Order 2 only.
+     - Simpson and Boole weights, hence order 2 only.
+     - MAD-NG: same physics, but its error decreases much faster with the slices.
+   * - Multipoles in the curved frame of the bends
+     - Full series by default.
+     - Truncated to degree 3 for a bend with :literal:`k1` (setting of MAD-X).
+     - 11 degrees by default.
+     - MAD-NG and PTC. MADX-PTC is less accurate off axis.
+   * - Exit fringe of the quadrupoles and kickers with the DKD model
+     - Once per edge.
+     - Applied twice at the exit.
+     - Once per edge (:literal:`fringe_STRAIGHTr`).
+     - MAD-NG and PTC. MADX-PTC is wrong: a short kicker does not cancel.
+   * - Thin multipole with an angle (thin bend)
+     - Kick between two exact half rotations of the frame.
+     - Expanded kick, independent of :math:`p_x` and :math:`p_y`.
+     - Thin kick without angle terms (:literal:`KICKTR`): the terms of MADX-PTC come from the conversion of MAD-X.
+     - MAD-NG: a chain of thin bends converges to the exact sector bend.
+   * - Skew quadrupole with other multipoles
+     - Always a thick rotated quadrupole.
+     - :literal:`k1s` becomes a field error and :literal:`ksl` is ignored.
+     - Not concerned: this is the conversion of MAD-X.
+     - MAD-NG: MADX-PTC changes the result by about 5000 times the effect of the other multipoles.
+   * - Charge of the particles
+     - Charge :math:`q` of the particle, or the option :literal:`nocharge` for the MAD-X lattices.
+     - Charge 1 by default (:literal:`nocharge=true`).
+     - Charge of the particle.
+     - Same physics: a convention to set consistently with the lattice.
+
 MAD-X
 -----
 
@@ -39,10 +94,10 @@ These differences come from the conversion and the settings of MAD-X, not from P
 	MAD-NG combines :literal:`k1` and :literal:`k1s` into the thick map of a rotated quadrupole of strength :math:`\sqrt{k_1^2+k_{1s}^2}` in all cases. MADX-PTC does the same only for a quadrupole without other multipoles: with a sextupole component :literal:`knl={0,0,0.01}`, its :literal:`k1s` becomes a field error and the final :math:`p_x` changes by :const:`6.5e-5`, against :const:`1.2e-8` (the size of the sextupole kick) in MAD-NG. The attribute :literal:`ksl` of a quadrupole has no effect in MADX-PTC (measured: quadrupole :math:`l=1.5`, :math:`k_1=0.25`, :math:`k_{1s}=-0.2`; without other multipoles both codes agree to 12 digits).
 
 **Exit fringe of the DKD model**
-	With the DKD model (:literal:`model=1`), MADX-PTC applies the exit fringe of the quadrupoles and of the kickers twice. For a kicker of vanishing length (:math:`l=10^{-3}`, :math:`b_1=1/6`, :math:`x=0.1`), the entry and exit fringes of the same field must cancel. Instead, the net change of :math:`x` is :math:`b_1x^2/8 = 2.08\cdot 10^{-4}`: the exit alone gives :math:`4.18\cdot 10^{-4}`, twice the expected value. The TKT model agrees with MAD-NG to :const:`1.4e-14` with the fringe fields. The mechanism was not found in the routines :literal:`EDGE` and :literal:`fringe_STRAIGHT` of PTC (:literal:`Sh_def_kind.f90`), hence the difference is attributed to MADX-PTC until it is located.
+	With the DKD model (:literal:`model=1`), MADX-PTC applies the exit fringe of the quadrupoles and of the kickers twice. For a kicker of vanishing length (:math:`l=10^{-3}`, :math:`b_1=1/6`, :math:`x=0.1`), the entry and exit fringes of the same field must cancel. Instead, the net change of :math:`x` is :math:`b_1x^2/8 = 2.08\cdot 10^{-4}`: the exit alone gives :math:`4.18\cdot 10^{-4}`, twice the expected value. The TKT model agrees with MAD-NG to :const:`1.4e-14` with the fringe fields. PTC applies one fringe per edge for this model, symmetric between the entry and the exit (:literal:`fringe_STRAIGHTr`, :literal:`Sh_def_kind.f90:1753`), as MAD-NG, hence the doubling comes from MADX-PTC.
 
 **Thin multipole with an angle**
-	For a thin :var:`multipole` with an angle, MADX-PTC gives :math:`p_x \leftarrow p_x - B_y + k_{n0}(1+\delta) - k_{n0}^2 x/l_{\text{rad}}`, independent of the incoming :math:`p_x` and :math:`p_y`, and the attribute :literal:`angle` itself does not change the orbit. This is the kick of the expanded Hamiltonian of PTC (:literal:`KICKR`, branch :literal:`exact=false`, :literal:`Sh_def_kind.f90:6374`). MAD-NG applies the kick between two exact half rotations of the frame, the symmetric splitting of the exact thin bend, with the :math:`p_z` of the full momentum. The two maps differ by :math:`O(\alpha^3)`, e.g. :const:`2.3e-2` on the linear map for :math:`\alpha=0.075`, and a chain of :math:`N` thin bends of MAD-NG converges to the exact sector bend as :math:`1/N^2`, see :doc:`Dynamic Maps <mad_phy_dynmap>`.
+	For a thin :var:`multipole` with an angle, MADX-PTC gives :math:`p_x \leftarrow p_x - B_y + k_{n0}(1+\delta) - k_{n0}^2 x/l_{\text{rad}}`, independent of the incoming :math:`p_x` and :math:`p_y`, and the attribute :literal:`angle` itself does not change the orbit. The thin kick of PTC (:literal:`KICKTR`, :literal:`Sh_def_kind.f90:4939`) is the plain kick of the multipoles, without these terms of angle, hence they come from the conversion of MAD-X. They have the form of the expanded Hamiltonian of PTC (:literal:`KICKR`, branch :literal:`exact=false`, :literal:`Sh_def_kind.f90:6374`). MAD-NG applies the kick between two exact half rotations of the frame, the symmetric splitting of the exact thin bend, with the :math:`p_z` of the full momentum. The two maps differ by :math:`O(\alpha^3)`, e.g. :const:`2.3e-2` on the linear map for :math:`\alpha=0.075`, and a chain of :math:`N` thin bends of MAD-NG converges to the exact sector bend as :math:`1/N^2`, see :doc:`Dynamic Maps <mad_phy_dynmap>`.
 
 **Versions**
 	The results of MADX-PTC changed between MAD-X 5.05.02 and 5.08.01, e.g. up to :const:`0.26` on a kicker and :const:`1.3e-3` on the bends with :literal:`k1`, :literal:`k1s` and fringe fields. The references of the tests of MAD-NG were regenerated with 5.08.01 (masses of CODATA 2018).
@@ -53,10 +108,10 @@ PTC
 These differences come from the code of PTC itself.
 
 **Gradient in the wedge of a pole face**
-	For a bend with :literal:`k1` and a pole face angle :math:`e`, PTC applies in the frame of the face the kick :math:`p_x \leftarrow p_x + k_1e\,(x^2-y^2)` and :math:`p_y \leftarrow p_y - 2k_1e\,xy`, i.e. the small angle limit of MAD8. With the multipole fringe, the coefficients become :math:`1.25e` and :math:`0.75e` (:literal:`MAD8_WEDGE=.TRUE.` by default, :literal:`Sh_def_kind.f90:136`; :literal:`WEDGE_COEFF`, :literal:`Sn_mad_like.f90:3377`; :literal:`fringe_TEAPOTr`, :literal:`Sh_def_kind.f90:14039`). MAD-NG uses the hard-edge limit exact in :math:`e`, i.e. :math:`k_1\tan e\,(x^2-y^2)` and :math:`-2k_1\tan e\,xy` in the frame of the body, which is :math:`k_1\sin e\,(\cos^2 e\,x^2 - y^2)` in the frame of the face, and :math:`\cos^2 e + 1/4`, :math:`3/4` with the multipole fringe. The coefficients differ by :math:`O(e^3)`, :math:`\frac{7}{6}e^3` on :math:`x^2` and :math:`e^3/6` on :math:`y^2`. The soft edge integrated from the Maxwell equations converges to the law of MAD-NG as :math:`w^2`, while the small angle limit keeps the error :math:`2k_1(\tan e - e)` at the order 2, e.g. :const:`0.108` for :math:`k_1=1` at 30 degrees (example :literal:`ex-rk-edge`). The kick of MAD-NG follows :math:`k_1\tan e` to :math:`2\cdot 10^{-12}` (relative) from :math:`e=10^{-12}` rad to 89 degrees, without loss of accuracy at small angles. Near 90 degrees, where the pole face becomes parallel to the beam, the rotation to the face fails: a particle at :math:`x=10^{-2}` is lost from 89.9 degrees (:literal:`status='lost'`, :math:`p_x` not a number), and a damap raises the error of the square root of :math:`p_z` at 90 degrees.
+	For a bend with :literal:`k1` and a pole face angle :math:`e`, PTC applies in the frame of the face the kick :math:`p_x \leftarrow p_x + k_1e\,(x^2-y^2)` and :math:`p_y \leftarrow p_y - 2k_1e\,xy`, i.e. the small angle limit of MAD8. With the multipole fringe, the coefficients become :math:`1.25e` and :math:`0.75e` (:literal:`MAD8_WEDGE=.TRUE.` by default, :literal:`Sh_def_kind.f90:136`; :literal:`WEDGE_COEFF`, :literal:`Sn_mad_like.f90:3377`; :literal:`fringe_TEAPOTr`, :literal:`Sh_def_kind.f90:14039`). MAD-NG uses the hard-edge limit exact in :math:`e`, i.e. :math:`k_1\tan e\,(x^2-y^2)` and :math:`-2k_1\tan e\,xy` in the frame of the body, which is :math:`k_1\sin e\,(\cos^2 e\,x^2 - y^2)` in the frame of the face, and :math:`\cos^2 e + 1/4`, :math:`3/4` with the multipole fringe. The coefficients differ by :math:`O(e^3)`, :math:`\frac{7}{6}e^3` on :math:`x^2` and :math:`e^3/6` on :math:`y^2`. The soft edge integrated from the Maxwell equations converges to the law of MAD-NG as :math:`w^2`, while the small angle limit keeps the error :math:`2k_1(\tan e - e)` at the order 2, e.g. :const:`0.108` for :math:`k_1=1` at 30 degrees (example :literal:`ex-rk-edge`). The kick of MAD-NG follows :math:`k_1\tan e` to :math:`2\cdot 10^{-12}` (relative) from :math:`e=10^{-12}` rad to 89 degrees, without loss of accuracy at small angles. Near 90 degrees, where the pole face becomes parallel to the beam, the particles cannot pass, e.g. a particle at :math:`x=10^{-2}` is lost from 89.9 degrees (:literal:`status='lost'`). The pole face angles :math:`|e| \geq \pi/2` are refused with an error when :var:`track` enters the element, see :var:`e1` in :doc:`Elements <mad_gen_elements>`.
 
 **Finite gap of the dipole fringe**
-	The term of the fringe of finite extent :math:`2\,\text{hgap}\cdot\text{fint}` is proportional to :math:`p_z` in PTC (:literal:`FRINGE_dipoleR`, :literal:`Sh_def_kind.f90`), i.e. it grows as :math:`1+\delta`. In MAD-NG it is proportional to :math:`1/(1+\delta)`, as given by the integration of the Lorentz force through a soft fringe, the angle of the fringe following the curvature :math:`h/(1+\delta)` of the particle. Both agree on momentum, and their ratio is :math:`(1+\delta)^2` off momentum. E.g. for an :var:`sbend` with :math:`l=1.5` m, angle :math:`0.075`, :literal:`fint=0.8` and :literal:`hgap=0.05`, a proton of 1 GeV at :math:`y=10^{-2}` gets :math:`p_y` kicks from the gap term of :const:`3.9937e-6`, :const:`3.883e-6` and :const:`3.515e-6` in MAD-NG for :math:`p_t = 0`, :const:`0.01` and :const:`0.05`. MADX-PTC gives :const:`4.108e-6` and :const:`4.542e-6` off momentum, see :doc:`Dynamic Maps <mad_phy_dynmap>`.
+	The term of the fringe of finite extent :math:`2\,\text{hgap}\cdot\text{fint}` is proportional to :math:`p_z` in PTC (:literal:`FRINGE_dipoleR`, :literal:`Sh_def_kind.f90`), i.e. it grows as :math:`1+\delta`. In MAD-NG it is proportional to :math:`1/(1+\delta)`, as given by the integration of the Lorentz force through a soft fringe, the angle of the fringe following the curvature :math:`h/(1+\delta)` of the particle. Both agree on momentum, and their ratio is :math:`(1+\delta)^2` off momentum. E.g. for an :var:`sbend` with :math:`l=1.5` m, angle :math:`0.075`, :literal:`fint=0.8` and :literal:`hgap=0.05`, a proton of 1 GeV at :math:`y=10^{-2}` gets :math:`p_y` kicks from the gap term of :const:`3.9937e-6`, :const:`3.883e-6` and :const:`3.515e-6` in MAD-NG for :math:`p_t = 0`, :const:`0.01` and :const:`0.05`. MADX-PTC gives :const:`4.108e-6` and :const:`4.542e-6` off momentum, see :doc:`Dynamic Maps <mad_phy_dynmap>`. The integration of the Lorentz force through a soft edge of width :math:`w` with :literal:`fint` :math:`= w/(4\,\text{hgap})` (example :literal:`ex-rk-edge`, :literal:`bend-edge.mad`) settles it. The residual of order 2 of the map of MAD-NG, which contains the coefficient of :math:`y\,p_t` in :math:`p_y`, vanishes as :math:`w^2` without :literal:`k1`, e.g. :const:`1.122e-3` and :const:`2.822e-4` for :math:`w = 0.02, 0.01` at 30 degrees. This would not happen with the law in :math:`1+\delta`.
 
 **Integration methods of the thick elements**
 	The methods 4 and 6 of the TKT model of PTC (:literal:`INTER_KTK`, :literal:`Sh_def_kind.f90:8305`) apply between equal thick steps the kicks of the weights of Simpson :math:`(1,4,1)/6` and of Boole :math:`(7,32,12,32,7)/90`. These weights improve the quadrature of the kicks, not the splitting. Since all the coefficients are positive, the theorem of Sheng and Suzuki limits the order of the splitting to 2, and these methods are of order 2 in the number of slices. The tests of MAD-NG, with schemes that reproduce these methods to :const:`2e-14`, observe the order 2, e.g. the error of the method 6 stops at :const:`5.5e-11` with 8 slices against :const:`4e-15` for the method 6 of MAD-NG. The schemes of MAD-NG are the schemes of Yoshida of the orders 2, 4, 6 and 8, which have negative steps, see :doc:`Integrators <mad_phy_integrators>`. Hence the differences between MAD-NG and MADX-PTC for the methods 4 and 6 (:const:`2e-5` to :const:`7e-5` on quadrupoles, :const:`3e-7` on sextupoles) are the truncation errors of PTC.

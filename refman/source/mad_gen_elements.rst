@@ -183,7 +183,7 @@ The :var:`drift_element`, :var:`patch_element`, :var:`extrn_element` and :var:`s
 	 A *list* specifying respectively the multipolar and skew integrated strengths errors of the element [m\ :math:`^{-i+1}`]. (default: :const:`{}`).
 
 **e1, e2**
-	 A *number* specifying respectively the horizontal angle of the pole faces at entry and exit of the element [rad]. A positive angle goes toward inside the element, see :numref:`figsbend` and :numref:`figrbend`. (default: :const:`0`).
+	 A *number* specifying respectively the horizontal angle of the pole faces at entry and exit of the element [rad]. A positive angle goes toward inside the element, see :numref:`figsbend` and :numref:`figrbend`. A pole face parallel to the beam lets no particle pass, hence :var:`track` raises an error when it enters a bending element with an effective angle :math:`|e| \geq \pi/2`, i.e. :literal:`e1+angle/2` and :literal:`e2+angle/2` for the :var:`rbend` with a curved geometry, e.g. an :var:`rbend` of angle 0.1 is refused for :literal:`e1` of 88 degrees and accepted for 80 degrees. The check is done when the element is tracked, as its attributes can be deferred expressions. (default: :const:`0`).
 
 **h1, h2**
 	 A *number* specifying respectively the horizontal curvature of the pole faces at entry and exit of the element [m\ :math:`^{-1}`]. A positive curvature goes toward inside the element. (default: :const:`0`).
