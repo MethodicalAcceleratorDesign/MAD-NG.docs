@@ -2,13 +2,15 @@ Differences with MAD-X and PTC
 ==============================
 .. _ch.phy.diff:
 
-This chapter lists the differences of physics between MAD-NG and three other references. Each difference gives its origin, its size and the reason of the choice of MAD-NG:
+This chapter lists the differences of physics between MAD-NG and three other references. Each difference gives its origin, its size and the reason of the choice of MAD-NG.
 
-- **MAD-X**: its own models and conventions, e.g. the normalization of the strengths and the commands :literal:`twiss` and :literal:`track`.
-- **MADX-PTC**: PTC driven by MAD-X through :literal:`ptc_create_universe`, :literal:`ptc_create_layout`, :literal:`ptc_setswitch` and :literal:`ptc_twiss`. The results depend on the conversion of the elements of MAD-X into PTC and on the settings chosen by MAD-X, which are not those of PTC itself. The measurements quoted here were done with MAD-X 5.08.01 by the tests of MAD-NG.
-- **PTC (fpp_book)**: the code of E. Forest (FPP and PTC), whose sources are cited by file and line. With the theory, it is the physics reference of MAD-NG.
+The names PTC and MADX-PTC are used with a strict meaning in this manual:
 
-A difference measured with MADX-PTC is attributed to PTC only if its mechanism is found in the sources of PTC. Otherwise it is attributed to MADX-PTC. Where MAD-NG differs from PTC, its choice is justified by a computation from first principles independent of both codes, e.g. by the integration of the Lorentz force in a field built from the Maxwell equations, see :ref:`Verification <sec.dynmap.verif>` in :doc:`Dynamic Maps <mad_phy_dynmap>` and the example :literal:`ex-rk-edge` in :doc:`Integrators <mad_phy_integrators>`. The track tests of MAD-NG against MADX-PTC and their reproduction are described in :literal:`tests/utests/twiss_ptc/PTC_DIFFERENCES.md`.
+- **PTC** (PTC/FPP to be precise) is the library of E. Forest. It is the PTC of the repository :literal:`fpp_book` on GitHub, the only PTC maintained by its author, whose sources are cited here by file and line. With the theory, it is the physics reference of MAD-NG.
+- **MADX-PTC** is PTC inside MAD-X, driven through :literal:`ptc_create_universe`, :literal:`ptc_create_layout`, :literal:`ptc_setswitch` and :literal:`ptc_twiss`. It is an older copy of PTC whose results also depend on the conversion of the elements of MAD-X into PTC and on the settings chosen by MAD-X, which are not those of PTC itself. The name MADX-PTC is used everywhere this manual refers to PTC in MAD-X.
+- **MAD-X**: its own models and conventions, e.g. the normalization of the strengths and the commands :literal:`twiss` and :literal:`track`. MAD-X is no longer maintained, its last version being 5.09, hence PTC prevails over MADX-PTC. The measurements of MADX-PTC quoted here were done with MAD-X 5.08.01 by the tests of MAD-NG.
+
+A difference can be referenced to both PTC and MADX-PTC when possible. A difference measured with MADX-PTC is attributed to PTC only if its mechanism is found in the sources of PTC, otherwise it is attributed to MADX-PTC. Where MAD-NG differs from PTC, its choice is justified by a computation from first principles independent of both codes, e.g. by the integration of the Lorentz force in a field built from the Maxwell equations, see :ref:`Verification <sec.dynmap.verif>` in :doc:`Dynamic Maps <mad_phy_dynmap>` and the example :literal:`ex-rk-edge` in :doc:`Integrators <mad_phy_integrators>`. The track tests of MAD-NG against MADX-PTC and their reproduction are described in :literal:`tests/utests/twiss_ptc/PTC_DIFFERENCES.md`.
 
 MAD-X
 -----
@@ -45,8 +47,8 @@ These differences come from the conversion and the settings of MAD-X, not from P
 **Versions**
 	The results of MADX-PTC changed between MAD-X 5.05.02 and 5.08.01, e.g. up to :const:`0.26` on a kicker and :const:`1.3e-3` on the bends with :literal:`k1`, :literal:`k1s` and fringe fields. The references of the tests of MAD-NG were regenerated with 5.08.01 (masses of CODATA 2018).
 
-PTC (fpp_book)
---------------
+PTC
+---
 
 These differences come from the code of PTC itself.
 
