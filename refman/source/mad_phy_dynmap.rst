@@ -75,6 +75,48 @@ The fringe fields are applied at the ends of the body, in the tilted frame of th
 
 The true parallel :var:`rbend` adds the displacement of its body relative to the chord at the ends.
 
+.. _sec.dynmap.verif:
+
+Verification against first principles
+-------------------------------------
+
+The body maps are compared with two computations independent of MAD-NG and of PTC. The first is the integration of the Lorentz force :math:`d\vec{p}/ds = (\epsilon\,\vec{e} + \vec{p}\times\vec{b})/p_z`, with :math:`s` as the independent variable, the kinetic momenta, the normalized fields :math:`\vec{b}=q\vec{B}/P_0` and :math:`\vec{e}=q\vec{E}/(P_0c)`, and the energy :math:`\epsilon=E/(P_0c)`, by a Runge-Kutta scheme of order 4 converged to :math:`10^{-16}`. The second is the analytic helix in a uniform field, with straight drifts to the pole faces. The particle is a proton of 10 GeV at :math:`(x, p_x, y, p_y, t, p_t) = (10^{-2}, 2\cdot 10^{-3}, -5\cdot 10^{-3}, 10^{-3}, 0, 10^{-2})`, and the table gives the largest difference on the six coordinates at the exit of the body, with :literal:`fringe=false` for the bending magnets:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Element
+     - Setup of :var:`track`
+     - Difference
+   * - :var:`sbend` :math:`l=2`, angle :math:`0.1`, :math:`k_0=h`, :math:`1.1h`, faces :math:`e_1=0.05`, :math:`e_2=-0.03`
+     - :literal:`'TKT'` (exact map)
+     - :const:`3e-15`
+   * - same
+     - :literal:`'DKD'`, 1 slice / 8 slices of method 6
+     - :const:`2e-3` / :const:`2e-13`
+   * - :var:`rbend` :math:`l=2`, angle :math:`0.1`, with and without :literal:`true_rbend`
+     - :literal:`'TKT'`, vs the faces :math:`e_1=e_2=\alpha/2` of the helix
+     - :const:`1.2e-15`
+   * - :var:`quadrupole` :math:`l=1`, :math:`k_1=0.5` (and skew)
+     - :literal:`'TKT'` 1 slice (default) / 4 slices of method 6
+     - :const:`2.2e-9` (skew :const:`1.3e-8`) / :const:`5e-16`
+   * - same
+     - :literal:`'DKD'`, 1 slice / 16 slices of method 6
+     - :const:`4e-4` / :const:`2e-13`
+   * - :var:`sextupole` :math:`l=0.5`, :math:`k_2=20`
+     - 1, 4, 16 slices (method raised to 4) / 16 slices of method 6
+     - :const:`1.6e-7`, :const:`6e-10`, :const:`2.4e-12` / :const:`5e-17`
+   * - :var:`solenoid` :math:`l=1`, :math:`k_s=0.5`, hard edge
+     - default
+     - :const:`1.3e-16`
+   * - :var:`elseparator` :math:`l=1`, :math:`e_x=50` MV/m
+     - default
+     - :const:`4e-15`
+
+Hence the exact maps of the bends (:literal:`'TKT'`), of the solenoid and of the electrostatic separator are exact to rounding, including the time of flight :math:`t`, a dipole field that does not match the curvature (:math:`k_0\ne h`) and the pole faces. The quadrupole of the default setup differs only by the integration of the residual of the exact drift, which decreases quickly with the amplitudes (:const:`7e-12` for the smaller amplitudes of the quadrupole above). The multipoles in kicks converge at the order of the method, e.g. a factor 256 per factor 4 of slices for the sextupole with method 4. The model :literal:`'DKD'` needs many slices for the bends and the quadrupoles. The comparison also fixes the conventions: a positive pole face angle delays the field for :math:`x>0` (the :var:`sbend` with :math:`e_1=e_2=\alpha/2` is the :var:`rbend`), and the canonical momenta of the solenoid are :math:`p_x = p_{x,\text{kin}} - k_s y/2` and :math:`p_y = p_{y,\text{kin}} + k_s x/2`, i.e. :math:`\vec{A} = (-k_s y, k_s x, 0)/2` for the field :math:`b_z = k_s`.
+
+The linear maps at the same orbit are symplectic, :math:`\|M^TJM-J\| \leq 1.3\cdot 10^{-15}`, for all the kinds of elements: the drift, the quadrupoles (normal, skew, with :literal:`k0`), the multipoles, the bends (with :literal:`k1`, :literal:`k2`, :literal:`h1`, :literal:`h2`, :literal:`hgap`, :literal:`fint`, true parallel), the solenoid, the separator, the RF and crab cavities, the kickers, the wire, the nonlinear lens and the beam-beam. This holds also with the fringe fields :literal:`fringe.comb`, :literal:`fringe.qsad` and :literal:`fringe.rfcav` and with :literal:`frngmax=3`.
+
 Module
 ------
 
