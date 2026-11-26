@@ -224,6 +224,11 @@ E.g. for the ions :math:`^{208}\mathrm{Pb}^{82+}`, the beam of the ions with the
 
 This approach ensures consistency of beams behavior during their entire lifetime. [#f2]_ 
 
+Verified properties
+-------------------
+
+For electrons, protons, muons and deuterons at :math:`\gamma = 1.001, 2, 480, 7460`, the attributes :literal:`pc`, :literal:`gamma`, :literal:`beta`, :literal:`betgam` and :literal:`brho` agree with :math:`pc=\sqrt{E^2-m^2}`, :math:`\gamma=E/m`, :math:`\beta=pc/E`, :math:`\beta\gamma=pc/m` and :math:`B\rho = pc/(c\,|q|)` to :math:`4\cdot 10^{-14}`, the cancellation of :math:`E^2-m^2` of the reference at :math:`\gamma=1.001`. The conversions :func:`dp2pt`, :func:`pt2dp` and :func:`pt2beta` of :doc:`gphys <mad_mod_gphys>` agree with :math:`p_t = \sqrt{(1+\delta)^2 + 1/(\beta_0\gamma_0)^2} - 1/\beta_0` and :math:`\beta = \beta_0(1+\delta)/(1+\beta_0 p_t)` to :math:`2.2\cdot 10^{-16}` for :math:`\delta` from :math:`-0.1` to :math:`0.3`. The option :literal:`nocharge` is verified in the section Particle charges above.
+
 Examples
 --------
 
