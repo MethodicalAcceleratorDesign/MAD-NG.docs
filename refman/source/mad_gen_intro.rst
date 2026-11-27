@@ -14,6 +14,8 @@ Installation
 
 Download the binary corresponding to your platform from the `releases repository`_ and install it in a local directory. Update (or check) that the :literal:`PATH` environment variable contains the path to your local directory or prefix :literal:`mad` with this path to run it. Rename the application from :literal:`mad-arch-v.m.n` to :literal:`mad` and make it executable with the command ':literal:`chmod u+x mad`' on Unix systems or add the :literal:`.exe` extension on Windows.
 
+To build MAD-NG from the sources of the repository, run :literal:`make -f Makefile.arch` in the directory :literal:`src` with the makefile of the platform, which links the external libraries of the directory :literal:`bin/arch`: :literal:`Makefile.linux` (:literal:`bin/linux`), :literal:`Makefile.macos` for the native build of Apple silicon (arm64, :literal:`bin/macos`), :literal:`Makefile.macosi` for the Intel build (x86_64, :literal:`bin/macosi`), which also runs on Apple silicon through Rosetta, and :literal:`Makefile.windows`. The recipes of the external libraries (LuaJIT, LAPACK, FFTW3, NFFT3, NLopt, LPeg, LFS) are given in the files :literal:`lib/README.*`.
+
 .. code-block:: console
 	
 	$ ./mad -h

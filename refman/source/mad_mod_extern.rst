@@ -285,6 +285,7 @@ Profiler (ljit_p, ljit_zone)
     local zone = require 'ljit_zone'        -- named zones of the profile
     zone 'name' ... zone()
     mad -jv[=file] script.mad              -- verbose JIT compiler (traces)
+    mad -jdump[=mode[,file]] script.mad    -- dump the traces (IR, machine code)
 
 The profiler of LuaJIT samples the running code and reports where the time
 is spent (percentages), with a low overhead. The report is printed at the
@@ -311,7 +312,10 @@ e.g. mad -jp=vl2 script.mad shows the VM states with module:line on two
 levels of the stack. The zone module pushes (zone 'name') and pops
 (zone()) named zones; zone:get() returns the current one, shown with mode z.
 The option -jv prints the traces compiled or aborted by the JIT compiler, useful
-to find the code that stays interpreted (e.g. NYI functions).
+to find the code that stays interpreted (e.g. NYI functions). The option -jdump
+prints the traces with their bytecode, IR and machine code (e.g. -jdump=im: IR
+and machine code), disassembled by ljit_dis_x86, ljit_dis_x64 or ljit_dis_arm64
+(native build of Apple silicon).
 
 Example:
 
