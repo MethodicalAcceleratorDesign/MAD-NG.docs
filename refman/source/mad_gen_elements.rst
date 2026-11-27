@@ -302,7 +302,7 @@ The :var:`drift`, :var:`collimator`, :var:`instrument` and :var:`placeholder` el
 SBend
 """""
 
-The :var:`sbend` element is a sector bending magnet with a curved reference system as shown in :numref:`figsbend`, and defines or overrides the following attributes:
+The :var:`sbend` element is a sector bending magnet with a curved reference system as shown in :numref:`figsbend`. Its tracking is described in :ref:`Elements <sec.dynmap.elements>` and compared with lines of thin elements in :ref:`Lines of thin elements <sec.dynmap.thinlines>` of the chapter :doc:`Dynamic Maps <mad_phy_dynmap>`. It defines or overrides the following attributes:
 
 **k0**
 	A :literal:`number` specifying the dipolar strength of the element [:math:`\mathrm{m}^{-1}`].
@@ -329,7 +329,7 @@ The :var:`sbend` element is a sector bending magnet with a curved reference syst
 RBend
 """""
 
-The :var:`rbend` element is a rectangular bending magnet with a straight reference system as shown in :numref:`figrbend`, and defines or overrides the following attributes:
+The :var:`rbend` element is a rectangular bending magnet with a straight reference system as shown in :numref:`figrbend`. Its tracking is described in :ref:`Elements <sec.dynmap.elements>` and compared with lines of thin elements in :ref:`Lines of thin elements <sec.dynmap.thinlines>` of the chapter :doc:`Dynamic Maps <mad_phy_dynmap>`. It defines or overrides the following attributes:
 
 **k0**
 	A :literal:`number` specifying the dipolar strength of the element [:math:`\mathrm{m}^{-1}`].
@@ -362,7 +362,7 @@ The :var:`rbend` element is a rectangular bending magnet with a straight referen
 Quadrupole
 """"""""""
 
-The :var:`quadrupole` element is a straight focusing element and defines the following attributes. With a zero length, it is tracked as a thin kick of its integrated strengths :literal:`knl` and :literal:`ksl`, identical to a :var:`multipole` and as the other straight magnets, while its strengths :literal:`k0`, :literal:`k1`, :literal:`k2` and their skew counterparts are ignored with a warning:
+The :var:`quadrupole` element is a straight focusing element. Its tracking is described in :ref:`Elements <sec.dynmap.elements>` and compared with lines of thin elements in :ref:`Lines of thin elements <sec.dynmap.thinlines>` of the chapter :doc:`Dynamic Maps <mad_phy_dynmap>`. It defines the following attributes. With a zero length, it is tracked as a thin kick of its integrated strengths :literal:`knl` and :literal:`ksl`, identical to a :var:`multipole` and as the other straight magnets, while its strengths :literal:`k0`, :literal:`k1`, :literal:`k2` and their skew counterparts are ignored with a warning:
 
 **k0, k0s**
 	 A *number* specifying respectively the dipolar and skew strengths of the element [m\ :math:`^{-1}`]. (default: :const:`0`).

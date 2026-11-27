@@ -25,7 +25,7 @@ Body maps
 	The exact map of the bending magnet with a straight field (parallel faces), used by the model :literal:`'TKT'` for :literal:`straight_field=true`.
 
 **quadrupole**
-	The model :literal:`'TKT'` splits the exact Hamiltonian into its quadratic part :math:`-(1+\delta) + (p_x^2+p_y^2)/(2(1+\delta)) + k_1(x^2-y^2)/2`, solved exactly with the momentum dependent focusing for the normal and skew (rotated frame) quadrupoles, and the residual part of the exact drift, of order :math:`(p_x^2+p_y^2)^2/(1+\delta)^3`, integrated with the kicks of the other multipoles. The linear optics and its chromatic dependence are hence exact at all orders of the damaps, and the slices only integrate the residual drift and the multipoles, e.g. :const:`7e-12` on :math:`x` between one slice of method :const:`2` and :const:`256` slices of method :const:`8` for :math:`l=1`, :math:`k_1=0.5`, :math:`x=-y=10^{-3}`, :math:`p_x=2p_y=2\cdot 10^{-4}`, :math:`p_t=10^{-2}`. A quadrupole with a dipole field :literal:`k0` (or an :literal:`angle` with :literal:`fastmap=true`, see :doc:`Integrators <mad_phy_integrators>`) uses instead the paraxial thick map at :math:`\delta=0` with the focusing :math:`k_1+h k_0` and the dispersion linear in :math:`p_t`, as the matrices of PTC (:literal:`GETMAT7R`), the chromatic focusing being in the kicks through the residual of the exact drift. It converges with the slices, e.g. :const:`2.7e-7` on :math:`p_x` for one slice of method :const:`2` and :const:`1.7e-8` for :const:`4` slices, for the same quadrupole at :math:`x=10^{-3}` and :math:`p_t=10^{-2}`.
+	The model :literal:`'TKT'` splits the exact Hamiltonian into its quadratic part :math:`-(1+\delta) + (p_x^2+p_y^2)/(2(1+\delta)) + k_1(x^2-y^2)/2`, solved exactly with the momentum dependent focusing for the normal and skew (rotated frame) quadrupoles, and the residual part of the exact drift, of order :math:`(p_x^2+p_y^2)^2/(1+\delta)^3`, integrated with the kicks of the other multipoles. The linear optics and its chromatic dependence are hence exact at all orders of the damaps, and the slices only integrate the residual drift and the multipoles, e.g. :const:`7e-12` on :math:`x` between one slice of method :const:`2` and :const:`256` slices of method :const:`8` for :math:`l=1`, :math:`k_1=0.5`, :math:`x=-y=10^{-3}`, :math:`p_x=2p_y=2\cdot 10^{-4}`, :math:`p_t=10^{-2}`. A quadrupole with a dipole field :literal:`k0` (or an :literal:`angle` with :literal:`fastmap=true`, see :ref:`Elements <sec.dynmap.elements>`) uses instead the paraxial thick map at :math:`\delta=0` with the focusing :math:`k_1+h k_0` and the dispersion linear in :math:`p_t`, as the matrices of PTC (:literal:`GETMAT7R`), the chromatic focusing being in the kicks through the residual of the exact drift. It converges with the slices, e.g. :const:`2.7e-7` on :math:`p_x` for one slice of method :const:`2` and :const:`1.7e-8` for :const:`4` slices, for the same quadrupole at :math:`x=10^{-3}` and :math:`p_t=10^{-2}`.
 
 **solenoid**
 	The exact map of the solenoid field :literal:`ks` (with the integrated field :literal:`ksi`), the multipoles being in the kicks.
@@ -41,6 +41,71 @@ Body maps
 
 **linmap**, **genmap**
 	The linear map built from two sets of optical functions, and the generic map given by a damap, a thin lens applied once between the two half kicks of its multipoles (:literal:`genm_thin`), see :doc:`Elements <mad_gen_elements>`.
+
+.. _sec.dynmap.elements:
+
+Elements
+--------
+
+The scheme and the maps of an element depend on its kind, its attributes and the model. An element of zero length that defines a strength per unit length (e.g. :literal:`k1` of a quadrupole, :literal:`ks` of a solenoid) emits a warning:
+
+**sbend**, **rbend**
+	The model :literal:`'TKT'` uses the exact map of the bending magnet (curved for :var:`sbend`, straight for :var:`rbend` with :literal:`straight_field=true`) with the Yoshida scheme and the multipoles as kicks, or one thick map per slice if the element has only its dipole field. The model :literal:`'DKD'` uses the exact curved (resp. straight) drift and puts the dipole field and the multipoles in the kicks. If :literal:`k0` is too small or the curvature :math:`|h| < 10^{-6}`, the model :literal:`'DKD'` is used with a numerical order of at least :const:`4` (a named method is kept). With a quadrupole component, the gradient is integrated by the kicks of the Yoshida scheme and the numerical order of the command is raised according to :math:`\sqrt{|k_1 q|}\, l/\text{nslice}`, see the attribute :literal:`method` of :doc:`track <mad_cmd_track>`. A bending magnet requires a positive length (an error is raised otherwise). An :var:`sbend` with a zero :literal:`angle` is a straight magnet, and an :var:`rbend` without :literal:`straight_field` is tracked as an :var:`sbend` with the pole faces :literal:`e1+angle/2` and :literal:`e2+angle/2`.
+
+**quadrupole**
+	The model :literal:`'TKT'` uses the thick map of the quadrupole with the Yoshida scheme: normal (:literal:`k1`), skew (:literal:`k1` and :literal:`k1s` in the frame rotated by :math:`-\frac{1}{2}\tan^{-1}(k1s/k1)`) or combined function (with :literal:`angle` or :literal:`k0`). The model :literal:`'DKD'`, or a quadrupole without :literal:`k1`, :literal:`k1s` and :literal:`angle`, uses the straight drift and the kicks. A quadrupole with :literal:`angle` is tracked as a bending magnet in the model :literal:`'DKD'`, for :literal:`straight_field=true`, for :literal:`fastmap=false`, or for damaps of order :math:`> 2`.
+
+**sextupole**, **octupole**, **decapole**, **dodecapole**
+	The straight drift and the kicks with the Yoshida scheme, where an order :literal:`method` given by the command is raised to :const:`4` (the :literal:`method` of the element is kept), or a single kick for a zero length. With a non-zero :literal:`angle`, they are tracked as bending magnets.
+
+**kicker**, **hkicker**, **vkicker**, **tkicker**
+	The straight drift and the kicks with the Yoshida scheme.
+
+**solenoid**
+	The exact map of the solenoid (or the straight drift if :literal:`ks` is zero) with the Yoshida scheme and the multipoles as kicks. A solenoid of zero length with :literal:`lrad>0` is a thin solenoid in the model :literal:`'DKD'`, an error otherwise.
+
+**rfcavity**, **crabcavity**
+	The straight drift and the kicks of the RF field and of the multipoles with the Yoshida scheme, or a single kick for a zero length.
+
+**elseparator**
+	The exact thick map of the electrostatic separator with the Yoshida scheme and the multipoles as kicks, as the other thick elements, i.e. of the order of the method in the slices, one thick map per slice without multipoles, or a single kick for a zero length. E.g. for a separator of 0.5 m with :math:`e_x = 50` MV/m and a sextupole field :math:`k_2=20` (proton of 10 GeV at :math:`x=10^{-2}`, :math:`y=-5\cdot 10^{-3}`, :math:`p_t=10^{-2}`), the error against the integration of the Lorentz force is :const:`7.2e-6`, :const:`1.4e-7`, :const:`5.8e-10` and :const:`2.3e-11` with one slice of the methods 2, 4, 6 and 8, with the observed orders 2.0, 4.0, 6.0 and 8.0 down to the accuracy :const:`1.1e-14` of the reference.
+
+**genmap**
+	A thin lens, which generalizes the :literal:`matrix` of MAD-X and behaves as a multipole: the damap is applied once, whatever the method and the number of slices, between the two half kicks of the thin multipoles :literal:`knl` and :literal:`ksl`, without curvature nor fringe fields (the attribute :literal:`fringe` has no effect). The length and the angle only set the geometry (positions, survey, length of the misalignment), hence a non-zero :literal:`angle` rotates the frame of the survey and the damap must include this change of frame. E.g. a generic map with :literal:`knl` and :literal:`ksl` gives the same particles and damaps, bit for bit, for the methods 2, 4, 6 and 8, for 1 and 3 slices and for :literal:`cmap` true or false, equal to the multipole of half strengths, the generic map without multipoles and the multipole of half strengths, for positrons and electrons, and a misaligned generic map carrying the map of a drift of 1.5 m is the misaligned drift to :const:`3.7e-16` for both directions of the sequence.
+
+**wiggler**, **wire**, **ackicker**
+	The straight drift and the kicks with the Yoshida scheme (element defaults :literal:`model='DKD'`, :literal:`method=2`, :literal:`nslice=1`). A :var:`wire` or an :var:`ackicker` of zero length is a single kick and without strength a drift, while a :var:`wiggler` requires a positive length (an error is raised otherwise). The poles of a wiggler alternate along its body, with the ramps of the field given by :literal:`wpole`.
+
+**multipole**, **beambeam**, **nllens**, **linmap**
+	A single kick.
+
+**drift**
+	One drift per slice, or a single drift for a zero length or for the implicit drifts unless :literal:`implicit=true`.
+
+**patches** (:literal:`translate`, :literal:`xrotation`, :literal:`yrotation`, :literal:`srotation`, :literal:`changeref`, :literal:`changedir`, :literal:`changenrj`)
+	A single step without slices.
+
+.. _sec.dynmap.thinlines:
+
+Lines of thin elements
+----------------------
+
+The model :literal:`'DKD'` with :literal:`method=2` (no negative drift) composes per slice a drift of half the slice, a kick of the whole slice and a drift of half the slice, hence it can be compared with a line built by hand from drifts and thin multipoles, e.g. to compare with a code that slices the magnets (MAD-X :literal:`MAKETHIN`). The comparisons below track a damap of order 3 of protons of 10 GeV at :math:`(x, p_x, y, p_y, p_t) = (2\cdot 10^{-3}, -3\cdot 10^{-4}, 10^{-3}, 2\cdot 10^{-4}, 10^{-3})` through magnets of length :math:`l=2` and angle :math:`\alpha=0.1` without fringe fields, with :math:`N` slices of angle :math:`a=\alpha/N`:
+
+**quadrupole**
+	The quadrupole of the model :literal:`'DKD'` is identical, bit for bit, to the line :literal:`drift(l/2N)`, :literal:`multipole{knl={0, k1*l/N}}`, :literal:`drift(l/2N)` per slice, e.g. for :math:`k_1 = 0.05`, :math:`0.5` and :math:`2` and :math:`N = 1` and :math:`4`.
+
+**rbend**
+	The :var:`rbend` with :literal:`true_rbend=true` (straight field) is identical, bit for bit, also with :literal:`k1`, to the line :literal:`yrotation(-alpha/2)`, then per slice :literal:`drift(c/2N)`, :literal:`multipole{knl={alpha/l*c/N, k1*c/N}}`, :literal:`drift(c/2N)`, then :literal:`yrotation(-alpha/2)`, where the body is the chord :math:`c = 2\rho\sin(\alpha/2)` and :math:`\rho = l/\alpha`. The survey is the same and only the constant part of :math:`t` differs, by the difference of the reference path lengths :math:`(l-c)/\beta`. The :var:`rbend` without :literal:`true_rbend` is identical, bit for bit, to the :var:`sbend` of pole faces :math:`e_1+\alpha/2` and :math:`e_2+\alpha/2`, for both models.
+
+**sbend**
+	The curved drift of the model :literal:`'DKD'` of the :var:`sbend` is the exact polar drift between two radial planes (SPROT of PTC), and its kick is the field of the multipoles weighted by :math:`1+hx`, with the curved fields of PTC for the multipoles beyond the dipole. A line of drifts and thin multipoles reproduces it only for a pure dipole field:
+
+	- the line :literal:`drift(l/2N)`, :literal:`multipole{knl={a}, angle=a, lrad=l/N}`, :literal:`drift(l/2N)` per slice (the slicing of MAD-X) is another splitting along a polygonal reference: its map differs by :const:`4.2e-3` for :math:`N=1` and :const:`2.6e-4` for :math:`N=4` (as :math:`N^{-2}`), and its exit point differs by :const:`1.7e-3` m along the reference for :math:`N=1`;
+	- the line :literal:`yrotation(-a/4)`, :literal:`drift(c)`, :literal:`yrotation(a/4)`, :literal:`multipole{knl={a}, angle=a, lrad=l/N}`, :literal:`yrotation(a/4)`, :literal:`drift(c)`, :literal:`yrotation(-a/4)` per slice, with the chord :math:`c = 2\rho\sin(a/4)` of a half slice, gives the map of the :var:`sbend` to :const:`3e-15` and the same survey, since the polar drift is exactly a rotation, a straight drift of the chord and a rotation, and the term :math:`-\text{knl}_1^2 x/\text{lrad}` of the thin bend is the weight :math:`1+hx` of the dipole field. Only the constant part of :math:`t` differs, by the arc minus the chords, :math:`2.09\cdot 10^{-4}/\beta` for :math:`N=1`;
+	- with a gradient :math:`k_1=0.05`, no line of thin multipoles is equivalent, since the multipole weights only its dipole field by :math:`1+hx` and has straight fields: the orbits differ by :math:`10^{-8}` at :math:`x=2\cdot 10^{-3}` for :math:`N` from 16 to 64, i.e. these are two different magnets at the orders 2 and 3, not a difference of slicing.
+
+The pole faces :literal:`e1` and :literal:`e2` of the bends (rotation of the frame and wedge, applied also without fringe fields) have no thin element equivalent.
 
 Patches
 -------

@@ -33,52 +33,7 @@ The observed orders were measured on a thick sextupole of 0.5 m with :math:`k_2=
 
 The elements without thick map or without kick use single step schemes: a single kick (thin elements and patches), or one thick map per slice (drifts, pure dipoles in the model :literal:`'TKT'`, elements without field).
 
-Elements
---------
-
-The scheme and the maps of an element depend on its kind, its attributes and the model. An element of zero length that defines a strength per unit length (e.g. :literal:`k1` of a quadrupole, :literal:`ks` of a solenoid) emits a warning:
-
-**sbend**, **rbend**
-	The model :literal:`'TKT'` uses the exact map of the bending magnet (curved for :var:`sbend`, straight for :var:`rbend` with :literal:`straight_field=true`) with the Yoshida scheme and the multipoles as kicks, or one thick map per slice if the element has only its dipole field. The model :literal:`'DKD'` uses the exact curved (resp. straight) drift and puts the dipole field and the multipoles in the kicks. If :literal:`k0` is too small or the curvature :math:`|h| < 10^{-6}`, the model :literal:`'DKD'` is used with a numerical order of at least :const:`4` (a named method is kept). With a quadrupole component, the gradient is integrated by the kicks of the Yoshida scheme and the numerical order of the command is raised according to :math:`\sqrt{|k_1 q|}\, l/\text{nslice}`, see the attribute :literal:`method` of :doc:`track <mad_cmd_track>`. A bending magnet requires a positive length (an error is raised otherwise). An :var:`sbend` with a zero :literal:`angle` is a straight magnet, and an :var:`rbend` without :literal:`straight_field` is tracked as an :var:`sbend` with the pole faces :literal:`e1+angle/2` and :literal:`e2+angle/2`.
-
-	The curved drift of the model :literal:`'DKD'` of the :var:`sbend` is the exact polar drift between two radial planes (SPROT of PTC), and its kick is the field of the multipoles weighted by :math:`1+hx`, with the curved fields of PTC for the multipoles beyond the dipole. A line built by hand from drifts and thin multipoles reproduces it only for a pure dipole field, e.g. for protons of 10 GeV through an :var:`sbend` of length :math:`l=2` and angle :math:`\alpha=0.1` without fringe fields, with :literal:`method=2` (no negative drift) and :math:`N` slices of angle :math:`a=\alpha/N`, tracking a damap of order 3:
-
-	- the line :literal:`drift(l/2N)`, :literal:`multipole{knl={a}, angle=a, lrad=l/N}`, :literal:`drift(l/2N)` per slice (the slicing of MAD-X) is another splitting along a polygonal reference: its map differs by :const:`4.2e-3` for :math:`N=1` and :const:`2.6e-4` for :math:`N=4` (as :math:`N^{-2}`), and its exit point differs by :const:`1.7e-3` m along the reference for :math:`N=1`;
-	- the line :literal:`yrotation(-a/4)`, :literal:`drift(c)`, :literal:`yrotation(a/4)`, :literal:`multipole{knl={a}, angle=a, lrad=l/N}`, :literal:`yrotation(a/4)`, :literal:`drift(c)`, :literal:`yrotation(-a/4)` per slice, with the chord :math:`c = 2\rho\sin(a/4)` of a half slice, gives the map of the :var:`sbend` to :const:`3e-15` and the same survey, since the polar drift is exactly a rotation, a straight drift of the chord and a rotation, and the term :math:`-\text{knl}_1^2 x/\text{lrad}` of the thin bend is the weight :math:`1+hx` of the dipole field. Only the constant part of :math:`t` differs, by the difference of the reference path lengths, i.e. the arc minus the chords, :math:`2.09\cdot 10^{-4}/\beta` for :math:`N=1`;
-	- with a gradient :math:`k_1=0.05`, no line of thin multipoles is equivalent, since the multipole weights only its dipole field by :math:`1+hx` and has straight fields: the orbits differ by :math:`10^{-8}` at :math:`x=2\cdot 10^{-3}` for :math:`N` from 16 to 64, i.e. these are two different magnets at the orders 2 and 3, not a difference of slicing.
-
-**quadrupole**
-	The model :literal:`'TKT'` uses the thick map of the quadrupole with the Yoshida scheme: normal (:literal:`k1`), skew (:literal:`k1` and :literal:`k1s` in the frame rotated by :math:`-\frac{1}{2}\tan^{-1}(k1s/k1)`) or combined function (with :literal:`angle` or :literal:`k0`). The model :literal:`'DKD'`, or a quadrupole without :literal:`k1`, :literal:`k1s` and :literal:`angle`, uses the straight drift and the kicks. A quadrupole with :literal:`angle` is tracked as a bending magnet in the model :literal:`'DKD'`, for :literal:`straight_field=true`, for :literal:`fastmap=false`, or for damaps of order :math:`> 2`.
-
-**sextupole**, **octupole**, **decapole**, **dodecapole**
-	The straight drift and the kicks with the Yoshida scheme, where an order :literal:`method` given by the command is raised to :const:`4` (the :literal:`method` of the element is kept), or a single kick for a zero length. With a non-zero :literal:`angle`, they are tracked as bending magnets.
-
-**kicker**, **hkicker**, **vkicker**, **tkicker**
-	The straight drift and the kicks with the Yoshida scheme.
-
-**solenoid**
-	The exact map of the solenoid (or the straight drift if :literal:`ks` is zero) with the Yoshida scheme and the multipoles as kicks. A solenoid of zero length with :literal:`lrad>0` is a thin solenoid in the model :literal:`'DKD'`, an error otherwise.
-
-**rfcavity**, **crabcavity**
-	The straight drift and the kicks of the RF field and of the multipoles with the Yoshida scheme, or a single kick for a zero length.
-
-**elseparator**
-	The exact thick map of the electrostatic separator with the Yoshida scheme and the multipoles as kicks, as the other thick elements, i.e. of the order of the method in the slices, one thick map per slice without multipoles, or a single kick for a zero length. E.g. for a separator of 0.5 m with :math:`e_x = 50` MV/m and a sextupole field :math:`k_2=20` (proton of 10 GeV at :math:`x=10^{-2}`, :math:`y=-5\cdot 10^{-3}`, :math:`p_t=10^{-2}`), the error against the integration of the Lorentz force is :const:`7.2e-6`, :const:`1.4e-7`, :const:`5.8e-10` and :const:`2.3e-11` with one slice of the methods 2, 4, 6 and 8, with the observed orders 2.0, 4.0, 6.0 and 8.0 down to the accuracy :const:`1.1e-14` of the reference.
-
-**genmap**
-	A thin lens, which generalizes the :literal:`matrix` of MAD-X and behaves as a multipole: the damap is applied once, whatever the method and the number of slices, between the two half kicks of the thin multipoles :literal:`knl` and :literal:`ksl`, without curvature nor fringe fields (the attribute :literal:`fringe` has no effect). The length and the angle only set the geometry (positions, survey, length of the misalignment), hence a non-zero :literal:`angle` rotates the frame of the survey and the damap must include this change of frame. E.g. a generic map with :literal:`knl` and :literal:`ksl` gives the same particles and damaps, bit for bit, for the methods 2, 4, 6 and 8, for 1 and 3 slices and for :literal:`cmap` true or false, equal to the multipole of half strengths, the generic map without multipoles and the multipole of half strengths, for positrons and electrons, and a misaligned generic map carrying the map of a drift of 1.5 m is the misaligned drift to :const:`3.7e-16` for both directions of the sequence.
-
-**wiggler**, **wire**, **ackicker**
-	The straight drift and the kicks with the Yoshida scheme (element defaults :literal:`model='DKD'`, :literal:`method=2`, :literal:`nslice=1`). A :var:`wire` or an :var:`ackicker` of zero length is a single kick and without strength a drift, while a :var:`wiggler` requires a positive length (an error is raised otherwise). The poles of a wiggler alternate along its body, with the ramps of the field given by :literal:`wpole`.
-
-**multipole**, **beambeam**, **nllens**, **linmap**
-	A single kick.
-
-**drift**
-	One drift per slice, or a single drift for a zero length or for the implicit drifts unless :literal:`implicit=true`.
-
-**patches** (:literal:`translate`, :literal:`xrotation`, :literal:`yrotation`, :literal:`srotation`, :literal:`changeref`, :literal:`changedir`, :literal:`changenrj`)
-	A single step without slices.
+The schemes and the maps used by each kind of element, i.e. the choice of the model, of the order and of the thick maps, are described in :ref:`Elements <sec.dynmap.elements>` of the chapter :doc:`Dynamic Maps <mad_phy_dynmap>`.
 
 The :var:`survey` command uses one exact geometric map per slice (straight or curved), a single rotation for thin bending elements (e.g. a :var:`multipole` with an :literal:`angle`), and a single step for the patches, see :doc:`Geometric Maps <mad_phy_geomap>`.
 
@@ -129,7 +84,7 @@ Selector                Slice indexes selected
 
 A marker has a single step, its exit (index :literal:`-2`), without slice, tilt or misalignment: only the action :literal:`atexit` is called, and it gives one row whatever the selector of :literal:`save`, while a predicate :literal:`savesel` saves it if it accepts the element at one of the indexes :literal:`-2`, :literal:`-1`, :literal:`0`, :literal:`1`, :literal:`-3` or :literal:`-4`. The multipoles without strength (:literal:`knl`, :literal:`ksl`, :literal:`dknl`, :literal:`dksl`, :literal:`ksi` and :literal:`angle` all zero) and the :var:`nllens` and :var:`beambeam` elements not enabled (default) are markers. The commands :var:`survey` and :var:`track` use the same steps for all the elements, hence their *mtables* have the same rows for the same selectors, e.g. with :expr:`nslice=3` the selectors :literal:`atentry`, :literal:`atexit`, :literal:`atmid`, :literal:`atbody`, :literal:`atslice`, :literal:`atbound` and :literal:`atall` give 1, 1, 1, 2, 4, 6, 8 rows for a thick quadrupole, 1, 1, 1, 1, 2, 6, 6 rows for a thin multipole or a monitor, and 1 row for a marker.
 
-The selectors are predicates :literal:`(elm, mflw, lw, islc)` and can be combined with the functions :literal:`ochain` and :literal:`achain` to build user-defined selectors for the attributes :literal:`savesel` and :literal:`apersel` of the commands.
+The selectors are predicates :literal:`(elm, mflw, lw, islc)` and can be combined with the functions :literal:`ochain` and :literal:`achain` to build user-defined selectors for the attributes :literal:`savesel` and :literal:`apersel` of the commands. They also restrict the actions of the commands, which are called at all the indexes: e.g. :expr:`atslice = \\e,m,w,i -> slcsel.atmid(e,m,w,i) and f(e,m,w,i)` calls :literal:`f` only at the middle slice, i.e. the index :const:`2` of a quadrupole with :literal:`nslice=4` and the index :const:`1` of the implicit drifts (one slice), and :literal:`atborder` at the indexes :const:`0` and :const:`4` of the quadrupole and :const:`0` and :const:`1` of the drifts. The helper :literal:`actionat(act, sel)` builds the same action for the field :literal:`act` of the map flow, i.e. :literal:`mflw[act]` (used by :var:`track` for :literal:`atsave` and :literal:`ataper`), not for an attribute of the command.
 
 Module
 ------
