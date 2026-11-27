@@ -142,11 +142,11 @@ MAD-NG is equipped with an online help system\ [#f4]_ useful in interactive mode
 	  cmatrix, cofind, command, complex, constant, correct, ctpsa, cvector, cvname,
 	  damap, dbg, dynmap, element, env, errors, export, filesys, geomap, gfunc,
 	  gmath, gphys, gplot, gtpsad, guide, gutil, help, imatrix, import, ivector,
-	  json, lfun, libmadx, linspace, logrange, logspace, match, matrix, monomial,
-	  mtable, nlogrange, normal, nrange, object, option, plot, profiler, pymad,
-	  range, reflect, regex, rkint, sequence, show, strict, survey, symint, synrad,
-	  taper, toboolean, tocomplex, torange, tostring, totable, tpsa, trace, track,
-	  twiss, typeid, utest, utility, vector, warn.
+	  json, lfun, linspace, logrange, logspace, match, matrix, monomial, mtable,
+	  nlogrange, normal, nrange, object, option, plot, profiler, pymad, range,
+	  reflect, regex, rkint, sequence, show, strict, survey, symint, synrad, taper,
+	  toboolean, tocomplex, torange, tostring, totable, tpsa, trace, track, twiss,
+	  typeid, utest, utility, vector, warn.
 
 	> help 'twiss chrom'                -- subtopic chrom of twiss
 	> help 'rdt'                        -- topics containing rdt
