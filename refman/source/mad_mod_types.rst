@@ -68,6 +68,8 @@ Functions                  Return :const:`true` if :var:`a`
 :func:`is_emptyfile(a)`    is an open :type:`file` with no content
 =========================  ====================================
 
+The bounds are inclusive and exact, e.g. :math:`\pm 2^{52}` are integers but :math:`2^{52}+1` and :math:`2^{53}` are not, hence :func:`is_decimal` is true for the numbers beyond :math:`2^{52}` (e.g. :const:`1e300`), for :const:`inf` and for :const:`nan`, which are neither finite integers nor naturals. :const:`-0` is an even natural, not positive nor negative, and :math:`-2^{31}` is an *int32* but :math:`2^{31}` is not.
+
 MAD-NG Types
 ------------
 

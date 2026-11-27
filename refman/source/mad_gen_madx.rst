@@ -93,6 +93,15 @@ Ions
 
 The MAD-X strengths are normalized by the rigidity :math:`P/q` of the particle, while the MAD-NG strengths are normalized by :math:`P` for a unit charge and the kicks are multiplied by the charge. A MAD-X lattice of ions of charge :math:`Z`, mass :math:`M` and energy :math:`E` is tracked unchanged with a beam created with :expr:`option.nocharge=true`, e.g. :expr:`beam{particle='pb208', energy=E/82}` for the particle :literal:`pb208` of mass :math:`M` and charge :const:`82`, which gives the equivalent particle of charge :const:`1`, mass :math:`M/82` and :literal:`nchg=82`: the same orbits and maps (magnetic, electric and RF fields), the synchrotron radiation of the ion, and the energy and the momentum per unit charge, see :doc:`beam <mad_gen_beam>`. The other differences of physics with MAD-X and MADX-PTC are listed in :doc:`Differences with MAD-X and PTC <mad_phy_differences>`.
 
+Verified properties
+-------------------
+
+The translation was checked on a small MAD-X file loaded with :literal:`rbarc=true`:
+
+- a :literal:`matrix` of length 2 m with :literal:`kick1=1e-4`, :literal:`rm12=2`, :literal:`rm21=-0.1`, :literal:`tm111=3` and :literal:`tm216=0.5` is a :literal:`genmap` (thin lens of length 2 m) that maps the particle :math:`(x, p_x, p_t) = (10^{-3}, 2\cdot 10^{-4}, 10^{-3})` to :math:`x = k_1 + x + R_{12}p_x + T_{111}x^2` and :math:`p_x = R_{21}x + p_x + T_{216}x\,p_t` exactly;
+- an :literal:`rbend` of 2 m and angle 0.2 gets the arc :math:`2\cdot 0.1/\sin 0.1 = 2.003337226327` m;
+- the :literal:`octagon` :literal:`{0.04, 0.03, 0.4, 1.2}` becomes :literal:`{0.04, 0.03, 0.028336612918954, 0.013088271250474}`, i.e. :math:`l_1 = w - h/\tan a_2` and :math:`l_2 = h - w\tan a_1`, see :doc:`aperture <mad_phy_aperture>`.
+
 Examples
 --------
 
