@@ -126,6 +126,8 @@ Unless specified, the object :var:`rng` that owns the methods represents either 
    
    The maximum adjustment is :expr:`step = step * (1-eps)^2`, beyond this value it is the user responsibility to provide better inputs.
 
+   The input is consistent when :var:`stop` is the floating point value of :expr:`start + (size-1)*step`, e.g. the properties hold for the 10000 ranges of 37 values with :var:`start` in :math:`[-9.9, 10]` by 0.1 and :var:`step` in :math:`[0.01, 0.5]` by 0.01. Decimal or irrational inputs may be inconsistent by one unit in the last place, then the size is still right but the last value differs from :var:`stop`, e.g. :expr:`range(1e-3, 1e-2, 1e-3):last()` is :const:`0.0099999999999999985` and :expr:`range(0, 2*pi, pi/50):last()` is :math:`2\pi` minus one unit in the last place, while :expr:`nrange(0, 0.3, 4).step` is not :const:`0.1` since :expr:`3*0.1 ~= 0.3`. Hence the last value of a range must be compared to :var:`stop` with a tolerance.
+
 .. function:: rng:bounds()
 
    Return the lower bound, the upper bound and the step made positive (the factor made greater than one for :type:`logrange`) characterising the boundaries of the range :var:`rng` interpreted as an interval, i.e. :var:`start` and :var:`last` (as computed by :func:`rng:last()`) in increasing order, or :const:`nil` if :var:`rng` is empty.

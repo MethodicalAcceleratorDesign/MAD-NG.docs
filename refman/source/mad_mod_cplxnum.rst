@@ -237,6 +237,8 @@ The following example shows the arithmetic, the generic functions and the method
     print(exp(1i*math.pi), sqrt(-1+0i))                   -- -1+1.2246467991474e-16i 0+1i
     print(complex(1, 2) == 1+2i, carg(1i), z:polar())     -- true 1.5707963267949 5+0.92729521800161i
 
+The functions follow the branch cuts of C99 and respect the sign of a zero imaginary part, e.g. :expr:`sqrt(-1+0i)` :math:`= i` and :expr:`sqrt(-1-0i)` :math:`= -i`, :expr:`log(-1±0i)` :math:`= \pm i\pi`, :expr:`asin(2+0i)` :math:`= \pi/2 + 1.3169578969248i`. The modulus :func:`cabs` does not overflow nor underflow, e.g. :math:`|10^{200}(1+i)| = 1.4142135623731\cdot 10^{200}` and :math:`|10^{-200}(1+i)| = 1.4142135623731\cdot 10^{-200}`, the robust division gives :math:`1/(10^{300}(1+i)) = 5\cdot 10^{-301}(1-i)` and :math:`z/z=1` for :math:`z=10^{300}(1+i)`, while :func:`z:hypot` overflows for the same inputs (footnote 2), unlike the real :func:`hypot` of :doc:`gmath <mad_mod_functions>`. Note that :func:`z:abs` is component-wise, the modulus being :func:`z:cabs`.
+
 .. rubric:: Footnotes
 
 .. [#f1] Division and inverse use a robust and fast complex division algorithm, see [CPXDIV]_ and [CPXDIV2]_ for details. 

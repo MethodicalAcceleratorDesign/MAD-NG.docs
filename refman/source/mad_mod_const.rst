@@ -97,7 +97,7 @@ MAD constants      Values                  Description
 :const:`alphaem`   0.0072973525693         Fine-structure constant :math:`\alpha`
 =================  ======================  ====================================================================
 
-The values agree with CODATA 2018 to the last digit, including :const:`mu0` (the measured value of the SI of 2019, no longer :math:`4\pi\cdot 10^{-7}`) and :const:`epsilon0` :math:`= 1/(\mu_0 c^2)` (to :math:`4\cdot 10^{-14}`). The classical radius :literal:`emrad` and the photon emission :literal:`aphot` of the :doc:`beam <mad_gen_beam>`, the kick of the :var:`wire` and the beam-beam derive from them.
+The values agree with CODATA 2018 to the last digit, including :const:`mu0` (the measured value of the SI of 2019, no longer :math:`4\pi\cdot 10^{-7}`) and :const:`epsilon0` :math:`= 1/(\mu_0 c^2)` (to :math:`4\cdot 10^{-14}`). The current values of NIST (CODATA 2022) differ from these values by at most :math:`2\cdot 10^{-9}` relative: :math:`+1.3` to :math:`+1.5\cdot 10^{-9}` for the masses (the muon mass is unchanged), :math:`-2.0\cdot 10^{-9}` for :const:`eradius`, :math:`-6.8\cdot 10^{-10}` for :const:`alphaem` and :const:`mu0`, i.e. far below the accuracy of the lattices and of the beam energies. The classical radius :literal:`emrad` and the photon emission :literal:`aphot` of the :doc:`beam <mad_gen_beam>`, the kick of the :var:`wire` and the beam-beam derive from them.
 
 .. ------------------------------------------------------------
 
