@@ -561,7 +561,13 @@ The electric field :math:`(E_x, E_y)` pushes a positive charge along :math:`(x, 
 Wiggler
 """""""
 
-The :var:`wiggler` element is a single body of length :literal:`l` made of :literal:`npole` poles of length :literal:`l/npole` with an alternating dipolar field, tracked as straight drifts and straight dipolar kicks (model :literal:`'DKD'`): the field does not depend on :math:`y`, hence the model gives the orbit, the dispersion and the radiation of the poles but not the natural vertical focusing :math:`\int k_0^2/2\,ds` of a planar wiggler (field :math:`B_0\cosh(k_wy)\cos(k_ws)`), e.g. its linear map has :math:`M_{43} = 0` instead of about :math:`-2.5\cdot 10^{-5}` m\ :sup:`-1` for 10 poles of 0.2 m with :literal:`hkick=1e-3`. It defines the following attributes:
+The :var:`wiggler` element is a single body of length :literal:`l` made of :literal:`npole` poles of length :literal:`l/npole` with an alternating dipolar field of hard edges, tracked as straight drifts and straight dipolar kicks (model :literal:`'DKD'`) with the dipole fringe field of PTC (:literal:`FRINGE_DIPOLE`) applied at each step of the field, i.e. at the entry, at the exit and between two poles, as one map of the step of strength. It acts in the plane normal to the field (a :literal:`vkick` acts as an :literal:`hkick` in the rotated plane) and gives the vertical focusing of the hard edges
+
+.. math::
+
+   M_{43} = -\int k_0^2\,ds, \qquad k_0 = w_j\,\text{hkick}\,\text{npole}/l \text{ in the pole } j,
+
+with :math:`w_j` the weights of :literal:`wpole`, e.g. :math:`M_{43} = -2.8999\cdot 10^{-4}` m\ :sup:`-1` instead of :math:`-2.9\cdot 10^{-4}` for electrons of 3 GeV, :math:`l=1`, :literal:`npole=10` and :literal:`hkick=2e-3`, equal to a chain of 10 straight :var:`rbend` of the same angles to :math:`8.6\cdot 10^{-7}` (and :math:`M_{33}` to 10 digits), symplectic to :math:`3\cdot 10^{-16}`. Its default :literal:`fringe` is :literal:`fringe.bend`, :expr:`fringe=0` removes the faces (no vertical focusing), :literal:`hgap` and :literal:`fint` (:literal:`fintx` at the exit) give the finite width of all the edges and reduce the focusing (:math:`-2.674\cdot 10^{-4}` for :math:`4\,\text{hgap}\cdot\text{fint} = 4` mm), and :literal:`kill_ent_fringe`, :literal:`kill_exi_fringe` act on the entry and exit faces only, which do not focus when the orbit is parallel to the axis there. The field is the hard-edge model of MAD-NG, not the wiggler model of D. Sagan of PTC (fpp_book, :literal:`Sg_sagan_wiggler.f90`). It defines the following attributes:
 
 **hkick, vkick**
 	 A *number* specifying respectively the horizontal and vertical kicks of a full pole [rad]. The sign alternates from pole to pole. (default: :const:`0`).
@@ -832,7 +838,7 @@ The :var:`element` module exposes the following flags through :literal:`MAD.elem
 **combqs**
 	 Control the element fringe fields for combined bending and multipolar fields with extra terms for quadrupolar fields for compatibility with SAD.
 
-The default value of the attribute :literal:`fringe` is :literal:`bend` for :var:`sbend` and :var:`rbend`, :literal:`solen` for :var:`solenoid`, and :const:`0` for the other thick elements.
+The default value of the attribute :literal:`fringe` is :literal:`bend` for :var:`sbend`, :var:`rbend` and :var:`wiggler`, :literal:`solen` for :var:`solenoid`, and :const:`0` for the other thick elements.
 
 The *element* :var:`thick_element` provides a dozen of attributes to parametrize the aforementioned fringe fields. Note that in some future, part of these attributes may be grouped into a *mappable* to ensure a better consistency of their parametrization.
 
