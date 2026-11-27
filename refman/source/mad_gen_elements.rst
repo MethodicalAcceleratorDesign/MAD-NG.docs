@@ -448,7 +448,7 @@ TKicker
 The :var:`tkicker` element is the *root object* of kickers and defines or overrides the following attributes:
 
 **hkick**
-	 A *number* specifying the horizontal kick of the element [rad]. By convention, a positive horizontal kick increases :math:`p_x`, i.e. :var:`hkick` :math:`\equiv` :expr:`- knl[1]`. (default: :const:`0`).
+	 A *number* specifying the horizontal kick of the element [rad]. By convention, a positive horizontal kick increases :math:`p_x` of a positive charge, i.e. :var:`hkick` :math:`\equiv` :expr:`- knl[1]`, while :literal:`vkick` :math:`\equiv` :expr:`ksl[1]` increases :math:`p_y`. The kicks are fields multiplied by the charge of the particle, e.g. :expr:`hkick=1e-4` gives :math:`\Delta p_x = 10^{-4}` for a proton and :math:`-10^{-4}` for an electron, for the :var:`hkicker`, :var:`kicker` and :var:`tkicker`, thin or thick. (default: :const:`0`).
 
 **vkick**
 	 A *number* specifying the vertical kick of the element [rad]. By convention, a positive vertical kick increases :math:`p_y`, i.e. :var:`vkick` :math:`\equiv` :expr:`ksl[1]`. (default: :const:`0`).
