@@ -225,7 +225,7 @@ The :var:`twiss` command supports the following attributes:
 	A *mappable* specifying the default aperture of the elements without aperture, see :doc:`track <mad_cmd_track>`. (default: :const:`nil`).
 
 **aper**
-	A *logical* or the name of a slice selector enabling the checks of the aperture, see :doc:`track <mad_cmd_track>`. (default: :const:`nil`).
+	A *logical* or the name of a slice selector enabling the checks of the aperture, see :doc:`track <mad_cmd_track>` and the :ref:`slice selectors <sec.track.slcsel>`. (default: :const:`nil`).
 
 **radiate**
 	A *logical* enabling or disabling the radiation. Any value considered as true (e.g. :const:`true`, :literal:`'quantum'` or :literal:`'photon'`) is converted to :const:`true`, i.e. the :literal:`'damping'` radiation, for all the phases of :var:`twiss`. With radiation, the header fields :literal:`ex`, :literal:`ey`, :literal:`et` are the equilibrium emittances, see :doc:`Emittances <mad_cmd_emit>`. (default: :const:`nil`). 

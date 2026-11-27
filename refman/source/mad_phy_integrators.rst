@@ -50,7 +50,12 @@ Slice selectors
 ---------------
 .. _sec.track.slcsel:
 
-The attributes :literal:`save` and :literal:`aper` of the commands accept the name of a slice selector of the module :literal:`MAD.symint.slcsel`, which selects the slice indexes where the action takes place (:literal:`nsl` is the number of slices of the element):
+Each slice selector of the module :literal:`MAD.symint.slcsel` exists in two forms, which select the slice indexes where an action takes place (:literal:`nsl` is the number of slices of the element):
+
+- **string:** its name, e.g. :expr:`save='atbody'`, for the attributes :literal:`save` of :doc:`survey <mad_cmd_survey>`, :doc:`track <mad_cmd_track>`, :doc:`cofind <mad_cmd_cofind>` and :doc:`twiss <mad_cmd_twiss>`, and :literal:`aper` of the last three. The value :const:`true` of :literal:`save` is :literal:`'atexit'`, the value :const:`true` of :literal:`aper` is :literal:`'atend'` (and the exit of the markers), and :const:`false` disables the saving or the checks; an unknown name raises an error. E.g. on a ring of 16 elements with :literal:`nslice=3`, :expr:`save='atbody'` and :expr:`savesel=slcsel.atbody` give the same 34 rows in :var:`survey` and :var:`twiss`, and :expr:`save=true` gives 18 rows (exits).
+- **function:** the predicate :literal:`slcsel.name(elm, mflw, lw, islc)`, e.g. :expr:`savesel=MAD.symint.slcsel.atbody`, for the attributes :literal:`savesel` (the four commands) and :literal:`apersel` (all but :var:`survey`), which replace :literal:`save` and :literal:`aper`, and for the actions (see below). The predicates can be combined with :literal:`ochain` and :literal:`achain`, or written by the user. The commands call them once without element (:literal:`elm=nil`, :literal:`mflw.nsl=2`) at each kind of index to know which of the actions at the entry (:literal:`-1`, :literal:`-3`), at the exit (:literal:`-2`, :literal:`-4`) and at the slices they must install, hence a user predicate must accept :literal:`elm=nil`.
+
+The selectors are:
 
 ======================  ======================================================================
 Selector                Slice indexes selected
@@ -69,7 +74,7 @@ Selector                Slice indexes selected
 :literal:`atslicel`     :literal:`1..nsl`, all slices but the first
 :literal:`atslicer`     :literal:`0..nsl-1`, all slices but the last
 :literal:`atcore`       :literal:`1..nsl-1`, inner slices
-:literal:`atbody`       :literal:`1..nsl-1`, inner slices, or one slice if :literal:`nsl=1`
+:literal:`atbody`       :literal:`1..nsl-1`, inner slices, or the slice :literal:`1` (:literal:`0` backward) if :literal:`nsl=1`
 :literal:`atborder`     :literal:`0, nsl`, first and last slices
 :literal:`atfront`      :literal:`-1, -3`, entry and beginning
 :literal:`atback`       :literal:`-4, -2`, end and exit
