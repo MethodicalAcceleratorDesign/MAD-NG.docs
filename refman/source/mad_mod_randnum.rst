@@ -93,7 +93,7 @@ Verified properties
 For :math:`10^6` draws of one generator, the moments agree with the distributions within the statistical errors:
 
 - :func:`randn`: mean 0.0001, variance 1.0002, skewness 0.0010 and kurtosis 2.9936, against 0, 1, 0 and 3 within :math:`10^{-3}`, :math:`1.4\cdot 10^{-3}`, :math:`3.9\cdot 10^{-3}` and :math:`9.8\cdot 10^{-3}`.
-- :func:`rand`: mean 0.5000 and variance 0.08339, against 1/2 and 1/12.
+- :func:`rand`: mean 0.5000 and variance 0.08339, against :math:`1/2` and :math:`1/12`.
 - :func:`randp` with :math:`\lambda = 3.7` (photons of the quantum radiation): mean 3.6986 and variance 3.6937.
 - :func:`randtn` with the cut 2 (errors): no draw beyond the cut, and a variance of 0.7736, against :math:`1 - 2c\,\varphi(c)/(2\Phi(c)-1) = 0.7737` for the truncated normal distribution.
 

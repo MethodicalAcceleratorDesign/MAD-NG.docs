@@ -646,7 +646,7 @@ Matrix Functions
 
 The matrix functions return the primary function of the real or complex square matrix :var:`mat` (principal branches, as the functions of Matlab and Octave), copied into the optional matrix :var:`r` if it is given (e.g. :expr:`mat:mexp(r)`). The result is complex if :var:`mat` is complex or if its imaginary part is not negligible (:math:`\|\Im\| > 10\,\epsilon\,\|y\|`), and real otherwise, e.g. :expr:`matrix{{-1,0},{0,2}}:mlog()` is complex. The functions are valid for the defective matrices (Jordan blocks), except those computed by :func:`mat:mfun()`, and return :const:`nil` if they fail.
 
-- :func:`mat:mexp()` by scaling and squaring with a Padé [13/13] approximant;
+- :func:`mat:mexp()` by scaling and squaring with a Padé :math:`[13/13]` approximant;
 - :func:`mat:msqrt()` by the Denman-Beavers iteration, and :func:`mat:mlog()` by inverse scaling and squaring (square roots, then Gauss-Legendre quadrature of :math:`\log(I+Y)`), both computed by :func:`mat:mfun()` if they do not converge (e.g. eigenvalue on the negative real axis);
 - :func:`mat:mlog10()` as :math:`\log(A)/\log(10)`;
 - :func:`mat:msin()`, :func:`mat:mcos()`, :func:`mat:mtan()` and :func:`mat:mcot()` from :math:`e^{\pm iA}`, and :func:`mat:msinh()`, :func:`mat:mcosh()`, :func:`mat:mtanh()` and :func:`mat:mcoth()` from :math:`e^{\pm A}`;

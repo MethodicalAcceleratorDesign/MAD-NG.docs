@@ -398,5 +398,5 @@ The following example uses some generic functions on numbers, complex numbers an
 
 .. [#f1] For *true* Functional Programming, see the module :mod:`MAD.lfun`, a binding of the `LuaFun <https://github.com/luafun/luafun>`_  library adapted to the ecosystem of MAD-NG.
 .. [#f2] Default: :expr:`v_ = 1`. 
-.. [#f3] Sign and sign1 functions take care of special cases like ±0, ±inf and ±NaN.
+.. [#f3] Sign and sign1 functions take care of special cases like :math:`\pm 0`, :math:`\pm\infty` and :math:`\pm`\ NaN.
 .. [#f4] Element-wise operators are not available directly in the programming language, here we use the Matlab-like notation for convenience.
