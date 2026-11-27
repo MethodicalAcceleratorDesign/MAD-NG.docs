@@ -99,16 +99,16 @@ The RDTs of order 3 and 4 are computed from the normal form of the one-turn map 
 RF cavities
 -----------
 
-An RF cavity makes the optics 6D: :var:`twiss` then gives the synchrotron tune :literal:`q3`. In 6D, the chromaticities are :const:`0` by default; :literal:`chrom="56D"` gives those of the map without cavities, and :literal:`chrom="6D"` the chromaticities measured by an RF frequency shift, i.e. :math:`dQ/df` expressed versus :math:`p_t`. The cavity is placed after the 16 cells, the ring becomes 1 m longer.
+An RF cavity makes the optics 6D: :var:`twiss` then gives the synchrotron tune :literal:`q3`. In 6D, the chromaticities are :const:`0` by default; :literal:`chrom="56D"` gives those of the map without cavities, and :literal:`chrom="6D"` the chromaticities measured by an RF frequency shift, i.e. :math:`dQ/df` expressed versus :math:`p_t`. The cavity is placed after the 16 cells, the ring becomes 1 m longer. It is thin: a thick cavity of 0.5 m at this frequency (558 MHz, :math:`l = 0.93\lambda`) has a transit time factor :math:`\sin(\pi l/\lambda)/(\pi l/\lambda) = 0.075`, hence a synchrotron tune about 3.7 times smaller, converged with 4 slices, see :ref:`Minimum order <sec.intrg.minorder>`.
 
 .. code-block:: mad
 
-    local rf = rfcavity 'rf' { at=160, l=0.5, volt=1, harmon=300, lag=0.5 }
+    local rf = rfcavity 'rf' { at=160, l=0, volt=1, harmon=300, lag=0.5 }  -- thin: no transit time
     local ring6 = sequence 'ring6' { refer='entry', l=161, nc*cell, rf }
     ring6.beam = ring.beam
     local t6 = twiss { sequence=ring6, chrom="6D" }
     printf("q1=%.6f q2=%.6f q3=%.6f dq1=%.4f dq2=%.4f\n", t6.q1, t6.q2, t6.q3, t6.dq1, t6.dq2)
-                              -- q1=2.410686 q2=1.862671 q3=0.093371 dq1=1.0206 dq2=0.9860
+                              -- q1=2.410686 q2=1.862671 q3=0.093371 dq1=1.0205 dq2=0.9860
 
 The command prints the symplectic deviation of the two maps at the shifted RF frequencies, about :const:`1.2e-10`, since these maps are built at first order in the shift; they are symplectified before their tunes are computed. With :literal:`chrom="56D"`, :literal:`dq1` is :const:`1.0182`, i.e. the chromaticity of the map without cavity differs by 0.24% from the one measured by the frequency shift, since :literal:`q3` = 0.093 is not small (adiabatic limit).
 
