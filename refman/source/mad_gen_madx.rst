@@ -19,6 +19,7 @@ The :literal:`MADX` environment contains:
 
   - :literal:`multipole` with the attribute :literal:`angle` equal to :literal:`knl[1]`, as in the survey of MAD-X: :literal:`knl[1]` bends the reference orbit in the survey and in the tracking (up to a residual angle of order :math:`\text{knl}[1]^3/24` in the tracking, see :var:`multipole`), while :literal:`ksl[1]` is a vertical kick of the reference particle on the straight reference orbit of the survey, as for the :var:`multipole` of MAD-NG. The tracking of MAD-X removes :literal:`ksl[1]` from the reference particle (only its momentum dependent part remains): the orbits differ for the MAD-X multipoles with :literal:`ksl[1]` not zero;
   - :literal:`rcollimator` and :literal:`ecollimator`, aliases of :literal:`collimator`;
+  - :literal:`rfmultipole` with :expr:`knorm=true`, i.e. :literal:`knl` and :literal:`ksl` normalized as in MAD-X, and the phases :literal:`pnl` and :literal:`psl` per order (default :const:`0`), equal to the :literal:`track` of MAD-X 5.09.01 to the 10 printed digits;
   - :literal:`translation`, a :literal:`translate` with the MAD-X attribute :literal:`ds` mapped to :literal:`dz`;
   - :literal:`elseparator` with the MAD-X attributes :literal:`ex_l` and :literal:`ey_l` mapped to :literal:`exl` and :literal:`eyl`;
   - :literal:`beambeam` always :literal:`enabled`, as in MAD-X, and using the number of particles of the beam;

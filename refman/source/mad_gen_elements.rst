@@ -509,21 +509,27 @@ The :var:`rfcavity` element defines the following attributes:
 **no_cavity_totalpath**
 	 A *logical* specifying the time used inside the body of the element. By default, the body uses the total path, with the RF phase :literal:`lag` referred to the time of the reference particle at the center of the element, and :const:`true` uses the time of the tracking instead. (default: :const:`false`).
 
+**pnl, psl**
+	 A *list* specifying the RF phases of the normal and skew multipolar strengths order by order in unit of :math:`2\pi`, the missing orders being :const:`0`. As soon as one of them is given, the order :math:`n` has its own phase :math:`2\pi\,\text{pnl}[n] - \omega t` with the sign of the static multipole at the phase :const:`0`, and :literal:`lag` acts on the voltage only. (default: :const:`false`, i.e. the phase of the voltage plus half a turn for all the orders, as PTC).
+
+**knorm**
+	 A *logical* specifying that :literal:`knl` and :literal:`ksl` are normalized strengths as in MAD-X, multiplied by :math:`P_0c` of the beam at the tracking, used by the :literal:`rfmultipole` of the :literal:`MADX` environment. (default: :const:`false`).
+
 The frequency is :math:`f = \text{harmon}\, c\beta/L` when :literal:`freq` is zero, with :math:`L` the length of the sequence, and a non-zero voltage with a non-positive frequency raises an error. The multipolar strengths :literal:`knl` and :literal:`ksl` of the element, if any, are modulated by the RF phase, see :var:`rfmultipole`.
 
 
 RFMultipole
 """""""""""
 
-The :var:`rfmultipole` element inherits from the :var:`rfcavity` element, and its multipolar strengths :literal:`knl` and :literal:`ksl` (plus :literal:`dknl` and :literal:`dksl`) follow the convention of PTC for the multipoles of the RF cavities: they are integrated voltages divided by :math:`10^3`, i.e. in [GV m\ :math:`^{-n+1}`], divided by the reference momentum :math:`P_0c` [GeV], with the transverse kick
+The :var:`rfmultipole` element is the :var:`rfcavity` element with another name: the RF elements of MAD-NG are one element, the cavity of PTC (fpp_book, routine :literal:`KICKCAVR`), whose multipolar strengths :literal:`knl` and :literal:`ksl` (plus :literal:`dknl` and :literal:`dksl`) are physical strengths, i.e. integrated voltages divided by :math:`10^3` [GV m\ :math:`^{-n+1}`], divided by the reference momentum :math:`P_0c` [GeV] in the map. The transverse kick is
 
 .. math::
 
-   p_x + ip_y \leftarrow p_x + ip_y + \frac{q}{P_0c}\cos\varphi\,\sum_n (\text{knl}_n - i\,\text{ksl}_n)(x+iy)^{n-1}/(n-1)!,
+   p_x + ip_y \leftarrow p_x + ip_y - \frac{q}{P_0c}\sum_n (\text{knl}_n\cos\varphi_n - i\,\text{ksl}_n\cos\psi_n)\,(x+iy)^{n-1}/(n-1)!,
 
-with :math:`\varphi = 2\pi\,\text{lag} - \omega t` the same phase for all the orders, i.e. the opposite sign of a static :var:`multipole` for :math:`\cos\varphi = 1`, and the longitudinal kick, proportional to :math:`\sin\varphi`, derived from the same potential (Panofsky-Wenzel theorem, symplectic to :math:`2\cdot 10^{-16}`). It equals the :literal:`ptc_track` of MAD-X 5.09.01 to all the printed digits, e.g. for :literal:`knl={0, 1e-3}` at 400 MHz, a proton of 450 GeV at :math:`x=10^{-3}` gets :math:`\Delta p_x = 2.222227053\cdot 10^{-9}` at :math:`t=0` and :math:`1.486002105\cdot 10^{-9}`, :math:`\Delta p_t = -6.925923786\cdot 10^{-12}` at :math:`t=0.1` m, see :doc:`Differences <mad_phy_differences>` for the RF multipoles of the tracking of MAD-X.
+with :math:`\varphi_n = 2\pi\,\text{pnl}[n] - \omega t` and :math:`\psi_n = 2\pi\,\text{psl}[n] - \omega t`, i.e. the kick of the static :var:`multipole` for the phases :const:`0`, and by default :literal:`pnl` = :literal:`psl` = :literal:`lag` + 1/2 for all the orders, i.e. the opposite sign of the static multipole for :math:`\cos(2\pi\,\text{lag}-\omega t) = 1`, as PTC. The longitudinal kick, proportional to the sines, derives from the same potential (Panofsky-Wenzel theorem, symplectic to :math:`2\cdot 10^{-16}`). Inside a thick element the phases follow the shift of the phase of the voltage by the transit time. These rules were checked for a proton of 450 GeV at 400 MHz: by default the element equals the :literal:`ptc_track` of MAD-X 5.09.01 to all the printed digits (e.g. :literal:`knl={0, 1e-3}` at :math:`x=10^{-3}`: :math:`\Delta p_x = 2.222227053\cdot 10^{-9}` at :math:`t=0`, :math:`1.486002105\cdot 10^{-9}` and :math:`\Delta p_t = -6.925923786\cdot 10^{-12}` at :math:`t=0.1` m), the :var:`rfcavity` with the same attributes gives the same particle bit for bit, a phase :literal:`pnl` gives the kick :math:`-\text{knl}_2\,x\cos(2\pi\,\text{pnl}[2]-\omega t)/P_0c` to all the digits, and :expr:`rfmultipole{knl={0, pc*k}, pnl={}}` at :math:`t=0` equals :expr:`multipole{knl={0, k}}` bit for bit. With :expr:`knorm=true`, phases :literal:`pnl`, :literal:`psl` per order and normal and skew strengths of orders 1 to 3, the element equals the :literal:`track` of MAD-X 5.09.01 to the 10 printed digits on the six coordinates, see :doc:`Differences <mad_phy_differences>`.
 
-The :var:`crabcavity` element inherits from the :var:`rfmultipole` element, and its voltage :literal:`volt` [MV] gives a horizontal dipolar kick (added to :literal:`knl[1]`) with the RF phase shifted by :math:`-\pi/2` and no accelerating voltage, i.e. with :expr:`lag=0` the kick
+The :var:`crabcavity` element is the same RF element with the dipolar strength :literal:`knl[1]` given by its voltage :literal:`volt` [MV], no accelerating voltage, and the phase shifted by :math:`-\pi/2`, i.e. :expr:`crabcavity{volt=V, lag=a}` is :expr:`rfmultipole{knl={V*1e-3}, pnl={a+1/4}}` (to :math:`10^{-21}`), and with :expr:`lag=0` the kick
 
 .. math::
 
