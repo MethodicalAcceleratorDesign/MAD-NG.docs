@@ -35,6 +35,55 @@ The elements without thick map or without kick use single step schemes: a single
 
 The schemes and the maps used by each kind of element, i.e. the choice of the model, of the order and of the thick maps, are described in :ref:`Elements <sec.dynmap.elements>` of the chapter :doc:`Dynamic Maps <mad_phy_dynmap>`.
 
+.. _sec.intrg.minorder:
+
+Minimum order
+-------------
+
+A numerical order given by the command is raised per element when the splitting drift-kick (or thick map-kick) of order 2 is not accurate enough, see the attribute :literal:`method` of :doc:`track <mad_cmd_track>` for the full rule. A method of the element or a named method is kept (except for the bends switched to :literal:`'DKD'`), and the number of slices is never changed. The criteria follow the error law of the splitting, while their bounds (1 mrad, :math:`\lambda/8`, the reference amplitude 1 mm of the local gradient) are fixed values. The measurements are for one slice and protons, against the order 8 with many slices:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 26 14 30 30
+
+   * - Elements and condition
+     - Minimum order
+     - Error law (parameter per slice)
+     - Measured at one slice
+   * - Bends of zero field or curvature :math:`|h|<10^{-6}`, switched to :literal:`'DKD'` (the exact map loses digits in the damaps: :math:`3\cdot 10^{-11}` at :math:`h=10^{-6}`, :math:`7\cdot 10^{-9}` at :math:`10^{-10}`)
+     - 4 (also an element method)
+     - Dipole kick :math:`\theta`: :math:`\theta^2l/12` at order 2, :math:`0.04\,\theta^4l` at order 4
+     - :math:`\theta = 2\cdot 10^{-3}`: :math:`3.3\cdot 10^{-7}` (order 2), :math:`6.8\cdot 10^{-13}` (4); :math:`\theta \leq 10^{-7}`: order 2 = order 4 to rounding
+   * - Bends with a multipole of order :math:`\geq 2`
+     - 4, then on :math:`\phi`
+     - Phase of the local gradient :math:`\phi = \sqrt{|G|\,l}\,w`, bounds 0.18, 0.5, 0.7 for 4, 6, 8
+     - sbend 2 m, :math:`k_1=0.05`: :math:`9.8\cdot 10^{-7}` (4), :math:`1.1\cdot 10^{-8}` (6, chosen)
+   * - Multipolar magnets, kickers, thick elements whose kicks hold a multipole of order :math:`\geq 2`
+     - 4, then on :math:`\phi`
+     - Kinematic error of order 2 independent of the strength, then :math:`\phi`
+     - sextupole :math:`k_2=0.01`: :math:`6.6\cdot 10^{-5}` of its kick (order 2), :math:`4\cdot 10^{-10}` (4)
+   * - Dipole kick above 1 mrad per slice (straight elements, wiggler poles)
+     - 6
+     - :math:`\theta^2l/12` at order 2, :math:`0.04\,\theta^4l` at order 4
+     - :math:`\theta = 10^{-3}` (bend in :literal:`'DKD'`): :math:`8.3\cdot 10^{-8}` (2), :math:`4.2\cdot 10^{-14}` (4); :math:`2\cdot 10^{-3}`: :math:`2.6\cdot 10^{-16}` (6)
+   * - Quadrupole with a sextupole or higher, solenoid or separator with multipoles
+     - 6, then on :math:`\phi`
+     - Multipoles around an exact map
+     - quadrupole :math:`k_1=0.3`, :math:`k_2=0.01`: :math:`2.7\cdot 10^{-10}` (2), :math:`6\cdot 10^{-15}` (6)
+   * - Wiggler, wire, AC kickers
+     - 4 (wiggler: 6 above 1 mrad per pole and slice)
+     - Path length :math:`\int p_x^2/2\,ds` of the poles
+     - wiggler 10 poles: :math:`3.75\cdot 10^{-7}` m (2) instead of :math:`1.3333\cdot 10^{-7}` m (6)
+   * - Thick RF elements (not a cavity without multipoles with :literal:`no_cavity_totalpath=true`)
+     - 4, 6 above :math:`\lambda/8` per slice
+     - RF phase per slice :math:`\omega l`
+     - beyond :math:`\lambda/2` per slice only the slices reduce the error (transit time)
+   * - :math:`\phi > 0.7` at the order 8
+     - 8 and a warning
+     - The splitting does not converge
+     - LHC dipole 14.3 m, :math:`k_1=0.01` (:math:`\phi=1.43`): :math:`2.1\cdot 10^{-4}` at the order 8, the remedy is a larger :literal:`nslice`
+
+
 The :var:`survey` command uses one exact geometric map per slice (straight or curved), a single rotation for thin bending elements (e.g. a :var:`multipole` with an :literal:`angle`), and a single step for the patches, see :doc:`Geometric Maps <mad_phy_geomap>`.
 
 .. _sec.phy.intrg.slc:
