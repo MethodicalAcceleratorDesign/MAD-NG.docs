@@ -31,7 +31,7 @@ A scheme integrates one slice of length :math:`l` by a symmetric sequence of thi
 
 The observed orders were measured on a thick sextupole of 0.5 m with :math:`k_2=20` (model :literal:`'DKD'`, proton of 10 GeV at :math:`x=10^{-2}`, :math:`y=-5\cdot 10^{-3}`, :math:`p_t=10^{-2}`) against the integration of the Lorentz force (see :ref:`Verification <sec.dynmap.verif>` in :doc:`Dynamic Maps <mad_phy_dynmap>`), from 1 to 16 slices. The schemes of Yoshida give the orders 2.0, 4.0, 6.0 and 7.8 for the methods 2, 4, 6 and 8, the last one down to the rounding (:math:`1.4\cdot 10^{-16}` with 4 slices). The schemes of Teapot and :literal:`'collim'` give the order 2.0.
 
-The elements without thick map or without kick use single step schemes: a single kick (thin elements and patches), or one thick map per slice (drifts, pure dipoles in the model :literal:`'TKT'`, elements without field).
+The elements without thick map or without kick use single step schemes: a single kick (thin elements and patches), or one thick map per slice (drifts, bending magnets without multipoles in the model :literal:`'TKT'`, also of weak or zero field, elements without field).
 
 The schemes and the maps used by each kind of element, i.e. the choice of the model, of the order and of the thick maps, are described in :ref:`Elements <sec.dynmap.elements>` of the chapter :doc:`Dynamic Maps <mad_phy_dynmap>`.
 
@@ -40,7 +40,7 @@ The schemes and the maps used by each kind of element, i.e. the choice of the mo
 Minimum order
 -------------
 
-A numerical order given by the command is raised per element when the splitting drift-kick (or thick map-kick) of order 2 is not accurate enough, see the attribute :literal:`method` of :doc:`track <mad_cmd_track>` for the full rule. A method of the element or a named method is kept (except for the bends switched to :literal:`'DKD'`), and the number of slices is never changed. The criteria follow the error law of the splitting, while their bounds (1 mrad, :math:`\lambda/8`, the reference amplitude 1 mm of the local gradient) are fixed values. The measurements are for one slice and protons, against the order 8 with many slices:
+A numerical order given by the command is raised per element when the splitting drift-kick (or thick map-kick) of order 2 is not accurate enough, see the attribute :literal:`method` of :doc:`track <mad_cmd_track>` for the full rule. A method of the element or a named method is kept, and the number of slices is never changed. The criteria follow the error law of the splitting, while their bounds (1 mrad, :math:`\lambda/8`, the reference amplitude 1 mm of the local gradient) are fixed values. The measurements are for one slice and protons, against the order 8 with many slices:
 
 .. list-table::
    :header-rows: 1
@@ -50,10 +50,6 @@ A numerical order given by the command is raised per element when the splitting 
      - Minimum order
      - Error law (parameter per slice)
      - Measured at one slice
-   * - Bends of zero field or curvature :math:`|h|<10^{-6}`, switched to :literal:`'DKD'` (the exact map loses digits in the damaps: :math:`3\cdot 10^{-11}` at :math:`h=10^{-6}`, :math:`10^{-5}` at :math:`10^{-12}`)
-     - kept for :math:`\theta\leq 10^{-7}`, 4 above or with multipoles (also an element method), 6 above 1 mrad
-     - Dipole kick :math:`\theta = |k_0lq|\,w`: :math:`\theta^2l/12` at order 2, :math:`0.04\,\theta^4l` at order 4
-     - :math:`\theta = 10^{-6}`: :math:`8.3\cdot 10^{-14}` (2); :math:`\theta = 2\cdot 10^{-3}`: :math:`3.3\cdot 10^{-7}` (2), :math:`6.7\cdot 10^{-13}` (4), :math:`2.6\cdot 10^{-16}` (6); :math:`\theta \leq 10^{-7}`: order 2 = order 4 to rounding
    * - Bends with a multipole of order :math:`\geq 2` (combined functions)
      - 6, then on :math:`\phi`
      - Phase of the local gradient :math:`\phi = \sqrt{|G|\,l}\,w`, bounds 0.5, 0.7 for 6, 8
