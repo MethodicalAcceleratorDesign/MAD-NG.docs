@@ -18,7 +18,7 @@ A user module is a script, e.g. :file:`mymod.mad`, returning a *table* of named 
     M.hello = \s -> "hello "..s
     return { mymod = M }
 
-It is loaded from a script in the same directory (or in the path of :literal:`package.path`) with :literal:`require`, or with :literal:`import`, which loads the module and adds each pair (*key*, *value*) of the returned *table* to the :literal:`MAD` environment (an error is raised if a key already exists, unless :literal:`override` is :const:`true`):
+It is loaded from a script in the same directory (or in the path of :literal:`package.path`) with :literal:`require`, or with :literal:`import`, which loads the module and adds each pair (*key*, *value*) of the returned *table* to the :literal:`MAD` environment (an error is raised if a key already exists with another value, unless :literal:`override` is :const:`true`, and a module already imported is not imported again):
 
 .. code-block:: mad
 
@@ -27,6 +27,7 @@ It is loaded from a script in the same directory (or in the path of :literal:`pa
     print(MAD.mymod.twice(21), MAD.mymod.hello('MAD')) -- 42 hello MAD
     local m = require 'mymod'                       -- the same table
     print(m.mymod == MAD.mymod)                     -- true
+    import 'mymod'                                  -- already imported: nothing done
 
 The function :literal:`import` looks for the module :literal:`madl_name` first, then :literal:`name`. The components of the modules should be retrieved in local variables with the :literal:`local ... in` syntax for speed and readability, e.g. :expr:`local twice in MAD.mymod`.
 

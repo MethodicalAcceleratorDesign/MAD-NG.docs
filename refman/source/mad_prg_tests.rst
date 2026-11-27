@@ -18,6 +18,7 @@ The test suites are run from the directory :file:`tests/utests` with the script 
     ../mad all.mad TestTPSA              one class, or TestClass.testMethod
     ../mad all.mad -p pattern -x pat     select and exclude test names by Lua patterns
     ../mad all.mad --generate            write the reference files instead of comparing them
+    ../mad all.mad --generate=pdf        plot tests: one pdf for visual verification (=qt: windows)
     ../mad all.mad -v                    verbose, -h for all the options
 
 Every module can be run alone with :literal:`--only`, a test never depends on another test or module. The performance tests and the exhaustive versions of the fast tests are in the classes :literal:`Test_Xxx`, skipped by default and selected with :literal:`--perf`, :literal:`-p Test_` or by name.

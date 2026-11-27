@@ -38,7 +38,7 @@ Functions and tables
 The :literal:`MAD` environment provides the following functions and tables:
 
 **import**
-	A *function* :literal:`(mod, [override])` importing modules, tables, functions, objects, etc. into the :literal:`MAD` environment. If :literal:`mod` is a *string*, it is the name of a module loaded by :literal:`require` before further processing (the module :literal:`madl_mod` or :literal:`mod`). If :literal:`mod` or the value returned by :literal:`require` is a raw *table*, each pair (*key*, *value*) of this table is added individually to the :literal:`MAD` environment. An error is raised if a key already exists, unless :literal:`override` is :const:`true` (default: :const:`false`). It returns nothing.
+	A *function* :literal:`(mod, [override])` importing modules, tables, functions, objects, etc. into the :literal:`MAD` environment. If :literal:`mod` is a *string*, it is the name of a module loaded by :literal:`require` before further processing (the module :literal:`madl_mod` or :literal:`mod`). If :literal:`mod` or the value returned by :literal:`require` is a raw *table*, each pair (*key*, *value*) of this table with a *string* key not starting with :literal:`__` is added individually to the :literal:`MAD` environment. An error is raised if a key already exists with another value, unless :literal:`override` is :const:`true` (default: :const:`false`), and nothing is imported in this case. A module given by name is imported once, i.e. importing it again does nothing, and the help of a module :literal:`madl_mod` is loaded from :literal:`madh_mod`. It returns the :literal:`MAD` environment.
 
 **export**
 	A *function* :literal:`([key], [ctx], [override])` exporting the components of the :literal:`MAD` environment selected by the *string* :literal:`key` or the *list* of keys (all the components if omitted) to the context :literal:`ctx` (default: :literal:`_G`). An error is raised if a key already exists in :literal:`ctx`, unless :literal:`override` is :const:`true` (default: :const:`false`), and a *logical* given in place of :literal:`ctx` is the :literal:`override` for :literal:`_G`, e.g. :expr:`MAD.export('tostring', true)` replaces the function :literal:`tostring` of Lua. The components exported to :literal:`_G` are declared as global variables, i.e. their reads and writes give no warning in strict mode (see :doc:`strict <mad_mod_extern>`). It returns the :literal:`MAD` environment.
@@ -91,19 +91,19 @@ The *table* :literal:`MAD.option` holds the global options of MAD, reading or wr
 	A *logical* specifying that the beams created afterward replace their particle of charge :math:`q` and mass :math:`m` by the equivalent particle of charge :const:`1` and mass :math:`m/|q|` (energies per unit charge, :literal:`nchg` :math:`=|q|`, :literal:`echarge` the sign of :math:`q` for the electric fields and the beam-beam), i.e. the convention of MAD-X for its lattices, see :doc:`beam <mad_gen_beam>`. (default: :const:`false`).
 
 **dontstab**
-	A *logical* specifying to not stabilize the one-turn map in :var:`cofind` and :var:`twiss`. (default: :const:`false`).
+	A *logical* specifying to not stabilize the linear part of the one-turn map in :func:`normal` of :doc:`gphys <mad_mod_gphys>` (used by :var:`twiss`), i.e. to keep the transverse coupling blocks whose terms are all below :literal:`stab_tol` :math:`=10^{-16}` (numerical noise, e.g. equal tunes without coupling). The closed orbit search of :var:`cofind` does not use it. (default: :const:`false`).
 
 **dontsymp**
-	A *logical* specifying to not symplectify the one-turn map. (default: :const:`false`).
+	A *logical* specifying to not symplectify the linear part of the one-turn map in :func:`normal`, which is otherwise symplectified (method of L. Healey) when its symplectic deviation is between :literal:`symp_tol` :math:`=10^{-12}` and :literal:`damp_tol` :math:`=10^{-8}`; a deviation above :literal:`symp_tol` is printed in both cases, and a deviation above :literal:`damp_tol` is a damped map (radiation), never symplectified. The damap itself is never changed. (default: :const:`false`).
 
 **kckorbit**
-	A *logical* enabling the orbit kick of all the :literal:`wire` and :literal:`beambeam` elements, see :doc:`elements <mad_gen_elements>`. (default: :const:`false`).
+	A *logical* enabling the orbit kick of all the :literal:`wire` and :literal:`beambeam` elements, see :doc:`elements <mad_gen_elements>`. An element is kicked if its attribute :literal:`kckorbit` or the option is true, i.e. :literal:`kckorbit=false` on an element does not disable the option. Without orbit kick, the particles are unchanged and the damaps get the kick without its constant part. (default: :const:`false`).
 
 **eigen123**
-	A *logical* specifying to sort the eigenmodes by planes 1, 2, 3. (default: :const:`false`).
+	A *logical* specifying to assign the eigenmodes to the planes by scanning the planes in the order 1, 2, 3 instead of 2, 1, 3, each plane taking the pair of eigenvectors with the largest content in its rows among the pairs not yet taken, which matters only for strongly coupled maps. (default: :const:`false`).
 
 **q3chk**
-	A *logical* specifying to check also the fractional tune :literal:`q3` against the eigentunes in :var:`twiss`. (default: :const:`false`).
+	A *logical* specifying to check also the fractional tune :literal:`q3` against the eigentune of the longitudinal mode in :var:`twiss`, which warns when the fractional tunes from the phase advances and the eigentunes of the one-turn map differ by more than :const:`1e-6` (modulo 1). (default: :const:`false`).
 
 **madxenv**
 	A *logical* or the :literal:`MADX` environment, set inside the MAD-X environment, see :doc:`MADX <mad_gen_madx>`. (default: :const:`false`).

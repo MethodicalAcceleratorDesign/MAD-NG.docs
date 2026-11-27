@@ -25,6 +25,8 @@ A new class of elements is created by calling an existing element with a name an
     local t2 = twiss { sequence=seq }
     print(string.format("%.6f %.6f", t1.q1, t2.q1)) -- 0.245889 0.178646
 
+The two tunes are those of the product of the thick quadrupole and drift matrices, :math:`\arccos(\mathrm{tr}\,M/2)/2\pi = 0.24588920` and :math:`0.17864626`.
+
 The attributes are read through the inheritance chain at each use, so changing an attribute (or a knob of a deferred expression) of a class changes all its children that do not override it, see :ref:`Inheritance <ch.gen.obj>`. The method :literal:`:is_instanceOf(cls)` checks the class of an element.
 
 Elements with new physics that cannot be expressed by the existing elements can be modeled with the generic elements:
