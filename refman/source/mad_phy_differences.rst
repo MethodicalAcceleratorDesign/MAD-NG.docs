@@ -84,6 +84,9 @@ MAD-X
 **Length of the RBEND**
 	MAD-X takes the length of an :literal:`RBEND` as its chord by default (:literal:`RBARC=true`) and converts it to the arc, while MAD-NG takes the length of an :var:`rbend` as the arc, which is the expected behavior of MAD-NG. :literal:`MADX:load` converts the lengths of the :literal:`RBEND` of the sequences only with :literal:`rbarc=true` (default :const:`false`), and never for a :literal:`LINE`, e.g. an :literal:`RBEND` of 2 m and angle 0.2 is 0.17% shorter without the conversion, see :doc:`MADX <mad_gen_madx>`.
 
+**RF multipoles**
+	The :literal:`RFMULTIPOLE` of MAD-X (routine :literal:`ttrfmult`) kicks :math:`p_x` by :math:`-\text{Re}\sum_n \text{knl}_n\cos(2\pi\,\text{pnl}_n - k_{rf}z)(x+iy)^n/n!`, as a static multipole for a cosine of :const:`1`, with a phase :literal:`pnl` (:literal:`psl`) per order, while the :var:`rfmultipole` of MAD-NG kicks by the opposite sign with the phase :literal:`lag` of the cavity for all the orders (the accelerating kick :math:`qV\sin(2\pi\,\text{lag}-\omega t)` is the same). The attributes :literal:`pnl` and :literal:`psl` are not used by MAD-NG and :literal:`MADX:load` does not convert them, hence a lattice of MAD-X with RF multipoles needs :literal:`knl`, :literal:`ksl` of opposite signs and equal phases. The longitudinal kicks of both follow the Panofsky-Wenzel theorem (checked for MAD-NG, from its code for MAD-X).
+
 **Chromaticities**
 	MAD-X defines :literal:`dq1` :math:`= \partial Q_1/\partial p_t` (section Conventions of its user guide), as MAD-NG. The derivatives with respect to :math:`\delta` are obtained with :literal:`dpder` of :var:`twiss` or :func:`tw2dp`, i.e. :math:`dq/d\delta = \beta_0\,dq/dp_t` on momentum.
 
