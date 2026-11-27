@@ -50,14 +50,14 @@ A numerical order given by the command is raised per element when the splitting 
      - Minimum order
      - Error law (parameter per slice)
      - Measured at one slice
-   * - Bends of zero field or curvature :math:`|h|<10^{-6}`, switched to :literal:`'DKD'` (the exact map loses digits in the damaps: :math:`3\cdot 10^{-11}` at :math:`h=10^{-6}`, :math:`7\cdot 10^{-9}` at :math:`10^{-10}`)
-     - 4 (also an element method)
-     - Dipole kick :math:`\theta`: :math:`\theta^2l/12` at order 2, :math:`0.04\,\theta^4l` at order 4
-     - :math:`\theta = 2\cdot 10^{-3}`: :math:`3.3\cdot 10^{-7}` (order 2), :math:`6.8\cdot 10^{-13}` (4); :math:`\theta \leq 10^{-7}`: order 2 = order 4 to rounding
-   * - Bends with a multipole of order :math:`\geq 2`
-     - 4, then on :math:`\phi`
-     - Phase of the local gradient :math:`\phi = \sqrt{|G|\,l}\,w`, bounds 0.18, 0.5, 0.7 for 4, 6, 8
-     - sbend 2 m, :math:`k_1=0.05`: :math:`9.8\cdot 10^{-7}` (4), :math:`1.1\cdot 10^{-8}` (6, chosen)
+   * - Bends of zero field or curvature :math:`|h|<10^{-6}`, switched to :literal:`'DKD'` (the exact map loses digits in the damaps: :math:`3\cdot 10^{-11}` at :math:`h=10^{-6}`, :math:`10^{-5}` at :math:`10^{-12}`)
+     - kept for :math:`\theta\leq 10^{-7}`, 4 above or with multipoles (also an element method), 6 above 1 mrad
+     - Dipole kick :math:`\theta = |k_0lq|\,w`: :math:`\theta^2l/12` at order 2, :math:`0.04\,\theta^4l` at order 4
+     - :math:`\theta = 10^{-6}`: :math:`8.3\cdot 10^{-14}` (2); :math:`\theta = 2\cdot 10^{-3}`: :math:`3.3\cdot 10^{-7}` (2), :math:`6.7\cdot 10^{-13}` (4), :math:`2.6\cdot 10^{-16}` (6); :math:`\theta \leq 10^{-7}`: order 2 = order 4 to rounding
+   * - Bends with a multipole of order :math:`\geq 2` (combined functions)
+     - 6, then on :math:`\phi`
+     - Phase of the local gradient :math:`\phi = \sqrt{|G|\,l}\,w`, bounds 0.5, 0.7 for 6, 8
+     - sbend 2 m, :math:`k_1=0.05`: :math:`9.8\cdot 10^{-7}` (4), :math:`1.1\cdot 10^{-8}` (6); sbend 14.3 m, :math:`k_2=0.01`: :math:`4\cdot 10^{-11}` (4), :math:`3.4\cdot 10^{-14}` (6)
    * - Multipolar magnets, kickers, thick elements whose kicks hold a multipole of order :math:`\geq 2`
      - 4, then on :math:`\phi`
      - Kinematic error of order 2 independent of the strength, then :math:`\phi`
