@@ -515,13 +515,13 @@ The frequency is :math:`f = \text{harmon}\, c\beta/L` when :literal:`freq` is ze
 RFMultipole
 """""""""""
 
-The :var:`rfmultipole` element inherits from the :var:`rfcavity` element, and its multipolar strengths :literal:`knl` and :literal:`ksl` (plus :literal:`dknl` and :literal:`dksl`) are normalized integrated strengths as for a :var:`multipole`, modulated by the RF phase: the transverse kick is the kick of the static multipole times :math:`\cos\varphi`,
+The :var:`rfmultipole` element inherits from the :var:`rfcavity` element, and its multipolar strengths :literal:`knl` and :literal:`ksl` (plus :literal:`dknl` and :literal:`dksl`) follow the convention of PTC for the multipoles of the RF cavities: they are integrated voltages divided by :math:`10^3`, i.e. in [GV m\ :math:`^{-n+1}`], divided by the reference momentum :math:`P_0c` [GeV], with the transverse kick
 
 .. math::
 
-   p_x + ip_y \leftarrow p_x + ip_y - q\cos\varphi\,\sum_n (\text{knl}_n - i\,\text{ksl}_n)(x+iy)^{n-1}/(n-1)!
+   p_x + ip_y \leftarrow p_x + ip_y + \frac{q}{P_0c}\cos\varphi\,\sum_n (\text{knl}_n - i\,\text{ksl}_n)(x+iy)^{n-1}/(n-1)!,
 
-with :math:`\varphi = 2\pi\,\text{lag} - \omega t`, and the longitudinal kick, proportional to :math:`\sin\varphi`, derives from the same potential (Panofsky-Wenzel theorem, symplectic to :math:`3\cdot 10^{-16}`), as the :literal:`RFMULTIPOLE` of MAD-X (:literal:`track`), e.g. for :literal:`knl={0, 1e-3}` at 400 MHz, a proton of 450 GeV at :math:`x=10^{-3}` gets :math:`\Delta p_x = -10^{-6}` at :math:`t=0` and :math:`-6.686994938\cdot 10^{-7}`, :math:`\Delta p_t = 3.116658929\cdot 10^{-9}` at :math:`t=0.1` m, as MAD-X 5.09.01. The same phase :literal:`lag` applies to all the orders: the phases :literal:`pnl` and :literal:`psl` of MAD-X are not used, see :doc:`Differences <mad_phy_differences>`. The multipoles :literal:`knl`, :literal:`ksl` of an :var:`rfcavity` keep the convention of PTC, i.e. integrated voltages divided by :math:`10^3` [GV m\ :math:`^{-n+1}`] and divided by the reference momentum :math:`P_0c` [GeV].
+with :math:`\varphi = 2\pi\,\text{lag} - \omega t` the same phase for all the orders, i.e. the opposite sign of a static :var:`multipole` for :math:`\cos\varphi = 1`, and the longitudinal kick, proportional to :math:`\sin\varphi`, derived from the same potential (Panofsky-Wenzel theorem, symplectic to :math:`2\cdot 10^{-16}`). It equals the :literal:`ptc_track` of MAD-X 5.09.01 to all the printed digits, e.g. for :literal:`knl={0, 1e-3}` at 400 MHz, a proton of 450 GeV at :math:`x=10^{-3}` gets :math:`\Delta p_x = 2.222227053\cdot 10^{-9}` at :math:`t=0` and :math:`1.486002105\cdot 10^{-9}`, :math:`\Delta p_t = -6.925923786\cdot 10^{-12}` at :math:`t=0.1` m, see :doc:`Differences <mad_phy_differences>` for the RF multipoles of the tracking of MAD-X.
 
 The :var:`crabcavity` element inherits from the :var:`rfmultipole` element, and its voltage :literal:`volt` [MV] gives a horizontal dipolar kick (added to :literal:`knl[1]`) with the RF phase shifted by :math:`-\pi/2` and no accelerating voltage, i.e. with :expr:`lag=0` the kick
 
