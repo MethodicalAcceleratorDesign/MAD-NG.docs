@@ -71,6 +71,13 @@ The optical functions, the dispersions, the chromaticities and the radiation int
 - **Radiation integrals:** :math:`I_2 = 2\pi h` and :math:`I_3 = 2\pi h^2` (isomagnetic ring), and :math:`I_1`, :math:`I_4` and :math:`I_5` integrated by Simpson's rule on the analytic optics inside the bends, agree to :math:`2.4\cdot 10^{-15}` (relative). :literal:`jx` equals :math:`1 - I_4/I_2` and :literal:`alfap` equals :math:`I_1/C` to :math:`2.4\cdot 10^{-14}`.
 - **Chromaticities:** for the FODO cells without bends, the chromaticities of the normal form (per :math:`p_t`) give :math:`dq/d\delta = \beta_0\,dq/dp_t = -2.370908911246`. They give also :math:`d^2q/d\delta^2 = \beta_0^2\,d^2q/dp_t^2 + \beta_0/\gamma_0^2\,dq/dp_t`. These agree with the tunes of the exact linear maps at :math:`\delta` (focusing :math:`k_1/(1+\delta)`, drifts :math:`l/(1+\delta)`) differentiated by Richardson to :math:`2\cdot 10^{-12}` and :math:`7\cdot 10^{-10}`, the accuracy of the finite differences.
 - **Coupling:** with a thin skew quadrupole (:literal:`ksl[2]=0.05`) in a cell with :math:`k_1 = 0.6, -0.48`, the Mais-Ripken functions :literal:`beta11`, :literal:`beta12`, :literal:`beta21`, :literal:`beta22` and the corresponding :math:`\alpha` agree with :math:`\beta^j_i = |v_j(i)|^2` and :math:`\alpha^j_i = -\mathrm{Re}(\bar{v}_j(i)\,v_j(p_i))`. These come from the eigenvectors :math:`v_j` normalized by :math:`\bar{v}^T S v = 2i`, and they agree to :math:`8\cdot 10^{-14}`, the eigentunes to :math:`10^{-16}`.
+- **Coupling RDTs:** in the ring of the example below (tunes 1.7399, 0.9839), a thin skew quadrupole of strength :math:`k_s` gives the moduli of the first order
+
+  .. math::
+
+     |f_{1001}| = \frac{|k_s|\sqrt{\beta_x\beta_y}}{8\,|\sin\pi(Q_x-Q_y)|}, \qquad |f_{1010}| = \frac{|k_s|\sqrt{\beta_x\beta_y}}{8\,|\sin\pi(Q_x+Q_y)|},
+
+  with the betas at the skew quadrupole, the same at all the rows, to :math:`8.4\cdot 10^{-7}` and :math:`10^{-6}` for :math:`k_s = 10^{-4}`, the deviation growing as :math:`k_s^2` (second order, :math:`8.6\cdot 10^{-3}` for :math:`k_s = 10^{-2}`). Between two rows not separated by the source, their phases rotate by :math:`-2\pi(\Delta\mu_x - \Delta\mu_y)` and :math:`-2\pi(\Delta\mu_x + \Delta\mu_y)` to all the printed digits.
 - **Synchrotron tune:** in a ring of four cells (40 m, :math:`\alpha_p = 0.4722`) with one thin RF cavity, the tune :literal:`q3` of :var:`twiss` (without radiation) agrees with the thin cavity formula
 
   .. math::
