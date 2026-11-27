@@ -110,6 +110,8 @@ An RF cavity makes the optics 6D: :var:`twiss` then gives the synchrotron tune :
     printf("q1=%.6f q2=%.6f q3=%.6f dq1=%.4f dq2=%.4f\n", t6.q1, t6.q2, t6.q3, t6.dq1, t6.dq2)
                               -- q1=2.410686 q2=1.862671 q3=0.093371 dq1=1.0206 dq2=0.9860
 
+The command prints the symplectic deviation of the two maps at the shifted RF frequencies, about :const:`1.2e-10`, since these maps are built at first order in the shift; they are symplectified before their tunes are computed. With :literal:`chrom="56D"`, :literal:`dq1` is :const:`1.0182`, i.e. the chromaticity of the map without cavity differs by 0.24% from the one measured by the frequency shift, since :literal:`q3` = 0.093 is not small (adiabatic limit).
+
 Radiation
 ---------
 
