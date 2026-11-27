@@ -459,7 +459,7 @@ The :literal:`coupling` attribute adds the following columns to the *mtable*:
 **kpa**
 	The Edwards-Teng parameter :math:`\kappa = 1-\det C`, :const:`1` without coupling.
 **ev1**, **ev2**
-	The complex phases of the eigenvectors of the modes 1 and 2 projected on the other plane (:const:`0` when the projection vanishes).
+	The complex phases :math:`e^{i\nu_1}` and :math:`e^{i\nu_2}` of the eigenvectors of the modes 1 and 2 projected on the other plane, i.e. the phases :math:`\nu_1`, :math:`\nu_2` of the parametrization of Lebedev and Bogacz (:const:`0` when the projection vanishes). Their modulus is :const:`1` (to :math:`4\cdot 10^{-16}`) and they are kept complex to avoid the branch cut of the angles, e.g. :math:`\nu_1` crosses :math:`\pm\pi` three times along the 24 rows of the coupled ring of :doc:`Optics <mad_phy_optics>`. They are needed to rebuild the normalizing map from a coupled :var:`beta0` block, not for :math:`R`, :literal:`f1001` and :literal:`f1010`, computed from :math:`A`.
 **r11**, **r12**, **r21**, **r22**
 	The elements of the Edwards-Teng coupling matrix :math:`R = -A_{21}A_{11}^{-1}` of the normalizing map.
 **f1010**, **f1001**
