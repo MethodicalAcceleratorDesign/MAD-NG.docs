@@ -515,9 +515,27 @@ The frequency is :math:`f = \text{harmon}\, c\beta/L` when :literal:`freq` is ze
 RFMultipole
 """""""""""
 
-The :var:`rfmultipole` element inherits from the :var:`rfcavity` element, and its multipolar strengths :literal:`knl` and :literal:`ksl` (plus :literal:`dknl` and :literal:`dksl`) are normalized integrated strengths as for a :var:`multipole`, modulated by the RF phase: the transverse kick is the kick of the static multipole times :math:`\cos\varphi`, :math:`p_x + ip_y \leftarrow p_x + ip_y - q\cos\varphi\,\sum_n (\text{knl}_n - i\,\text{ksl}_n)(x+iy)^{n-1}/(n-1)!` with :math:`\varphi = 2\pi\,\text{lag} - \omega t`, and the longitudinal kick, proportional to :math:`\sin\varphi`, derives from the same potential (Panofsky-Wenzel theorem, symplectic to :math:`3\cdot 10^{-16}`), as the :literal:`RFMULTIPOLE` of MAD-X (:literal:`track`), e.g. for :literal:`knl={0, 1e-3}` at 400 MHz, a proton of 450 GeV at :math:`x=10^{-3}` gets :math:`\Delta p_x = -10^{-6}` at :math:`t=0` and :math:`-6.686994938\cdot 10^{-7}`, :math:`\Delta p_t = 3.116658929\cdot 10^{-9}` at :math:`t=0.1` m, as MAD-X 5.09.01. The same phase :literal:`lag` applies to all the orders: the phases :literal:`pnl` and :literal:`psl` of MAD-X are not used, see :doc:`Differences <mad_phy_differences>`. The multipoles :literal:`knl`, :literal:`ksl` of an :var:`rfcavity` keep the convention of PTC, i.e. integrated voltages divided by :math:`10^3` [GV m\ :math:`^{-n+1}`] and divided by the reference momentum :math:`P_0c` [GeV].
+The :var:`rfmultipole` element inherits from the :var:`rfcavity` element, and its multipolar strengths :literal:`knl` and :literal:`ksl` (plus :literal:`dknl` and :literal:`dksl`) are normalized integrated strengths as for a :var:`multipole`, modulated by the RF phase: the transverse kick is the kick of the static multipole times :math:`\cos\varphi`,
 
-The :var:`crabcavity` element inherits from the :var:`rfmultipole` element, and its voltage :literal:`volt` [MV] gives a horizontal dipolar kick (added to :literal:`knl[1]`) with the RF phase shifted by :math:`-\pi/2` and no accelerating voltage, i.e. with :expr:`lag=0` the kick :math:`p_x \leftarrow p_x - \frac{qV}{P_0c}\sin(\omega t)` that vanishes for the reference particle, and the energy kick :math:`p_t \leftarrow p_t - \frac{qV}{P_0c}\,\omega x\cos(\omega t)` required by the Panofsky-Wenzel theorem, e.g. for protons of 450 GeV, 3 MV at 400 MHz, the kick equals this formula to 12 digits at :math:`t = 0.01`, :math:`0.05` and :math:`0.2` m, and :math:`\partial p_x/\partial t = \partial p_t/\partial x = -\frac{qV}{P_0c}\omega` (symplectic to :math:`2\cdot 10^{-20}`).
+.. math::
+
+   p_x + ip_y \leftarrow p_x + ip_y - q\cos\varphi\,\sum_n (\text{knl}_n - i\,\text{ksl}_n)(x+iy)^{n-1}/(n-1)!
+
+with :math:`\varphi = 2\pi\,\text{lag} - \omega t`, and the longitudinal kick, proportional to :math:`\sin\varphi`, derives from the same potential (Panofsky-Wenzel theorem, symplectic to :math:`3\cdot 10^{-16}`), as the :literal:`RFMULTIPOLE` of MAD-X (:literal:`track`), e.g. for :literal:`knl={0, 1e-3}` at 400 MHz, a proton of 450 GeV at :math:`x=10^{-3}` gets :math:`\Delta p_x = -10^{-6}` at :math:`t=0` and :math:`-6.686994938\cdot 10^{-7}`, :math:`\Delta p_t = 3.116658929\cdot 10^{-9}` at :math:`t=0.1` m, as MAD-X 5.09.01. The same phase :literal:`lag` applies to all the orders: the phases :literal:`pnl` and :literal:`psl` of MAD-X are not used, see :doc:`Differences <mad_phy_differences>`. The multipoles :literal:`knl`, :literal:`ksl` of an :var:`rfcavity` keep the convention of PTC, i.e. integrated voltages divided by :math:`10^3` [GV m\ :math:`^{-n+1}`] and divided by the reference momentum :math:`P_0c` [GeV].
+
+The :var:`crabcavity` element inherits from the :var:`rfmultipole` element, and its voltage :literal:`volt` [MV] gives a horizontal dipolar kick (added to :literal:`knl[1]`) with the RF phase shifted by :math:`-\pi/2` and no accelerating voltage, i.e. with :expr:`lag=0` the kick
+
+.. math::
+
+   p_x \leftarrow p_x - \frac{qV}{P_0c}\sin(\omega t)
+
+that vanishes for the reference particle, and the energy kick
+
+.. math::
+
+   p_t \leftarrow p_t - \frac{qV}{P_0c}\,\omega x\cos(\omega t)
+
+required by the Panofsky-Wenzel theorem, e.g. for protons of 450 GeV, 3 MV at 400 MHz, the kick equals this formula to 12 digits at :math:`t = 0.01`, :math:`0.05` and :math:`0.2` m, and :math:`\partial p_x/\partial t = \partial p_t/\partial x = -\frac{qV}{P_0c}\omega` (symplectic to :math:`2\cdot 10^{-20}`).
 
 
 ElSeparator
@@ -835,7 +853,14 @@ All the apertures are *mappable* defined by the following attributes in the tilt
 **xoff, yoff**
 	 A *number* specifying the transverse :math:`x,y`\ -offset of the aperture centre [m] in the frame of the element. (default: :const:`0`).
 
-The aperture shape is rotated by :literal:`tilt` around its centre placed at the offsets, as in SixTrack and Xsuite, i.e. the particle position :math:`(x,y)` in the tilted frame of the element is first shifted by the offsets, then rotated by :literal:`-tilt`, before the check against the shape: :math:`x_a = (x-\text{xoff})\cos(\text{tilt}) + (y-\text{yoff})\sin(\text{tilt})` and :math:`y_a = (y-\text{yoff})\cos(\text{tilt}) - (x-\text{xoff})\sin(\text{tilt})`. When :literal:`tilt`, :literal:`xoff` or :literal:`yoff` are not set, the MAD-X element attributes :literal:`aper_tilt` and :literal:`aper_offset` (with the same signs) are used instead. These quantities do not depend on the directions :literal:`edir` and :literal:`sdir`.
+The aperture shape is rotated by :literal:`tilt` around its centre placed at the offsets, as in SixTrack and Xsuite, i.e. the particle position :math:`(x,y)` in the tilted frame of the element is first shifted by the offsets, then rotated by :literal:`-tilt`, before the check against the shape:
+
+.. math::
+
+   x_a &= (x-\text{xoff})\cos(\text{tilt}) + (y-\text{yoff})\sin(\text{tilt}), \\
+   y_a &= (y-\text{yoff})\cos(\text{tilt}) - (x-\text{xoff})\sin(\text{tilt}).
+
+When :literal:`tilt`, :literal:`xoff` or :literal:`yoff` are not set, the MAD-X element attributes :literal:`aper_tilt` and :literal:`aper_offset` (with the same signs) are used instead. These quantities do not depend on the directions :literal:`edir` and :literal:`sdir`.
 
 **maper**
 	 A *mappable* specifying a smaller aperture [#f12]_ than the :literal:`polygon` aperture to use before checking the polygon itself to speed up the test. The attributes :literal:`tilt`, :literal:`xoff` and :literal:`yoff` are ignored and superseded by the ones of the :literal:`polygon` aperture. (default: :const:`nil`).

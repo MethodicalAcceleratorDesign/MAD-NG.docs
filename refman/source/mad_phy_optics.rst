@@ -8,7 +8,12 @@ The optical functions computed by the :doc:`twiss <mad_cmd_twiss>` command are d
 Coordinates
 -----------
 
-The coordinates are :math:`(x, p_x, y, p_y, t, p_t)` in the local reference system: :math:`x` and :math:`y` [m] are the transverse positions, :math:`p_x` and :math:`p_y` [1] the transverse momenta normalized by the reference momentum :math:`P_0`, :math:`t` [m] the path length difference with the opposite sign of the time of flight, i.e. :math:`t = s/\beta_0 - c\,T` (or :math:`-c\,T` with :literal:`totalpath=true`), and :math:`p_t = \Delta E/(P_0 c)` [1] the energy deviation normalized by the reference momentum. The relative momentum deviation is :math:`\delta = \sqrt{1 + 2p_t/\beta_0 + p_t^2} - 1`.
+The coordinates are :math:`(x, p_x, y, p_y, t, p_t)` in the local reference system: :math:`x` and :math:`y` [m] are the transverse positions, :math:`p_x` and :math:`p_y` [1] the transverse momenta normalized by the reference momentum :math:`P_0`, :math:`t` [m] the path length difference with the opposite sign of the time of flight, i.e. :math:`t = s/\beta_0 - c\,T` (or :math:`-c\,T` with :literal:`totalpath=true`), and :math:`p_t = \Delta E/(P_0 c)` [1] the energy deviation normalized by the reference momentum. The relative momentum deviation is
+
+.. math::
+
+   \delta = \sqrt{1 + 2p_t/\beta_0 + p_t^2} - 1.
+
 
 Mais-Ripken functions
 ---------------------
@@ -31,7 +36,13 @@ The phase advances :literal:`mu1`, :literal:`mu2` and :literal:`mu3` are the ang
 Dispersions
 -----------
 
-The dispersions :literal:`dx`, :literal:`dpx`, :literal:`dy` and :literal:`dpy` are the derivatives of the closed orbit with respect to :math:`p_t` (:math:`\delta` with :literal:`dpder`), computed from the columns of :math:`A` attached to the longitudinal plane: :math:`D_i = A_{i,6}` in 4D, and :math:`D_i = (A_{i,6}A_{5,5} - A_{i,5}A_{5,6})/(A_{6,6}A_{5,5} - A_{6,5}A_{5,6})` in 6D. With :literal:`chrom=true`, the columns :literal:`Dx`, :literal:`Dpx`, :literal:`Dy` and :literal:`Dpy` give the same quantities computed by finite difference of the orbits, and the columns :literal:`ddx`, ... the second order dispersions, see :doc:`Twiss <mad_cmd_twiss>`.
+The dispersions :literal:`dx`, :literal:`dpx`, :literal:`dy` and :literal:`dpy` are the derivatives of the closed orbit with respect to :math:`p_t` (:math:`\delta` with :literal:`dpder`), computed from the columns of :math:`A` attached to the longitudinal plane: :math:`D_i = A_{i,6}` in 4D, and
+
+.. math::
+
+   D_i = (A_{i,6}A_{5,5} - A_{i,5}A_{5,6})/(A_{6,6}A_{5,5} - A_{6,5}A_{5,6})
+
+in 6D. With :literal:`chrom=true`, the columns :literal:`Dx`, :literal:`Dpx`, :literal:`Dy` and :literal:`Dpy` give the same quantities computed by finite difference of the orbits, and the columns :literal:`ddx`, ... the second order dispersions, see :doc:`Twiss <mad_cmd_twiss>`.
 
 Chromatic functions
 -------------------
@@ -60,7 +71,19 @@ The optical functions, the dispersions, the chromaticities and the radiation int
 - **Radiation integrals:** :math:`I_2 = 2\pi h` and :math:`I_3 = 2\pi h^2` (isomagnetic ring), and :math:`I_1`, :math:`I_4` and :math:`I_5` integrated by Simpson's rule on the analytic optics inside the bends, agree to :math:`2.4\cdot 10^{-15}` (relative). :literal:`jx` equals :math:`1 - I_4/I_2` and :literal:`alfap` equals :math:`I_1/C` to :math:`2.4\cdot 10^{-14}`.
 - **Chromaticities:** for the FODO cells without bends, the chromaticities of the normal form (per :math:`p_t`) give :math:`dq/d\delta = \beta_0\,dq/dp_t = -2.370908911246`. They give also :math:`d^2q/d\delta^2 = \beta_0^2\,d^2q/dp_t^2 + \beta_0/\gamma_0^2\,dq/dp_t`. These agree with the tunes of the exact linear maps at :math:`\delta` (focusing :math:`k_1/(1+\delta)`, drifts :math:`l/(1+\delta)`) differentiated by Richardson to :math:`2\cdot 10^{-12}` and :math:`7\cdot 10^{-10}`, the accuracy of the finite differences.
 - **Coupling:** with a thin skew quadrupole (:literal:`ksl[2]=0.05`) in a cell with :math:`k_1 = 0.6, -0.48`, the Mais-Ripken functions :literal:`beta11`, :literal:`beta12`, :literal:`beta21`, :literal:`beta22` and the corresponding :math:`\alpha` agree with :math:`\beta^j_i = |v_j(i)|^2` and :math:`\alpha^j_i = -\mathrm{Re}(\bar{v}_j(i)\,v_j(p_i))`. These come from the eigenvectors :math:`v_j` normalized by :math:`\bar{v}^T S v = 2i`, and they agree to :math:`8\cdot 10^{-14}`, the eigentunes to :math:`10^{-16}`.
-- **Synchrotron tune:** in a ring of four cells (40 m, :math:`\alpha_p = 0.4722`) with one thin RF cavity, the tune :literal:`q3` of :var:`twiss` (without radiation) agrees with the thin cavity formula :math:`\cos 2\pi Q_s = 1 - 2(\pi Q_{s0})^2`, :math:`Q_{s0}^2 = |\eta|\,h\,qV/(2\pi\beta^2E)` with the slip factor :math:`\eta = \alpha_p - 1/\gamma^2` of the 4D :var:`twiss`, to :math:`2.6\cdot 10^{-6}` for :math:`Q_s=0.0027` (positrons of 1 GeV, :math:`V=0.1` MV, :literal:`harmon=1`), :math:`2.6\cdot 10^{-8}` for :math:`Q_s=0.00027` (protons of 100 GeV) and :math:`9\cdot 10^{-4}` for :math:`Q_s=0.047` (protons of 1 GeV, 1 MV, :literal:`harmon=4`), i.e. the deviation grows as :math:`Q_s^2` (smooth formula :math:`Q_{s0}`: :math:`10^{-5}` for :math:`Q_s=0.0027`). The sign of :literal:`q3` follows the transition, positive above (:math:`\eta>0`, stable phase :math:`\pi`, :literal:`lag=0.5`) and negative below (:math:`\eta<0`, :literal:`lag=0`), as in PTC. With :literal:`lag=0` above the transition, :var:`cofind` converges to the nearest fixed point, which is unstable, and :var:`twiss` restarts in 4D with a warning.
+- **Synchrotron tune:** in a ring of four cells (40 m, :math:`\alpha_p = 0.4722`) with one thin RF cavity, the tune :literal:`q3` of :var:`twiss` (without radiation) agrees with the thin cavity formula
+
+  .. math::
+
+     \cos 2\pi Q_s = 1 - 2(\pi Q_{s0})^2,
+
+
+
+  .. math::
+
+     Q_{s0}^2 = |\eta|\,h\,qV/(2\pi\beta^2E)
+
+  with the slip factor :math:`\eta = \alpha_p - 1/\gamma^2` of the 4D :var:`twiss`, to :math:`2.6\cdot 10^{-6}` for :math:`Q_s=0.0027` (positrons of 1 GeV, :math:`V=0.1` MV, :literal:`harmon=1`), :math:`2.6\cdot 10^{-8}` for :math:`Q_s=0.00027` (protons of 100 GeV) and :math:`9\cdot 10^{-4}` for :math:`Q_s=0.047` (protons of 1 GeV, 1 MV, :literal:`harmon=4`), i.e. the deviation grows as :math:`Q_s^2` (smooth formula :math:`Q_{s0}`: :math:`10^{-5}` for :math:`Q_s=0.0027`). The sign of :literal:`q3` follows the transition, positive above (:math:`\eta>0`, stable phase :math:`\pi`, :literal:`lag=0.5`) and negative below (:math:`\eta<0`, :literal:`lag=0`), as in PTC. With :literal:`lag=0` above the transition, :var:`cofind` converges to the nearest fixed point, which is unstable, and :var:`twiss` restarts in 4D with a warning.
 
 Examples
 --------

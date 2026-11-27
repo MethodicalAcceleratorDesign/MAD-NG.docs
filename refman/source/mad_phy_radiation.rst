@@ -10,7 +10,19 @@ Models
 The radiation is computed from the field seen by the particle, i.e. the curvature :math:`h` given by the transverse field (relative to its direction) of the multipoles and of the solenoid for the reference momentum, i.e. :math:`h = (1+\delta) h_p` with :math:`h_p` the curvature of its trajectory, and is applied as a kick on :math:`p_t` at each end of each slice for half of the slice, i.e. over the path length :math:`l_h` of the half slice along the direction of the particle, :math:`l_h = \frac{l}{2}(1+h_0 x)/p_z` with :math:`h_0` the curvature of the reference orbit and :math:`p_z = \sqrt{(1+\delta)^2-p_x^2-p_y^2}`, including the wedge of the pole face at the boundaries of the body. The momenta :math:`p_x` and :math:`p_y` are scaled by the ratio of the new and the old :math:`1+\delta`, i.e. the direction of the particle is kept (with the correction of the canonical momenta in a solenoid). The pole face angles of the bending elements are taken into account at the boundaries of the body. The neutral particles (e.g. photons) do not radiate.
 
 **damping**
-	The average energy loss given by the Liénard formula :math:`dE/ds = \frac{2}{3} r_c m c^2 \beta^3\gamma^4 h_p^2` for any :math:`\beta`, over the path length :math:`(1+\delta) l_h`, i.e. :math:`\Delta p_t = \frac{2}{3} r_c \gamma_0^3 \beta_0^2 (1+\delta)^2 (1+\beta_0 p_t) h^2 l_h` with :math:`r_c` the classical radius of the particle (beam attribute :literal:`emrad`), :math:`\beta, \gamma` the relativistic factors of the particle and :math:`\beta_0, \gamma_0` those of the reference. The backward tracking applies the exact inverse of the forward kick. The value :literal:`'average'` and the value :const:`true` are equivalent to :literal:`'damping'`.
+	The average energy loss given by the Liénard formula
+
+	.. math::
+
+	   dE/ds = \frac{2}{3} r_c m c^2 \beta^3\gamma^4 h_p^2
+
+	for any :math:`\beta`, over the path length :math:`(1+\delta) l_h`, i.e.
+
+	.. math::
+
+	   \Delta p_t = \frac{2}{3} r_c \gamma_0^3 \beta_0^2 (1+\delta)^2 (1+\beta_0 p_t) h^2 l_h
+
+	with :math:`r_c` the classical radius of the particle (beam attribute :literal:`emrad`), :math:`\beta, \gamma` the relativistic factors of the particle and :math:`\beta_0, \gamma_0` those of the reference. The backward tracking applies the exact inverse of the forward kick. The value :literal:`'average'` and the value :const:`true` are equivalent to :literal:`'damping'`.
 
 **quantum**
 	The number of photons emitted in the half slice is drawn from a Poisson distribution of mean :math:`a_{\text{phot}}\beta(1+\delta)\,h\,l_h` with :math:`a_{\text{phot}}` the beam attribute :literal:`aphot`, and the energy of each photon is drawn from the synchrotron radiation spectrum of critical energy :math:`\frac{3}{2}\hbar c\beta\gamma^3 h_p`, the loss of :math:`p_t` being the energy of the photon relative to :math:`p_0 c`, i.e. the mean energy loss is the one of :literal:`'damping'` for any :math:`\beta`. The critical energy is multiplied and the number of photons divided by a factor :math:`F(\beta)` (:math:`F=1` for :math:`\beta\to 1`, :math:`F=0.65` for :math:`\beta=0.55`), so that the variance of the energy loss is also the one of the exact spectrum of Schwinger (sum of the harmonics of the revolution frequency) for any :math:`\beta`, the number of photons being then approximate for :math:`\beta < 1`. The random numbers come from the default generator of the :doc:`random <mad_mod_randnum>` module. The backward tracking gives back the energy of the photons, i.e. it has no exact inverse.

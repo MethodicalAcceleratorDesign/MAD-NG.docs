@@ -210,7 +210,13 @@ The *mtable* has also the computed column :literal:`ename`, which returns the el
 Verified properties
 -------------------
 
-On the ring of the example below with two horizontal kicks of :math:`10^{-5}` and :math:`-2\cdot 10^{-5}`, the correction with :literal:`method='LSQ'` and :literal:`plane='x'` was checked against an independent computation. That computation uses the response matrix built from the optics of the model, :math:`R_{ij} = \sqrt{\beta_i\beta_j}\cos(2\pi|\mu_i-\mu_j| - \pi Q)/(2\sin\pi Q)`, and the least squares solution of numpy:
+On the ring of the example below with two horizontal kicks of :math:`10^{-5}` and :math:`-2\cdot 10^{-5}`, the correction with :literal:`method='LSQ'` and :literal:`plane='x'` was checked against an independent computation. That computation uses the response matrix built from the optics of the model,
+
+.. math::
+
+   R_{ij} = \sqrt{\beta_i\beta_j}\cos(2\pi|\mu_i-\mu_j| - \pi Q)/(2\sin\pi Q),
+
+and the least squares solution of numpy:
 
 - **Correctors:** the kicks of the 8 horizontal correctors agree with the solution of numpy to :math:`2\cdot 10^{-20}`, for kicks of :math:`2\cdot 10^{-5}`.
 - **Corrected orbit:** the rms orbit at the 16 monitors decreases from :math:`7.9\cdot 10^{-5}` m to :math:`2.4\cdot 10^{-9}` m (:var:`twiss` after the correction). The linear prediction gives :math:`1.0\cdot 10^{-10}` m, the difference being the nonlinear part of the orbit response.

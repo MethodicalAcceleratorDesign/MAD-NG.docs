@@ -10,7 +10,13 @@ A thick slice of length :math:`l` moves the frame by :math:`V \leftarrow V + W V
 	:math:`V_e = (0, 0, l)` and :math:`W_e = I`, for the elements without :literal:`angle`.
 
 **curved**
-	:math:`V_e = (\rho(\cos\alpha - 1), 0, \rho\sin\alpha)` and :math:`W_e = R_y(-\alpha)` with :math:`\alpha` the angle of the slice and :math:`\rho = l/\alpha`, for the :var:`sbend` and the elements with an :literal:`angle` and :literal:`straight_field=false`, e.g. the :var:`rbend` by default (:literal:`straight_field=true_rbend`, :literal:`true_rbend=false`).
+	The displacement and the rotation
+
+	.. math::
+
+	   V_e = (\rho(\cos\alpha - 1), 0, \rho\sin\alpha), \qquad W_e = R_y(-\alpha),
+
+	with :math:`\alpha` the angle of the slice and :math:`\rho = l/\alpha`, for the :var:`sbend` and the elements with an :literal:`angle` and :literal:`straight_field=false`, e.g. the :var:`rbend` by default (:literal:`straight_field=true_rbend`, :literal:`true_rbend=false`).
 
 **thin**
 	:math:`V_e = 0` and :math:`W_e = R_y(-\alpha)`, for the elements of zero length with an :literal:`angle`, e.g. a :var:`multipole`.
@@ -29,7 +35,13 @@ The patches change the frame without slices:
 	:math:`V \leftarrow V + W (dx, dy, dz)`.
 
 **changeref**
-	The translation :math:`(dx, dy, dz)` followed by the rotation :math:`R = R_y(\theta) R_x(-\phi) R_z(\psi)` of the angles :literal:`dtheta`, :literal:`dphi` and :literal:`dpsi`, i.e. :math:`V \leftarrow V + W T` and :math:`W \leftarrow W R`.
+	The translation :math:`(dx, dy, dz)` followed by the rotation
+
+	.. math::
+
+	   R = R_y(\theta) R_x(-\phi) R_z(\psi)
+
+	of the angles :literal:`dtheta`, :literal:`dphi` and :literal:`dpsi`, i.e. :math:`V \leftarrow V + W T` and :math:`W \leftarrow W R`.
 
 **changedir**
 	The reversal of the direction of the element (:math:`e_{\text{dir}} \leftarrow -e_{\text{dir}}`), without change of the frame.

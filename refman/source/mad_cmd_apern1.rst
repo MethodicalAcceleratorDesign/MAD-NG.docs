@@ -95,7 +95,13 @@ The pipe polygon comes from the :literal:`apertype` and the :literal:`aperture` 
 Verified properties
 -------------------
 
-Without tolerances and dispersions (:literal:`cor=0`, :literal:`bbeat=1`, :literal:`dp=0`, :literal:`dparx=dpary=0`), the halo polygon is made of 10 apexes per quadrant on the secondary halo (:math:`8.4\sigma`) between the cuts (:math:`7.3\sigma`), at the angles :math:`a_k` from :math:`\arccos(7.3/8.4)` to :math:`\pi/2-\arccos(7.3/8.4)`. Hence for a circular pipe of radius :math:`R`, :math:`n_1 = 6R/\max_k\sqrt{(8.4\cos a_k\,\sigma_x)^2 + (8.4\sin a_k\,\sigma_y)^2}`, with an analogous closed form for an elliptic pipe. On the FODO cell of the example below, :var:`aper_n1` agrees with these closed forms to :math:`4.8\cdot 10^{-4}` (circle of 2 cm) and :math:`8.5\cdot 10^{-4}` (ellipse of 3 cm by 1.5 cm). The deviation is the approximation of the pipe by a polygon, as in MAD-X: up to 19 apexes per quadrant, i.e. at most :math:`1-\cos(\pi/76) = 8.5\cdot 10^{-4}` between two apexes.
+Without tolerances and dispersions (:literal:`cor=0`, :literal:`bbeat=1`, :literal:`dp=0`, :literal:`dparx=dpary=0`), the halo polygon is made of 10 apexes per quadrant on the secondary halo (:math:`8.4\sigma`) between the cuts (:math:`7.3\sigma`), at the angles :math:`a_k` from :math:`\arccos(7.3/8.4)` to :math:`\pi/2-\arccos(7.3/8.4)`. Hence for a circular pipe of radius :math:`R`,
+
+.. math::
+
+   n_1 = 6R/\max_k\sqrt{(8.4\cos a_k\,\sigma_x)^2 + (8.4\sin a_k\,\sigma_y)^2},
+
+with an analogous closed form for an elliptic pipe. On the FODO cell of the example below, :var:`aper_n1` agrees with these closed forms to :math:`4.8\cdot 10^{-4}` (circle of 2 cm) and :math:`8.5\cdot 10^{-4}` (ellipse of 3 cm by 1.5 cm). The deviation is the approximation of the pipe by a polygon, as in MAD-X: up to 19 apexes per quadrant, i.e. at most :math:`1-\cos(\pi/76) = 8.5\cdot 10^{-4}` between two apexes.
 
 Examples
 --------

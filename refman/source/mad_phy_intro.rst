@@ -22,7 +22,13 @@ The local reference system :math:`(x, y, s)` follows the reference orbit: :math:
 Global reference system
 -----------------------
 
-The global reference system :math:`(X, Y, Z)` is a fixed Cartesian system where the :doc:`survey <mad_cmd_survey>` command places the local reference system by its position :math:`V = (X, Y, Z)` and its orientation matrix :math:`W`, whose columns are the axes :math:`x`, :math:`y` and :math:`s` in the global system. The orientation is given by the three angles :math:`\theta` (azimuth, rotation around :math:`Y`), :math:`\phi` (elevation) and :math:`\psi` (roll, rotation around :math:`s`), with :math:`W = R_y(\theta) R_x(-\phi) R_z(\psi)`, i.e. :expr:`W = matrix(3):rotzxy(-phi, theta, psi)`, as in MAD-X. The survey starts from the initial position :literal:`X0` and orientation :literal:`A0` (or :literal:`W0`) of its command, :math:`(0,0,0)` by default, i.e. the reference orbit starts along :math:`Z`.
+The global reference system :math:`(X, Y, Z)` is a fixed Cartesian system where the :doc:`survey <mad_cmd_survey>` command places the local reference system by its position :math:`V = (X, Y, Z)` and its orientation matrix :math:`W`, whose columns are the axes :math:`x`, :math:`y` and :math:`s` in the global system. The orientation is given by the three angles :math:`\theta` (azimuth, rotation around :math:`Y`), :math:`\phi` (elevation) and :math:`\psi` (roll, rotation around :math:`s`), with
+
+.. math::
+
+   W = R_y(\theta) R_x(-\phi) R_z(\psi),
+
+i.e. :expr:`W = matrix(3):rotzxy(-phi, theta, psi)`, as in MAD-X. The survey starts from the initial position :literal:`X0` and orientation :literal:`A0` (or :literal:`W0`) of its command, :math:`(0,0,0)` by default, i.e. the reference orbit starts along :math:`Z`.
 
 .. figure:: fig/phys_refsys_glo.jpg
 	:name: fig-phy-grs

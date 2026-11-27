@@ -367,11 +367,29 @@ The header of the *mtable* contains the fields of the :ref:`track mtable <sec.tr
 **dq1**, **dq2**, **dq3**
 	The chromaticities of the modes 1, 2 and 3, i.e. the derivatives of the tunes with respect to :math:`p_t` (:math:`\delta` with :literal:`dpder`), see the attribute :literal:`chrom`. They are :const:`0` if the tune is :const:`0` or if they are below :literal:`MAD.gphys.tol.ofun_tol`.
 **alfap**
-	The momentum compaction factor of the closed orbit :math:`\alpha_p = \frac{p}{C}\frac{dC}{dp} = 1/\gamma^2 + \eta_p`, with :math:`\gamma` of the closed orbit.
+	The momentum compaction factor of the closed orbit
+
+	.. math::
+
+	   \alpha_p = \frac{p}{C}\frac{dC}{dp} = 1/\gamma^2 + \eta_p,
+
+	with :math:`\gamma` of the closed orbit.
 **etap**
-	The phase slip factor :math:`\eta_p = -(1+\delta)\beta^2 R_{56}/C`, with :math:`R_{56} = \partial t/\partial p_t` of the one-turn map (without the cavities), :math:`\beta` and :math:`\delta` of the closed orbit, and :math:`C = \beta(L/\beta_0 - \Delta t)` its path length, :math:`L` the length and :math:`\Delta t` the change of :math:`t` over the turn. With :literal:`deltap=0`, :math:`\eta_p = -R_{56}\beta_0^2/L`.
+	The phase slip factor
+
+	.. math::
+
+	   \eta_p = -(1+\delta)\beta^2 R_{56}/C,
+
+	with :math:`R_{56} = \partial t/\partial p_t` of the one-turn map (without the cavities), :math:`\beta` and :math:`\delta` of the closed orbit, and :math:`C = \beta(L/\beta_0 - \Delta t)` its path length, :math:`L` the length and :math:`\Delta t` the change of :math:`t` over the turn. With :literal:`deltap=0`, :math:`\eta_p = -R_{56}\beta_0^2/L`.
 **gammatr**
-	The gamma of transition :math:`\gamma_{\text{tr}} = \text{sign}(\alpha_p)/\sqrt{|\alpha_p|}`, i.e. negative for a negative momentum compaction.
+	The gamma of transition
+
+	.. math::
+
+	   \gamma_{\text{tr}} = \text{sign}(\alpha_p)/\sqrt{|\alpha_p|},
+
+	i.e. negative for a negative momentum compaction.
 **synch_1**, ..., **synch_6**, **synch_8**
 	The synchrotron radiation integrals :math:`I_1` to :math:`I_6` and :math:`I_8`, computed from the optics with :literal:`radint=true`, :const:`0` otherwise.
 **jx**
@@ -379,7 +397,13 @@ The header of the *mtable* contains the fields of the :ref:`track mtable <sec.tr
 **je**
 	The longitudinal damping partition number :math:`J_\epsilon = 2 + I_4/I_2` from the synchrotron radiation integrals (Sands), :const:`0` without bends or without :literal:`radint=true`.
 **ex**, **ey**, **et**
-	The emittances of the modes 1, 2 and 3 [m]. With :literal:`radiate`, the equilibrium emittances :math:`\epsilon_k = \lambda_k^2\langle\Delta J_k\rangle / (1-\lambda_k^2)`, with :math:`\lambda_k^2` the squared moduli of the eigenvalues of the radiating one-turn map and :math:`\langle\Delta J_k\rangle` the excitation of the invariants of the modes by the variance of the photons energy at each radiation kick of the tracking, :const:`0` for an undamped mode. Otherwise the emittances of the beam.
+	The emittances of the modes 1, 2 and 3 [m]. With :literal:`radiate`, the equilibrium emittances
+
+	.. math::
+
+	   \epsilon_k = \lambda_k^2\langle\Delta J_k\rangle / (1-\lambda_k^2),
+
+	with :math:`\lambda_k^2` the squared moduli of the eigenvalues of the radiating one-turn map and :math:`\langle\Delta J_k\rangle` the excitation of the invariants of the modes by the variance of the photons energy at each radiation kick of the tracking, :const:`0` for an undamped mode. Otherwise the emittances of the beam.
 
 **dpder**
 	:const:`true` if the *mtable* was converted to derivatives with respect to :math:`\delta` (attribute :literal:`dpder` or :func:`tw2dp`), absent otherwise.
@@ -441,7 +465,13 @@ The :literal:`coupling` attribute adds the following columns to the *mtable*:
 **f1010**, **f1001**
 	The linear coupling resonance driving terms (*complex*), the difference and sum resonances, respectively for :literal:`f1001` and :literal:`f1010`.
 
-The :literal:`beamsize` attribute adds the following columns to the *mtable*, with :math:`\sigma_r^2 = \sum_k \epsilon_k (A_{r,2k-1}^2 + A_{r,2k}^2)` for the normalizing map :math:`A` at the :math:`s`-position, the emittances :math:`\epsilon_k` of the header and, with :literal:`radiate`, the excitation since the start added to compensate the damping of :math:`A`. Without longitudinal mode (4D), the mode 3 is replaced by :math:`\langle t^2\rangle =` :literal:`sigt`:math:`^2` and :math:`\langle p_t^2\rangle = (`:literal:`sige`:math:`/\beta)^2` of the beam:
+The :literal:`beamsize` attribute adds the following columns to the *mtable*, with
+
+.. math::
+
+   \sigma_r^2 = \sum_k \epsilon_k (A_{r,2k-1}^2 + A_{r,2k}^2)
+
+for the normalizing map :math:`A` at the :math:`s`-position, the emittances :math:`\epsilon_k` of the header and, with :literal:`radiate`, the excitation since the start added to compensate the damping of :math:`A`. Without longitudinal mode (4D), the mode 3 is replaced by :math:`\langle t^2\rangle =` :literal:`sigt`:math:`^2` and :math:`\langle p_t^2\rangle = (`:literal:`sige`:math:`/\beta)^2` of the beam:
 
 **sigx**, **sigpx**, **sigy**, **sigpy**, **sigt**, **sigpt**
 	The rms beam sizes of :math:`x` [m], :math:`p_x` [1], :math:`y` [m], :math:`p_y` [1], :math:`t` [m] and :math:`p_t` [1] at the :math:`s`-position (:math:`\ell = (t-t_0)\beta` and :math:`\delta` for :literal:`sigt` and :literal:`sigpt` with :literal:`dpder`).

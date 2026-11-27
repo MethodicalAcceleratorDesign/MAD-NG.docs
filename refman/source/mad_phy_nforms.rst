@@ -3,12 +3,23 @@
 Normal Forms
 ============
 
-The normal form of a one-turn map :math:`\mathcal{M}` (a damap, possibly with parameters) is computed by the function :func:`normal` of the :doc:`Generic Physics <mad_mod_gphys>` module with the method of E. Forest (PTC/FPP): :math:`\mathcal{M} = \mathcal{A}\,\mathcal{N}\,\mathcal{A}^{-1}`, where :math:`\mathcal{A}` is the normalizing map and :math:`\mathcal{N}` the normal form, i.e. an amplitude dependent rotation in each mode (with damping for a radiating map). The :doc:`twiss <mad_cmd_twiss>` command uses it to compute the tunes, the chromaticities, the normalizing map tracked along the lattice (optical functions, attribute :literal:`trkopt`) and the resonance driving terms (attribute :literal:`trkrdt`). The methods and the fields of the normal form are described in :doc:`Generic Physics <mad_mod_gphys>`.
+The normal form of a one-turn map :math:`\mathcal{M}` (a damap, possibly with parameters) is computed by the function :func:`normal` of the :doc:`Generic Physics <mad_mod_gphys>` module with the method of E. Forest (PTC/FPP):
+
+.. math::
+
+   \mathcal{M} = \mathcal{A}\,\mathcal{N}\,\mathcal{A}^{-1},
+
+where :math:`\mathcal{A}` is the normalizing map and :math:`\mathcal{N}` the normal form, i.e. an amplitude dependent rotation in each mode (with damping for a radiating map). The :doc:`twiss <mad_cmd_twiss>` command uses it to compute the tunes, the chromaticities, the normalizing map tracked along the lattice (optical functions, attribute :literal:`trkopt`) and the resonance driving terms (attribute :literal:`trkrdt`). The methods and the fields of the normal form are described in :doc:`Generic Physics <mad_mod_gphys>`.
 
 Normalization
 -------------
 
-The normalizing map is built in three steps, :math:`\mathcal{A} = \mathcal{A}_0\,\mathcal{A}_1\,\mathcal{A}_2`:
+The normalizing map is built in three steps
+
+.. math::
+
+   \mathcal{A} = \mathcal{A}_0\,\mathcal{A}_1\,\mathcal{A}_2
+
 
 **closed form** :math:`\mathcal{A}_0`
 	The translation to the fixed point of the map, including the dispersion (dependence on :math:`p_t`) for the maps that do not change :math:`p_t` (4D, 5D).
@@ -26,7 +37,13 @@ Tunes and Detuning
 
 The tunes of the modes are the phases of the rotations of :math:`\mathcal{N}` in units of :math:`2\pi`. Their dependence on the actions :math:`J_x`, :math:`J_y`, :math:`J_t` (amplitude detuning, PTC convention) and on :math:`p_t` are given as derivatives (the Taylor coefficients of the kernel times the factorials of the exponents), and their dependence on the parameters as Taylor coefficients. The chromaticities are the derivatives :math:`\partial^o q/\partial p_t^o` for the maps of rank 4 (4D, 5D). In 6D, :math:`p_t` oscillates and the tunes depend on :math:`J_t` instead: the chromaticities of the normal form are :const:`0`, and :var:`twiss` gives the 6D chromaticities with :literal:`chrom="56D"` or :literal:`"6D"`. The tune of mode 3 is positive above the transition energy and negative below, as in PTC.
 
-The actions follow the convention of PTC, :math:`J = \gamma x^2 + 2\alpha x p_x + \beta p_x^2`, i.e. :math:`x = \sqrt{J\beta}\cos\phi`, which is twice the Courant-Snyder action. For example, a thin octupole of integrated strength :literal:`knl[4]` :math:`=k_3l` at the betas :math:`\beta_x, \beta_y` adds :math:`\partial q_1/\partial J_x = k_3l\,\beta_x^2/(32\pi)`, :math:`\partial q_1/\partial J_y = -k_3l\,\beta_x\beta_y/(16\pi)` and :math:`\partial q_2/\partial J_y = k_3l\,\beta_y^2/(32\pi)`, found to 12 digits in a FODO cell. The maps are those of the exact Hamiltonian, hence a lattice without nonlinear magnet has a small kinematic detuning (:math:`0.045` for :math:`\partial q_1/\partial J_x` in this cell), which adds to these formulas.
+The actions follow the convention of PTC,
+
+.. math::
+
+   J = \gamma x^2 + 2\alpha x p_x + \beta p_x^2,
+
+i.e. :math:`x = \sqrt{J\beta}\cos\phi`, which is twice the Courant-Snyder action. For example, a thin octupole of integrated strength :literal:`knl[4]` :math:`=k_3l` at the betas :math:`\beta_x, \beta_y` adds :math:`\partial q_1/\partial J_x = k_3l\,\beta_x^2/(32\pi)`, :math:`\partial q_1/\partial J_y = -k_3l\,\beta_x\beta_y/(16\pi)` and :math:`\partial q_2/\partial J_y = k_3l\,\beta_y^2/(32\pi)`, found to 12 digits in a FODO cell. The maps are those of the exact Hamiltonian, hence a lattice without nonlinear magnet has a small kinematic detuning (:math:`0.045` for :math:`\partial q_1/\partial J_x` in this cell), which adds to these formulas.
 
 .. _sec.nform.orders:
 
@@ -53,14 +70,38 @@ These rules were checked on a ring of four cells with sextupoles and bends again
 Radiating Maps
 --------------
 
-The one-turn map of :var:`twiss` with :literal:`radiate=true` (6D, around the closed orbit with radiation) is not symplectic: its eigenvalues have moduli :math:`|\lambda_k| = e^{-\alpha_k T_0} < 1`, where :math:`\alpha_k T_0` is the damping decrement per turn of the mode :math:`k`, and :func:`normal` keeps the phases of the eigenvalues as tunes (see the tolerance :literal:`damp_tol` of :doc:`Generic Physics <mad_mod_gphys>`) and removes the damping of each mode from the optical functions, see :doc:`Optics <mad_phy_optics>`. The decrements follow the theory of the radiation damping (Robinson, Sands): :math:`\alpha_k T_0 = J_k U_0/(2E)` with the partition numbers :math:`J_x = 1 - I_4/I_2`, :math:`J_y = 1`, :math:`J_\epsilon = 2 + I_4/I_2` of the synchrotron radiation integrals and the energy lost per turn :math:`U_0/E = C_\gamma\beta^3E^3 I_2/(2\pi)`, :math:`C_\gamma = 4\pi r_e/(3(m_ec^2)^3)`, hence their sum is :math:`2U_0/E` (Robinson theorem, :math:`\sum J_k = 4`).
+The one-turn map of :var:`twiss` with :literal:`radiate=true` (6D, around the closed orbit with radiation) is not symplectic: its eigenvalues have moduli
+
+.. math::
+
+   |\lambda_k| = e^{-\alpha_k T_0} < 1,
+
+where :math:`\alpha_k T_0` is the damping decrement per turn of the mode :math:`k`, and :func:`normal` keeps the phases of the eigenvalues as tunes (see the tolerance :literal:`damp_tol` of :doc:`Generic Physics <mad_mod_gphys>`) and removes the damping of each mode from the optical functions, see :doc:`Optics <mad_phy_optics>`. The decrements follow the theory of the radiation damping (Robinson, Sands):
+
+.. math::
+
+   \alpha_k T_0 = J_k U_0/(2E)
+
+with the partition numbers :math:`J_x = 1 - I_4/I_2`, :math:`J_y = 1`, :math:`J_\epsilon = 2 + I_4/I_2` of the synchrotron radiation integrals and the energy lost per turn :math:`U_0/E = C_\gamma\beta^3E^3 I_2/(2\pi)`, :math:`C_\gamma = 4\pi r_e/(3(m_ec^2)^3)`, hence their sum is :math:`2U_0/E` (Robinson theorem, :math:`\sum J_k = 4`).
 
 These properties were checked on the ring of four cells with an RF cavity of the example of :doc:`Emittances <mad_cmd_emit>` (positrons of 1 GeV, :math:`U_0/E = 1.736961\cdot 10^{-5}`): with 32 slices per element, the decrements given by the moduli of the eigenvalues of the order-1 map are :const:`3.558601e-6`, :const:`8.684808e-6` and :const:`2.249582e-5`, i.e. the vertical one equals :math:`U_0/(2E)` to :math:`2\cdot 10^{-7}`, their sum equals :math:`2U_0/E` to :math:`2.4\cdot 10^{-7}` (:math:`1.6\cdot 10^{-6}` with one slice), and the horizontal and longitudinal ones equal :math:`J_xU_0/(2E)` and :math:`J_\epsilon U_0/(2E)` of the integrals to :math:`-6.4\cdot 10^{-5}` and :math:`10^{-5}`, while one slice per element moves :math:`5\%` of the horizontal damping to the longitudinal mode, as for the emittances. The tunes of :func:`normal` are the phases of the eigenvalues, equal to those of :var:`twiss` to all printed digits, e.g. :math:`q_3 = 0.0027205` instead of :const:`0.0027414` without radiation, since the RF phase moves to compensate the losses. The energy offset of the closed orbit after the cavity is :math:`p_t = 8.684859\cdot 10^{-6} = U_0/(2E)` to :math:`6\cdot 10^{-6}`, i.e. the energy sawtooth of these uniform losses is centred on the reference energy, as required at first order by the periodicity of the time of flight.
 
 Resonance Driving Terms
 -----------------------
 
-The method :func:`analyse` expresses the nonlinear normalizing map in the phasors basis as the exponential of a vector field whose generating function :math:`F = \sum f_{jklm} h_x^{+j} h_x^{-k} h_y^{+l} h_y^{-m}` (with the exponents :literal:`jklmnp` in 6D) gives the resonance driving terms :math:`f_{jklm}` (complex, sign convention of PTC), and the Hamiltonian terms :math:`h_{jklm} = f_{jklm}(1 - \lambda^{m})`, where :math:`\lambda^{m}` is the product of the :math:`\lambda_j/|\lambda_j|^2` of the eigenvalues of the phasors raised to the exponents of the term, i.e. the phase factor :math:`e^{i 2\pi \nu\cdot Q}` with :math:`\nu` the resonance of the term for a symplectic map (:math:`|\lambda_j|=1`). In the phasors :math:`h_x^{\pm} = \sqrt{J_x}e^{\mp i\phi_x}` of the actions of PTC, a thin sextupole of integrated strength :literal:`knl[3]` :math:`=k_2l` gives :math:`|h_{3000}| = k_2l\,\beta_x^{3/2}/48` and :math:`|h_{1020}| = k_2l\,\beta_x^{1/2}\beta_y/16`, found to 13 digits in a FODO cell, and the detuning terms are :math:`h_{2200} = -\frac{\pi}{2}\partial q_1/\partial J_x` and :math:`h_{1111} = -\pi\,\partial q_1/\partial J_y`. Only the terms of degree :math:`\geq 3` are stored, the linear coupling terms :literal:`f1001` and :literal:`f1010` (convention of MAD-X and OMC) being given by :var:`twiss` with :literal:`coupling=true`. For the maps of rank 4 (4D, 5D), the terms in :math:`p_t` are scaled by the ratio of their total degree to their degree in the transverse variables.
+The method :func:`analyse` expresses the nonlinear normalizing map in the phasors basis as the exponential of a vector field whose generating function
+
+.. math::
+
+   F = \sum f_{jklm} h_x^{+j} h_x^{-k} h_y^{+l} h_y^{-m}
+
+(with the exponents :literal:`jklmnp` in 6D) gives the resonance driving terms :math:`f_{jklm}` (complex, sign convention of PTC), and the Hamiltonian terms
+
+.. math::
+
+   h_{jklm} = f_{jklm}(1 - \lambda^{m}),
+
+where :math:`\lambda^{m}` is the product of the :math:`\lambda_j/|\lambda_j|^2` of the eigenvalues of the phasors raised to the exponents of the term, i.e. the phase factor :math:`e^{i 2\pi \nu\cdot Q}` with :math:`\nu` the resonance of the term for a symplectic map (:math:`|\lambda_j|=1`). In the phasors :math:`h_x^{\pm} = \sqrt{J_x}e^{\mp i\phi_x}` of the actions of PTC, a thin sextupole of integrated strength :literal:`knl[3]` :math:`=k_2l` gives :math:`|h_{3000}| = k_2l\,\beta_x^{3/2}/48` and :math:`|h_{1020}| = k_2l\,\beta_x^{1/2}\beta_y/16`, found to 13 digits in a FODO cell, and the detuning terms are :math:`h_{2200} = -\frac{\pi}{2}\partial q_1/\partial J_x` and :math:`h_{1111} = -\pi\,\partial q_1/\partial J_y`. Only the terms of degree :math:`\geq 3` are stored, the linear coupling terms :literal:`f1001` and :literal:`f1010` (convention of MAD-X and OMC) being given by :var:`twiss` with :literal:`coupling=true`. For the maps of rank 4 (4D, 5D), the terms in :math:`p_t` are scaled by the ratio of their total degree to their degree in the transverse variables.
 
 The :var:`twiss` command propagates the normal form along the lattice, i.e. the RDTs at each saved position are those of the one-turn map at this position, and with :literal:`observe=1` it analyses only the observed elements, much faster for an optimization of the RDTs at one location.
 

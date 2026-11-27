@@ -8,7 +8,13 @@ The closed orbit of a ring is the fixed point :math:`X_0 = \mathcal{M}(X_0)` of 
 Closed Orbit
 ------------
 
-The closed orbit is searched by the Newton algorithm: starting from the initial coordinates :literal:`X0` (one closed orbit per object and per :literal:`deltap`), the command tracks one turn, computes the Jacobian :math:`R` of the one-turn map at the current orbit, and updates the orbit :math:`X_0 \leftarrow X_0 + \Delta X` with :math:`(R - I)\,\Delta X = -(\mathcal{M}(X_0) - O_1 - X_0)`, where :math:`O_1` is an optional final translation (attribute :literal:`O1`, e.g. to search a closed orbit with a given offset), up to the convergence or to the maximum number of iterations :literal:`coitr` (default: :const:`25`). The tolerance :literal:`cotol` (default: :const:`1e-8`) applies to the Newton step :math:`\Delta X` and not only to the residual, since :math:`(R-I)^{-1}` amplifies the residual when a tune is close to an integer, and the last step is applied.
+The closed orbit is searched by the Newton algorithm: starting from the initial coordinates :literal:`X0` (one closed orbit per object and per :literal:`deltap`), the command tracks one turn, computes the Jacobian :math:`R` of the one-turn map at the current orbit, and updates the orbit :math:`X_0 \leftarrow X_0 + \Delta X` with
+
+.. math::
+
+   (R - I)\,\Delta X = -(\mathcal{M}(X_0) - O_1 - X_0),
+
+where :math:`O_1` is an optional final translation (attribute :literal:`O1`, e.g. to search a closed orbit with a given offset), up to the convergence or to the maximum number of iterations :literal:`coitr` (default: :const:`25`). The tolerance :literal:`cotol` (default: :const:`1e-8`) applies to the Newton step :math:`\Delta X` and not only to the residual, since :math:`(R-I)^{-1}` amplifies the residual when a tune is close to an integer, and the last step is applied.
 
 The Jacobian comes from the linear part of the damaps tracked with the orbit (:literal:`mapdef=true`, default), i.e. exactly, or from the finite differences of six secondary particles per orbit with the step :literal:`costp` (default: :const:`1e-8`) times the norm of the orbit (:math:`\max(` :literal:`costp`, :literal:`cotol` :math:`)` at the origin) when :literal:`mapdef=false`. The damaps are truncated at order 1 during the search and restored after.
 
@@ -29,7 +35,13 @@ Verified properties
 
 The closed orbits of :doc:`cofind <mad_cmd_cofind>` were checked against formulas independent of the search. The ring is made of 20 FODO cells with 40 sector bends of 2 m and :math:`\pi/20`, and quadrupoles of 0.5 m with :math:`k_1=\pm 0.6`, whose optics was checked against analytic matrices (see :ref:`Optics <sec.optics.verif>`):
 
-- **Orbit of a kicker:** a thin kick :math:`\theta = 10^{-6}` gives the closed orbit :math:`x(s) = \theta\sqrt{\beta(s)\beta_k}\cos(2\pi|\mu(s)-\mu_k| - \pi Q)/(2\sin\pi Q)` at all the rows to :math:`5\cdot 10^{-7}` (relative, protons of 2 GeV).
+- **Orbit of a kicker:** a thin kick :math:`\theta = 10^{-6}` gives the closed orbit
+
+  .. math::
+
+     x(s) = \theta\sqrt{\beta(s)\beta_k}\cos(2\pi|\mu(s)-\mu_k| - \pi Q)/(2\sin\pi Q)
+
+  at all the rows to :math:`5\cdot 10^{-7}` (relative, protons of 2 GeV).
 - **Off momentum:** the orbit for :literal:`deltap` equals the dispersion times :math:`p_t` at all the rows, with a deviation of :math:`1.3\cdot 10^{-12}` for :math:`\delta=10^{-6}` and :math:`1.3\cdot 10^{-8}` for :math:`10^{-4}`, i.e. growing as :math:`\delta^2` (dispersion of order 2).
 - **Energy loss:** with :literal:`radiate=true` and one RF cavity, the energy given by the cavity on the 6D closed orbit equals the energy lost per turn of Sands :math:`U_0 = C_\gamma E^4 I_2/2\pi` to :math:`2.8\cdot 10^{-6}` (positrons of 3 GeV, :math:`U_0 = 0.563` MeV).
 - **RF frequency shift:** the momentum of the closed orbit for :literal:`rfdf` equals :math:`p_t = -\beta_0\,\text{rfdf}/\eta` with the slip factor :math:`\eta` = :literal:`alfap` :math:`-1/\gamma_0^2` of :var:`twiss`, to :math:`1.2\cdot 10^{-6}` for :math:`\text{rfdf}=10^{-7}` and :math:`1.2\cdot 10^{-5}` for :math:`10^{-6}`, i.e. the deviation of order 2 grows linearly with the shift.
