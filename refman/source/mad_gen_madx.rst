@@ -10,8 +10,8 @@ Environment
 
 The :literal:`MADX` environment contains:
 
-- the constants of the :doc:`constant <mad_mod_const>` module and the elements of the :doc:`element <mad_gen_elements>` module;
-- the MAD-X constants with their MAD-X names and values: :literal:`degrad` and :literal:`raddeg` (the MAD constants :literal:`rad2deg` and :literal:`deg2rad`), :literal:`erad` (:literal:`eradius`), :literal:`prad` (:math:`\text{erad}\,\text{emass}/\text{pmass}`), and :literal:`emass`, :literal:`mumass` and :literal:`hbar` with the literal values of MAD-X, which differ from the MAD constants by 1 ulp;
+- the constants of the :doc:`constant <mad_mod_const>` module with their MAD values, never those of MAD-X (e.g. :literal:`emass`, :literal:`mumass` and :literal:`hbar`), and the elements of the :doc:`element <mad_gen_elements>` module;
+- the MAD-X names of constants :literal:`degrad` and :literal:`raddeg` (the MAD constants :literal:`rad2deg` and :literal:`deg2rad`), :literal:`erad` (:literal:`eradius`) and :literal:`prad` (:math:`\text{erad}\,\text{emass}/\text{pmass}`);
 - the MAD-X mathematical functions :literal:`abs`, :literal:`sqrt`, :literal:`exp`, :literal:`log`, :literal:`log10`, :literal:`sin`, :literal:`cos`, :literal:`tan`, :literal:`sinh`, :literal:`cosh`, :literal:`tanh`, :literal:`asin`, :literal:`acos`, :literal:`atan`, :literal:`asinh`, :literal:`acosh`, :literal:`atanh`, :literal:`floor`, :literal:`ceil`, :literal:`round`, :literal:`frac`, :literal:`fact`, :literal:`erf`, :literal:`erfc` and :literal:`sinc`;
 - the MAD-X random functions :literal:`ranf()` (uniform in :math:`[0,1)`), :literal:`gauss()` (normal), :literal:`tgauss(cut)` (truncated normal), :literal:`poisson(lambda)` and :literal:`seed(n)`, drawn from a dedicated MAD-X generator of the :doc:`random <mad_mod_randnum>` module, independent of the default generator of MAD-NG;
 - the functions :literal:`cord2arc(l, angle)` and :literal:`arc2cord(l, angle)` converting the length of a bending magnet between chord and arc;

@@ -85,7 +85,7 @@ MAD constants      Values                  Description
 :const:`mu0`       1.2566370621199999e-06  Permeability of vacuum :math:`\mu_0` [T.m/A]
 :const:`epsilon0`  8.8541878128003851e-12  Permittivity of vacuum :math:`\epsilon_0` [F/m]
 :const:`qelect`    1.602176634e-19         Elementary electric charge :math:`e` [C]
-:const:`hbar`      6.582119569e-25         Reduced Planck's constant :math:`\hbar` [GeV.s]
+:const:`hbar`      6.582119569509066e-25   Reduced Planck's constant :math:`\hbar=h/(2\pi e)` [GeV.s], exact since SI 2019 (CODATA prints 6.582119569e-25, :math:`-7.7\times10^{-11}` relative)
 :const:`amass`     0.93149410242           Unified atomic mass :math:`m_u\,c^2` [GeV]
 :const:`umass`     0.93149410242           Unified atomic mass :math:`m_u\,c^2` [GeV] (alias of :const:`amass`)
 :const:`emass`     0.00051099895           Electron mass :math:`m_e\,c^2` [GeV]
