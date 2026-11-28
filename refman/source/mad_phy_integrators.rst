@@ -43,7 +43,7 @@ The schemes and the maps used by each kind of element, i.e. the choice of the mo
 Minimum order
 -------------
 
-A numerical order given by the command is raised per element when the splitting drift-kick (or thick map-kick) of order 2 is not accurate enough, see the attribute :literal:`method` of :doc:`track <mad_cmd_track>` for the full rule. A method of the element or a named method is kept, and the number of slices is never changed. The criteria follow the error law of the splitting, while their bounds (1 mrad, the reference amplitude 1 mm of the local gradient) are fixed values. The measurements are for one slice and protons, against the order 8 with many slices:
+A numerical order given by the command is raised per element when the splitting drift-kick (or thick map-kick) of order 2 is not accurate enough, see the attribute :literal:`method` of :doc:`track <mad_cmd_track>` for the full rule. A method of the element or a named method is kept, and the number of slices is never changed. The criteria follow the error theory of the splitting, never a minimum by kind of element, while their bounds (1 mrad, the reference amplitude 1 mm of the local gradient) are fixed values. The measurements are for one slice and protons, against the order 8 with many slices:
 
 .. list-table::
    :header-rows: 1
@@ -53,26 +53,18 @@ A numerical order given by the command is raised per element when the splitting 
      - Minimum order
      - Error law (parameter per slice)
      - Measured at one slice
-   * - Bends with a multipole of order :math:`\geq 2` (combined functions)
-     - 6, then on :math:`\phi`
-     - Phase of the local gradient :math:`\phi = \sqrt{|G|\,l}\,w`, bounds 0.5, 0.7 for 6, 8
-     - sbend 2 m, :math:`k_1=0.05`: :math:`9.8\cdot 10^{-7}` (4), :math:`1.1\cdot 10^{-8}` (6); sbend 14.3 m, :math:`k_2=0.01`: :math:`4\cdot 10^{-11}` (4), :math:`3.4\cdot 10^{-14}` (6)
-   * - Multipolar magnets, kickers, thick elements whose kicks hold a multipole of order :math:`\geq 2`
-     - 4, then on :math:`\phi`
-     - Kinematic error of order 2 independent of the strength, then :math:`\phi`
-     - sextupole :math:`k_2=0.01`: :math:`6.6\cdot 10^{-5}` of its kick (order 2), :math:`4\cdot 10^{-10}` (4)
-   * - Dipole kick above 1 mrad per slice (straight elements, wiggler poles)
+   * - Kicks with a gradient or a higher multipole (any element: multipolar magnets, combined function bends, multipoles around an exact map, wire, AC quadrupole)
+     - 4
+     - Linear optics in the body: :math:`\beta` quadratic, :math:`D` linear in :math:`s`, integrands of degree 2 and 3 exact at the order 4; order 2: :math:`l^2(\beta D)''/(24\,\beta D)`
+     - ring of 10 FODO cells with thick sextupoles: :math:`dq_1` 39.57822 (2), 39.5735390 (4), 39.5735392 (6, 8 and 8 with 4 slices); sextupole :math:`k_2=0.01`: :math:`6.6\cdot 10^{-5}` of its kick (2), :math:`4\cdot 10^{-10}` (4)
+   * - Phase of the local gradient of the kicks plus the focusing of the exact map (quadrupole :math:`k_1`, solenoid :math:`(k_s/2)^2`)
+     - first of 2, 4, 6, 8 with :math:`\phi \leq` 0.02, 0.18, 0.5, 0.7
+     - :math:`\phi = \sqrt{|G|\,l}\,w`, error of the linear map of a slice :math:`3\cdot 10^{-5}` at the bounds
+     - quadrupole 1 m, :math:`k_1=0.1`, :math:`k_2=1`, 1 mm: :math:`8.5\cdot 10^{-9}` (2, 1.7% of the sextupole kick), :math:`6.3\cdot 10^{-14}` (6); sbend 2 m, :math:`k_1=0.05`: :math:`9.8\cdot 10^{-7}` (4), :math:`1.1\cdot 10^{-8}` (6)
+   * - Dipole kick above 1 mrad per slice (straight elements, wiggler poles, AC dipole)
      - 6
-     - :math:`\theta^2l/12` at order 2, :math:`0.04\,\theta^4l` at order 4
-     - :math:`\theta = 10^{-3}` (bend in :literal:`'DKD'`): :math:`8.3\cdot 10^{-8}` (2), :math:`4.2\cdot 10^{-14}` (4); :math:`2\cdot 10^{-3}`: :math:`2.6\cdot 10^{-16}` (6)
-   * - Quadrupole with a sextupole or higher, solenoid or separator with multipoles
-     - 6, then on :math:`\phi`
-     - Multipoles around an exact map
-     - quadrupole :math:`k_1=0.3`, :math:`k_2=0.01`: :math:`2.7\cdot 10^{-10}` (2), :math:`6\cdot 10^{-15}` (6)
-   * - Wiggler, wire, AC kickers
-     - 4 (wiggler: 6 above 1 mrad per pole and slice)
-     - Path length :math:`\int p_x^2/2\,ds` of the poles
-     - wiggler 10 poles: :math:`3.75\cdot 10^{-7}` m (2) instead of :math:`1.3333\cdot 10^{-7}` m (6)
+     - Path length: :math:`\theta^2l/12` at order 2, :math:`0.04\,\theta^4l` at order 4
+     - :math:`\theta = 10^{-3}` (bend in :literal:`'DKD'`): :math:`8.3\cdot 10^{-8}` (2), :math:`4.2\cdot 10^{-14}` (4); :math:`2\cdot 10^{-3}`: :math:`2.6\cdot 10^{-16}` (6); wiggler 10 poles: :math:`3.75\cdot 10^{-7}` m (2) instead of :math:`1.3333\cdot 10^{-7}` m (6)
    * - Thick RF elements
      - kept; multipoles: rules above on :math:`k_n/(P_0c)`; crab cavity: dipole kick
      - Coupling of the drifts and the kicks with the slip :math:`1/(\beta\gamma)^2` (the RF phase is integrated by the Gauss-Legendre kicks)
