@@ -169,6 +169,7 @@ Complementary to the :literal:`help` function, the function :literal:`show` disp
 	intfmt             :string: % -10d
 	kckorbit           :boolean: false
 	madxenv            :boolean: false
+	nocavglk           :boolean: false
 	nocharge           :boolean: false
 	noradcor           :boolean: false
 	numfmt             :string: % -.10g

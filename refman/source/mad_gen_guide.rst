@@ -115,7 +115,7 @@ The command prints the symplectic deviation of the two maps at the shifted RF fr
 Radiation
 ---------
 
-With :literal:`radiate=true`, :var:`twiss` searches for the closed orbit with the energy lost by radiation and gives the equilibrium emittances :literal:`ex`, :literal:`ey`, :literal:`et` of the modes, :literal:`radint=true` adds the synchrotron radiation integrals and the damping partition numbers :literal:`jx` and :literal:`je`, and :literal:`beamsize=true` the rms beam sizes. The :var:`taper` command scales the strengths of the elements to compensate the energy sawtooth, see :doc:`Emittances <mad_cmd_emit>`. The occurrences of the repeated cells share their elements and hence their :literal:`ktap`, which cannot follow the sawtooth: :expr:`ring6:unique()` makes them distinct first. The closed orbit with radiation then drops from :math:`3.9\cdot 10^{-5}` m to :math:`3.6\cdot 10^{-11}` m, while the tapering of the shared elements leaves it unchanged. The emittance :literal:`ex` exceeds the emittance of Sands :math:`C_q\gamma^2 I_5/(J_x I_2)` by 0.69% with one slice per bend of :math:`2\pi/32`, the excitation and the damping being integrated by the slices of the tracking, see :doc:`Emittances <mad_cmd_emit>`.
+With :literal:`radiate=true`, :var:`twiss` searches for the closed orbit with the energy lost by radiation and gives the equilibrium emittances :literal:`ex`, :literal:`ey`, :literal:`et` of the modes, :literal:`radint=true` adds the synchrotron radiation integrals and the damping partition numbers :literal:`jx` and :literal:`je`, and :literal:`beamsize=true` the rms beam sizes. The :var:`taper` command scales the strengths of the elements to compensate the energy sawtooth, see :doc:`Emittances <mad_cmd_emit>`. The occurrences of the repeated cells share their elements and hence their :literal:`ktap`, which cannot follow the sawtooth: :expr:`ring6:unique()` makes them distinct first. The closed orbit with radiation then drops from :math:`4.9\cdot 10^{-5}` m to :math:`1.4\cdot 10^{-8}` m, the energy sawtooth inside the elements (one :literal:`ktap` per element), while the tapering of the shared elements leaves it at :math:`4.3\cdot 10^{-5}` m. The emittance :literal:`ex` exceeds the emittance of Sands :math:`C_q\gamma^2 I_5/(J_x I_2)` by 0.37% with one slice per bend of :math:`2\pi/32`, the excitation and the damping being integrated by the slices of the tracking, see :doc:`Emittances <mad_cmd_emit>`.
 
 .. code-block:: mad
 
@@ -125,5 +125,5 @@ With :literal:`radiate=true`, :var:`twiss` searches for the closed orbit with th
     taper { sequence=ring6, taper=true }      -- compensates the energy sawtooth
     local tt = twiss { sequence=ring6, radiate=true }
     printf("q1=%.6f q2=%.6f ex=%.4e\n", tt.q1, tt.q2, tt.ex)
-    -- ex=4.9998e-07 et=2.8646e-06 jx=0.5547 je=2.4453 sigx=3.2750e-03
-    -- q1=2.410687 q2=1.862671 ex=4.9998e-07
+    -- ex=4.9837e-07 et=2.8667e-06 jx=0.5547 je=2.4453 sigx=3.2709e-03
+    -- q1=2.410687 q2=1.862671 ex=4.9837e-07
