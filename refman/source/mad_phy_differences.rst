@@ -20,6 +20,7 @@ The following table compares the three codes for each difference, the column MAD
 .. list-table::
    :header-rows: 1
    :widths: 14 22 22 22 20
+   :class: longtable
 
    * - Difference
      - MAD-NG
