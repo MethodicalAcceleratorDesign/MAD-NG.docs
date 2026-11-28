@@ -72,8 +72,8 @@ The following constants are the tolerances used by the physics of MAD-NG, e.g. a
 MAD constants    Values  Description
 ===============  ======  ====================================
 :const:`minlen`  1e-10   Minimum tolerance on lengths [m]
-:const:`minang`  1e-10   Minimum tolerance on angles [rad]
-:const:`minstr`  1e-10   Minimum tolerance on strengths [1/m]
+:const:`minang`  1e-15   Minimum tolerance on angles [rad]
+:const:`minstr`  1e-15   Minimum tolerance on strengths [1/m]
 ===============  ======  ====================================
 
 The following table lists some physical constants from the `CODATA 2018 <https://physics.nist.gov/cuu/pdf/wall_2018.pdf>`_ sheet.
