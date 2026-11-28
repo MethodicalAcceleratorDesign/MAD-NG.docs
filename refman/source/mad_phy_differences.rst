@@ -68,10 +68,10 @@ The following table compares the three codes for each difference, the column MAD
      - Charge of the particle.
      - Same physics: a convention to set consistently with the lattice.
    * - Quantum excitation of the equilibrium emittances
-     - Trapezoids with the end correction of Euler-Maclaurin, of order 4 in the slices.
+     - Trapezoids with the end correction of Euler-Maclaurin for the excitation and the damping, of order 4 in the slices.
      - Same as PTC: equal to MAD-NG without the correction to :const:`2e-7` with 10 steps.
      - Trapezoids: half of the stochastic kick before and after each step, of order 2.
-     - MAD-NG: e.g. :literal:`ex` 0.11% above Sands with one slice per bend of :math:`\pi/20`, against 5.5% with the trapezoids alone.
+     - MAD-NG: e.g. :literal:`ex` :math:`2.8\cdot 10^{-6}` from Sands with 4 slices per bend of :math:`\pi/20`, against :math:`1.3\cdot 10^{-4}` with the trapezoidal damping.
 
 MAD-X
 -----
@@ -132,7 +132,7 @@ These differences come from the code of PTC itself.
 	The methods 4 and 6 of the TKT model of PTC (:literal:`INTER_KTK`, :literal:`Sh_def_kind.f90:8305`) apply between equal thick steps the kicks of the weights of Simpson :math:`(1,4,1)/6` and of Boole :math:`(7,32,12,32,7)/90`. These weights improve the quadrature of the kicks, not the splitting. Since all the coefficients are positive, the theorem of Sheng and Suzuki limits the order of the splitting to 2, and these methods are of order 2 in the number of slices. The tests of MAD-NG, with schemes that reproduce these methods to :const:`2e-14`, observe the order 2, e.g. the error of the method 6 stops at :const:`5.5e-11` with 8 slices against :const:`4e-15` for the method 6 of MAD-NG. The schemes of MAD-NG are the schemes of Yoshida of the orders 2, 4, 6 and 8, which have negative steps, see :doc:`Integrators <mad_phy_integrators>`. Hence the differences between MAD-NG and MADX-PTC for the methods 4 and 6 (:const:`2e-5` to :const:`7e-5` on quadrupoles, :const:`3e-7` on sextupoles) are the truncation errors of PTC.
 
 **Quantum excitation of the emittances**
-	PTC applies half of the stochastic kick of the envelope before and after each integration step (:literal:`radiate_2_probe` with :literal:`FAC=0.5`, :literal:`Sh_def_kind.f90:35095` and :literal:`35110`), i.e. the trapezoidal rule, whose error on the equilibrium emittance is of order 2 in the steps. MAD-NG without its end correction reproduced MADX-PTC to :const:`2e-7` with 10 steps (tests of MAD-NG). MAD-NG adds the end correction of Euler-Maclaurin, which makes the excitation of order 4. At equal slicing it is closer to the limit, e.g. :literal:`ex` exceeds the emittance of Sands by 0.11% instead of 5.5% with one slice per bend of :math:`\pi/20`, see :doc:`Emittances <mad_cmd_emit>`.
+	PTC applies half of the stochastic kick of the envelope before and after each integration step (:literal:`radiate_2_probe` with :literal:`FAC=0.5`, :literal:`Sh_def_kind.f90:35095` and :literal:`35110`), i.e. the trapezoidal rule, whose error on the equilibrium emittance is of order 2 in the steps. MAD-NG without its end correction reproduced MADX-PTC to :const:`2e-7` with 10 steps (tests of MAD-NG). MAD-NG adds the end correction of Euler-Maclaurin to the excitation and to the damping of the map, which makes the emittances of order 4. At equal slicing it is closer to the limit, e.g. :literal:`ex` differs from the emittance of Sands by :math:`2.8\cdot 10^{-6}` instead of :math:`1.3\cdot 10^{-4}` (damping by trapezoids, option :literal:`noradcor`) with 4 slices per bend of :math:`\pi/20`, see :doc:`Emittances <mad_cmd_emit>`.
 
 Common to MAD-NG and PTC
 ------------------------
