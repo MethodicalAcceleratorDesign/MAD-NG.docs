@@ -94,7 +94,7 @@ The *table* :literal:`MAD.option` holds the global options of MAD, reading or wr
 	A *logical* specifying to integrate the thick RF elements with the kicks of the Yoshida scheme (as PTC) instead of the Gauss-Legendre kicks, which integrate the RF phase running in each slice, see :doc:`Integrators <mad_phy_integrators>`. (default: :const:`false`).
 
 **noradcor**
-	A *logical* specifying to not apply the end correction of Euler-Maclaurin to the damping kicks of the radiation, i.e. to integrate the damping along the bodies by the trapezoidal rule (order 2 in the slices instead of 4); :const:`false` applies it where it is significant, see :doc:`Radiation <mad_phy_radiation>`. (default: :const:`true`).
+	A *logical* specifying to not apply the end correction of Euler-Maclaurin to the damping kicks of the radiation, i.e. to integrate the damping along the bodies by the trapezoidal rule (order 2 in the slices instead of 4), the correction being otherwise applied where it is significant, see :doc:`Radiation <mad_phy_radiation>`. (default: :const:`false`).
 
 **dontstab**
 	A *logical* specifying to not stabilize the linear part of the one-turn map in :func:`normal` of :doc:`gphys <mad_mod_gphys>` (used by :var:`twiss`), i.e. to keep the transverse coupling blocks whose terms are all below :literal:`stab_tol` :math:`=10^{-16}` (numerical noise, e.g. equal tunes without coupling). The closed orbit search of :var:`cofind` does not use it. (default: :const:`false`).

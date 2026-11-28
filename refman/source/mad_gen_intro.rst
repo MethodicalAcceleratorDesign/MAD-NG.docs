@@ -171,7 +171,7 @@ Complementary to the :literal:`help` function, the function :literal:`show` disp
 	madxenv            :boolean: false
 	nocavglk           :boolean: false
 	nocharge           :boolean: false
-	noradcor           :boolean: true
+	noradcor           :boolean: false
 	numfmt             :string: % -.10g
 	prteps             :number: 1e-14
 	q3chk              :boolean: false
