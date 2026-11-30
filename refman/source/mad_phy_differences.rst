@@ -68,7 +68,7 @@ The following table compares the three codes for each difference, the column MAD
      - Charge of the particle.
      - Same physics: a convention to set consistently with the lattice.
    * - Quantum excitation of the equilibrium emittances
-     - Excitation integrated exactly over each half slice with the linear map of the body (Van Loan; Euler-Maclaurin for a negligible focusing), the damping with its end correction in the elements with a dipole or solenoid field (order 4, or trapezoids with :literal:`noradcor=true`).
+     - Half-slice excitation in the linear body model (bounded polynomial with Van Loan fallback and quartic Euler–Maclaurin for weak focusing), the damping with its end correction in the elements with a dipole or solenoid field (order 4, or trapezoids with :literal:`noradcor=true`).
      - Same as PTC: equal to MAD-NG without the correction to :const:`2e-7` with 10 steps.
      - Trapezoids: half of the stochastic kick before and after each step, of order 2.
      - MAD-NG: e.g. :literal:`ex` :math:`1.1\cdot 10^{-6}` from Sands with 4 slices per bend of :math:`\pi/20`, :math:`1.3\cdot 10^{-4}` with the trapezoidal damping; FCC-ee at the Z energy with one slice: :math:`5.5\cdot 10^{-7}` from the limit.
