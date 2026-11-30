@@ -152,6 +152,7 @@ latex_elements = {
     'extraclassoptions': "oneside"
 }
 latex_table_style = ['booktabs']
+latex_documents = [(master_doc, 'MAD-NG-refman.tex', project, author, 'manual')] # output MAD-NG-refman.pdf
 latex_additional_files = ["latex_additional_files/" + x for x in os.listdir("latex_additional_files/")]
 
 # -- Options for MAN output -------------------------------------------------
