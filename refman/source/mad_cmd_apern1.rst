@@ -119,7 +119,7 @@ The following example computes :math:`n_1` along a FODO cell, then from a :var:`
     }
     seq.beam = beam { particle='proton', energy=450, exn=3.75e-6, eyn=3.75e-6 }
     local tbl = aper_n1 { sequence=seq, interval=0.5 }
-    printf("%d %s %.4f\n", #tbl, tbl.n1name, tbl.n1min)  -- 6 qd 31.6071
+    printf("%d %s %.4f\n", #tbl, tbl.n1name, tbl.n1min)  -- e.g. 6 qf 31.6071
 
     local twiss in MAD
     local tws = twiss { sequence=seq, nslice=2, save='atfull',
@@ -128,3 +128,4 @@ The following example computes :math:`n_1` along a FODO cell, then from a :var:`
     local again = aper_n1 { sequence=seq, mtable=tws }
     printf("%.4f\n", again.n1min)                     -- 31.6071
 
+Both quadrupoles give the same minimum to the printed precision. The reported element can be either :literal:`qf` or :literal:`qd`.
