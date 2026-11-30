@@ -2,7 +2,7 @@ External modules
 ================
 .. _ch.mod.extrn:
 
-This chapter describes the external modules embedded in MAD-NG and available from the module :mod:`MAD` (functional programming, regular expressions, JSON, file system, strict mode, unit tests, reflection of C types and debugger), and the profiler of LuaJIT. Each module is retrieved from :mod:`MAD`, e.g. :expr:`local lfun, json in MAD`, except the profiler, which is loaded by :literal:`require` (see below), and keeps the semantic of its original library, whose documentation is referenced.
+This chapter describes the external modules embedded in MAD-NG and available from the module :mod:`MAD` (functional programming, regular expressions, JSON, CSV, file system, strict mode, unit tests, reflection of C types and debugger), and the profiler of LuaJIT. Each module is retrieved from :mod:`MAD`, e.g. :expr:`local lfun, json in MAD`, except the profiler, which is loaded by :literal:`require` (see below), and keeps the semantic of its original library, whose documentation is referenced.
 
 Functional programming (lfun)
 -----------------------------
@@ -117,6 +117,60 @@ Example:
     local t = json.decode(s)
     print(t.name, t.k1, t.at[2])          -- qf 0.3 2
     print(json.encode { 1, 2, 3 })        -- [1,2,3]
+
+CSV (csv)
+---------
+
+.. code-block:: mad
+
+    local csv in MAD
+    local rows, hdr = csv.decode(str [, opt])  -- CSV string to rows and header
+    local str = csv.encode(rows [, opt])       -- rows to CSV string
+    csv.write(filename, rows [, opt]), csv.read(filename [, opt]), csv.print(rows [, opt])
+
+The module csv reads and writes comma separated values (RFC 4180), the format of spreadsheets, pandas and the csv module of Python. It is based on the library ftcsv 1.5.0, see https://github.com/FourierTransformer/ftcsv, made strict and extended with the functions write, read and print for files, as the module json. The options rename, fieldsToKeep, headerFunc, ignoreQuotes and parseLine of ftcsv are not available.
+
+Records end with LF, CRLF or CR, and a UTF-8 BOM at the start is skipped. Fields containing the separator, a quote or a line break are enclosed in double quotes, and a quote inside them is doubled (:literal:`""`). Spaces are part of the fields. Empty lines are skipped, as in Python, and a record made of one empty field is written :literal:`""`. CSV has no types: the fields are strings unless the option :literal:`number` is set.
+
+decode and read return the rows as tables indexed by the names of the first record (the header), and the list of these names. With :literal:`header=false`, they return the records as arrays of fields.
+
+encode, write and print take rows as arrays of fields or as tables indexed by names. The header is :literal:`opt.header` (list of names, which sets the column order) or, for indexed rows, the sorted names of the first row; it is written as the first record. Finite numbers never lose digits: they are written with :literal:`%.17g`, or with the fewest digits that read back the same double with :literal:`short=true`. nan, inf and -inf are written :literal:`nan`, :literal:`inf` and :literal:`-inf`, which Python and pandas read. Booleans are written :literal:`true` and :literal:`false`, and nil is an empty field.
+
+Options of decode and read:
+
+- :literal:`sep`: separator, one character, default :literal:`','` (e.g. :literal:`';'`, :literal:`'\t'`).
+- :literal:`header`: :literal:`false` returns the records as arrays, default :literal:`true`.
+- :literal:`number`: :literal:`true` converts the unquoted fields that are numbers, i.e. :literal:`[+-](d+[.d*]|.d+)[(e|E)[+-]d+]`, nan, inf or infinity in any case; quoted fields remain strings. Default :literal:`false`.
+- :literal:`empty`: value of the empty unquoted fields, default :literal:`""` (e.g. :literal:`0/0`, as pandas).
+
+Options of encode, write and print:
+
+- :literal:`sep`: separator, default :literal:`','`.
+- :literal:`header`: list of names, see above.
+- :literal:`quote`: :literal:`"minimal"` (default) quotes the fields that need it, :literal:`"strings"` quotes all fields but numbers (read back with :literal:`number=true`, the types are kept), :literal:`"all"` quotes all fields, as QUOTE_MINIMAL, QUOTE_NONNUMERIC and QUOTE_ALL of Python.
+- :literal:`short`: :literal:`true` writes the numbers with the fewest digits that read back the same double (slower), default :literal:`false`.
+- :literal:`eol`: end of records, default :literal:`"\n"` (:literal:`"\r\n"` for RFC 4180 strictly).
+
+write and read accept a filename or an open file. Files opened by these functions are closed; supplied files remain open. A nil filename selects standard output for write or standard input for read. print writes to standard output. write encodes the rows before opening the destination, preserving an existing file if the rows cannot be encoded.
+
+decode triggers an error with the line number for invalid CSV: a quote inside an unquoted field or a record with another number of fields than the first (both accepted by Python), a character after a closing quote, an unterminated quoted field, an empty or duplicated name in the header. encode triggers an error for unsupported values (tables, functions, ...), a key of a row not in the header (as Python DictWriter), or a row with more fields than the header.
+
+Example:
+
+.. code-block:: mad
+
+    local csv in MAD
+    local rows, hdr = csv.decode('name,k1,note\nqf,0.3,"focusing, f1"\nqd,-0.3,\n',
+                                 {number=true})
+    print(#rows, hdr[2], rows[1].note, rows[2].k1)    -- 2 k1 focusing, f1 -0.3
+    io.write(csv.encode({ {name='qf', k1=0.3} }, {header={'name','k1'}, short=true}))
+    -- name,k1
+    -- qf,0.3
+    io.write(csv.encode{ {'a', 'b "c"'}, {1, 0/0} })
+    -- a,"b ""c"""
+    -- 1,nan
+    print(pcall(csv.decode, 'a,b\n1,2,3\n'))
+    -- false csv: record 2 has 3 fields, 2 expected (line 2)
 
 File system (filesys)
 ---------------------
