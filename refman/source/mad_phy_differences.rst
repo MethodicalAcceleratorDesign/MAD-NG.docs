@@ -50,7 +50,7 @@ The following table compares the three codes for each difference, the column MAD
    * - Exit fringe of the quadrupoles and kickers with the DKD model
      - Once per edge.
      - Applied twice at the exit.
-     - Once per edge (:literal:`fringe_STRAIGHTr`).
+     - Once per edge, symmetric between entry and exit.
      - MAD-NG and PTC. MADX-PTC is wrong: a short kicker does not cancel.
    * - Thin multipole with an angle (thin bend)
      - Kick between two exact half rotations of the frame.
