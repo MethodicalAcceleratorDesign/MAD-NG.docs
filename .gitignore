@@ -243,3 +243,6 @@ TSWLatexianTemp*
 
 # The html and pdf output from sphinx
 refman/build/*
+
+# Python bytecode (local paths, generated)
+__pycache__/
