@@ -303,7 +303,7 @@ The *variable-attributes* is a set of attributes that specify a single variable:
 	Example: :expr:`rstp = 1e-6`.
 
 **rxtr** 
-	A *number* :math:`\geq 1` specifying the relative extension of the bounds :literal:`min` and :literal:`max` allowed during the search, i.e. intermediate values can be outside the bounds, but the final result is always within the bounds: if the best case is outside them, a final search is started from its projection on the bounds. (default: :const:`1`). 
+	A *number* :math:`\geq 1` specifying the relative extension of the bounds :literal:`min` and :literal:`max` allowed during the search, i.e. intermediate values can be outside the bounds. The initial trial point is projected onto the nominal bounds if needed. If the best intermediate point is outside the nominal bounds, a final search starts from its projection when the budget allows. The best evaluated point within the nominal bounds is used upon a budget stop. (default: :const:`1`).
 
 	Example: :expr:`rxtr = 2`.
 
