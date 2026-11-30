@@ -78,6 +78,8 @@ MAD constants    Values  Description
 
 The following table lists some physical constants from the `CODATA 2018 <https://physics.nist.gov/cuu/pdf/wall_2018.pdf>`_ sheet.
 
+.. tabularcolumns:: |l|l|J|
+
 =================  ======================  ====================================================================
 MAD constants      Values                  Description
 =================  ======================  ====================================================================
