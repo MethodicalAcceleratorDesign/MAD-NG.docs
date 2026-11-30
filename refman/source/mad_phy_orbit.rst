@@ -24,7 +24,7 @@ The dimension of the search depends on the one-turn map:
 	Without RF cavities (or with :literal:`nocavity=true`), the map does not depend on :math:`t`, the momentum :math:`p_t` is fixed by :literal:`deltap` and only the transverse coordinates :math:`(x, p_x, y, p_y)` are closed.
 
 **6D**
-	With RF cavities, all the coordinates are closed, and with :literal:`totalpath=true` the time :math:`t` is closed modulo the period of the lowest RF frequency. The attribute :literal:`rfdf` of an object of :literal:`X0` shifts the RF frequencies by :math:`f(1+\text{rfdf})` and moves the closed orbit accordingly in :math:`p_t`.
+	With RF cavities, all the coordinates are closed, and with :literal:`totalpath=true` the time translation in :math:`t` must preserve the phases of all active RF fields. The search uses multiples of the period of the lowest frequency and verifies them against the other active frequencies. The attribute :literal:`rfdf` of an object of :literal:`X0` shifts the RF frequencies by :math:`f(1+\text{rfdf})` and moves the closed orbit accordingly in :math:`p_t`.
 
 The radiation is restricted to the damping model during the search, i.e. :literal:`radiate=true` gives the closed orbit with the energy lost by radiation, compensated by the RF cavities.
 
