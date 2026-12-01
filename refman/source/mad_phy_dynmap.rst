@@ -179,7 +179,9 @@ The true parallel :var:`rbend` adds the displacement of its body relative to the
 Verification against first principles
 -------------------------------------
 
-The body maps are compared with two computations independent of MAD-NG and of PTC. The first is the integration of the Lorentz force :math:`d\vec{p}/ds = (\epsilon\,\vec{e} + \vec{p}\times\vec{b})/p_z`, with :math:`s` as the independent variable, the kinetic momenta, the normalized fields :math:`\vec{b}=q\vec{B}/P_0` and :math:`\vec{e}=q\vec{E}/(P_0c)`, and the energy :math:`\epsilon=E/(P_0c)`, by a Runge-Kutta scheme of order 4 converged to :math:`10^{-16}`. The second is the analytic helix in a uniform field, with straight drifts to the pole faces. The particle is a proton of 10 GeV at :math:`(x, p_x, y, p_y, t, p_t) = (10^{-2}, 2\cdot 10^{-3}, -5\cdot 10^{-3}, 10^{-3}, 0, 10^{-2})`, and the table gives the largest difference on the six coordinates at the exit of the body, with :literal:`fringe=false` for the bending magnets:
+The maps of the bodies are compared with two computations independent of MAD-NG and of PTC: the analytic helix in a uniform field, with straight drifts to the pole faces, for the bends and the solenoid; and the integration of the Lorentz force :math:`d\vec{p}/ds = (\epsilon\,\vec{e} + \vec{p}\times\vec{b})/p_z`, with the kinetic momenta, the normalized fields :math:`\vec{b}=q\vec{B}/P_0` and :math:`\vec{e}=q\vec{E}/(P_0c)` and the energy :math:`\epsilon=E/(P_0c)`, by a Runge-Kutta scheme of order 4 in 44-digit arithmetic, converged to :math:`10^{-18}`. The particle is a proton of 10 GeV at the large amplitudes :math:`(x, p_x, y, p_y, t, p_t) = (10^{-2}, 2\cdot 10^{-3}, -5\cdot 10^{-3}, 10^{-3}, 0, 10^{-2})`, i.e. 1 cm, 2 mrad and 1% of momentum, chosen to make the nonlinear terms visible. The tables give the largest absolute difference on the six coordinates at the exit of the body (lengths in m, momenta in units of :math:`P_0`), with :literal:`fringe=false` on the command :var:`track` for the bends.
+
+The exact maps, used by default, agree with these references to rounding:
 
 .. list-table::
    :header-rows: 1
@@ -187,34 +189,68 @@ The body maps are compared with two computations independent of MAD-NG and of PT
    * - Element
      - Setup of :var:`track`
      - Difference
-   * - :var:`sbend` :math:`l=2`, angle :math:`0.1`, :math:`k_0=h`, :math:`1.1h`, faces :math:`e_1=0.05`, :math:`e_2=-0.03`
-     - :literal:`'TKT'` (exact map)
-     - :const:`3e-15`
-   * - same
-     - :literal:`'DKD'`, 1 slice / 8 slices of method 6
-     - :const:`2e-3` / :const:`2e-13`
-   * - :var:`rbend` :math:`l=2`, angle :math:`0.1`, with and without :literal:`true_rbend`
-     - :literal:`'TKT'`, vs the faces :math:`e_1=e_2=\alpha/2` of the helix
-     - :const:`1.2e-15`
-   * - :var:`quadrupole` :math:`l=1`, :math:`k_1=0.5` (and skew)
-     - :literal:`'TKT'` 1 slice (default) / 4 slices of method 6
-     - :const:`2.2e-9` (skew :const:`1.3e-8`) / :const:`5e-16`
-   * - same
-     - :literal:`'DKD'`, 1 slice / 16 slices of method 6
-     - :const:`4e-4` / :const:`2e-13`
-   * - :var:`sextupole` :math:`l=0.5`, :math:`k_2=20`
-     - 1, 4, 16 slices (method raised to 4) / 16 slices of method 6
-     - :const:`1.6e-7`, :const:`6e-10`, :const:`2.4e-12` / :const:`5e-17`
+   * - :var:`sbend` :math:`l=2`, angle :math:`0.1`, faces :math:`e_1=0.05`, :math:`e_2=-0.03`, :math:`k_0=h` and :math:`k_0=1.1h`
+     - default (:literal:`'TKT'`, exact body)
+     - :const:`1.3e-15` on :math:`t`, :const:`1e-17` on :math:`x, p_x, y, p_y`
+   * - :var:`rbend` :math:`l=2`, angle :math:`0.1`, with and without :literal:`true_rbend`, vs the helix with the faces :math:`e_1=e_2=\alpha/2`
+     - default
+     - :const:`1.3e-15` on :math:`t`, :const:`2e-17` on :math:`x, p_x, y, p_y`
    * - :var:`solenoid` :math:`l=1`, :math:`k_s=0.5`, hard edge
      - default
-     - :const:`1.3e-16`
+     - :const:`7e-17`
    * - :var:`elseparator` :math:`l=1`, :math:`e_x=50` MV/m
      - default
-     - :const:`4e-15`
+     - :const:`3e-16`
 
-Hence the exact maps of the bends (:literal:`'TKT'`), of the solenoid and of the electrostatic separator are exact to rounding, including the time of flight :math:`t`, a dipole field that does not match the curvature (:math:`k_0\ne h`) and the pole faces. The quadrupole of the default setup differs only by the integration of the residual of the exact drift, which decreases quickly with the amplitudes (:const:`7e-12` for the smaller amplitudes of the quadrupole above). The multipoles in kicks converge at the order of the method, e.g. a factor 256 per factor 4 of slices for the sextupole with method 4. The model :literal:`'DKD'` needs many slices for the bends and the quadrupoles. The comparison also fixes the conventions: a positive pole face angle delays the field for :math:`x>0` (the :var:`sbend` with :math:`e_1=e_2=\alpha/2` is the :var:`rbend`), and the canonical momenta of the solenoid are :math:`p_x = p_{x,\text{kin}} - k_s y/2` and :math:`p_y = p_{y,\text{kin}} + k_s x/2`, i.e. :math:`\vec{A} = (-k_s y, k_s x, 0)/2` for the field :math:`b_z = k_s`. The linear map of the solenoid is the canonical Larmor matrix of the hard-edge solenoid, i.e. the rotation by :math:`\theta = Kl/(1+\delta)` with :math:`K = k_s/2`, composed with the focusing of strength :math:`K` (:math:`M_{11} = \cos^2\theta`, :math:`M_{12} = \sin\theta\cos\theta/K`, :math:`M_{21} = -K\sin\theta\cos\theta`, :math:`M_{14} = \sin^2\theta/K`, ...), to :math:`5\cdot 10^{-16}` for :math:`(l, k_s) = (1, 0.4)`, :math:`(2.5, -1.3)`, :math:`(0.3, 3)` and :math:`p_t = 0` and :math:`10^{-2}`, with or without its fringe fields, which are the identity in canonical coordinates (also at order 3).
+The difference on :math:`t` of the bends is the rounding of the time of flight of a body of 2 m. The quadrupole by default (:literal:`'TKT'`, 1 slice, method 2) has an exact linear map, and the nonlinear terms of the exact drift, :math:`p_z = \sqrt{(1+\delta)^2-p_x^2-p_y^2}` beyond the paraxial approximation, are integrated by kicks. The difference therefore grows as the cube of the amplitudes, and does not depend on :math:`p_t`:
 
-The linear maps at the same orbit are symplectic, :math:`\|M^TJM-J\| \leq 1.3\cdot 10^{-15}`, for all the kinds of elements: the drift, the quadrupoles (normal, skew, with :literal:`k0`), the multipoles, the bends (with :literal:`k1`, :literal:`k2`, :literal:`h1`, :literal:`h2`, :literal:`hgap`, :literal:`fint`, true parallel), the solenoid, the separator, the RF and crab cavities, the kickers, the wire, the nonlinear lens and the beam-beam. This holds also with the fringe fields :literal:`fringe.comb`, :literal:`fringe.qsad` and :literal:`fringe.rfcav` and with :literal:`frngmax=3`.
+.. list-table::
+   :header-rows: 1
+
+   * - Amplitudes :math:`(x, p_x, y, p_y)`
+     - :var:`quadrupole` :math:`l=1`, :math:`k_1=0.5`, default
+     - Same, skew (:math:`k_{1s}=0.5`)
+   * - :math:`(10^{-2}, 2\cdot 10^{-3}, -5\cdot 10^{-3}, 10^{-3})`
+     - :const:`2.2e-9` (:const:`2.3e-7` of the coordinates)
+     - :const:`1.3e-8`
+   * - ten times smaller (1 mm)
+     - :const:`2.2e-12`
+     - :const:`1.3e-11`
+   * - hundred times smaller (0.1 mm)
+     - :const:`2.2e-15`
+     - :const:`1.3e-14`
+
+The skew quadrupole is the normal one rotated by 45 degrees: at these initial coordinates the particle has a larger amplitude in its defocusing plane, and the normal quadrupole gives :const:`1.0e-8` and :const:`1.5e-8` for the same coordinates rotated by :math:`\pm 45` degrees. With 4 slices of method 6, the difference is :const:`4.5e-16`.
+
+The kicks of the multipoles, and the model :literal:`'DKD'`, converge with the number of slices at the order of the method:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Element
+     - Setup of :var:`track`
+     - Difference
+   * - :var:`sextupole` :math:`l=0.5`, :math:`k_2=20`
+     - default (1 slice, method raised to 4)
+     - :const:`1.6e-7`
+   * - same
+     - 4 slices / 16 slices
+     - :const:`6.0e-10` / :const:`2.4e-12`
+   * - same
+     - 16 slices of method 6
+     - :const:`6e-17`
+   * - :var:`sbend` as above, model :literal:`'DKD'`
+     - 1 slice / 8 slices of method 6
+     - :const:`2.0e-3` on :math:`t`, :const:`2.1e-4` on :math:`x, p_x` / :const:`1.9e-13`
+   * - :var:`quadrupole` as above, model :literal:`'DKD'`
+     - 1 slice / 16 slices of method 6
+     - :const:`4.3e-4` / :const:`2.2e-13`
+
+The sextupole by default gains a factor 256 per factor 4 of slices, the order 4 of its method. The model :literal:`'DKD'` replaces the body of a bend or of a quadrupole by straight drifts and thin kicks: it is not the default of these elements (it is the default of the :var:`wiggler`, :var:`ackicker` and :var:`wire` only), and at one slice it is a coarse approximation, as a thin-lens lattice, which needs many slices to converge.
+
+The comparison also fixes the conventions: a positive pole face angle delays the field for :math:`x>0` (the :var:`sbend` with :math:`e_1=e_2=\alpha/2` is the :var:`rbend`), and the canonical momenta of the solenoid are :math:`p_x = p_{x,\text{kin}} - k_s y/2` and :math:`p_y = p_{y,\text{kin}} + k_s x/2`, i.e. :math:`\vec{A} = (-k_s y, k_s x, 0)/2` for the field :math:`b_z = k_s`. The linear map of the solenoid is the canonical Larmor matrix of the hard-edge solenoid, i.e. the rotation by :math:`\theta = Kl/(1+\delta)` with :math:`K = k_s/2`, composed with the focusing of strength :math:`K` (:math:`M_{11} = \cos^2\theta`, :math:`M_{12} = \sin\theta\cos\theta/K`, :math:`M_{21} = -K\sin\theta\cos\theta`, :math:`M_{14} = \sin^2\theta/K`, ...), to :math:`7\cdot 10^{-16}` for :math:`(l, k_s) = (1, 0.4)`, :math:`(2.5, -1.3)`, :math:`(0.3, 3)` and :math:`p_t = 0` and :math:`10^{-2}`, with or without its fringe fields, which are the identity in canonical coordinates.
+
+The linear maps at the same orbit are symplectic to rounding, :math:`\|M^TJM-J\| \leq 2\cdot 10^{-15}` (Frobenius norm, at the orbit :math:`(10^{-3}, 2\cdot 10^{-4}, -5\cdot 10^{-4}, 10^{-4}, 10^{-3}, 10^{-3})`), for all the kinds of elements: the drift, the quadrupoles (normal, skew, with :literal:`k0`), the multipoles, the bends (with :literal:`k1`, :literal:`k2`, :literal:`h1`, :literal:`h2`, :literal:`hgap`, :literal:`fint`, true parallel), the solenoid, the separator, the RF and crab cavities, the kickers, the wire, the nonlinear lens and the beam-beam. This holds also with the fringe fields :literal:`fringe.comb`, :literal:`fringe.qsad` and :literal:`fringe.rfcav` and with :literal:`frngmax=3`.
 
 Module
 ------
