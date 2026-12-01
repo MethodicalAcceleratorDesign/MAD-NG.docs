@@ -102,7 +102,7 @@ The scheme and the maps of an element depend on its kind, its attributes and the
 	The straight drift and the kicks of the RF field and of the multipoles with the scheme of the :ref:`Gauss-Legendre kicks <ch.phy.intrg>` (the Yoshida scheme whose kicks follow the RF phase in the slice), at the order of the method, which is kept for the RF field and raised for the multipoles as for the static ones (see :literal:`method` of :doc:`track <mad_cmd_track>`), or a single kick for a zero length. The phase running in a slice is integrated whatever its length, e.g. one slice gives the transit time factor.
 
 **elseparator**
-	The exact thick map of the electrostatic separator with the Yoshida scheme and the multipoles as kicks (at the order :const:`4` at least with a gradient or higher, then on the phase of the local gradient), as the other thick elements, i.e. of the order of the method in the slices, one thick map per slice without multipoles, or a single kick for a zero length. E.g. for a separator of 0.5 m with :math:`e_x = 50` MV/m and a sextupole field :math:`k_2=20` (proton of 10 GeV at :math:`x=10^{-2}`, :math:`y=-5\cdot 10^{-3}`, :math:`p_t=10^{-2}`), the error against the integration of the Lorentz force is :const:`7.2e-6`, :const:`1.4e-7`, :const:`5.8e-10` and :const:`2.3e-11` with one slice of the methods 2, 4, 6 and 8, with the observed orders 2.0, 4.0, 6.0 and 8.0 down to the accuracy :const:`1.1e-14` of the reference.
+	The exact thick map of the electrostatic separator with the Yoshida scheme and the multipoles as kicks (at the order :const:`4` at least with a gradient or higher, then on the phase of the local gradient), as the other thick elements, i.e. of the order of the method in the slices, one thick map per slice without multipoles, or a single kick for a zero length. E.g. for a separator of 0.5 m with :math:`e_x = 50` MV/m and a sextupole field :literal:`knl={0,0,10}` (:math:`k_2=20`), a proton of 10 GeV at the large amplitudes :math:`x=10^{-2}`, :math:`y=-5\cdot 10^{-3}`, :math:`p_t=10^{-2}`, and one slice, the largest difference on the coordinates against the integration of the Lorentz force (see the verification below) is :const:`1.5e-7` by default (method raised to 4, also when the method 2 is asked on the command), :const:`7.6e-10` with the method 6 and :const:`1.6e-11` with the method 8, for coordinates of order :math:`10^{-2}`.
 
 **genmap**
 	A thin lens, which generalizes the :literal:`matrix` of MAD-X and behaves as a multipole: the damap is applied once, whatever the method and the number of slices, between the two half kicks of the thin multipoles :literal:`knl` and :literal:`ksl`, without curvature nor fringe fields (the attribute :literal:`fringe` has no effect). The length and the angle only set the geometry (positions, survey, length of the misalignment), hence a non-zero :literal:`angle` rotates the frame of the survey and the damap must include this change of frame. E.g. a generic map with :literal:`knl` and :literal:`ksl` gives the same particles and damaps, bit for bit, for the methods 2, 4, 6 and 8, for 1 and 3 slices and for :literal:`cmap` true or false, equal to the multipole of half strengths, the generic map without multipoles and the multipole of half strengths, for positrons and electrons, and a misaligned generic map carrying the map of a drift of 1.5 m is the misaligned drift to :const:`3.7e-16` for both directions of the sequence.
@@ -185,66 +185,124 @@ The exact maps, used by default, agree with these references to rounding:
 
 .. list-table::
    :header-rows: 1
+   :widths: 46 24 15 15
 
    * - Element
      - Setup of :var:`track`
+     - Coordinates
      - Difference
    * - :var:`sbend` :math:`l=2`, angle :math:`0.1`, faces :math:`e_1=0.05`, :math:`e_2=-0.03`, :math:`k_0=h` and :math:`k_0=1.1h`
      - default (:literal:`'TKT'`, exact body)
-     - :const:`1.3e-15` on :math:`t`, :const:`1e-17` on :math:`x, p_x, y, p_y`
+     - :math:`t`
+     - :const:`1.3e-15`
+   * -
+     -
+     - transverse
+     - :const:`1e-17`
    * - :var:`rbend` :math:`l=2`, angle :math:`0.1`, with and without :literal:`true_rbend`, vs the helix with the faces :math:`e_1=e_2=\alpha/2`
      - default
-     - :const:`1.3e-15` on :math:`t`, :const:`2e-17` on :math:`x, p_x, y, p_y`
+     - :math:`t`
+     - :const:`1.3e-15`
+   * -
+     -
+     - transverse
+     - :const:`2e-17`
    * - :var:`solenoid` :math:`l=1`, :math:`k_s=0.5`, hard edge
      - default
+     - all
      - :const:`7e-17`
    * - :var:`elseparator` :math:`l=1`, :math:`e_x=50` MV/m
      - default
+     - all
      - :const:`3e-16`
 
 The difference on :math:`t` of the bends is the rounding of the time of flight of a body of 2 m. The quadrupole by default (:literal:`'TKT'`, 1 slice, method 2) has an exact linear map, and the nonlinear terms of the exact drift, :math:`p_z = \sqrt{(1+\delta)^2-p_x^2-p_y^2}` beyond the paraxial approximation, are integrated by kicks. The difference therefore grows as the cube of the amplitudes, and does not depend on :math:`p_t`:
 
 .. list-table::
    :header-rows: 1
+   :widths: 28 30 16 26
 
-   * - Amplitudes :math:`(x, p_x, y, p_y)`
-     - :var:`quadrupole` :math:`l=1`, :math:`k_1=0.5`, default
-     - Same, skew (:math:`k_{1s}=0.5`)
-   * - :math:`(10^{-2}, 2\cdot 10^{-3}, -5\cdot 10^{-3}, 10^{-3})`
-     - :const:`2.2e-9` (:const:`2.3e-7` of the coordinates)
-     - :const:`1.3e-8`
-   * - ten times smaller (1 mm)
+   * - :var:`quadrupole` :math:`l=1`
+     - Amplitudes
+     - Difference
+     - Relative to the coordinates
+   * - :math:`k_1=0.5`, default
+     - 1 cm, 2 mrad (above)
+     - :const:`2.2e-9`
+     - :const:`2.3e-7`
+   * -
+     - 1 mm, 0.2 mrad
      - :const:`2.2e-12`
-     - :const:`1.3e-11`
-   * - hundred times smaller (0.1 mm)
+     - :const:`2.3e-9`
+   * -
+     - 0.1 mm, 0.02 mrad
      - :const:`2.2e-15`
+     - :const:`2.3e-11`
+   * - :math:`k_{1s}=0.5` (skew), default
+     - 1 cm, 2 mrad (above)
+     - :const:`1.3e-8`
+     - :const:`1.2e-6`
+   * -
+     - 1 mm, 0.2 mrad
+     - :const:`1.3e-11`
+     - :const:`1.2e-8`
+   * -
+     - 0.1 mm, 0.02 mrad
      - :const:`1.3e-14`
+     - :const:`1.2e-10`
+   * - :math:`k_1=0.5`, 4 slices of method 6
+     - 1 cm, 2 mrad (above)
+     - :const:`4.5e-16`
+     - :const:`5e-14`
 
-The skew quadrupole is the normal one rotated by 45 degrees: at these initial coordinates the particle has a larger amplitude in its defocusing plane, and the normal quadrupole gives :const:`1.0e-8` and :const:`1.5e-8` for the same coordinates rotated by :math:`\pm 45` degrees. With 4 slices of method 6, the difference is :const:`4.5e-16`.
+The skew quadrupole is the normal one rotated by 45 degrees: at these initial coordinates the particle has a larger amplitude in its defocusing plane, and the normal quadrupole gives :const:`1.0e-8` and :const:`1.5e-8` for the same coordinates rotated by :math:`\pm 45` degrees.
 
 The kicks of the multipoles, and the model :literal:`'DKD'`, converge with the number of slices at the order of the method:
 
 .. list-table::
    :header-rows: 1
+   :widths: 34 36 14 16
 
    * - Element
      - Setup of :var:`track`
+     - Coordinates
      - Difference
    * - :var:`sextupole` :math:`l=0.5`, :math:`k_2=20`
      - default (1 slice, method raised to 4)
+     - all
      - :const:`1.6e-7`
-   * - same
-     - 4 slices / 16 slices
-     - :const:`6.0e-10` / :const:`2.4e-12`
-   * - same
+   * -
+     - 4 slices
+     - all
+     - :const:`6.0e-10`
+   * -
+     - 16 slices
+     - all
+     - :const:`2.4e-12`
+   * -
      - 16 slices of method 6
+     - all
      - :const:`6e-17`
    * - :var:`sbend` as above, model :literal:`'DKD'`
-     - 1 slice / 8 slices of method 6
-     - :const:`2.0e-3` on :math:`t`, :const:`2.1e-4` on :math:`x, p_x` / :const:`1.9e-13`
+     - 1 slice
+     - :math:`t`
+     - :const:`2.0e-3`
+   * -
+     -
+     - :math:`x, p_x`
+     - :const:`2.1e-4`
+   * -
+     - 8 slices of method 6
+     - all
+     - :const:`1.9e-13`
    * - :var:`quadrupole` as above, model :literal:`'DKD'`
-     - 1 slice / 16 slices of method 6
-     - :const:`4.3e-4` / :const:`2.2e-13`
+     - 1 slice
+     - all
+     - :const:`4.3e-4`
+   * -
+     - 16 slices of method 6
+     - all
+     - :const:`2.2e-13`
 
 The sextupole by default gains a factor 256 per factor 4 of slices, the order 4 of its method. The model :literal:`'DKD'` replaces the body of a bend or of a quadrupole by straight drifts and thin kicks: it is not the default of these elements (it is the default of the :var:`wiggler`, :var:`ackicker` and :var:`wire` only), and at one slice it is a coarse approximation, as a thin-lens lattice, which needs many slices to converge.
 
