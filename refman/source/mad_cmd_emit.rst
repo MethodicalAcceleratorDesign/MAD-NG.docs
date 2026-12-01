@@ -25,7 +25,89 @@ The mode excitation is one half of the trace of the corresponding two-coordinate
 
 The damping end correction is applied in the elements with a dipole or solenoid field on the orbit when its significance criterion is met. It is applied at body ends and at interfaces between unequal slices. The corrected quadrature has fourth-order slicing error at first order in the radiation. The trapezoidal rule remains second order with :literal:`noradcor=true`. See :doc:`Radiation <mad_phy_radiation>`.
 
-For a ring of 20 FODO cells with 40 sector bends of 2 m and :math:`\pi/20` each (quadrupoles of 0.5 m with :math:`k_1=\pm 0.6`, drifts of 1 m), positrons of 3 GeV and one RF cavity of 3 MV, :literal:`ex` differs from the emittance of Sands :math:`C_q\gamma^2 I_5/(J_x I_2)` by :math:`6.7\cdot 10^{-7}`, :math:`6.5\cdot 10^{-7}`, :math:`1.1\cdot 10^{-6}` and :math:`1.3\cdot 10^{-6}` for 1 (default), 2, 4 and 8 slices, and with :literal:`noradcor=true` by :math:`2.1\cdot 10^{-3}`, :math:`5.2\cdot 10^{-4}`, :math:`1.3\cdot 10^{-4}` and :math:`3.3\cdot 10^{-5}` (order 2), the limit for many slices being :math:`1.5\cdot 10^{-6}`, i.e. the physics agrees with Sands. The formulas of Sands are the limit of a vanishing synchrotron tune, without synchro-betatron coupling, which the 6D optics of :var:`twiss` includes: the deviation grows as :math:`q_3^2`, e.g. :math:`1.0\cdot 10^{-3}`, :math:`1.7\cdot 10^{-4}`, :math:`6.5\cdot 10^{-5}` and :math:`1.9\cdot 10^{-5}` for :math:`q_3` = 0.027, 0.013, 0.0085 and 0.0044 (ring of 10 FODO cells with 20 bends of 2 m and :math:`\pi/10`, positrons of 1 GeV, 8 slices, the RF voltage and harmonic varied), i.e. about :math:`q_3^2` (coefficient 0.9 to 1.4, not compared with an independent 6D computation). The coefficient depends on the ring, e.g. FCC-ee at the Z energy gives :math:`8.4\cdot 10^{-5}` for :math:`q_3=0.0247` (Sands from the integrals of the radiating :var:`twiss` with :literal:`radint=true`, i.e. on the orbit with the energy sawtooth and with its :literal:`jx`). For FCC-ee at the Z energy (lattice of the example :literal:`ex-fcc_ee`, 3014 bends up to 119 m, weakly bent), :literal:`ex` with one slice is :math:`5.5\cdot 10^{-7}` below its limit :math:`2.7103771\cdot 10^{-10}` (:math:`7.2\cdot 10^{-7}` with :literal:`noradcor=true`, the time being the same within 2%, the dipoles of 2.08 mrad not being corrected), and :math:`3\cdot 10^{-9}` below with 8 slices in the bends (limit extrapolated from 4 and 8 slices everywhere). A finer slicing of the strongly curved bends is still useful. The integrals of :literal:`radint` are computed analytically in the bends and do not depend on the slicing.
+The equilibrium emittance :literal:`ex` is compared below with the emittance of Sands :math:`C_q\gamma^2 I_5/(J_x I_2)`, computed with the integrals :literal:`synch_2`, :literal:`synch_5` and :literal:`jx` of the same table (:literal:`radint=true`), for a ring of 20 FODO cells with 40 sector bends of 2 m and :math:`\pi/20` each (quadrupoles of 0.5 m with :math:`k_1=\pm 0.6`, drifts of 1 m, ring of 180 m), positrons of 3 GeV and one RF cavity of 3 MV with :literal:`harmon=1` and :literal:`lag=0.5` (:math:`q_3=0.0028`):
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 20 25 25
+
+   * - Damping
+     - Slices per bend
+     - :literal:`ex` / Sands :math:`- 1`
+     - Convergence
+   * - with the end correction (default)
+     - 1 (default)
+     - :const:`-6.6e-6`
+     - order 4
+   * -
+     - 2
+     - :const:`-6.5e-6`
+     -
+   * -
+     - 4
+     - :const:`-6.1e-6`
+     -
+   * -
+     - 8
+     - :const:`-5.9e-6`
+     -
+   * -
+     - 16
+     - :const:`-5.7e-6`
+     -
+   * - trapezoidal (:literal:`noradcor=true`)
+     - 1
+     - :const:`2.1e-3`
+     - order 2
+   * -
+     - 2
+     - :const:`5.1e-4`
+     -
+   * -
+     - 4
+     - :const:`1.2e-4`
+     -
+   * -
+     - 8
+     - :const:`2.6e-5`
+     -
+   * -
+     - 16
+     - :const:`2.3e-6`
+     -
+
+Both damping integrations converge to the same limit, :math:`-5.7\cdot 10^{-6}` from Sands (the trapezoidal values extrapolated at order 2 give it too), and the end correction gives it already with one slice to :math:`10^{-6}`. The formulas of Sands are the limit of a vanishing synchrotron tune, without synchro-betatron coupling, which the 6D optics of :var:`twiss` includes. On a ring of 10 FODO cells with 20 bends of 2 m and :math:`\pi/10` (positrons of 1 GeV, 0.1 MV, 16 slices, the harmonic varied from 200 to 1), the deviation grows roughly as :math:`q_3^2`:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 25 25 25
+
+   * - Harmonic
+     - :math:`q_3`
+     - :literal:`ex` / Sands :math:`- 1`
+     - Ratio to :math:`q_3^2`
+   * - 200
+     - 0.0269
+     - :const:`1.0e-3`
+     - 1.4
+   * - 50
+     - 0.0134
+     - :const:`1.7e-4`
+     - 0.96
+   * - 20
+     - 0.0085
+     - :const:`6.5e-5`
+     - 0.90
+   * - 5
+     - 0.0043
+     - :const:`1.7e-5`
+     - 0.97
+   * - 1
+     - 0.0019
+     - :const:`5.6e-6`
+     - 1.6
+
+The ratio is not constant (it was not compared with an independent 6D computation), and the coefficient depends on the ring: in the 3 GeV ring above, the deviation is :math:`-5.7\cdot 10^{-6}` for :math:`q_3=0.0028` and :math:`-2.1\cdot 10^{-6}` for :math:`q_3=0.0087` (:literal:`harmon=10`). A finer slicing of the strongly curved bends is still useful. The integrals of :literal:`radint` are computed analytically in the bends and do not depend on the slicing.
 
 The attribute :literal:`radint=true` adds the synchrotron radiation integrals :literal:`synch_1` to :literal:`synch_6` and :literal:`synch_8`, and the damping partition numbers :math:`J_x = 1 - I_4/I_2` and :math:`J_\epsilon = 2 + I_4/I_2` (header attributes :literal:`jx` and :literal:`je`) computed from the optics of the reference orbit.
 
@@ -66,4 +148,4 @@ The following example computes the equilibrium emittances, the damping partition
     printf("%.6f %.6f\n", tws.jx, tws.je)          -- 0.409776 2.590224
     printf("%.6e %.6e\n", tws.sigx[1], tws.sigt[1]) -- 7.540528e-03 3.685308e-01
 
-The bends of this ring are strongly curved (:math:`\pi/4` over 4 m), hence the default single slice gives :literal:`ex` :math:`5.6\cdot 10^{-4}` above the emittance of Sands :math:`C_q\gamma^2 I_5/(J_x I_2)`, with :literal:`synch_2` and :literal:`synch_5` of the same table, and :literal:`nslice` = 2, 4, 8 and 16 give :math:`5.2\cdot 10^{-5}`, :math:`2.1\cdot 10^{-5}`, :math:`1.9\cdot 10^{-5}` and :math:`1.9\cdot 10^{-5}` (order 4, the remaining error being the damping), while :literal:`noradcor=true` gives 5.5%, 1.3%, 0.32%, 0.082% and 0.022% for 1 to 16 slices (order 2, the damping by trapezoids). For the same slicings, :literal:`sigpt` reaches the energy spread of Sands :math:`\sqrt{C_q\gamma^2 I_3/(J_\epsilon I_2)}` to :math:`-1.8\cdot 10^{-5}` (1 slice) and :math:`2.5\cdot 10^{-5}` (2 to 32 slices), and with :literal:`noradcor=true` to :math:`-0.41\%` (1 slice) and :math:`-3.8\cdot 10^{-5}` (8 slices). For every slicing, :literal:`sigx` equals :math:`\sqrt{\epsilon_x\beta_{11} + (D_x\,\sigma_{p_t})^2}` to :math:`1.6\cdot 10^{-6}`, :literal:`et` equals :literal:`sigt` :math:`\times` :literal:`sigpt` to :math:`5\cdot 10^{-5}` at the start (small correlation), and :literal:`ey` is below :math:`10^{-34}` without coupling.
+The bends of this ring are strongly curved (:math:`\pi/4` over 4 m), hence the default single slice gives :literal:`ex` :math:`5.6\cdot 10^{-4}` above the emittance of Sands :math:`C_q\gamma^2 I_5/(J_x I_2)`, with :literal:`synch_2` and :literal:`synch_5` of the same table, and :literal:`nslice` = 2, 4, 8 and 16 give :math:`5.2\cdot 10^{-5}`, :math:`2.1\cdot 10^{-5}`, :math:`1.9\cdot 10^{-5}` and :math:`1.9\cdot 10^{-5}` (order 4, the remaining error being the damping), while :literal:`noradcor=true` gives 5.5%, 1.3%, 0.32%, 0.082% and 0.022% for 1 to 16 slices (order 2, the damping by trapezoids). For the same slicings, :literal:`sigpt` reaches the energy spread of Sands :math:`\sqrt{C_q\gamma^2 I_3/(J_\epsilon I_2)}` to :math:`-1.8\cdot 10^{-5}` (1 slice) and :math:`2.5\cdot 10^{-5}` (2 to 32 slices), and with :literal:`noradcor=true` to :math:`-0.41\%` (1 slice) and :math:`-3.8\cdot 10^{-5}` (8 slices). For every slicing, :literal:`sigx` equals :math:`\sqrt{\epsilon_x\beta_{11} + (D_x\,\sigma_{p_t})^2}` to :math:`4.3\cdot 10^{-6}` (largest over the rows), :literal:`et` equals :literal:`sigt` :math:`\times` :literal:`sigpt` to :math:`5\cdot 10^{-5}` at the start (small correlation), and :literal:`ey` is below :math:`10^{-34}` without coupling.
