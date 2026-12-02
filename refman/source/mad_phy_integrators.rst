@@ -24,13 +24,89 @@ A scheme integrates one slice of length :math:`l` by a symmetric sequence of thi
 	The symmetric compositions of H. Yoshida (1990) selected by the order :literal:`method`: :const:`2` (1 kick, 2 thick maps, i.e. the classical drift-kick-drift), :const:`4` (3 kicks, solution A), :const:`6` (7 kicks, solution A) and :const:`8` (15 kicks, solution D). These schemes are used by the models :literal:`'DKD'` and :literal:`'TKT'`. The name :literal:`'simple'` is the scheme of order :const:`2`.
 
 **Gauss-Legendre kicks**
-	The scheme of the thick RF elements (:var:`rfcavity`, :var:`crabcavity`, :var:`rfmultipole`): the Yoshida composition of the order :literal:`method`, where each sub-step applies its kick as :math:`N` kicks at the nodes of the Gauss-Legendre quadrature of the sub-step (M. Abramowitz and I. Stegun, 25.4.29). The kicks of a field running along the body, i.e. the RF phase :math:`\theta = 2\pi f l w/(\beta c)` of the slice, are then integrated exactly to the degree :math:`2N-1` per sub-step, while the coupling of the kicks with the drifts keeps the order of the method. :math:`N` is the smallest number of nodes whose error of quadrature of :math:`e^{i\theta s}`, computed exactly, times a bound of the kick :math:`|q|(|V| + \sum|k_n|+|k_{sn}|)/(P_0c)` is below :math:`10^{-16}` on :math:`p_t`, and :math:`N=1` is the Yoshida scheme (same coefficients, bitwise), e.g. for a cavity with :literal:`no_cavity_totalpath=true` (no phase). The number of slices is never changed. E.g. one slice of the method 6 of a cavity of 10 MV/m at 400 MHz, against 256 slices of the order 8, for 0.5 and 1.46 wavelengths per slice: protons of 450 GeV :math:`1.7\cdot 10^{-16}` and :math:`1.6\cdot 10^{-15}` (Yoshida kicks: :math:`1.2\cdot 10^{-9}` and :math:`1.1\cdot 10^{-6}`), protons of 1 GeV kinetic :math:`9.4\cdot 10^{-11}` and :math:`7.1\cdot 10^{-10}` (:math:`3.1\cdot 10^{-7}` and :math:`2.8\cdot 10^{-4}`), protons of 50 MeV :math:`2.2\cdot 10^{-8}` and :math:`1.8\cdot 10^{-7}` (:math:`5.4\cdot 10^{-6}` and :math:`8.6\cdot 10^{-3}`), the remaining error being the coupling of the energy and the time, of the order of the method, e.g. :math:`10^{-10}` with 4 slices at 50 MeV, and :math:`6.4\cdot 10^{-7}`, :math:`3.7\cdot 10^{-7}` and :math:`1.8\cdot 10^{-7}` with one slice of 1.46 :math:`\lambda` for the methods 2, 4 and 6 (the method is kept, see :literal:`method` of :doc:`track <mad_cmd_track>`). One slice gives the transit time factor :math:`\sin\theta/\theta` = :const:`0.40881` of a cavity of 1 m at 200 MHz for protons of 10 GeV. The option :literal:`nocavglk` of :doc:`MAD <mad_prg_mad>` selects the Yoshida kicks (:math:`N=1`, as PTC). The cost per thick cavity is 1.4 to 7 times larger for the particles and up to 2.7 times for the damaps, and nothing changes for the thin cavities.
+	The scheme of the thick RF elements (:var:`rfcavity`, :var:`crabcavity`, :var:`rfmultipole`): the Yoshida composition of the order :literal:`method`, where each sub-step applies its kick as :math:`N` kicks at the nodes of the Gauss-Legendre quadrature of the sub-step (M. Abramowitz and I. Stegun, 25.4.29). The kicks of a field running along the body, i.e. the RF phase :math:`\theta = 2\pi f l w/(\beta c)` of the slice, are then integrated exactly to the degree :math:`2N-1` per sub-step, while the coupling of the kicks with the drifts keeps the order of the method. :math:`N` is the smallest number of nodes whose error of quadrature of :math:`e^{i\theta s}`, computed exactly, times a bound of the kick :math:`|q|(|V| + \sum|k_n|+|k_{sn}|)/(P_0c)` is below :math:`10^{-16}` on :math:`p_t`, and :math:`N=1` is the Yoshida scheme (same coefficients, bitwise), e.g. for a cavity with :literal:`no_cavity_totalpath=true` (no phase). The number of slices is never changed. E.g. the largest error of the coordinates at the exit of one slice of a cavity of 10 MV/m at 400 MHz, :literal:`lag=0.1`, reference proton, for the length of the cavity in wavelengths :math:`\beta\lambda` and the method; the reference is an integration of the longitudinal equations of motion independent of MAD-NG (Runge-Kutta of order 4, 4000 steps), which the order 8 with 256 slices reproduces to :math:`10^{-15}` (relative) on :math:`p_t`:
+
+	.. list-table::
+	   :header-rows: 1
+
+	   * - Proton
+	     - Length
+	     - Method
+	     - Gauss-Legendre kicks
+	     - Yoshida kicks (:literal:`nocavglk`)
+	   * - 450 GeV
+	     - 0.5 :math:`\beta\lambda`
+	     - 6
+	     - 3e-16
+	     - 1.4e-9
+	   * - 
+	     - 1.46 :math:`\beta\lambda`
+	     - 6
+	     - 2e-16
+	     - 1.3e-6
+	   * - 1 GeV kinetic
+	     - 1/16 :math:`\beta\lambda`
+	     - 2
+	     - 2.0e-11
+	     - 9.1e-7
+	   * - 
+	     - 
+	     - 6
+	     - 2.7e-16
+	     - 1.8e-13
+	   * - 
+	     - 0.5 :math:`\beta\lambda`
+	     - 2
+	     - 8.6e-10
+	     - 4.1e-4
+	   * - 
+	     - 
+	     - 6
+	     - 1.0e-10
+	     - 3.5e-7
+	   * - 
+	     - 1.46 :math:`\beta\lambda`
+	     - 2
+	     - 7.3e-9
+	     - 4.0e-3
+	   * - 
+	     - 
+	     - 4
+	     - 1.3e-9
+	     - 5.3e-3
+	   * - 
+	     - 
+	     - 6
+	     - 7.7e-10
+	     - 3.1e-4
+	   * - 50 MeV kinetic
+	     - 0.5 :math:`\beta\lambda`
+	     - 6
+	     - 4.2e-9
+	     - 1.8e-6
+	   * - 
+	     - 1.46 :math:`\beta\lambda`
+	     - 2
+	     - 8.1e-7
+	     - 1.2e-2
+	   * - 
+	     - 
+	     - 4
+	     - 2.5e-7
+	     - 3.1e-2
+	   * - 
+	     - 
+	     - 6
+	     - 5.6e-8
+	     - 3.7e-3
+
+	The remaining error is the coupling of the energy and the time, of the order of the method (the method is kept, see :literal:`method` of :doc:`track <mad_cmd_track>`), e.g. :math:`1.9\cdot 10^{-10}` for the method 6 with 4 slices at 50 MeV and 1.46 :math:`\beta\lambda`. One slice gives the transit time factor :math:`\sin\theta/\theta` = :const:`0.40881` of a cavity of 1 m at 200 MHz for protons of 10 GeV. The option :literal:`nocavglk` of :doc:`MAD <mad_prg_mad>` selects the Yoshida kicks (:math:`N=1`, as PTC). The cost of a thick cavity grows with the number :math:`N` of kicks, and nothing changes for the thin cavities.
 
 **Boole**
 	The Newton-Cotes (Boole's rule) schemes with kicks at both ends of the thick maps, i.e. kick-thick-kick, with the weights of the quadratures of orders :const:`2` to :const:`12` (M. Abramowitz and I. Stegun, 25.4), kept in the module for the integrators of the users, the elements using the Yoshida schemes (electrostatic separator) or a thin lens (generic map). The name :literal:`'collim'` is the scheme of order :const:`2`, i.e. two half kicks at the ends of the slice. The weights give the order of the quadrature of the kicks, not the order of the splitting: all the steps being positive, the theorem of Sheng and Suzuki limits the splitting to the order 2. Hence a field in the kicks converges as :math:`1/\text{nslice}^2` for every method, the higher methods only reducing the constant.
 
 **Teapot**
-	The schemes of the TEAPOT code (H. Burkhardt et al., IPAC 2013) with :const:`2`, :const:`3` and :const:`4` equally spaced kicks per slice, named :literal:`'teapot2'`, :literal:`'teapot3'` and :literal:`'teapot4'`, where the outer thick maps are shorter than the inner ones (e.g. :math:`1/6, 4/6, 1/6` for :literal:`'teapot2'`). They are of order 2 with a smaller constant than the method 2, e.g. 3.9, 10 and 20 times smaller for :literal:`'teapot2'`, :literal:`'teapot3'` and :literal:`'teapot4'` on a sextupole.
+	The schemes of the TEAPOT code (H. Burkhardt et al., IPAC 2013) with :const:`2`, :const:`3` and :const:`4` equally spaced kicks per slice, named :literal:`'teapot2'`, :literal:`'teapot3'` and :literal:`'teapot4'`, where the outer thick maps are shorter than the inner ones (e.g. :math:`1/6, 4/6, 1/6` for :literal:`'teapot2'`). They are of order 2 with a smaller constant than the method 2, i.e. the error on the positions is :math:`n^2-1` = 3, 8 and 15 times smaller with :math:`n` kicks for :literal:`'teapot2'`, :literal:`'teapot3'` and :literal:`'teapot4'`, and the leading error on the momenta cancels. On the sextupole below with one slice, the errors on :math:`x` are :math:`6.4\cdot 10^{-7}` (2), :math:`2.1\cdot 10^{-7}`, :math:`7.9\cdot 10^{-8}` and :math:`4.2\cdot 10^{-8}`, and the errors on :math:`p_x` are :math:`5.2\cdot 10^{-6}` (2), :math:`1.0\cdot 10^{-8}`, :math:`3.8\cdot 10^{-9}` and :math:`2.0\cdot 10^{-9}`.
 
 The observed orders were measured on a thick sextupole of 0.5 m with :math:`k_2=20` (model :literal:`'DKD'`, proton of 10 GeV at :math:`x=10^{-2}`, :math:`y=-5\cdot 10^{-3}`, :math:`p_t=10^{-2}`) against the integration of the Lorentz force (see :ref:`Verification <sec.dynmap.verif>` in :doc:`Dynamic Maps <mad_phy_dynmap>`), from 1 to 16 slices. The schemes of Yoshida give the orders 2.0, 4.0, 6.0 and 7.8 for the methods 2, 4, 6 and 8, the last one down to the rounding (:math:`1.4\cdot 10^{-16}` with 4 slices). The schemes of Teapot and :literal:`'collim'` give the order 2.0.
 
@@ -56,15 +132,15 @@ A numerical order given by the command is raised per element when the splitting 
    * - Kicks with a gradient or a higher multipole (any element but a quadrupole of model :literal:`'DKD'` without higher multipole, which keeps the method: multipolar magnets, combined function bends, multipoles around an exact map, wire, AC quadrupole)
      - 4
      - Linear optics in the body: :math:`\beta` quadratic, :math:`D` linear in :math:`s`, integrands of degree 2 and 3 exact at the order 4; order 2: :math:`l^2(\beta D)''/(24\,\beta D)`
-     - ring of 10 FODO cells with thick sextupoles: :math:`dq_1` 39.57822 (2), 39.5735390 (4), 39.5735392 (6, 8 and 8 with 4 slices); sextupole :math:`k_2=0.01`: :math:`6.6\cdot 10^{-5}` of its kick (2), :math:`4\cdot 10^{-10}` (4)
+     - ring of 10 FODO cells (sextupoles of 0.5 m, :math:`k_2` = 4, -6, one slice): :math:`dq_1` 46.15738 (2), 46.2043161 (4), 46.2043163 (6, 8, and 8 with 16 slices); sextupole of 1 m, :math:`k_2=0.01`, :math:`x=1` mm: :math:`1.7\cdot 10^{-6}` of its kick on :math:`p_x` (2), :math:`1.3\cdot 10^{-11}` (4)
    * - Phase of the local gradient of the kicks plus the focusing of the exact map (quadrupole :math:`k_1`, solenoid :math:`(k_s/2)^2`)
      - first of 2, 4, 6, 8 with :math:`\phi \leq` 0.02, 0.18, 0.5, 0.7
      - :math:`\phi = \sqrt{|G|\,l}\,w`, error of the linear map of a slice :math:`3\cdot 10^{-5}` at the bounds
-     - quadrupole 1 m, :math:`k_1=0.1`, :math:`k_2=1`, 1 mm: :math:`8.5\cdot 10^{-9}` (2, 1.7% of the sextupole kick), :math:`6.3\cdot 10^{-14}` (6); sbend 2 m, :math:`k_1=0.05`: :math:`9.8\cdot 10^{-7}` (4), :math:`1.1\cdot 10^{-8}` (6)
+     - quadrupole 1 m, :math:`k_1=0.1`, :math:`k_2=1`, 1 mm: :math:`6.1\cdot 10^{-9}` (2, 1.3% of the sextupole kick), :math:`4.8\cdot 10^{-14}` (6); sbend 2 m, angle 0.1, :math:`k_1=0.05`, 1 mm: :math:`5.4\cdot 10^{-7}` (4), :math:`6.2\cdot 10^{-9}` (6)
    * - Dipole kick above 1 mrad per slice (straight elements, wiggler poles, AC dipole)
      - 6
      - Path length: :math:`\theta^2l/12` at order 2, :math:`0.04\,\theta^4l` at order 4
-     - :math:`\theta = 10^{-3}` (bend in :literal:`'DKD'`): :math:`8.3\cdot 10^{-8}` (2), :math:`4.2\cdot 10^{-14}` (4); :math:`2\cdot 10^{-3}`: :math:`2.6\cdot 10^{-16}` (6); wiggler 10 poles: :math:`3.75\cdot 10^{-7}` m (2) instead of :math:`1.3333\cdot 10^{-7}` m (6)
+     - hkicker of 1 m, :math:`\theta = 10^{-3}`: :math:`8.4\cdot 10^{-8}` (2), :math:`4.2\cdot 10^{-14}` (4); :math:`2\cdot 10^{-3}`: :math:`2.9\cdot 10^{-16}` (6); wiggler of 1 m, 10 poles, 2 mrad: :math:`3.75\cdot 10^{-7}` m (2) instead of :math:`1.3333\cdot 10^{-7}` m (6)
    * - :literal:`k0`, :literal:`k0s` of a quadrupole with gradient and without angle (exact map)
      - first of 2, 4, 6 with an estimate below :math:`3\cdot 10^{-5}` (2 up to 15.4 mrad per slice in a focusing plane, 9.6 mrad for :math:`u=1` in a defocusing plane)
      - :math:`e_2(u)\,\theta^2` at order 2, :math:`e_4(u)\,\theta^2+0.0186\,\theta^4` at order 4, :math:`u=|k_1|l^2` of the slice, see :ref:`Body maps <sec.dynmap.body>`
@@ -72,11 +148,11 @@ A numerical order given by the command is raised per element when the splitting 
    * - Thick RF elements
      - kept; multipoles: rules above on :math:`k_n/(P_0c)`; crab cavity: dipole kick
      - Coupling of the drifts and the kicks with the slip :math:`1/(\beta\gamma)^2` (the RF phase is integrated by the Gauss-Legendre kicks)
-     - 1 slice of 1.46 :math:`\lambda`, 10 MV/m: 450 GeV at the rounding; 1 GeV kinetic :math:`7.1\cdot 10^{-9}` (2), :math:`1.4\cdot 10^{-9}` (4), :math:`7.1\cdot 10^{-10}` (6); :math:`\lambda/16`: :math:`1.8\cdot 10^{-11}` (2), :math:`2.5\cdot 10^{-16}` (6)
+     - 1 slice of 1.46 :math:`\lambda`, 10 MV/m: 450 GeV at the rounding; 1 GeV kinetic :math:`7.3\cdot 10^{-9}` (2), :math:`1.3\cdot 10^{-9}` (4), :math:`7.7\cdot 10^{-10}` (6); :math:`\lambda/16`: :math:`2.0\cdot 10^{-11}` (2), :math:`2.7\cdot 10^{-16}` (6)
    * - :math:`\phi > 0.7` at the order 8
      - 8 and a warning
      - The splitting does not converge
-     - LHC dipole 14.3 m, :math:`k_1=0.01` (:math:`\phi=1.43`): :math:`2.1\cdot 10^{-4}` at the order 8, the remedy is a larger :literal:`nslice`
+     - LHC dipole 14.3 m, :math:`k_1=0.01` (:math:`\phi=1.43`): :math:`2.0\cdot 10^{-4}` at 1 mm at the order 8, the remedy is a larger :literal:`nslice`
 
 
 The :var:`survey` command uses one exact geometric map per slice (straight or curved), a single rotation for thin bending elements (e.g. a :var:`multipole` with an :literal:`angle`), and a single step for the patches, see :doc:`Geometric Maps <mad_phy_geomap>`.
