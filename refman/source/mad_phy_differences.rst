@@ -137,7 +137,7 @@ These differences come from the code of PTC itself.
 	The methods 4 and 6 of the TKT model of PTC (:literal:`INTER_KTK`, :literal:`Sh_def_kind.f90:8305`) apply between equal thick steps the kicks of the weights of Simpson :math:`(1,4,1)/6` and of Boole :math:`(7,32,12,32,7)/90`. These weights improve the quadrature of the kicks, not the splitting. Since all the coefficients are positive, the theorem of Sheng and Suzuki limits the order of the splitting to 2, and these methods are of order 2 in the number of slices. The schemes of MAD-NG are the schemes of Yoshida of the orders 2, 4, 6 and 8, which have negative steps and converge at their nominal order, see :doc:`Integrators <mad_phy_integrators>`. Hence, for the methods 4 and 6, MAD-NG and MADX-PTC differ by the truncation error of the scheme of order 2 of PTC, which decreases as the square of the number of slices.
 
 **Dipole terms of a quadrupole**
-	The dipole terms :literal:`k0` and :literal:`k0s` of a quadrupole without angle are in the exact map of MAD-NG, see :ref:`Body maps <sec.dynmap.body>`. PTC puts :literal:`BN(1)` in this map only in proportion to the curvature :literal:`B0` (:literal:`OMEGA2=BN(2)+B0*BN(1)` in :literal:`GETMAT7R`), hence in the kicks of a straight quadrupole, with an error of order 2 in the steps. The following table gives the difference on :math:`p_x` between each code and the integration of the Lorentz force at the exit of a quadrupole (:math:`l=1`, :math:`k_1=0.5`, :math:`k_0=10^{-2}`, no fringe field, :math:`p_x=-9.502\cdot 10^{-3}` at the exit) for a proton of 10 GeV starting at :math:`x=-y=10^{-3}`, :math:`p_x=2p_y=2\cdot 10^{-4}`, :math:`p_t=10^{-2}`:
+	The dipole terms :literal:`k0` and :literal:`k0s` of a quadrupole without angle are in the exact map of MAD-NG, see :ref:`Body maps <sec.dynmap.body>`. PTC puts :literal:`BN(1)` in this map only in proportion to the curvature :literal:`B0` (:literal:`OMEGA2=BN(2)+B0*BN(1)` in :literal:`GETMAT7R`), hence in the kicks of a straight quadrupole, with an error of order 2 in the steps. The following table gives the difference on :math:`p_x` between each code and the integration of the Lorentz force at the exit of a quadrupole (:math:`l=1`, :math:`k_1=0.5`, :math:`k_0=10^{-2}`, no fringe field, :math:`p_x=-9.502\cdot 10^{-3}` at the exit, the largest difference of the default being 5.4e-8 on :math:`x`) for a proton of 10 GeV starting at :math:`x=-y=10^{-3}`, :math:`p_x=2p_y=2\cdot 10^{-4}`, :math:`p_t=10^{-2}`:
 
 	.. list-table::
 	   :header-rows: 1
@@ -156,10 +156,16 @@ These differences come from the code of PTC itself.
 	     - method 6, 64 steps
 	     - 4.1e-10
 	   * - MAD-NG
-	     - default (1 slice, raised to method 6)
-	     - 1.6e-11
+	     - default (1 slice, method 2)
+	     - 3.2e-9
 	   * -
 	     - 4 slices
+	     - 5.3e-10
+	   * -
+	     - method 6 set on the element, 1 slice
+	     - 1.6e-11
+	   * -
+	     - method 6 set on the element, 4 slices
 	     - 2.9e-15
 
 **Quantum excitation of the emittances**
