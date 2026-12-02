@@ -62,6 +62,11 @@ The following table compares the three codes for each difference, the column MAD
      - :literal:`k1s` becomes a field error and :literal:`ksl` is ignored.
      - Not concerned: this is the conversion of MAD-X.
      - MAD-NG: MADX-PTC changes the result by about 5000 times the effect of the other multipoles.
+   * - Dipole terms :literal:`k0`, :literal:`k0s` of a quadrupole without angle
+     - In the exact map of the quadrupole, with its momentum dependence.
+     - :literal:`k0` in the kicks.
+     - :literal:`BN(1)` in the kicks when the curvature is zero (:literal:`GETMAT7R`), order 2 in the steps.
+     - MAD-NG: at one slice, PTC differs from the integrated Lorentz force by :const:`2.0e-4` on :math:`p_x`, MAD-NG by :const:`1.6e-11` (see below).
    * - Charge of the particles
      - Charge :math:`q` of the particle, or the option :literal:`nocharge` for the MAD-X lattices.
      - Charge 1 by default (:literal:`nocharge=true`).
@@ -130,6 +135,32 @@ These differences come from the code of PTC itself.
 
 **Integration methods of the thick elements**
 	The methods 4 and 6 of the TKT model of PTC (:literal:`INTER_KTK`, :literal:`Sh_def_kind.f90:8305`) apply between equal thick steps the kicks of the weights of Simpson :math:`(1,4,1)/6` and of Boole :math:`(7,32,12,32,7)/90`. These weights improve the quadrature of the kicks, not the splitting. Since all the coefficients are positive, the theorem of Sheng and Suzuki limits the order of the splitting to 2, and these methods are of order 2 in the number of slices. The schemes of MAD-NG are the schemes of Yoshida of the orders 2, 4, 6 and 8, which have negative steps and converge at their nominal order, see :doc:`Integrators <mad_phy_integrators>`. Hence, for the methods 4 and 6, MAD-NG and MADX-PTC differ by the truncation error of the scheme of order 2 of PTC, which decreases as the square of the number of slices.
+
+**Dipole terms of a quadrupole**
+	The dipole terms :literal:`k0` and :literal:`k0s` of a quadrupole without angle are in the exact map of MAD-NG, see :ref:`Body maps <sec.dynmap.body>`. PTC puts :literal:`BN(1)` in this map only in proportion to the curvature :literal:`B0` (:literal:`OMEGA2=BN(2)+B0*BN(1)` in :literal:`GETMAT7R`), hence in the kicks of a straight quadrupole, with an error of order 2 in the steps. The following table gives the difference on :math:`p_x` between each code and the integration of the Lorentz force at the exit of a quadrupole (:math:`l=1`, :math:`k_1=0.5`, :math:`k_0=10^{-2}`, no fringe field, :math:`p_x=-9.502\cdot 10^{-3}` at the exit) for a proton of 10 GeV starting at :math:`x=-y=10^{-3}`, :math:`p_x=2p_y=2\cdot 10^{-4}`, :math:`p_t=10^{-2}`:
+
+	.. list-table::
+	   :header-rows: 1
+	   :widths: 40 34 26
+
+	   * - Code
+	     - Integration
+	     - \|code - Lorentz force\| on :math:`p_x`
+	   * - PTC (fpp_book, exact model, matrix-kick-matrix)
+	     - method 2, 1 step
+	     - 2.0e-4
+	   * -
+	     - method 2, 64 steps
+	     - 4.8e-8
+	   * -
+	     - method 6, 64 steps
+	     - 4.1e-10
+	   * - MAD-NG
+	     - default (1 slice, raised to method 6)
+	     - 1.6e-11
+	   * -
+	     - 4 slices
+	     - 2.9e-15
 
 **Quantum excitation of the emittances**
 	PTC applies half of the stochastic kick of the envelope before and after each integration step (:literal:`radiate_2_probe` with :literal:`FAC=0.5`, :literal:`Sh_def_kind.f90:35095` and :literal:`35110`), i.e. the trapezoidal rule, whose error on the equilibrium emittance is of order 2 in the steps. MAD-NG integrates the excitation exactly over each half slice with the linear map of the body (method of Van Loan), and adds the end correction of Euler-Maclaurin to the damping of the map in the elements with a dipole or solenoid field, which makes the emittances of order 4. At equal slicing it is closer to the limit, e.g. with 4 slices per bend of :math:`\pi/20`, :literal:`ex` differs from its limit of many slices by :math:`4\cdot 10^{-7}` with the correction of the damping and by :math:`1.3\cdot 10^{-4}` without (:literal:`noradcor=true`), see :doc:`Emittances <mad_cmd_emit>`.

@@ -61,9 +61,9 @@ A numerical order given by the command is raised per element when the splitting 
      - first of 2, 4, 6, 8 with :math:`\phi \leq` 0.02, 0.18, 0.5, 0.7
      - :math:`\phi = \sqrt{|G|\,l}\,w`, error of the linear map of a slice :math:`3\cdot 10^{-5}` at the bounds
      - quadrupole 1 m, :math:`k_1=0.1`, :math:`k_2=1`, 1 mm: :math:`8.5\cdot 10^{-9}` (2, 1.7% of the sextupole kick), :math:`6.3\cdot 10^{-14}` (6); sbend 2 m, :math:`k_1=0.05`: :math:`9.8\cdot 10^{-7}` (4), :math:`1.1\cdot 10^{-8}` (6)
-   * - Dipole kick above 1 mrad per slice (straight elements, wiggler poles, AC dipole)
+   * - Dipole kick above 1 mrad per slice (straight elements, wiggler poles, AC dipole, :literal:`k0` and :literal:`k0s` of a quadrupole without angle)
      - 6
-     - Path length: :math:`\theta^2l/12` at order 2, :math:`0.04\,\theta^4l` at order 4
+     - Path length: :math:`\theta^2l/12` at order 2, :math:`0.04\,\theta^4l` at order 4; quadrupole: :math:`\theta^2l/8` on :math:`R_{12}` at order 2
      - :math:`\theta = 10^{-3}` (bend in :literal:`'DKD'`): :math:`8.3\cdot 10^{-8}` (2), :math:`4.2\cdot 10^{-14}` (4); :math:`2\cdot 10^{-3}`: :math:`2.6\cdot 10^{-16}` (6); wiggler 10 poles: :math:`3.75\cdot 10^{-7}` m (2) instead of :math:`1.3333\cdot 10^{-7}` m (6)
    * - Thick RF elements
      - kept; multipoles: rules above on :math:`k_n/(P_0c)`; crab cavity: dipole kick

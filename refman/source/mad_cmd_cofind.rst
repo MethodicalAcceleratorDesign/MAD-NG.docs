@@ -60,7 +60,7 @@ Command synopsis
 		mflow=nil,      -- mflow, exclusive with other attributes
 	}
 
-The :var:`cofind` command format is summarized in :numref:`fig-cofind-synop`, including the default setup of the attributes. Most of these attributes are set to :const:`nil` by default, meaning that :var:`cofind` relies on the :var:`track` command defaults, and their full description is given in the :doc:`track <mad_cmd_track>` command. The other attributes of :var:`track` not listed here (e.g. :literal:`taper`, :literal:`reserve`) are also accepted and passed to :var:`track`.
+The :var:`cofind` command format is summarized in :numref:`fig-cofind-synop`, including the default setup of the attributes. Most of these attributes are set to :const:`nil` by default, meaning that :var:`cofind` relies on the :var:`track` command defaults, and their full description is given in the :doc:`track <mad_cmd_track>` command. The other attributes of :var:`track` not listed here (e.g. :literal:`reserve`) are also accepted and passed to :var:`track`, as is :literal:`taper` with the following meaning: with :literal:`taper=true` and radiation, the closed orbit and the :literal:`ktap` of the elements are converged together, i.e. :literal:`ktap` is updated at each iteration and the search ends when both the orbit step and the largest change of :literal:`ktap` are below :literal:`cotol`, see :doc:`taper <mad_cmd_taper>` for the energy of the tapered orbit. A *number* :literal:`n` updates :literal:`ktap` during the :literal:`n` first iterations only.
 The :var:`cofind` command supports the following attributes:
 
 .. _cofind.attr:
