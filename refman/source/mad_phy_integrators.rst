@@ -66,9 +66,9 @@ A numerical order given by the command is raised per element when the splitting 
      - Path length: :math:`\theta^2l/12` at order 2, :math:`0.04\,\theta^4l` at order 4
      - :math:`\theta = 10^{-3}` (bend in :literal:`'DKD'`): :math:`8.3\cdot 10^{-8}` (2), :math:`4.2\cdot 10^{-14}` (4); :math:`2\cdot 10^{-3}`: :math:`2.6\cdot 10^{-16}` (6); wiggler 10 poles: :math:`3.75\cdot 10^{-7}` m (2) instead of :math:`1.3333\cdot 10^{-7}` m (6)
    * - :literal:`k0`, :literal:`k0s` of a quadrupole with gradient and without angle (exact map)
-     - first of 2, 4, 6 with an error law below :math:`3\cdot 10^{-5}` (2 up to 15.5 mrad per slice)
-     - :math:`|\Delta R_{12}|/l`, first order in :math:`k_1`: :math:`\theta^2/8` at order 2, :math:`0.0186\,\theta^4 + 0.0199\,|k_1|l^2\theta^2` at order 4
-     - :math:`l=1`, :math:`k_1=10^{-6}`, :math:`\theta=10^{-2}`: :math:`1.25\cdot 10^{-5}` (2), :math:`1.84\cdot 10^{-10}` (4); :math:`k_1=0.5`: :math:`6.0\cdot 10^{-6}` (2), :math:`6.6\cdot 10^{-7}` (4); :math:`k_1=-0.5`: :math:`2.1\cdot 10^{-5}` (2), :math:`1.4\cdot 10^{-6}` (4)
+     - first of 2, 4, 6 with an estimate below :math:`3\cdot 10^{-5}` (2 up to 15.4 mrad per slice in a focusing plane, 9.6 mrad for :math:`u=1` in a defocusing plane)
+     - :math:`e_2(u)\,\theta^2` at order 2, :math:`e_4(u)\,\theta^2+0.0186\,\theta^4` at order 4, :math:`u=|k_1|l^2` of the slice, see :ref:`Body maps <sec.dynmap.body>`
+     - :math:`|\Delta R_{12}|` at :math:`l=1`, :math:`k_1=10^{-6}`, :math:`\theta=10^{-2}`: :math:`1.25\cdot 10^{-5}` (2), :math:`1.84\cdot 10^{-10}` (4); :math:`k_1=0.5`: :math:`6.0\cdot 10^{-6}` (2), :math:`6.6\cdot 10^{-7}` (4); :math:`k_1=-0.5`: :math:`2.1\cdot 10^{-5}` (2), :math:`1.4\cdot 10^{-6}` (4)
    * - Thick RF elements
      - kept; multipoles: rules above on :math:`k_n/(P_0c)`; crab cavity: dipole kick
      - Coupling of the drifts and the kicks with the slip :math:`1/(\beta\gamma)^2` (the RF phase is integrated by the Gauss-Legendre kicks)
