@@ -11,6 +11,24 @@ The module :mod:`gmath` extends the standard Lua module :mod:`math` with *generi
 
 The module :mod:`gfunc` provides useful functions to help dealing with operators as functions and to manipulate functions in a `functional <https://en.wikipedia.org/wiki/Functional_programming>`_ way [#f1]_.
 
+Examples
+========
+
+The following example uses some generic functions on numbers, complex numbers and vectors, showing the difference between the component-wise :literal:`abs` and the modulus :literal:`cabs` of a complex number:
+
+.. code-block:: mad
+
+    local sin, cos, sqrt, sinc, erf, fact, round, frac, hypot, abs, cabs in MAD.gmath
+    local vector in MAD
+    local printf in MAD.utility
+    printf("%.6f %.6f\n", sinc(0.5), sin(0.5)/0.5)        -- 0.958851 0.958851
+    printf("%.6f %d %d %.2f\n", erf(1), fact(5), round(2.5), frac(2.75)) -- 0.842701 120 3 0.75
+    printf("%.6f\n", hypot(3,4))                           -- 5.000000
+    -- the generic functions apply to complex numbers, vectors and matrices
+    print(sqrt(-4+0i), cos(1i))                           -- 0+2i 1.5430806348152-0i
+    print(abs(-3+4i), cabs(-3+4i))                        -- 3+4i 5 (component-wise vs modulus)
+    print(sin(vector{0, math.pi/2}):norm())               -- 1 (element-wise)
+
 Mathematical Functions
 ======================
 
@@ -375,24 +393,6 @@ References
 ==========
 
 .. [ISOC99] ISO/IEC 9899:1999 Programming Languages - C. https://www.iso.org/standard/29237.html.
-
-Examples
-========
-
-The following example uses some generic functions on numbers, complex numbers and vectors, showing the difference between the component-wise :literal:`abs` and the modulus :literal:`cabs` of a complex number:
-
-.. code-block:: mad
-
-    local sin, cos, sqrt, sinc, erf, fact, round, frac, hypot, abs, cabs in MAD.gmath
-    local vector in MAD
-    local printf in MAD.utility
-    printf("%.6f %.6f\n", sinc(0.5), sin(0.5)/0.5)        -- 0.958851 0.958851
-    printf("%.6f %d %d %.2f\n", erf(1), fact(5), round(2.5), frac(2.75)) -- 0.842701 120 3 0.75
-    printf("%.6f\n", hypot(3,4))                           -- 5.000000
-    -- the generic functions apply to complex numbers, vectors and matrices
-    print(sqrt(-4+0i), cos(1i))                           -- 0+2i 1.5430806348152-0i
-    print(abs(-3+4i), cabs(-3+4i))                        -- 3+4i 5 (component-wise vs modulus)
-    print(sin(vector{0, math.pi/2}):norm())               -- 1 (element-wise)
 
 .. rubric:: Footnotes
 

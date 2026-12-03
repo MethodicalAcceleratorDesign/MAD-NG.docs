@@ -5,20 +5,24 @@
 Complex Numbers
 ***************
 
-This chapter describes the :type:`complex` numbers as supported by MAD-NG. The module for `Complex numbers <https://en.wikipedia.org/wiki/Complex_number>`_ is not exposed, only the constructors are visible from the :mod:`MAD` environment and thus, complex numbers are handled directly by their methods or by the generic functions of the same name from the module :mod:`MAD.gmath`. Note that :type:`complex` have value semantic like a pair of :type:`number`.
+This chapter describes the :type:`complex` numbers as supported by MAD-NG. Their constructors are in the :mod:`MAD` environment, and their methods are also generic functions of the module :mod:`MAD.gmath`. The :type:`complex` have value semantic like a pair of :type:`number`.
 
-Types promotion
-===============
+Examples
+========
 
-The operations on complex numbers may involve other data types like real numbers leading to few combinations of types. In order to simplify the descriptions, the generic names :var:`num` and :var:`cpx` are used for real and complex numbers respectively. The following table summarizes all valid combinations of types for binary operations involving at least one :type:`complex` type:
+The following example shows the arithmetic, the generic functions and the methods of the complex numbers:
 
-=================  ==================  ===============
-Left Operand Type  Right Operand Type  Result Type
-=================  ==================  ===============
-:type:`number`     :type:`complex`     :type:`complex`
-:type:`complex`    :type:`number`      :type:`complex`
-:type:`complex`    :type:`complex`     :type:`complex`
-=================  ==================  ===============
+.. code-block:: mad
+
+    local complex in MAD
+    local cabs, carg, conj, exp, sqrt in MAD.gmath
+    local z = 3+4i
+    print(z.re, z.im, cabs(z), conj(z))                   -- 3 4 5 3-4i
+    print(z*(1-2i), z/2, z^2)                             -- 11-2i 1.5+2i -7+24i
+    print(exp(1i*math.pi), sqrt(-1+0i))                   -- -1+1.2246467991474e-16i 0+1i
+    print(complex(1, 2) == 1+2i, carg(1i), z:polar())     -- true 1.5707963267949 5+0.92729521800161i
+
+The functions follow the branch cuts of C99 and respect the sign of a zero imaginary part, e.g. :expr:`sqrt(-1+0i)` :math:`= i` and :expr:`sqrt(-1-0i)` :math:`= -i`, :expr:`log(-1±0i)` :math:`= \pm i\pi`, :expr:`asin(2+0i)` :math:`= \pi/2 + 1.3169578969248i`. The modulus :func:`cabs` does not overflow nor underflow, e.g. :math:`|10^{200}(1+i)| = 1.4142135623731\cdot 10^{200}` and :math:`|10^{-200}(1+i)| = 1.4142135623731\cdot 10^{-200}`, the robust division gives :math:`1/(10^{300}(1+i)) = 5\cdot 10^{-301}(1-i)` and :math:`z/z=1` for :math:`z=10^{300}(1+i)`, while :func:`z:hypot` overflows for the same inputs (footnote 2), unlike the real :func:`hypot` of :doc:`gmath <mad_mod_functions>`. Note that :func:`z:abs` is component-wise, the modulus being :func:`z:cabs`.
 
 Constructors
 ============
@@ -211,6 +215,19 @@ The operators on :type:`complex` follow the conventional mathematical operations
 
    Return :const:`false` if the real or the imaginary part differ between the left and right operands, :const:`true` otherwise. A number :var:`a` will be interpreted as :math:`a+i0` for the comparison.
 
+Types promotion
+===============
+
+The operations on complex numbers may involve other data types like real numbers leading to few combinations of types. In order to simplify the descriptions, the generic names :var:`num` and :var:`cpx` are used for real and complex numbers respectively. The following table summarizes all valid combinations of types for binary operations involving at least one :type:`complex` type:
+
+=================  ==================  ===============
+Left Operand Type  Right Operand Type  Result Type
+=================  ==================  ===============
+:type:`number`     :type:`complex`     :type:`complex`
+:type:`complex`    :type:`number`      :type:`complex`
+:type:`complex`    :type:`complex`     :type:`complex`
+=================  ==================  ===============
+
 References
 ==========
 
@@ -222,26 +239,8 @@ References
 
 .. ---------------------------------------
 
-Examples
-========
-
-The following example shows the arithmetic, the generic functions and the methods of the complex numbers:
-
-.. code-block:: mad
-
-    local complex in MAD
-    local cabs, carg, conj, exp, sqrt in MAD.gmath
-    local z = 3+4i
-    print(z.re, z.im, cabs(z), conj(z))                   -- 3 4 5 3-4i
-    print(z*(1-2i), z/2, z^2)                             -- 11-2i 1.5+2i -7+24i
-    print(exp(1i*math.pi), sqrt(-1+0i))                   -- -1+1.2246467991474e-16i 0+1i
-    print(complex(1, 2) == 1+2i, carg(1i), z:polar())     -- true 1.5707963267949 5+0.92729521800161i
-
-The functions follow the branch cuts of C99 and respect the sign of a zero imaginary part, e.g. :expr:`sqrt(-1+0i)` :math:`= i` and :expr:`sqrt(-1-0i)` :math:`= -i`, :expr:`log(-1±0i)` :math:`= \pm i\pi`, :expr:`asin(2+0i)` :math:`= \pi/2 + 1.3169578969248i`. The modulus :func:`cabs` does not overflow nor underflow, e.g. :math:`|10^{200}(1+i)| = 1.4142135623731\cdot 10^{200}` and :math:`|10^{-200}(1+i)| = 1.4142135623731\cdot 10^{-200}`, the robust division gives :math:`1/(10^{300}(1+i)) = 5\cdot 10^{-301}(1-i)` and :math:`z/z=1` for :math:`z=10^{300}(1+i)`, while :func:`z:hypot` overflows for the same inputs (footnote 2), unlike the real :func:`hypot` of :doc:`gmath <mad_mod_functions>`. Note that :func:`z:abs` is component-wise, the modulus being :func:`z:cabs`.
-
 .. rubric:: Footnotes
 
 .. [#f1] Division and inverse use a robust and fast complex division algorithm, see [CPXDIV]_ and [CPXDIV2]_ for details. 
 .. [#f3] The method :func:`z:eq(z2, tol_)` compares the real and imaginary parts within the absolute tolerance :var:`tol_`. Default: :expr:`tol_ = 0`.
 .. [#f2] Hypot and hypot3 methods use a trivial implementation that may lead to numerical overflow/underflow.
-

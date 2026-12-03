@@ -4,61 +4,60 @@ Generic Physics
 
 This chapter describes the module :mod:`MAD.gphys`, which provides the physics functions used by the commands, mainly the normal forms of the one-turn maps (tunes, chromaticities, amplitude detuning, resonance driving terms), the optical functions of the normalizing maps, the conversions between damaps and :doc:`beta0 <mad_gen_beta0>` blocks, and the conversions of the momentum. The functions are retrieved from the module, e.g. :expr:`local normal, dp2pt in MAD.gphys`, and work for damaps of at least 6 variables, 6D or without change of :math:`p_t` (4D, 5D, with :math:`t` and :math:`p_t` as parameters), possibly with parameters (knobs).
 
-Momentum
+Examples
 --------
 
-.. function:: dp2pt(dp, beta0)
-              pt2dp(pt, beta0)
+The following example computes the tune and the chromaticity of a FODO cell from the normal form, converts the momentum, and computes a beam size:
 
-   Return :math:`p_t = \Delta E/(P_0c)` from the relative momentum deviation :math:`\delta_p = \Delta P/P_0`, respectively the inverse, for the reference :math:`\beta_0`.
+.. code-block:: mad
 
-.. function:: pt2beta(pt, beta0)
+    local sequence, beam, track in MAD
+    local dp2pt, pt2dp, normal in MAD.gphys
+    local quadrupole in MAD.element
+    local printf in MAD.utility
+    local seq = sequence 'fodo' { l=10, refer='entry',
+      quadrupole 'qf' { at=0, l=1, k1= 0.3 },
+      quadrupole 'qd' { at=5, l=1, k1=-0.3 },
+    }
+    seq.beam = beam { particle='proton', energy=450 }
+    local _, mflw = track { sequence=seq, mapdef=2, save=false }
+    local nf = normal(mflw[1])                        -- one-turn map at order 2
+    printf("%.6f %.6f\n", nf:q1(), nf:dq1())          -- 0.245889 -0.309930
+    local beta = seq.beam.beta
+    printf("%.10e\n", dp2pt(1e-3, beta))              -- 9.9999782845e-04
+    printf("%.10e\n", pt2dp(dp2pt(1e-3, beta), beta)) -- 1.0000000000e-03
 
-   Return the relativistic :math:`\beta` of the particle of energy deviation :math:`p_t`.
+    local damap in MAD
+    local beamsize in MAD.gphys
+    local m = damap {xy=1}
+    m.x = 2*m.x + 3*m.pt
+    local sg, st = beamsize(m.x, {1e-3,2e-4,1e-3,2e-4,2e-3}, 1)
+    print(sg, st) -- 0.002 0.002645751311... (sqrt(0.002^2+3e-6))
 
-.. function:: tw2dp(mtbl)
 
-   Convert in place the twiss *mtable* from derivatives with respect to :math:`p_t` to derivatives with respect to :math:`\delta`, using :math:`d^kp_t/d\delta^k` at the :math:`p_t` of each row (:math:`dp_t/d\delta = \beta`), and return it. The first derivatives :literal:`dx`, :literal:`dpx`, :literal:`dy`, :literal:`dpy`, :literal:`dmu1` to :literal:`dmu3`, :literal:`Dx` to :literal:`Dpy`, :literal:`wx`, :literal:`wy` and the chromaticities :literal:`dq1` to :literal:`dq3` of the header (at the initial :math:`p_t` of each damap) are multiplied by :math:`\beta`, the halves of the second derivatives :literal:`ddx` to :literal:`ddpy` become :math:`\beta^2 dd + \frac{1}{2}\frac{d^2p_t}{d\delta^2} d`, :literal:`sigt` and :literal:`sigpt` become the rms of :math:`\ell = (t-t_0)\beta` and :math:`\delta`, and in 6D :literal:`beta31` to :literal:`beta33` and :literal:`gama31` to :literal:`gama33` are multiplied by :math:`\beta^2` and :math:`1/\beta^2`. The parametric optical functions of :literal:`trkopt` are converted with their orders in :math:`p_t` (Faà di Bruno), the lower orders of the same function must be in :literal:`trkopt`; a function of a 6D map with exponents is not convertible. The other columns and fields are unchanged, e.g. :literal:`alfap` and :literal:`etap` are already per relative momentum. The field :literal:`dpder` of the header is set to :const:`true`. It is an error if the *mtable* is empty or already converted, if the particle or the energy of the beam of the twiss differ from the header, or if it contains RDTs (:literal:`trkrdt`), normal forms (:literal:`saveanf`) or maps (:literal:`savemap`).
+The following example computes the chromaticity of order 2, the amplitude detuning and an RDT of a FODO cell with sextupoles and an octupole:
 
-Particles and Map Flows
------------------------
+.. code-block:: mad
 
-.. function:: par2vec(X [,V])
-              vec2par(V [,X])
-
-   Convert the coordinates :literal:`{x,px,y,py,t,pt}` (a *list* or a *mappable* with these keys, which have the priority, the missing coordinates being :const:`0`, or a *number* for all the coordinates) to a *vector* (:var:`V` if given), respectively the inverse (into :var:`X` if given).
-
-.. function:: msort(mflw [,cmp])
-              mcmp(ma, mb)
-
-   Sort the particles and the damaps of the map flow with the ordering function :var:`cmp` (default: :func:`mcmp`), and set :literal:`mflw.npar` to the number of objects still tracked; respectively compare two objects by the rank of their status given by the *table* :literal:`mrnk` (:literal:`Xset`, :literal:`Mset`, :literal:`Aset` and :literal:`stable` first, then :literal:`unstable`, :literal:`singular` and :literal:`lost`), then by :literal:`id`.
-
-.. function:: mchklost(mtbl, ...)
-
-   Return :var:`mtbl` followed by the other arguments if no particle was lost in the *mtable* :var:`mtbl` (:literal:`lost` of the header is :const:`0`), otherwise :const:`nil` followed by the other arguments, also if :var:`mtbl` is :const:`nil` (command not completed), e.g. to stop a :doc:`match <mad_cmd_match>` command.
-
-.. function:: melmcol(mtbl, cols)
-
-   Add to the *mtable* the generated columns :var:`cols` of the attributes of the elements (:const:`0` for the implicit drifts), e.g. :literal:`'angle'`, or the integrated strengths :literal:`'k0l'` to :literal:`'k6l'` and :literal:`'k0sl'` to :literal:`'k6sl'` (:math:`k_n l` plus the thin multipole :literal:`knl[n+1]`, respectively :literal:`ksl[n+1]`), and :literal:`'ksl'` for the solenoids (:literal:`ks*l+ksi`), and return the *mtable*. The key of an item of :var:`cols` gives the name of the column.
-
-Eigen Systems
--------------
-
-.. function:: get_eigval(M, V, W)
-
-   Return the *cvector* :var:`W` filled with the eigenvalues of the 4D or 6D one-turn matrix :var:`M` computed from the pairs of eigenvectors in the columns of the matrix :var:`V` (real and imaginary parts).
-
-.. function:: make_stable(M)
-              make_symp(M)
-
-   Set to zero in place the transverse coupling blocks of the one-turn matrix :var:`M` if all their terms are below :literal:`stab_tol` (numerical noise, e.g. equal tunes without coupling), unless :literal:`MAD.option.dontstab`, respectively symplectify :var:`M` in place (method of L. Healey) when its symplectic deviation is between :literal:`symp_tol` and :literal:`damp_tol`, see the tolerances below.
-
-.. function:: has_dpt(m [,tol])
-              has_cpl(M [,tol])
-
-   Return :const:`true` if the 6th row of the linear part of the matrix or damap :var:`m` differs from the identity by more than :var:`tol` (default: :literal:`dpt_tol`), i.e. the map changes :math:`p_t` (6D), :const:`false` for a matrix smaller than 6 (a damap must have at least 6 variables), respectively if a term of the transverse coupling blocks of the 4D or 6D matrix :var:`M` is :math:`\geq` :var:`tol` (default: :literal:`cplg_tol`).
-
-The functions :func:`degen_eigen`, :func:`order_eigen`, :func:`norml_eigen`, :func:`phase_eigen` and :func:`is_eigsys` handle the degenerated eigenvalues, the assignment of the eigenvectors to the modes (planes, see :literal:`MAD.option.eigen123`), their normalization and their phases.
+    local sequence, beam, track, damap in MAD
+    local normal in MAD.gphys
+    local quadrupole, sextupole, multipole in MAD.element
+    local printf in MAD.utility
+    local seq = sequence 'fodo' { l=10, refer='entry',
+      quadrupole 'qf' { at=0  , l=1  , k1= 0.3 },
+      sextupole  'sf' { at=1.5, l=0.5, k2= 0.5 },
+      multipole  'oc' { at=3  , knl={0,0,0,20} },
+      quadrupole 'qd' { at=5  , l=1  , k1=-0.3 },
+      sextupole  'sd' { at=6.5, l=0.5, k2=-0.8 },
+    }
+    seq.beam = beam { particle='proton', energy=450 }
+    local _, mflw = track { sequence=seq, X0=damap{xy=3, pt=2}, save=false }
+    local nf = normal(mflw[1])                     -- one-turn map at order 3
+    printf("%.6f %.6f %.6f\n", nf:q1(), nf:dq1(), nf:dq1(2))
+                                                   -- 0.245889 -0.309930 0.913150
+    printf("%.6f %.6f\n", nf:anhx{1,0}, nf:anhy{0,1}) -- 12.255690 12.385333
+    nf:analyse()
+    print(nf:gnfu '3000')          -- 0.18948732362517+0.081823690509226i
 
 Normal Forms
 ------------
@@ -150,6 +149,62 @@ Beam Sizes
 
    Return the same results for the coordinates of the damap :var:`m` per order, including :math:`p_x` and :math:`p_y` if :var:`p` is :const:`true`.
 
+Momentum
+--------
+
+.. function:: dp2pt(dp, beta0)
+              pt2dp(pt, beta0)
+
+   Return :math:`p_t = \Delta E/(P_0c)` from the relative momentum deviation :math:`\delta_p = \Delta P/P_0`, respectively the inverse, for the reference :math:`\beta_0`.
+
+.. function:: pt2beta(pt, beta0)
+
+   Return the relativistic :math:`\beta` of the particle of energy deviation :math:`p_t`.
+
+.. function:: tw2dp(mtbl)
+
+   Convert in place the twiss *mtable* from derivatives with respect to :math:`p_t` to derivatives with respect to :math:`\delta`, using :math:`d^kp_t/d\delta^k` at the :math:`p_t` of each row (:math:`dp_t/d\delta = \beta`), and return it. The first derivatives :literal:`dx`, :literal:`dpx`, :literal:`dy`, :literal:`dpy`, :literal:`dmu1` to :literal:`dmu3`, :literal:`Dx` to :literal:`Dpy`, :literal:`wx`, :literal:`wy` and the chromaticities :literal:`dq1` to :literal:`dq3` of the header (at the initial :math:`p_t` of each damap) are multiplied by :math:`\beta`, the halves of the second derivatives :literal:`ddx` to :literal:`ddpy` become :math:`\beta^2 dd + \frac{1}{2}\frac{d^2p_t}{d\delta^2} d`, :literal:`sigt` and :literal:`sigpt` become the rms of :math:`\ell = (t-t_0)\beta` and :math:`\delta`, and in 6D :literal:`beta31` to :literal:`beta33` and :literal:`gama31` to :literal:`gama33` are multiplied by :math:`\beta^2` and :math:`1/\beta^2`. The parametric optical functions of :literal:`trkopt` are converted with their orders in :math:`p_t` (Faà di Bruno), the lower orders of the same function must be in :literal:`trkopt`; a function of a 6D map with exponents is not convertible. The other columns and fields are unchanged, e.g. :literal:`alfap` and :literal:`etap` are already per relative momentum. The field :literal:`dpder` of the header is set to :const:`true`. It is an error if the *mtable* is empty or already converted, if the particle or the energy of the beam of the twiss differ from the header, or if it contains RDTs (:literal:`trkrdt`), normal forms (:literal:`saveanf`) or maps (:literal:`savemap`).
+
+Particles and Map Flows
+-----------------------
+
+.. function:: par2vec(X [,V])
+              vec2par(V [,X])
+
+   Convert the coordinates :literal:`{x,px,y,py,t,pt}` (a *list* or a *mappable* with these keys, which have the priority, the missing coordinates being :const:`0`, or a *number* for all the coordinates) to a *vector* (:var:`V` if given), respectively the inverse (into :var:`X` if given).
+
+.. function:: msort(mflw [,cmp])
+              mcmp(ma, mb)
+
+   Sort the particles and the damaps of the map flow with the ordering function :var:`cmp` (default: :func:`mcmp`), and set :literal:`mflw.npar` to the number of objects still tracked; respectively compare two objects by the rank of their status given by the *table* :literal:`mrnk` (:literal:`Xset`, :literal:`Mset`, :literal:`Aset` and :literal:`stable` first, then :literal:`unstable`, :literal:`singular` and :literal:`lost`), then by :literal:`id`.
+
+.. function:: mchklost(mtbl, ...)
+
+   Return :var:`mtbl` followed by the other arguments if no particle was lost in the *mtable* :var:`mtbl` (:literal:`lost` of the header is :const:`0`), otherwise :const:`nil` followed by the other arguments, also if :var:`mtbl` is :const:`nil` (command not completed), e.g. to stop a :doc:`match <mad_cmd_match>` command.
+
+.. function:: melmcol(mtbl, cols)
+
+   Add to the *mtable* the generated columns :var:`cols` of the attributes of the elements (:const:`0` for the implicit drifts), e.g. :literal:`'angle'`, or the integrated strengths :literal:`'k0l'` to :literal:`'k6l'` and :literal:`'k0sl'` to :literal:`'k6sl'` (:math:`k_n l` plus the thin multipole :literal:`knl[n+1]`, respectively :literal:`ksl[n+1]`), and :literal:`'ksl'` for the solenoids (:literal:`ks*l+ksi`), and return the *mtable*. The key of an item of :var:`cols` gives the name of the column.
+
+Eigen Systems
+-------------
+
+.. function:: get_eigval(M, V, W)
+
+   Return the *cvector* :var:`W` filled with the eigenvalues of the 4D or 6D one-turn matrix :var:`M` computed from the pairs of eigenvectors in the columns of the matrix :var:`V` (real and imaginary parts).
+
+.. function:: make_stable(M)
+              make_symp(M)
+
+   Set to zero in place the transverse coupling blocks of the one-turn matrix :var:`M` if all their terms are below :literal:`stab_tol` (numerical noise, e.g. equal tunes without coupling), unless :literal:`MAD.option.dontstab`, respectively symplectify :var:`M` in place (method of L. Healey) when its symplectic deviation is between :literal:`symp_tol` and :literal:`damp_tol`, see the tolerances below.
+
+.. function:: has_dpt(m [,tol])
+              has_cpl(M [,tol])
+
+   Return :const:`true` if the 6th row of the linear part of the matrix or damap :var:`m` differs from the identity by more than :var:`tol` (default: :literal:`dpt_tol`), i.e. the map changes :math:`p_t` (6D), :const:`false` for a matrix smaller than 6 (a damap must have at least 6 variables), respectively if a term of the transverse coupling blocks of the 4D or 6D matrix :var:`M` is :math:`\geq` :var:`tol` (default: :literal:`cplg_tol`).
+
+The functions :func:`degen_eigen`, :func:`order_eigen`, :func:`norml_eigen`, :func:`phase_eigen` and :func:`is_eigsys` handle the degenerated eigenvalues, the assignment of the eigenvectors to the modes (planes, see :literal:`MAD.option.eigen123`), their normalization and their phases.
+
 Tolerances
 ----------
 
@@ -162,59 +217,3 @@ The tolerances of the module are in the *table* :literal:`MAD.gphys.tol`, e.g. :
 - :literal:`degn_tol` (:const:`1e-12`): the eigenvalues closer than it are degenerate.
 - :literal:`pha_tol` (:const:`1e-12`): a phase advance within it of a half turn is taken as an exact half turn, alternately :math:`-1/2` and :math:`+1/2`.
 - :literal:`dpt_tol` (:const:`1e-12`): the threshold of :func:`has_dpt`, see above.
-
-Examples
---------
-
-The following example computes the tune and the chromaticity of a FODO cell from the normal form, converts the momentum, and computes a beam size:
-
-.. code-block:: mad
-
-    local sequence, beam, track in MAD
-    local dp2pt, pt2dp, normal in MAD.gphys
-    local quadrupole in MAD.element
-    local printf in MAD.utility
-    local seq = sequence 'fodo' { l=10, refer='entry',
-      quadrupole 'qf' { at=0, l=1, k1= 0.3 },
-      quadrupole 'qd' { at=5, l=1, k1=-0.3 },
-    }
-    seq.beam = beam { particle='proton', energy=450 }
-    local _, mflw = track { sequence=seq, mapdef=2, save=false }
-    local nf = normal(mflw[1])                        -- one-turn map at order 2
-    printf("%.6f %.6f\n", nf:q1(), nf:dq1())          -- 0.245889 -0.309930
-    local beta = seq.beam.beta
-    printf("%.10e\n", dp2pt(1e-3, beta))              -- 9.9999782845e-04
-    printf("%.10e\n", pt2dp(dp2pt(1e-3, beta), beta)) -- 1.0000000000e-03
-
-    local damap in MAD
-    local beamsize in MAD.gphys
-    local m = damap {xy=1}
-    m.x = 2*m.x + 3*m.pt
-    local sg, st = beamsize(m.x, {1e-3,2e-4,1e-3,2e-4,2e-3}, 1)
-    print(sg, st) -- 0.002 0.002645751311... (sqrt(0.002^2+3e-6))
-
-
-The following example computes the chromaticity of order 2, the amplitude detuning and an RDT of a FODO cell with sextupoles and an octupole:
-
-.. code-block:: mad
-
-    local sequence, beam, track, damap in MAD
-    local normal in MAD.gphys
-    local quadrupole, sextupole, multipole in MAD.element
-    local printf in MAD.utility
-    local seq = sequence 'fodo' { l=10, refer='entry',
-      quadrupole 'qf' { at=0  , l=1  , k1= 0.3 },
-      sextupole  'sf' { at=1.5, l=0.5, k2= 0.5 },
-      multipole  'oc' { at=3  , knl={0,0,0,20} },
-      quadrupole 'qd' { at=5  , l=1  , k1=-0.3 },
-      sextupole  'sd' { at=6.5, l=0.5, k2=-0.8 },
-    }
-    seq.beam = beam { particle='proton', energy=450 }
-    local _, mflw = track { sequence=seq, X0=damap{xy=3, pt=2}, save=false }
-    local nf = normal(mflw[1])                     -- one-turn map at order 3
-    printf("%.6f %.6f %.6f\n", nf:q1(), nf:dq1(), nf:dq1(2))
-                                                   -- 0.245889 -0.309930 0.913150
-    printf("%.6f %.6f\n", nf:anhx{1,0}, nf:anhy{0,1}) -- 12.255690 12.385333
-    nf:analyse()
-    print(nf:gnfu '3000')          -- 0.18948732362517+0.081823690509226i
-

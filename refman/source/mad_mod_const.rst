@@ -5,7 +5,21 @@
 Constants
 *********
 
-This chapter describes the constants available from the module :mod:`MAD.constant` as floating point double precision variables. 
+This chapter describes the constants available from the module :mod:`MAD.constant` as floating point double precision variables.
+
+Examples
+========
+
+The following example prints some mathematical and physical constants:
+
+.. code-block:: mad
+
+    local pi, eps, clight, qelect, emass, pmass, hbar in MAD.constant
+    local printf in MAD.utility
+    printf("%.10f %.3e\n", pi, eps)                       -- 3.1415926536 2.220e-16
+    printf("%.0f %.9e\n", clight, qelect)                 -- 299792458 1.602176634e-19
+    printf("%.9e %.9e\n", emass, pmass)                   -- 5.109989500e-04 9.382720882e-01 [GeV]
+    printf("%.6e\n", hbar)                                -- 6.582120e-25 [GeV.s]
 
 Numerical Constants
 ===================
@@ -102,20 +116,6 @@ MAD constants      Values                  Description
 The values agree with CODATA 2018 to the last digit, including :const:`mu0` (the measured value of the SI of 2019, no longer :math:`4\pi\cdot 10^{-7}`) and :const:`epsilon0` :math:`= 1/(\mu_0 c^2)` (to :math:`4\cdot 10^{-14}`). The current values of NIST (CODATA 2022) differ from these values by at most :math:`2\cdot 10^{-9}` relative: :math:`+1.3` to :math:`+1.5\cdot 10^{-9}` for the masses (the muon mass is unchanged), :math:`-2.0\cdot 10^{-9}` for :const:`eradius`, :math:`-6.8\cdot 10^{-10}` for :const:`alphaem` and :const:`mu0`, i.e. far below the accuracy of the lattices and of the beam energies. The classical radius :literal:`emrad` and the photon emission :literal:`aphot` of the :doc:`beam <mad_gen_beam>`, the kick of the :var:`wire` and the beam-beam derive from them.
 
 .. ------------------------------------------------------------
-
-Examples
-========
-
-The following example prints some mathematical and physical constants:
-
-.. code-block:: mad
-
-    local pi, eps, clight, qelect, emass, pmass, hbar in MAD.constant
-    local printf in MAD.utility
-    printf("%.10f %.3e\n", pi, eps)                       -- 3.1415926536 2.220e-16
-    printf("%.0f %.9e\n", clight, qelect)                 -- 299792458 1.602176634e-19
-    printf("%.9e %.9e\n", emass, pmass)                   -- 5.109989500e-04 9.382720882e-01 [GeV]
-    printf("%.6e\n", hbar)                                -- 6.582120e-25 [GeV.s]
 
 .. rubric:: Footnotes
 

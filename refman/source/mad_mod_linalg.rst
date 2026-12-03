@@ -6,34 +6,37 @@
 Linear Algebra
 **************
 
-This chapter describes the real :type:`matrix`, complex :type:`cmatrix` and integer :type:`imatrix` objects as supported by MAD-NG. The module for `Vector <https://en.wikipedia.org/wiki/Vector_(mathematics_and_physics)>`__ and `Matrix <https://en.wikipedia.org/wiki/Matrix_(mathematics)>`__ is not exposed, only the constructors are visible from the :mod:`MAD` environment and thus, matrices are handled directly by their methods or by the generic functions of the same name from the module :mod:`MAD.gmath`. The :type:`imatrix`, i.e. matrix of integers, are mainly used for indexing other types of matrix and therefore supports only a limited subset of the features. Column and row vectors are shortcuts for :math:`[n\times 1]` and :math:`[1\times n]` matrices respectively. Note that :type:`matrix`, :type:`cmatrix` and :type:`imatrix` store their elements in `row-major order <https://en.wikipedia.org/wiki/Row-_and_column-major_order>`_.
+This chapter describes the real :type:`matrix`, complex :type:`cmatrix` and integer :type:`imatrix` objects as supported by MAD-NG. Their constructors are in the :mod:`MAD` environment, and their methods are also generic functions of the module :mod:`MAD.gmath`. The :type:`imatrix`, i.e. matrix of integers, are mainly used for indexing other types of matrix and therefore supports only a limited subset of the features. Column and row vectors are shortcuts for :math:`[n\times 1]` and :math:`[1\times n]` matrices respectively. Note that :type:`matrix`, :type:`cmatrix` and :type:`imatrix` store their elements in `row-major order <https://en.wikipedia.org/wiki/Row-_and_column-major_order>`_.
 
-Types promotion
-===============
+Examples
+========
 
-The matrix operations may involve other data types like real and complex numbers leading to many combinations of types. In order to simplify the descriptions, the generic names :var:`num`, :var:`cpx` and :var:`idx` (indexes) are used for real, complex and integer numbers respectively, :var:`vec`, :var:`cvec` and :var:`ivec` for real, complex and integer vectors respectively, and :var:`mat`, :var:`cmat` and :var:`imat` for real, complex and integer matrices respectively. For example, the sum of a complex number :var:`cpx` and a real matrix :var:`mat` gives a complex matrix :var:`cmat`. The case of :var:`idx` means that a :type:`number` will be interpreted as an index and automatically rounded if it does not hold an integer value. The following table summarizes all valid combinations of types for binary operations involving at least one matrix type:
+The following example solves a linear system, computes the eigenvalues, the determinant and the inverse of a matrix, fits a line by least squares with an overdetermined system, and shows the rank deficiency of a matrix from its singular values:
 
-=================  ==================  ===============
-Left Operand Type  Right Operand Type  Result Type
-=================  ==================  ===============
-:type:`number`     :type:`imatrix`     :type:`imatrix`
-:type:`imatrix`    :type:`number`      :type:`imatrix`  
-:type:`imatrix`    :type:`imatrix`     :type:`imatrix`
-                                       
-:type:`number`     :type:`matrix`      :type:`matrix` 
-:type:`matrix`     :type:`number`      :type:`matrix`  
-:type:`matrix`     :type:`matrix`      :type:`matrix`  
-                                       
-:type:`number`     :type:`cmatrix`     :type:`cmatrix`
-:type:`complex`    :type:`matrix`      :type:`cmatrix` 
-:type:`complex`    :type:`cmatrix`     :type:`cmatrix`
-:type:`matrix`     :type:`complex`     :type:`cmatrix`
-:type:`matrix`     :type:`cmatrix`     :type:`cmatrix`
-:type:`cmatrix`    :type:`number`      :type:`cmatrix`  
-:type:`cmatrix`    :type:`complex`     :type:`cmatrix`
-:type:`cmatrix`    :type:`matrix`      :type:`cmatrix`  
-:type:`cmatrix`    :type:`cmatrix`     :type:`cmatrix`
-=================  ==================  ===============
+.. code-block:: mad
+
+    local matrix, vector in MAD
+    local printf in MAD.utility
+    -- solve a square linear system A x = b and check the residual
+    local A = matrix(3):fill{ 4,1,0 ; 1,3,1 ; 0,1,2 }
+    local b = vector{1, 2, 3}
+    local x = A:solve(b)
+    printf("% .6f % .6f % .6f\n", x[1], x[2], x[3])  --  0.222222  0.111111  1.444444
+    printf("%.1e\n", (A*x-b):norm())                  -- residual at roundoff (~1e-16)
+    -- eigenvalues, determinant and inverse
+    local w = A:eigen()
+    printf("%.6f %.6f %.6f\n", w[1].re, w[2].re, w[3].re) -- 4.732051 3.000000 1.267949
+    printf("%.6f\n", A:det())                         -- 18.000000
+    printf("%.1e\n", (A*A:inv()-matrix(3):eye()):norm()) -- at roundoff (~1e-16)
+    -- least squares fit of a line y = a + b t (4 equations, 2 unknowns)
+    local t = vector{0, 1, 2, 3}
+    local y = vector{1.1, 2.9, 5.2, 6.8}
+    local M = matrix(4,2):setcol(1, 1):setcol(2, t)
+    local p = M:solve(y)
+    printf("a=%.4f b=%.4f\n", p[1], p[2])              -- a=1.0900 b=1.9400
+    -- singular values of a matrix of rank 2
+    local S, U, V = matrix(3):fill{1,2,3 ; 2,4,6 ; 1,0,1}:svd()
+    printf("%.6f %.6f %.1e\n", S[1], S[2], S[3])       -- 8.435449 0.918264 ~1e-16 (rank 2)
 
 Constructors
 ============
@@ -366,7 +369,7 @@ Filling and Moving
 
 .. function:: mat:shuffle ()
 
-   Return the real, complex or integer matrix :var:`mat` with its elements randomly swapped using the `Fisher–Yates or Knuth shuffle <https://en.wikipedia.org/wiki/Fisher–Yates_shuffle>`_ algorithm and :func:`math.random` as the PRNG.
+   Return the real, complex or integer matrix :var:`mat` with its elements randomly swapped using the `Fisher-Yates or Knuth shuffle <https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle>`_ algorithm and :func:`math.random` as the PRNG.
 
 .. function:: mat:symp ()
 
@@ -987,7 +990,7 @@ This section describe methods dealing with 2D and 3D rotations (see `Rotation Ma
 
 .. function:: mat:rotv (v, av, inv_)
 
-   Return the :math:`[3\times 3]` real :type:`matrix` :var:`mat` filled with a 3D rotation of angle :var:`av` around the axis defined by the 3D vector-like :var:`v` (see `Axis-Angle representation <https://en.wikipedia.org/wiki/Axis–angle_representation>`_). If :var:`inv` is true, the returned matrix is the inverse rotation, i.e. the transposed matrix.
+   Return the :math:`[3\times 3]` real :type:`matrix` :var:`mat` filled with a 3D rotation of angle :var:`av` around the axis defined by the 3D vector-like :var:`v` (see `Axis-Angle representation <https://en.wikipedia.org/wiki/Axis%E2%80%93angle_representation>`_). If :var:`inv` is true, the returned matrix is the inverse rotation, i.e. the transposed matrix.
 
 .. function:: mat:torotv (v_, inv_)
 
@@ -995,7 +998,7 @@ This section describe methods dealing with 2D and 3D rotations (see `Rotation Ma
 
 .. function:: mat:rotq (q, inv_)
 
-   Return the :math:`[3\times 3]` real :type:`matrix` :var:`mat` filled with a 3D rotation defined by the quaternion :var:`q` (see `Axis-Angle representation <https://en.wikipedia.org/wiki/Axis–angle_representation>`_). If :var:`inv` is true, the returned matrix is the inverse rotation, i.e. the transposed matrix.
+   Return the :math:`[3\times 3]` real :type:`matrix` :var:`mat` filled with a 3D rotation defined by the quaternion :var:`q` (see `Axis-Angle representation <https://en.wikipedia.org/wiki/Axis%E2%80%93angle_representation>`_). If :var:`inv` is true, the returned matrix is the inverse rotation, i.e. the transposed matrix.
 
 .. function:: mat:torotq (q_, inv_)
 
@@ -1190,35 +1193,32 @@ Iterators
 
    Return an :type:`ipairs` iterator suitable for generic :const:`for` loops. The returned values are those given by :func:`mat[i]`. 
 
-Examples
-========
+Types promotion
+===============
 
-The following example solves a linear system, computes the eigenvalues, the determinant and the inverse of a matrix, fits a line by least squares with an overdetermined system, and shows the rank deficiency of a matrix from its singular values:
+The matrix operations may involve other data types like real and complex numbers leading to many combinations of types. In order to simplify the descriptions, the generic names :var:`num`, :var:`cpx` and :var:`idx` (indexes) are used for real, complex and integer numbers respectively, :var:`vec`, :var:`cvec` and :var:`ivec` for real, complex and integer vectors respectively, and :var:`mat`, :var:`cmat` and :var:`imat` for real, complex and integer matrices respectively. For example, the sum of a complex number :var:`cpx` and a real matrix :var:`mat` gives a complex matrix :var:`cmat`. The case of :var:`idx` means that a :type:`number` will be interpreted as an index and automatically rounded if it does not hold an integer value. The following table summarizes all valid combinations of types for binary operations involving at least one matrix type:
 
-.. code-block:: mad
-
-    local matrix, vector in MAD
-    local printf in MAD.utility
-    -- solve a square linear system A x = b and check the residual
-    local A = matrix(3):fill{ 4,1,0 ; 1,3,1 ; 0,1,2 }
-    local b = vector{1, 2, 3}
-    local x = A:solve(b)
-    printf("% .6f % .6f % .6f\n", x[1], x[2], x[3])  --  0.222222  0.111111  1.444444
-    printf("%.1e\n", (A*x-b):norm())                  -- residual at roundoff (~1e-16)
-    -- eigenvalues, determinant and inverse
-    local w = A:eigen()
-    printf("%.6f %.6f %.6f\n", w[1].re, w[2].re, w[3].re) -- 4.732051 3.000000 1.267949
-    printf("%.6f\n", A:det())                         -- 18.000000
-    printf("%.1e\n", (A*A:inv()-matrix(3):eye()):norm()) -- at roundoff (~1e-16)
-    -- least squares fit of a line y = a + b t (4 equations, 2 unknowns)
-    local t = vector{0, 1, 2, 3}
-    local y = vector{1.1, 2.9, 5.2, 6.8}
-    local M = matrix(4,2):setcol(1, 1):setcol(2, t)
-    local p = M:solve(y)
-    printf("a=%.4f b=%.4f\n", p[1], p[2])              -- a=1.0900 b=1.9400
-    -- singular values of a matrix of rank 2
-    local S, U, V = matrix(3):fill{1,2,3 ; 2,4,6 ; 1,0,1}:svd()
-    printf("%.6f %.6f %.1e\n", S[1], S[2], S[3])       -- 8.435449 0.918264 ~1e-16 (rank 2)
+=================  ==================  ===============
+Left Operand Type  Right Operand Type  Result Type
+=================  ==================  ===============
+:type:`number`     :type:`imatrix`     :type:`imatrix`
+:type:`imatrix`    :type:`number`      :type:`imatrix`  
+:type:`imatrix`    :type:`imatrix`     :type:`imatrix`
+                                       
+:type:`number`     :type:`matrix`      :type:`matrix` 
+:type:`matrix`     :type:`number`      :type:`matrix`  
+:type:`matrix`     :type:`matrix`      :type:`matrix`  
+                                       
+:type:`number`     :type:`cmatrix`     :type:`cmatrix`
+:type:`complex`    :type:`matrix`      :type:`cmatrix` 
+:type:`complex`    :type:`cmatrix`     :type:`cmatrix`
+:type:`matrix`     :type:`complex`     :type:`cmatrix`
+:type:`matrix`     :type:`cmatrix`     :type:`cmatrix`
+:type:`cmatrix`    :type:`number`      :type:`cmatrix`  
+:type:`cmatrix`    :type:`complex`     :type:`cmatrix`
+:type:`cmatrix`    :type:`matrix`      :type:`cmatrix`  
+:type:`cmatrix`    :type:`cmatrix`     :type:`cmatrix`
+=================  ==================  ===============
 
 Verified properties
 ===================
@@ -1229,7 +1229,6 @@ References
 ==========
 
 .. [MICADO] B. Autin, and Y. Marti, *"Closed Orbit Correction of Alternating Gradient Machines using a Small Number of Magnets"*, CERN ISR-MA/73-17, Mar. 1973.
-
 
 .. rubric:: Footnotes
 
@@ -1244,4 +1243,4 @@ References
    - :func:`dgglse()` and :func:`zgglse()` for equality-constrained linear Least Squares problems.
    - :func:`dggglm()` and :func:`zggglm()` for general Gauss-Markov linear model problems.
 
-.. [#f3] MICADO stands for "Minimisation des CArrés des Distortions d'Orbite" in french. 
+.. [#f3] MICADO stands for "Minimisation des CArrés des Distortions d'Orbite" in french.

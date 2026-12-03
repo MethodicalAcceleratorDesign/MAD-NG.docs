@@ -7,7 +7,7 @@
 Differential Algebraic Maps
 ***************************
 
-This chapter describes real :type:`damap` and complex :type:`cdamap` objects as supported by MAD-NG. They are useful abstractions to represent non-linear parametric multivariate differential maps, i.e. `Diffeomorphisms <https://en.wikipedia.org/wiki/Diffeomorphism>`_, `Vector Fields <https://en.wikipedia.org/wiki/Vector_field>`_, `Exponential Maps <https://en.wikipedia.org/wiki/Exponential_map_(Lie_theory)>`_ and `Lie Derivative <https://en.wikipedia.org/wiki/Lie_algebra>`_.  The module for the differential maps is not exposed, only the constructors are visible from the :mod:`MAD` environment and thus, differential maps are handled directly by their methods.
+This chapter describes real :type:`damap` and complex :type:`cdamap` objects as supported by MAD-NG. They represent the nonlinear maps of the beam physics, possibly with parameters (knobs), and their vector fields, with the operations of Lie algebra. Their constructors are in the :mod:`MAD` environment, and they are handled by their methods.
 
 Introduction
 ============
@@ -16,26 +16,67 @@ A differential algebraic map (damap) is a list of GTPSA, one per variable, shari
 
 The 6D damaps have the canonical variables :literal:`x`, :literal:`px`, :literal:`y`, :literal:`py`, :literal:`t`, :literal:`pt` (see :doc:`Optics <mad_phy_optics>`), accessible by index or by name, e.g. :expr:`m[1]` or :expr:`m.x`, and the parameters follow the variables, e.g. :expr:`m[7]` or :expr:`m.k1` if named. The variables and the parameters are GTPSA of the descriptor of the map, the parameters being shared by the copies of the map.
 
-Orders
-------
+Examples
+========
 
-The monomials kept in the components of a damap are set by the orders of its descriptor (see :func:`gtpsad`): the order of each variable (its maximum exponent, given by :var:`xy` and :var:`pt`, or by :var:`mo` or :var:`no`), the order :var:`mo` of the variables (their maximum total degree), the order :var:`po` of the parameters, the order :var:`ko` of their cross terms, and the total order :var:`to`. Each component is allocated at the total order and holds only the valid monomials, e.g. :expr:`damap{xy=3}` has 84 coefficients per component and :expr:`damap{xy=3, pt=1}` 70, and :expr:`damap{xy=2, np=2, po=2}` has 140 coefficients, 168 with :expr:`ko=2` (cross terms of the two parameters) and 44 with :expr:`to=2`. Reading an invalid monomial is an error.
-
-The products and the functions of the components never lower the exponents, so the coefficients kept do not depend on the monomials removed by the orders: they are those of the map without these limits, e.g. the coefficient of :math:`x^2 p_t` of :math:`(x+p_x+p_t)^3` is the same with or without :expr:`pt=1`. This is the case of the maps computed by :func:`track`, where the orbit is in the constant part of the components. A composition with a map that has a constant part (e.g. :func:`translate`, or :expr:`m*n` with an orbit in :var:`n`) feeds the removed monomials into the kept ones, which are then not exact, as for the truncation at the total order (see :func:`bchpb`).
+The following example builds a map of order 2, composes it with its inverse, and evaluates it:
 
 .. code-block:: mad
 
     local damap in MAD
-    local a, b = damap { xy=3 }, damap { xy=3, pt=1 }  -- pt limited to the exponent 1
-    print(a:maxlen(), b:maxlen())                      -- 84 70
-    local fa, fb = (a.x+a.px+a.pt)^3, (b.x+b.px+b.pt)^3
-    print(fa:get'200001', fb:get'200001')              -- 3 3 (x^2 pt: exact)
-    print(b.x.d:isvalid'100002')                       -- false (x pt^2 not kept)
-    a.x, b.x = a.x+0.2*a.pt^2, b.x+0.2*b.pt^2          -- the pt^2 term is not kept in b
-    local ta, tb = a:translate{0,0,0,0,0,1e-2}, b:translate{0,0,0,0,0,1e-2}
-    print(ta.x:get'000001', tb.x:get'000001')          -- 0.004 0 (fed by the pt^2 term)
+    local m = damap { xy=2 }             -- 6D identity map at order 2
+    m.x  = m.x + 0.5*m.px                -- drift-like linear part
+    m.px = m.px - 0.1*m.x^2              -- thin sextupole-like kick
+    local id = m*m:inv()                 -- composition: identity to order 2
+    print(id.x:get'1', id.x:get'2')      -- coefficients of x (1) and x^2 (0)
+    print(m:get1():get(1,2), m:nv())     -- 0.5 6 (matrix of the linear part)
+    local v = m:eval{1e-3, 0, 0, 0, 0, 0}
+    print(v[1], v[2])                    -- 0.001 -1e-07
+    print((m^2).x:get'01')               -- 1 (0.5 + 0.5)
+    local p = damap { xy=1, np=1, pn={'k1'} } -- 6 variables, 1 knob named k1
+    print(#p, p:np(), p.k1:get'0000001') -- 6 1 1
 
-The orders expected by :func:`track` for the physics of beams are given with the constructor below.
+The following example builds the map of a thin sextupole from its Hamiltonian, and checks it against its vector field:
+
+.. code-block:: mad
+
+    local damap in MAD
+    local printf in MAD.utility
+    local id = damap { nv=6, mo=3 }
+    local H = .1*(id.x^3-3*id.x*id.y^2)/6
+    local kick = id:exppb(H)
+    local z = kick:eval{1e-3,0,0,0,0,0}
+    printf("%.6e %.6e\n", z[1], z[2]) -- 1.000000e-03 -5.000000e-08
+    local field = -id:vec2fld(H)
+    print(kick:eq(id:exppb(field))) -- true
+
+The following example checks the physics of a native element against the theory: the map of a thin :var:`multipole` with :literal:`knl[1]` equal to :literal:`angle`, tracked as a damap, is compared coefficient by coefficient with the flows :math:`e^{:H:}` built by :func:`exppb` on the identity damap, for the Hamiltonian of the thin bend :math:`H = \theta x\,(1-p_z)` (exact) and for its paraxial limit :math:`H = -\theta x\,\delta` (:math:`p_z \approx 1+\delta`, the first order thin dipole of the MAD-X track). The comparison stops at the degree 4, below the order 5 of the damap, as the Hamiltonian needs one more order than its flow. The difference with the exact flow is divided by 8 when the angle is halved, i.e. it is of order :math:`\theta^3`, the error of the symmetric splitting of the multipole in a half rotation, the kick and a half rotation (see :doc:`elements <mad_gen_elements>`). The difference with the paraxial flow is divided by 2, i.e. it is of order :math:`\theta`: it is the kinematic term :math:`\theta x\,(1+\delta-p_z) \approx \theta x\,(p_x^2+p_y^2)/(2(1+\delta))` neglected by the paraxial approximation.
+
+.. code-block:: mad
+
+    local damap, beam, sequence, track in MAD
+    local multipole in MAD.element
+    local sqrt in MAD.gmath
+    local printf in MAD.utility
+    local bm = beam { particle='proton', energy=1.2 }
+    local id = damap { nv=6, mo=5 }
+    local dp1 = sqrt(1 + 2*id.pt/bm.beta + id.pt^2)     -- 1+delta
+    local pz  = sqrt(dp1^2 - id.px^2 - id.py^2)
+    for _,ang in ipairs{0.02, 0.01} do
+      local He  = ang*id.x*(1-pz)                       -- exact thin bend
+      local Hp  = ang*id.x*(1-dp1)                      -- paraxial thin bend
+      local seq = sequence { l=1, refer='entry',
+                    multipole 'b' { at=0, knl={ang}, angle=ang } }
+      local _, mf = track { sequence=seq, beam=bm, X0=id, range='b', save=false }
+      local fe, fp = id:exppb(He), id:exppb(Hp)         -- flows exp(:H:) id
+      local de, dp = 0, 0
+      for i=1,6 do                       -- degrees < 5: H needs one more order
+        de = math.max(de, (mf[1][i]-fe[i]):cutord(5):norm())
+        dp = math.max(dp, (mf[1][i]-fp[i]):cutord(5):norm())
+      end
+      printf("%.3e %.3e\n", de, dp)
+    end                                 -- 1.136e-04 1.676e-01
+                                        -- 1.417e-05 8.350e-02
 
 Constructors
 ============
@@ -61,6 +102,27 @@ The constructors are directly available from the :mod:`MAD` environment.
    With :expr:`mo=0` (or :expr:`vo=0`) the damap has parameters only: the variables are not set to the identity and their terms stay zero, the total order is :expr:`to <= po` (default: :var:`po`), and :var:`no` is not allowed. The command :func:`track` then gives the orbit (as the tracking of a particle) and its derivatives with respect to the parameters up to the order :var:`po`, e.g. :expr:`damap{nv=6, mo=0, np=N, po=1}` for the first order response of the orbit to :literal:`N` kickers. The commands :func:`cofind`, :func:`twiss` and the normal forms need the variables part.
 
    Example: :expr:`damap{xy=2, pt=3}`, :expr:`damap{nv=4, mo=3}`, :expr:`damap{np=2, pn={'k1','k2'}}`, :expr:`damap{mo=0, np=2, pn={'k1','k2'}}`.
+
+Orders
+======
+
+The monomials kept in the components of a damap are set by the orders of its descriptor (see :func:`gtpsad`): the order of each variable (its maximum exponent, given by :var:`xy` and :var:`pt`, or by :var:`mo` or :var:`no`), the order :var:`mo` of the variables (their maximum total degree), the order :var:`po` of the parameters, the order :var:`ko` of their cross terms, and the total order :var:`to`. Each component is allocated at the total order and holds only the valid monomials, e.g. :expr:`damap{xy=3}` has 84 coefficients per component and :expr:`damap{xy=3, pt=1}` 70, and :expr:`damap{xy=2, np=2, po=2}` has 140 coefficients, 168 with :expr:`ko=2` (cross terms of the two parameters) and 44 with :expr:`to=2`. Reading an invalid monomial is an error.
+
+The products and the functions of the components never lower the exponents, so the coefficients kept do not depend on the monomials removed by the orders: they are those of the map without these limits, e.g. the coefficient of :math:`x^2 p_t` of :math:`(x+p_x+p_t)^3` is the same with or without :expr:`pt=1`. This is the case of the maps computed by :func:`track`, where the orbit is in the constant part of the components. A composition with a map that has a constant part (e.g. :func:`translate`, or :expr:`m*n` with an orbit in :var:`n`) feeds the removed monomials into the kept ones, which are then not exact, as for the truncation at the total order (see :func:`bchpb`).
+
+.. code-block:: mad
+
+    local damap in MAD
+    local a, b = damap { xy=3 }, damap { xy=3, pt=1 }  -- pt limited to the exponent 1
+    print(a:maxlen(), b:maxlen())                      -- 84 70
+    local fa, fb = (a.x+a.px+a.pt)^3, (b.x+b.px+b.pt)^3
+    print(fa:get'200001', fb:get'200001')              -- 3 3 (x^2 pt: exact)
+    print(b.x.d:isvalid'100002')                       -- false (x pt^2 not kept)
+    a.x, b.x = a.x+0.2*a.pt^2, b.x+0.2*b.pt^2          -- the pt^2 term is not kept in b
+    local ta, tb = a:translate{0,0,0,0,0,1e-2}, b:translate{0,0,0,0,0,1e-2}
+    print(ta.x:get'000001', tb.x:get'000001')          -- 0.004 0 (fed by the pt^2 term)
+
+The orders expected by :func:`track` for the physics of beams are given with the constructor above.
 
 Attributes
 ==========
@@ -261,65 +323,3 @@ The following properties were checked on the one-turn damap of order 4 of a FODO
 - **Inverse:** :math:`\mathcal{M}\circ\mathcal{M}^{-1}` and :math:`\mathcal{M}^{-1}\circ\mathcal{M}` equal the identity to :math:`3.9\cdot 10^{-12}` and :math:`5.8\cdot 10^{-10}`, i.e. :math:`2\cdot 10^{-13}` relative to the largest coefficients (:math:`7\cdot 10^2` and :math:`2.8\cdot 10^3`).
 - **Evaluation:** :func:`eval` of the map at a deviation of amplitude :math:`a` agrees with the particle tracked from the same coordinates to :math:`2.7\cdot 10^{-15}`, :math:`8.7\cdot 10^{-14}` and :math:`2.8\cdot 10^{-12}` for :math:`a = 1, 2, 4` mm. The residual grows as :math:`a^5`, the truncation at order 4.
 - **Lie generator:** the map of a thin sextupole :literal:`knl[3]` :math:`=k_2l` is a pure kick, hence it is exactly :math:`e^{:f:}`. :func:`logpb` followed by :func:`fld2vec` gives the generating function :math:`-k_2l\,(x^3 - 3xy^2)/6`, i.e. minus the Hamiltonian of the kick, consistently with :expr:`id:exppb(H) == id:exppb(-id:vec2fld(H))`, to the last bit. :func:`exppb` of this vector field gives back the map exactly.
-
-Examples
-========
-
-The following example builds a map of order 2, composes it with its inverse, and evaluates it:
-
-.. code-block:: mad
-
-    local damap in MAD
-    local m = damap { xy=2 }             -- 6D identity map at order 2
-    m.x  = m.x + 0.5*m.px                -- drift-like linear part
-    m.px = m.px - 0.1*m.x^2              -- thin sextupole-like kick
-    local id = m*m:inv()                 -- composition: identity to order 2
-    print(id.x:get'1', id.x:get'2')      -- coefficients of x (1) and x^2 (0)
-    print(m:get1():get(1,2), m:nv())     -- 0.5 6 (matrix of the linear part)
-    local v = m:eval{1e-3, 0, 0, 0, 0, 0}
-    print(v[1], v[2])                    -- 0.001 -1e-07
-    print((m^2).x:get'01')               -- 1 (0.5 + 0.5)
-    local p = damap { xy=1, np=1, pn={'k1'} } -- 6 variables, 1 knob named k1
-    print(#p, p:np(), p.k1:get'0000001') -- 6 1 1
-
-The following example builds the map of a thin sextupole from its Hamiltonian, and checks it against its vector field:
-
-.. code-block:: mad
-
-    local damap in MAD
-    local printf in MAD.utility
-    local id = damap { nv=6, mo=3 }
-    local H = .1*(id.x^3-3*id.x*id.y^2)/6
-    local kick = id:exppb(H)
-    local z = kick:eval{1e-3,0,0,0,0,0}
-    printf("%.6e %.6e\n", z[1], z[2]) -- 1.000000e-03 -5.000000e-08
-    local field = -id:vec2fld(H)
-    print(kick:eq(id:exppb(field))) -- true
-
-The following example checks the physics of a native element against the theory: the map of a thin :var:`multipole` with :literal:`knl[1]` equal to :literal:`angle`, tracked as a damap, is compared coefficient by coefficient with the flows :math:`e^{:H:}` built by :func:`exppb` on the identity damap, for the Hamiltonian of the thin bend :math:`H = \theta x\,(1-p_z)` (exact) and for its paraxial limit :math:`H = -\theta x\,\delta` (:math:`p_z \approx 1+\delta`, the first order thin dipole of the MAD-X track). The comparison stops at the degree 4, below the order 5 of the damap, as the Hamiltonian needs one more order than its flow. The difference with the exact flow is divided by 8 when the angle is halved, i.e. it is of order :math:`\theta^3`, the error of the symmetric splitting of the multipole in a half rotation, the kick and a half rotation (see :doc:`elements <mad_gen_elements>`). The difference with the paraxial flow is divided by 2, i.e. it is of order :math:`\theta`: it is the kinematic term :math:`\theta x\,(1+\delta-p_z) \approx \theta x\,(p_x^2+p_y^2)/(2(1+\delta))` neglected by the paraxial approximation.
-
-.. code-block:: mad
-
-    local damap, beam, sequence, track in MAD
-    local multipole in MAD.element
-    local sqrt in MAD.gmath
-    local printf in MAD.utility
-    local bm = beam { particle='proton', energy=1.2 }
-    local id = damap { nv=6, mo=5 }
-    local dp1 = sqrt(1 + 2*id.pt/bm.beta + id.pt^2)     -- 1+delta
-    local pz  = sqrt(dp1^2 - id.px^2 - id.py^2)
-    for _,ang in ipairs{0.02, 0.01} do
-      local He  = ang*id.x*(1-pz)                       -- exact thin bend
-      local Hp  = ang*id.x*(1-dp1)                      -- paraxial thin bend
-      local seq = sequence { l=1, refer='entry',
-                    multipole 'b' { at=0, knl={ang}, angle=ang } }
-      local _, mf = track { sequence=seq, beam=bm, X0=id, range='b', save=false }
-      local fe, fp = id:exppb(He), id:exppb(Hp)         -- flows exp(:H:) id
-      local de, dp = 0, 0
-      for i=1,6 do                       -- degrees < 5: H needs one more order
-        de = math.max(de, (mf[1][i]-fe[i]):cutord(5):norm())
-        dp = math.max(dp, (mf[1][i]-fp[i]):cutord(5):norm())
-      end
-      printf("%.3e %.3e\n", de, dp)
-    end                                 -- 1.136e-04 1.676e-01
-                                        -- 1.417e-05 8.350e-02

@@ -7,172 +7,28 @@
 Differential Algebra
 ********************
 
-This chapter describes real :type:`tpsa` and complex :type:`ctpsa` objects as supported by MAD-NG. The module for the `Generalized Truncated Power Series Algebra <https://accelconf.web.cern.ch/ipac2015/papers/mopje039.pdf>`_ [GTPSA]_ that represents parametric multivariate truncated `Taylor series <https://en.wikipedia.org/wiki/Taylor_series>`_ is not exposed, only the constructors are visible from the :mod:`MAD` environment and thus, GTPSAs are handled directly by their methods or by the generic functions of the same name from the module :mod:`MAD.gmath`.
+This chapter describes real :type:`tpsa` and complex :type:`ctpsa` objects as supported by MAD-NG. They are truncated `Taylor series <https://en.wikipedia.org/wiki/Taylor_series>`_ in several variables and parameters, handled by the `Generalized Truncated Power Series Algebra <https://accelconf.web.cern.ch/ipac2015/papers/mopje039.pdf>`_ [GTPSA]_: any function computed on them gives its value and all its derivatives up to the order of the series, to the accuracy of the rounding. Their constructors are in the :mod:`MAD` environment, and their methods are also generic functions of the module :mod:`MAD.gmath`. The maps of the beam physics are lists of GTPSA, see :doc:`Differential Algebraic Maps <mad_mod_diffmap>`.
 
-Introduction
-============
+Examples
+========
 
-TPSAs are numerical objects representing :math:`n`-th degrees Taylor polynomial approximation of some functions :math:`f(x)` about :math:`x=a`. They are a powerful differential algebra tool for solving physics problems described by differential equations and for `perturbation theory <https://en.wikipedia.org/wiki/Perturbation_theory>`_, but also for estimating uncertainties, modelling multidimensional distributions or calculating multivariate derivatives for optimization. There are often misunderstandings about their accuracy and limitations, so it is useful to clarify some of these aspects.
+The following example computes a function of two variables at the order 4 and reads its derivatives:
 
-To begin with, TPSAs represent multivariate Taylor series truncated at order :math:`n`, and thus behave like :math:`n`-th degrees multivariate polynomials with coefficients in :math:`\mathbb{R}` or :math:`\mathbb{C}`. MAD-NG supports GTPSAs with thousands of variables and/or parameters of arbitrary order each, up to a maximum total order of 170, but Taylor series with alternating signs in their coefficients can quickly be subject to numerical instabilities and `catastrophic cancellation <https://en.wikipedia.org/wiki/Catastrophic_cancellation>`_ as orders increase.
+.. code-block:: mad
 
-Other methods are not better and suffer from the same problem and more, such as symbolic differentiation, which can lead to inefficient code due to the size of the analytical expressions, or numerical differentiation, which can introduce round-off errors in the discretisation process and cancellation. Both classical methods are more problematic when computing high order derivatives, where complexity and errors increase.
-
-Representation
---------------
-
-A TPSA in the variable :math:`x` at order :math:`n` in the neighbourhood of the point :math:`a` in the domain of the function :math:`f`, noted :math:`T_f^n(x;a)`, has the following representation:
-
-.. math::
-   T_f^n(x;a) &= f(a) + f'(a) (x-a) + \frac{f''(a)}{2!} (x-a)^2 + \dots + \frac{f^{(n)}(a)}{n!} (x-a)^n \\
-   &= \sum_{k=0}^{n} \frac{f_{a}^{(k)}}{k!}(x-a)^k
-
-where the terms :math:`\frac{f_{a}^{(k)}}{k!}` are the coefficients stored in the :type:`tpsa` and :type:`ctpsa` objects.
-
-The calculation of these coefficients uses a technique known as `automatic differentiation <https://en.wikipedia.org/wiki/Automatic_differentiation>`_ (AD) which operates as polynomials over the augmented (differential) algebra of `dual number <https://en.wikipedia.org/wiki/Dual_number>`_, *without any approximation*, being exact to numerical precision.
-
-The validity of the polynomial representation :math:`T_f^n(x;a)` for the real or complex `analytic function <https://en.wikipedia.org/wiki/Analytic_function>`_ :math:`f` is characterized by the convergence of the remainder when the order :math:`n` goes to infinity:
-
-.. math::
-   \lim_{n \rightarrow \infty} R_f^n(x ; a) = \lim_{n \rightarrow \infty} f_a(x) - T_f^n(x ; a) = 0
-
-and the `radius of convergence <https://en.wikipedia.org/wiki/Radius_of_convergence>`_ :math:`h` of :math:`T_f^n(x;a)` nearby the point :math:`a` is given by:
-
-.. math::
-   \min_{h>0} \lim_{n \rightarrow \infty} R_f^n(x\pm h ; a) \neq 0.
-
-By using the `mean value theorem <https://en.wikipedia.org/wiki/Mean_value_theorem>`_ recursively we can derive the explicit mean-value form of the remainder:
-
-.. math::
-   R_f^n(x ; a) = \frac{f^{(n+1)}_a(\xi)}{(n+1)!} (x-a)^{n+1}
-
-for some :math:`\xi` strictly between :math:`x` and :math:`a`, leading to the mean-value form of the `Taylor's theorem <https://en.wikipedia.org/wiki/Taylor%27s_theorem>`_:
-
-.. math::
-   f_a(x) = T_f^n(x ; a) + R_f^n(x ; a) = \sum_{k=0}^{n} \frac{f_{a}^{(k)}}{k!}(x-a)^k + \frac{f^{(n+1)}_a(\xi)}{(n+1)!} (x-a)^{n+1}
-
-Note that a large radius of convergence does not necessarily mean rapid convergence of the Taylor series to the function, although there is a relationship between the rate of convergence, the function :math:`f`, the point :math:`a` and the length :math:`h`. Nevertheless, Taylor series are known to be slow to converge in most cases for numerical applications, except in some cases where appropriate range reduction or `convergence acceleration <https://en.wikipedia.org/wiki/Series_acceleration>`_ methods give good results. Thus, Taylor series should not be used as interpolation functions when better formulas exist for this purpose, see for example fixed-point or `minmax <https://en.wikipedia.org/wiki/Minimax_approximation_algorithm>`_ algorithms. But in our case, Taylor series are never used as interpolation functions and this point is therefore secondary.
-
-In our practice, a truncation error is always present due to the truncated nature of the TPSA at order :math:`n`, but it is rarely calculated analytically for complex systems as it can be estimated by comparing the calculations at high and low orders, and determining the lowest order for which the result is sufficiently stable.
-
-By extension, a TPSA in the two variables :math:`x` and :math:`y` at order 2 in the neighbourhood of the point :math:`(a,b)` in the domain of the function :math:`f`, noted :math:`T_f^2(x,y;a,b)`, has the following representation:
-
-.. math::
-   T_f^2(x,y;a,b) = f(a,b) + &\left(\frac{\partial f}{\partial x}\bigg\rvert_{(a,b)}\!\!\!\!\!\!\!(x-a) + \frac{\partial f}{\partial y}\bigg\rvert_{(a,b)}\!\!\!\!\!\!\!(y-b)\right) \\
-   + \frac{1}{2!} &\left(\frac{\partial^2 f}{\partial x^2}\bigg\rvert_{(a,b)}\!\!\!\!\!\!\!(x-a)^2 
-                   + 2\frac{\partial^2 f}{\partial x\partial y}\bigg\rvert_{(a,b)}\!\!\!\!\!\!\!(x-a)(y-b)
-                   + \frac{\partial^2 f}{\partial y^2}\bigg\rvert_{(a,b)}\!\!\!\!\!\!\!(y-b)^2\right)
-
-where the large brackets are grouping the terms in `homogeneous polynomials <https://en.wikipedia.org/wiki/Homogeneous_polynomial>`_, as stored in the :type:`tpsa` and :type:`ctpsa` objects. The central term of the second order :math:`2\frac{\partial^2 f}{\partial x\partial y}` emphasises the reason why the function :math:`f` must be analytic and independent of the integration path as it implies :math:`\frac{\partial^2 f}{\partial x\partial y} = \frac{\partial^2 f}{\partial y\partial x}` and stores the value (scaled by :math:`\frac{1}{2}`) as the coefficient of the monomial :math:`x^1 y^1`. This is an important consideration to keep in mind regarding GTPSA, but it is not a practical limitation due to the `conservative nature <https://en.wikipedia.org/wiki/Conservative_vector_field>`_ of our applications described by `Hamiltonian vector fields <https://en.wikipedia.org/wiki/Hamiltonian_vector_field>`_.
-
-The generalization to a TPSA of :math:`\nu` variables :math:`X` at order :math:`n` nearby the point :math:`A` in the :math:`\nu`-dimensional domain of the function :math:`f`, noted :math:`T_f^n(X;A)`, has the following representation:
-
-.. math::
-   T_f^n(X;A) = \sum_{k=0}^n \frac{f_{A}^{(k)}}{k!}(X;A)^k = \sum_{k=0}^n \frac{1}{k!} \sum_{|\vec{m}|=k} \begin{pmatrix}k \\ \vec{m}\end{pmatrix} \frac{\partial^k f}{\partial X^{\vec{m}}}\bigg\rvert_{A}\!\!(X;A)^{\vec{m}}
-
-where the term :math:`\begin{pmatrix}k \\ \vec{m}\end{pmatrix} = \frac{k!}{c_1!\,c_2!..c_{\nu}!}` is the `multinomial coefficient <https://en.wikipedia.org/wiki/Multinomial_theorem>`_ with :math:`\vec{m}` the vector of :math:`\nu` variables orders :math:`c_i, i=1..\nu` in the monomial and :math:`|\vec{m}| = \sum_i c_i` its total order. Again, we may mention that each term :math:`\frac{1}{k!} \begin{pmatrix}k \\ \vec{m}\end{pmatrix} \frac{\partial^k f}{\partial X^{\vec{m}}}\bigg\rvert_{A}` corresponds strictly to a coefficient stored in the :type:`tpsa` and :type:`ctpsa` objects.
-
-An important point to mention here is related to the *multinomial coefficient* and its relevance when computing physical quantities such as high order anharmonicities, e.g. chromaticities. When the quantity sought corresponds to the derivative of the function :math:`f^{(k)}_A`, the coefficient must be multiplied by :math:`c_1!\,c_2!\,..c_{\nu}!` in order to obtain the correct value.
-
-Approximation
--------------
-
-As already said, the TPSAs themselves do not perform approximations for orders :math:`0\,..n` and the Taylor's theorem gives an explicit form of the remainder for the truncation error of higher orders, while all derivatives are computed to machine precision using AD. AD relies on the fact that any computer program can execute a sequence of elementary arithmetic operations and functions, and apply the chain rule to them repeatedly to automatically compute the exact derivatives.
-
-So when do TPSAs introduce approximation errors? When they are used as *interpolation functions* to approximate by substitution or perturbation, values at positions :math:`a+h` away from their initial evaluation point :math:`a`:
-
-.. math::
-   T_f^n(x+h;a) = \sum_{k=0}^{n} \frac{f_{a}^{(k)}}{k!} (x-a+h)^k 
-               \quad \ne \quad
-                  \sum_{k=0}^{n} \frac{f_{a+h}^{(k)}}{k!} (x-a-h)^k = T_f^n(x;a+h)
-
-where the approximation error at order :math:`k` is given by:
-
-.. math::
-   \left|f^{(k)}_{a+h} - f^{(k)}_a\right| = \frac{1}{|2h|} \left|\frac{\text{d}^k T_f^n(x;a+h)}{\text{d} x^k} - \frac{\text{d}^k T_f^n(x+h;a)}{\text{d} x^k}\right| + {\cal O}(k+1)
-
-In summary, operations and functions on TPSAs are exact while TPSAs used as functions lead to approximations even within the radius of convergence, unlike infinite Taylor series. MAD-NG never uses TPSAs as interpolation functions, but of course the module does provide users with methods for interpolating functions.
-
-Application
------------
-
-MAD-NG is a tracking code that never composes elements maps during tracking, but performs a *functional application* of elements physics to user-defined input differential maps modelled as sets of TPSAs (one per variable). Tracking particles orbits is a specific case where the "differential" maps are of order 0, i.e. they contain only the scalar part of the maps and no derivatives. Therefore, TPSAs must also behave as scalars in polymorphic codes like MAD-NG, so that the same equations of motion can be applied by the same functions to particle orbits and differential maps. Thus, the :var:`track` command, and by extension the :var:`cofind` (closed orbit search) and :var:`twiss` commands, never use TPSAs as interpolation functions and the results are as accurate as for tracking particles orbits. In particular, it preserves the symplectic structure of the phase space if the applied elements maps are themselves `symplectic maps <https://en.wikipedia.org/wiki/Symplectomorphism>`_.
-
-Users may be tempted to compute or compose elements maps to model whole elements or even large lattice sections before applying them to some input differential maps in order to speed up tracking or parallelise computations. But this approach leads to the two types of approximations that we have just explained: the resulting map is not only truncated, thus losing local feed-down effects implied by e.g. a translation from orbit :math:`x` to :math:`x+h(s)` along the path :math:`s` or equivalently by the misalignment of the elements, but the derivatives are also approximated for each particle orbit by the global composition calculated on a nearby orbit, typically the zero orbit like in MAD-X. So as the addition of floating point numbers is not associative, the composition of truncated maps is not associative too.
-
-The following equations show the successive refinement of the type of calculations performed by the tracking codes, starting from the worst but common approximations at the top-left to the more general and accurate functional application without approximation or expansion at the bottom-right, as computed by MAD-NG:
-
-.. math::
-   ({\mathcal M}_n \circ \cdots \circ {\mathcal M}_2 \circ {\mathcal M}_1) (X_0)
-     &\ne {\mathcal M}_n( \cdots ({\mathcal M}_2({\mathcal M}_1 (X_0)))\cdots) \\
-     &\ne \widetilde{\mathcal M}_n(\cdots (\widetilde{\mathcal M}_2 (\widetilde{\mathcal M}_1 (X_0)))\cdots) \\
-     &\ne {\cal F}_n(\cdots ({\cal F}_2 ({\cal F}_1 (X_0)))\cdots) 
-
-where :math:`{\mathcal M}_i` is the :math:`i`-th map computed for some *a priori* input map (e.g. identity map), :math:`\widetilde{\mathcal M}_i` is the :math:`i`-th map computed at the input map :math:`X_{i-1}` which still implies some intermediate expansion and order limitations due to the use of per-order explicit equations, and finally :math:`{\mathcal F}_i` is the functional application of the full-fledged physics of the :math:`i`-th map to the input map :math:`X_{i-1}` without any intermediate expansion, composition or order limitation. The drawback is that the functional approach can only be achieved with TPSAs, whereas the previous alternatives can be realised with explicit equations, but remain very complicated for non-linear orders, or even inaccessible.
-
-Some codes use a hybrid scheme, such as MAD-X which uses the top-left approximation to represent the concatenated maps of an element at the zero orbit *a priori* [#f1]_, and uses the second order of this map to translate its first order onto the orbit *a posteriori*, thus reducing the approximation made for very small orbits where one order is sufficient.
-
-However, although MAD-NG only performs functional map applications (last right equation above) and never computes element maps or uses TPSAs as interpolation functions, it could be prone to small truncation errors during the computation of the non-linear normal forms which involves the composition of many orbitless maps, potentially breaking symplecticity of the resulting transformation for the last order.
-
-The modelling of multidimensional beam distributions is also possible with TPSAs, such as when a linear phase space description is provided as initial conditions to the :var:`twiss` command through, e.g. a :var:`beta0` block or, even better, a complete high-order map. Extending the description of the initial phase space with high-order maps allows complex non-linear phase spaces to be modelled and their transformations along the lattice to be scrutinized and analysed.
-
-Performance
------------
-
-In principle, TPSAs should have equivalent performance to matrix/tensors for low orders and small number of variables, perhaps slightly slower at order 1 or 2 as the management of these data structures involves complex code and additional memory allocations. But from order 3 and higher, GTPSA-based codes outperform matrix/tensor codes because the number of coefficients remains much smaller as shown in :numref:`fig.tpsa.size`, :numref:`fig.tensor.size` and :numref:`fig.matrix.size`, and the complexity of the elementary operations (resp. multiplication) depends linearly (resp. quadratically) on the size of these data structures.
-
-.. _fig.tpsa.size:
-.. figure:: fig/tpsa-sizes.png
-   :figwidth: 85%
-   :align: center
-
-   Number of coefficients in TPSAs for maps with :math:`\nu` variables at order :math:`n` is :math:`\nu {\scriptstyle\begin{pmatrix} n+\nu \\[-1ex] \nu \end{pmatrix}} = \frac{(n+\nu)!}{n!(\nu-1)!}`.
-
-.. _fig.tensor.size:
-.. figure:: fig/tensor-sizes.png
-   :figwidth: 85%
-   :align: center
-
-   Number of coefficients in tensors for maps with :math:`\nu` variables at order :math:`n` is :math:`\sum_{k=0}^n \nu^{k+1} = \frac{\nu(\nu^{n+1}-1)}{\nu-1}`.
-
-.. _fig.matrix.size:
-.. figure:: fig/matrix-sizes.png
-   :figwidth: 98%
-   :align: center
-
-   Number of coefficients in matrices for maps with :math:`\nu` variables at order :math:`n` is :math:`\nu (1+n)^{\nu}`.
-
-Multiplication could be improved further by using multidimensional FFTs on the matrix representation to take advantage of the complexity :math:`{\cal O}(n_m \log n_m)` compared to the complexity :math:`{\cal O}(n_p^2)` for multivariate polynomials. But as we can see in :numref:`fig.tpsa.size` and :numref:`fig.matrix.size`, the number of coefficients :math:`n_m` and :math:`n_p` to be considered respectively in the complexity formula is not the same! The ratio of the number of operations required by the two approaches is expressed in the table :numref:`fig.tpsa_matrix.ratio`, where a number less than 1 means that multivariate polynomial multiplication involves more operations than multi-dimensional FFTs on (much larger) matrices. The yellow and green cells indicate where the FFT method might be faster, taking into account the three FFTs and a rough estimate of the extra operations needed to copy the GTPSAs to the intermediate large matrices back and forth, and to perform the complex multiplication in the frequency domain in :math:`{\cal O}(n_m)`. However, these operations are highly dependent on the efficiency of the CPU and memory in performing high bandwidth cache transactions. Given that our use cases mainly involve 6 or more variables, and given the exponential growth in matrix sizes with the number of variables :math:`\nu`, only green cells *could be suitable* to benefit from the FFT approach, knowing that matrices with 7 variables at 12th order use 0.5GB of memory each...
-
-.. _fig.tpsa_matrix.ratio:
-.. figure:: fig/tpsa_matrix-mul_op_ratio.png
-   :figwidth: 81%
-   :align: center
-
-   Ratio of elementary operations between :math:`\nu`-dimensional matrix multiplication using FFTs in :math:`3 n_m (2+\log n_m)` versus multivariate polynomial multiplication in :math:`n_p^2`.
-
-Types promotion
-===============
-
-The GTPSA operations may involve other data types like real and complex numbers leading to many combinations of types. In order to simplify the descriptions, the generic names :var:`num`, :var:`cpx` and :var:`idx` (indexes) are used for real, complex and integer numbers respectively, and :var:`tpsa` and :var:`ctpsa` for real and complex GTPSA respectively. For example, the sum of a complex number :var:`cpx` and a real GTPSA :var:`tpsa` gives a complex GTPSA :var:`ctpsa`. The case of :var:`idx` means that a :type:`number` will be interpreted as an index and automatically rounded if it does not hold an integer value. The following table summarizes all valid combinations of types for binary operations involving at least one GTPSA type:
-
-=================  ==================  ===============
-Left Operand Type  Right Operand Type  Result Type
-=================  ==================  ===============
-:type:`number`     :type:`tpsa`        :type:`tpsa` 
-:type:`tpsa`       :type:`number`      :type:`tpsa`  
-:type:`tpsa`       :type:`tpsa`        :type:`tpsa`  
-                                       
-:type:`number`     :type:`ctpsa`       :type:`ctpsa`
-:type:`complex`    :type:`tpsa`        :type:`ctpsa` 
-:type:`complex`    :type:`ctpsa`       :type:`ctpsa`
-:type:`tpsa`       :type:`complex`     :type:`ctpsa`
-:type:`tpsa`       :type:`ctpsa`       :type:`ctpsa`
-:type:`ctpsa`      :type:`number`      :type:`ctpsa`  
-:type:`ctpsa`      :type:`complex`     :type:`ctpsa`
-:type:`ctpsa`      :type:`tpsa`        :type:`ctpsa`  
-:type:`ctpsa`      :type:`ctpsa`       :type:`ctpsa`
-=================  ==================  ===============
+    local gtpsad, tpsa, ctpsa in MAD
+    local d = gtpsad(2, 4)                -- 2 variables, max order 4
+    local x, y = tpsa(d):setvar(0.5, 1), tpsa(d):setvar(0, 2) -- x=0.5+dx, y=dy
+    local f = x:sin()*y + x^2             -- function of (x, y) at order 4
+    print(f:get'00', f:get'10', f:get'11') -- f, df/dx, d2f/dxdy at (0.5,0)
+                                          -- 0.25 1 0.87758256189037
+    print(f:get_idx'11', d:maxlen(), f:mord())           -- 5 15 4
+    print(f:eval{0.6, 0.1})               -- 1.2988085506562 (order 4 polynomial at dx=0.6, dy=0.1)
+    print(f:deriv(2):get'00', f:cutord(-2):get'11')      -- 0.4794255386042 0
+    for i,c,m in f:iter '00' do io.write(tostring(m), ' ') end print()
+                                          -- 00 10 01 20 11 21 31
+    local c = ctpsa(d):setvar(1i, 1)
+    print((c*c):get'00')                  -- -1+0i
 
 Constructors
 ============
@@ -320,25 +176,6 @@ Input and Output
 
 - :literal:`tpsa:print([name], [eps], [nohdr])` and :literal:`tpsa:write(file, [name], [eps])` print the coefficients larger than :var:`eps` (default: :literal:`MAD.option.prteps`), and :literal:`tpsa:read(file)` returns the *tpsa* or *ctpsa* read from :var:`file`.
 
-Examples
---------
-
-.. code-block:: mad
-
-    local gtpsad, tpsa, ctpsa in MAD
-    local d = gtpsad(2, 4)                -- 2 variables, max order 4
-    local x, y = tpsa(d):setvar(0.5, 1), tpsa(d):setvar(0, 2) -- x=0.5+dx, y=dy
-    local f = x:sin()*y + x^2             -- function of (x, y) at order 4
-    print(f:get'00', f:get'10', f:get'11') -- f, df/dx, d2f/dxdy at (0.5,0)
-                                          -- 0.25 1 0.87758256189037
-    print(f:get_idx'11', d:maxlen(), f:mord())           -- 5 15 4
-    print(f:eval{0.6, 0.1})               -- 1.2988085506562 (order 4 polynomial at dx=0.6, dy=0.1)
-    print(f:deriv(2):get'00', f:cutord(-2):get'11')      -- 0.4794255386042 0
-    for i,c,m in f:iter '00' do io.write(tostring(m), ' ') end print()
-                                          -- 00 10 01 20 11 21 31
-    local c = ctpsa(d):setvar(1i, 1)
-    print((c*c):get'00')                  -- -1+0i
-
 Operators
 =========
 
@@ -393,6 +230,101 @@ Iterators
    Return an iterator over the non-zero coefficients of the GTPSA in the order of their indexes, returning the index of the coefficient (as :literal:`get_idx`) and its value, and the *monomial* :var:`m_` filled with the exponents of the coefficient if it is given (a *monomial* or its size). The optional index :var:`i_` (default: :const:`1`) starts the iteration at this coefficient.
 
    Example: :expr:`for _,v in t:iter(m) do print(m:tostring(), v) end`.
+
+Types promotion
+===============
+
+The GTPSA operations may involve other data types like real and complex numbers leading to many combinations of types. In order to simplify the descriptions, the generic names :var:`num`, :var:`cpx` and :var:`idx` (indexes) are used for real, complex and integer numbers respectively, and :var:`tpsa` and :var:`ctpsa` for real and complex GTPSA respectively. For example, the sum of a complex number :var:`cpx` and a real GTPSA :var:`tpsa` gives a complex GTPSA :var:`ctpsa`. The case of :var:`idx` means that a :type:`number` will be interpreted as an index and automatically rounded if it does not hold an integer value. The following table summarizes all valid combinations of types for binary operations involving at least one GTPSA type:
+
+=================  ==================  ===============
+Left Operand Type  Right Operand Type  Result Type
+=================  ==================  ===============
+:type:`number`     :type:`tpsa`        :type:`tpsa` 
+:type:`tpsa`       :type:`number`      :type:`tpsa`  
+:type:`tpsa`       :type:`tpsa`        :type:`tpsa`  
+                                       
+:type:`number`     :type:`ctpsa`       :type:`ctpsa`
+:type:`complex`    :type:`tpsa`        :type:`ctpsa` 
+:type:`complex`    :type:`ctpsa`       :type:`ctpsa`
+:type:`tpsa`       :type:`complex`     :type:`ctpsa`
+:type:`tpsa`       :type:`ctpsa`       :type:`ctpsa`
+:type:`ctpsa`      :type:`number`      :type:`ctpsa`  
+:type:`ctpsa`      :type:`complex`     :type:`ctpsa`
+:type:`ctpsa`      :type:`tpsa`        :type:`ctpsa`  
+:type:`ctpsa`      :type:`ctpsa`       :type:`ctpsa`
+=================  ==================  ===============
+
+Background
+==========
+
+Representation
+--------------
+
+A TPSA in the variable :math:`x` of order :math:`n` is the Taylor polynomial of a function :math:`f` at the point :math:`a`,
+
+.. math::
+   T_f^n(x;a) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(x-a)^k,
+
+and the coefficients stored in the :type:`tpsa` and :type:`ctpsa` objects are :math:`f^{(k)}(a)/k!`. For :math:`\nu` variables :math:`X` at the point :math:`A`,
+
+.. math::
+   T_f^n(X;A) = \sum_{|\vec{m}|\leq n} \frac{1}{m_1!\,m_2!\cdots m_\nu!}\,\frac{\partial^{|\vec{m}|} f}{\partial X^{\vec{m}}}\bigg\rvert_{A} (X-A)^{\vec{m}},
+
+with :math:`\vec{m}` the exponents of the monomial and :math:`|\vec{m}|` its order. Hence a derivative, e.g. a chromaticity of order 2 or an anharmonicity, is the coefficient multiplied by the factorials :math:`m_1!\,m_2!\cdots m_\nu!`. MAD-NG supports thousands of variables and parameters, each with its own order, up to the total order 170.
+
+The coefficients are computed by `automatic differentiation <https://en.wikipedia.org/wiki/Automatic_differentiation>`_: each operation and each function applies the chain rule to the coefficients, without finite difference nor symbolic expression. They are exact to the rounding, which grows with the order for the series with large terms of alternating signs.
+
+Approximation
+-------------
+
+The coefficients up to the order :math:`n` contain no truncation error. An approximation appears only when the polynomial is evaluated away from its point, with the remainder of Lagrange
+
+.. math::
+   f(a+h) - T_f^n(a+h;a) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\,h^{n+1}
+
+for some :math:`\xi` between :math:`a` and :math:`a+h`, i.e. the polynomial at :math:`a` evaluated at :math:`a+h` differs from the polynomial at :math:`a+h`. In practice, the truncation is estimated by comparing the results of two orders.
+
+Application to the tracking
+---------------------------
+
+The commands :var:`track`, :var:`cofind` and :var:`twiss` apply the equations of motion of each element, i.e. the functions used for the particles, to the TPSA of the damap. They never compute a map of an element to compose it with the next one, and never evaluate a polynomial away from the orbit. Hence the orbit of a damap is the orbit of the particle, and its derivatives are exact to the order of the damap around this orbit, with the feed-down of the misalignments and of the orbit. The truncation error of the maps appears in the operations that compose maps, i.e. in the nonlinear normal forms, which give exact coefficients up to the orders listed in :ref:`Orders of the Map <sec.nform.orders>`.
+
+The composition of truncated maps computed on a reference orbit, as in matrix codes, has two errors instead: the higher orders that feed down to the lower ones at a non-zero orbit are lost, and the composition of the truncated maps is not associative. E.g. MAD-X computes the maps of the elements at order 2 at the zero orbit and translates their first order to the orbit with the second order [#f1]_.
+
+Performance
+-----------
+
+In principle, TPSAs should have equivalent performance to matrix/tensors for low orders and small number of variables, perhaps slightly slower at order 1 or 2 as the management of these data structures involves complex code and additional memory allocations. But from order 3 and higher, GTPSA-based codes outperform matrix/tensor codes because the number of coefficients remains much smaller as shown in :numref:`fig.tpsa.size`, :numref:`fig.tensor.size` and :numref:`fig.matrix.size`, and the complexity of the elementary operations (resp. multiplication) depends linearly (resp. quadratically) on the size of these data structures.
+
+.. _fig.tpsa.size:
+.. figure:: fig/tpsa-sizes.png
+   :figwidth: 85%
+   :align: center
+
+   Number of coefficients in TPSAs for maps with :math:`\nu` variables at order :math:`n` is :math:`\nu {\scriptstyle\begin{pmatrix} n+\nu \\[-1ex] \nu \end{pmatrix}} = \frac{(n+\nu)!}{n!(\nu-1)!}`.
+
+.. _fig.tensor.size:
+.. figure:: fig/tensor-sizes.png
+   :figwidth: 85%
+   :align: center
+
+   Number of coefficients in tensors for maps with :math:`\nu` variables at order :math:`n` is :math:`\sum_{k=0}^n \nu^{k+1} = \frac{\nu(\nu^{n+1}-1)}{\nu-1}`.
+
+.. _fig.matrix.size:
+.. figure:: fig/matrix-sizes.png
+   :figwidth: 98%
+   :align: center
+
+   Number of coefficients in matrices for maps with :math:`\nu` variables at order :math:`n` is :math:`\nu (1+n)^{\nu}`.
+
+Multiplication could be improved further by using multidimensional FFTs on the matrix representation to take advantage of the complexity :math:`{\cal O}(n_m \log n_m)` compared to the complexity :math:`{\cal O}(n_p^2)` for multivariate polynomials. But as we can see in :numref:`fig.tpsa.size` and :numref:`fig.matrix.size`, the number of coefficients :math:`n_m` and :math:`n_p` to be considered respectively in the complexity formula is not the same! The ratio of the number of operations required by the two approaches is expressed in the table :numref:`fig.tpsa_matrix.ratio`, where a number less than 1 means that multivariate polynomial multiplication involves more operations than multi-dimensional FFTs on (much larger) matrices. The yellow and green cells indicate where the FFT method might be faster, taking into account the three FFTs and a rough estimate of the extra operations needed to copy the GTPSAs to the intermediate large matrices back and forth, and to perform the complex multiplication in the frequency domain in :math:`{\cal O}(n_m)`. However, these operations are highly dependent on the efficiency of the CPU and memory in performing high bandwidth cache transactions. Given that our use cases mainly involve 6 or more variables, and given the exponential growth in matrix sizes with the number of variables :math:`\nu`, only green cells *could be suitable* to benefit from the FFT approach, knowing that matrices with 7 variables at 12th order use 0.5GB of memory each...
+
+.. _fig.tpsa_matrix.ratio:
+.. figure:: fig/tpsa_matrix-mul_op_ratio.png
+   :figwidth: 81%
+   :align: center
+
+   Ratio of elementary operations between :math:`\nu`-dimensional matrix multiplication using FFTs in :math:`3 n_m (2+\log n_m)` versus multivariate polynomial multiplication in :math:`n_p^2`.
 
 Verified properties
 ===================

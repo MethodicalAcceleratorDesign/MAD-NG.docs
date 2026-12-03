@@ -16,6 +16,26 @@ It's worth mentioning that none of these PRNG are cryptographically secure gener
 
 All PRNG *functions* (except constructors) are wrappers around PRNG *methods* with the same name, and expect an optional PRNG :obj:`prng_` as first parameter. If this optional PRNG :obj:`prng_` is omitted, i.e. not provided, these functions will use the current global PRNG by default.
 
+Examples
+========
+
+The following example shows how to reproduce a sequence of random numbers with the default generator, and how to use an independent generator, here to estimate the variance of the normal distribution:
+
+.. code-block:: mad
+
+    local randnew, randseed, rand, randtn, randp in MAD.gmath
+    local printf in MAD.utility
+    randseed(123)                                         -- reproducible sequence
+    local a = rand()                                      -- uniform in [0,1)
+    randseed(123)
+    print(a == rand())                                    -- true
+    local g = randnew()                                   -- independent generator
+    g:randseed(42)
+    local s, n = 0, 100000
+    for i=1,n do s = s + g:randn()^2 end                  -- normal distribution
+    printf("%.2f\n", s/n)                                 -- variance close to 1.00
+    print(randtn(2) <= 2, randp(3) >= 0)                  -- true true
+
 Constructors
 ============
 
@@ -102,27 +122,6 @@ References
 
 .. [XORSHFT03] G. Marsaglia, *"Xorshift RNGs"*, Journal of Statistical Software, 8 (14), July 2003. doi:10.18637/jss.v008.i14.
 
-.. [TAUSWTH96] P. L’Ecuyer, *“Maximally Equidistributed Combined Tausworthe Generators”*, Mathematics of Computation, 65 (213), 1996, p203–213.
+.. [TAUSWTH96] P. L'Ecuyer, *"Maximally Equidistributed Combined Tausworthe Generators"*, Mathematics of Computation, 65 (213), 1996, p203-213.
 
-.. [MERTWIS98] M. Matsumoto and T. Nishimura, *“Mersenne Twister: A 623-dimensionally equidistributed uniform pseudorandom number generator”*. ACM Trans. on Modeling and Comp. Simulation, 8 (1), Jan. 1998, p3–30.
-
-Examples
-========
-
-The following example shows how to reproduce a sequence of random numbers with the default generator, and how to use an independent generator, here to estimate the variance of the normal distribution:
-
-.. code-block:: mad
-
-    local randnew, randseed, rand, randtn, randp in MAD.gmath
-    local printf in MAD.utility
-    randseed(123)                                         -- reproducible sequence
-    local a = rand()                                      -- uniform in [0,1)
-    randseed(123)
-    print(a == rand())                                    -- true
-    local g = randnew()                                   -- independent generator
-    g:randseed(42)
-    local s, n = 0, 100000
-    for i=1,n do s = s + g:randn()^2 end                  -- normal distribution
-    printf("%.2f\n", s/n)                                 -- variance close to 1.00
-    print(randtn(2) <= 2, randp(3) >= 0)                  -- true true
-
+.. [MERTWIS98] M. Matsumoto and T. Nishimura, *"Mersenne Twister: A 623-dimensionally equidistributed uniform pseudorandom number generator"*. ACM Trans. on Modeling and Comp. Simulation, 8 (1), Jan. 1998, p3-30.
