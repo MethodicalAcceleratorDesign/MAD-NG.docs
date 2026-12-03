@@ -141,7 +141,7 @@ A numerical order given by the command is raised per element when the splitting 
      - 6
      - Path length: :math:`\theta^2l/12` at order 2, :math:`0.04\,\theta^4l` at order 4
      - hkicker of 1 m, :math:`\theta = 10^{-3}`: :math:`8.4\cdot 10^{-8}` (2), :math:`4.2\cdot 10^{-14}` (4); :math:`2\cdot 10^{-3}`: :math:`2.9\cdot 10^{-16}` (6); wiggler of 1 m, 10 poles, 2 mrad: :math:`3.75\cdot 10^{-7}` m (2) instead of :math:`1.3333\cdot 10^{-7}` m (6)
-   * - :literal:`k0`, :literal:`k0s` of a quadrupole with gradient and without angle (exact map)
+   * - :literal:`k0`, :literal:`k0s` of a quadrupole with gradient (exact map), without angle, or with angle and a straight field
      - first of 2, 4, 6, 8 with an estimate below :math:`3\cdot 10^{-5}` for the element (one slice, :math:`l=1`, :math:`|k_1|=0.5`: 2 up to 20.2 mrad in the focusing plane, 11.9 mrad in the defocusing plane), else the best one and a warning
      - :math:`\theta^2` times a coefficient of :math:`u=|k_1|l^2`, of the slices and of the method, in closed form, see :ref:`Body maps <sec.dynmap.body>`
      - :math:`|\Delta R_{12}|` at :math:`l=1`, :math:`k_1=10^{-6}`, :math:`\theta=10^{-2}`: :math:`1.25\cdot 10^{-5}` (2), :math:`1.84\cdot 10^{-10}` (4); max :math:`|\Delta R|` for :math:`k_1=0.5`: :math:`7.3\cdot 10^{-6}` (2), :math:`6.6\cdot 10^{-7}` (4); :math:`k_1=-0.5`: :math:`2.1\cdot 10^{-5}` (2), :math:`1.4\cdot 10^{-6}` (4)

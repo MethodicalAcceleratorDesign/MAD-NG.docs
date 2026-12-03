@@ -219,7 +219,7 @@ The :var:`drift_element`, :var:`patch_element`, :var:`extrn_element` and :var:`s
 	 A *number* specifying quadrupolar fringe field first and second parameter of SAD. (default: :const:`0`).
 
 **straight_field**
-	 A *logical* specifying if the field (and the coils) of the element are straight (:const:`true`) or follow the curved reference of its :var:`angle` (:const:`false`): a thick multipole with an :var:`angle` is tracked and surveyed as a straight :var:`rbend` or as a :var:`sbend` respectively, with its own strengths. (default: :const:`true`, :const:`false` for :var:`sbend`, :var:`true_rbend` for :var:`rbend`).
+	 A *logical* specifying if the field (and the coils) of the element are straight (:const:`true`) or follow the curved reference of its :var:`angle` (:const:`false`): a thick multipole with an :var:`angle` is tracked and surveyed as a straight :var:`rbend` or as a :var:`sbend` respectively, with its own strengths, except a :var:`quadrupole` with a gradient in the model :literal:`'TKT'` with :literal:`straight_field=true`, tracked between the faces of the straight :var:`rbend` with its exact map. (default: :const:`true`, :const:`false` for :var:`sbend`, :var:`true_rbend` for :var:`rbend`).
 
 
 Methods
@@ -362,7 +362,7 @@ The :var:`rbend` element is a rectangular bending magnet with a straight referen
 Quadrupole
 """"""""""
 
-The :var:`quadrupole` element is a straight focusing element. Its tracking is described in :ref:`Elements <sec.dynmap.elements>` and compared with lines of thin elements in :ref:`Lines of thin elements <sec.dynmap.thinlines>` of the chapter :doc:`Dynamic Maps <mad_phy_dynmap>`. It defines the following attributes. With a zero length, it is tracked as a thin kick of its integrated strengths :literal:`knl` and :literal:`ksl`, identical to a :var:`multipole` and as the other straight magnets, while its strengths :literal:`k0`, :literal:`k1`, :literal:`k2` and their skew counterparts are ignored with a warning:
+The :var:`quadrupole` element is a straight focusing element, also with a non-zero :literal:`angle`, which bends the reference but not the field (:literal:`straight_field=true`). Its tracking is described in :ref:`Elements <sec.dynmap.elements>` and compared with lines of thin elements in :ref:`Lines of thin elements <sec.dynmap.thinlines>` of the chapter :doc:`Dynamic Maps <mad_phy_dynmap>`. It defines the following attributes. With a zero length, it is tracked as a thin kick of its integrated strengths :literal:`knl` and :literal:`ksl`, identical to a :var:`multipole` and as the other straight magnets, while its strengths :literal:`k0`, :literal:`k1`, :literal:`k2` and their skew counterparts are ignored with a warning:
 
 **k0, k0s**
 	 A *number* specifying respectively the dipolar and skew strengths of the element [m\ :math:`^{-1}`]. (default: :const:`0`).

@@ -53,7 +53,7 @@ Body maps
 
 	   -(1+\delta) + (p_x^2+p_y^2)/(2(1+\delta)) + k_1(x^2-y^2)/2,
 
-	solved exactly with the momentum dependent focusing for the normal and skew (rotated frame) quadrupoles, and the residual part of the exact drift, of order :math:`(p_x^2+p_y^2)^2/(1+\delta)^3`, integrated with the kicks of the other multipoles. The linear optics and its chromatic dependence are hence exact at all orders of the damaps, and the slices only integrate the residual drift and the multipoles, e.g. :const:`5.7e-12` on :math:`x` and :const:`7.8e-12` on :math:`y` (proton of 450 GeV) between one slice of method :const:`2` and :const:`256` slices of method :const:`8` for :math:`l=1`, :math:`k_1=0.5`, :math:`x=-y=10^{-3}`, :math:`p_x=2p_y=2\cdot 10^{-4}`, :math:`p_t=10^{-2}`. The dipole fields :literal:`k0` and :literal:`k0s` of a quadrupole without :literal:`angle` are part of this exact solution, with their momentum dependence (the field is the one of a pure quadrupole around a shifted centre). The residual of the exact drift then acts along the orbit bent by the dipole. A dipole kick :math:`\theta = k_0l` leaves with one slice of method 2, for :math:`k_1\to 0`, the errors :math:`-\theta^2l/8` on :math:`R_{12}` and :math:`-\theta^2l/24` on :math:`R_{34}` (measured against 32 slices of method 8, :math:`l=1`, :math:`k_1=10^{-6}`, :math:`\theta=2\cdot10^{-3}`: :math:`-5.000\cdot10^{-7}` and :math:`-1.667\cdot10^{-7}`), and with one slice of method 4 the error :math:`-0.0186\,\theta^4l` on :math:`R_{12}`. With the gradient, the error of the matrix is, at the first order in the residual of the exact drift, :math:`\theta^2` times a coefficient that depends on :math:`u=|k_1|l^2` of the element, the plane of the dipole, the number of slices and the method. The rule uses this coefficient, in closed form and exact at this order for a kick :math:`\theta` in a principal plane of the gradient and equal slices: the error is the quadrature error of the kicks of the method on a product of trigonometric and hyperbolic functions of :math:`\sqrt{u}`. It is the error of the matrix for the element and all its slices, over the entries :math:`R_{11}, R_{12}/l, R_{21}l, R_{22}` of the two planes. The largest coefficient for :math:`\theta\to 0` (:math:`\theta=5` mrad, :math:`l=1`, protons of 6.5 TeV on axis) measured against a Runge-Kutta integration of the equations of motion and of their variational equations, independent of MAD-NG, is:
+	solved exactly with the momentum dependent focusing for the normal and skew (rotated frame) quadrupoles, and the residual part of the exact drift, of order :math:`(p_x^2+p_y^2)^2/(1+\delta)^3`, integrated with the kicks of the other multipoles. The linear optics and its chromatic dependence are hence exact at all orders of the damaps, and the slices only integrate the residual drift and the multipoles, e.g. :const:`5.7e-12` on :math:`x` and :const:`7.8e-12` on :math:`y` (proton of 450 GeV) between one slice of method :const:`2` and :const:`256` slices of method :const:`8` for :math:`l=1`, :math:`k_1=0.5`, :math:`x=-y=10^{-3}`, :math:`p_x=2p_y=2\cdot 10^{-4}`, :math:`p_t=10^{-2}`. The dipole fields :literal:`k0` and :literal:`k0s` of a quadrupole without :literal:`angle`, or with :literal:`angle` and :literal:`straight_field=true`, are part of this exact solution, with their momentum dependence (the field is the one of a pure quadrupole around a shifted centre). The residual of the exact drift then acts along the orbit bent by the dipole. A dipole kick :math:`\theta = k_0l` leaves with one slice of method 2, for :math:`k_1\to 0`, the errors :math:`-\theta^2l/8` on :math:`R_{12}` and :math:`-\theta^2l/24` on :math:`R_{34}` (measured against 32 slices of method 8, :math:`l=1`, :math:`k_1=10^{-6}`, :math:`\theta=2\cdot10^{-3}`: :math:`-5.000\cdot10^{-7}` and :math:`-1.667\cdot10^{-7}`), and with one slice of method 4 the error :math:`-0.0186\,\theta^4l` on :math:`R_{12}`. With the gradient, the error of the matrix is, at the first order in the residual of the exact drift, :math:`\theta^2` times a coefficient that depends on :math:`u=|k_1|l^2` of the element, the plane of the dipole, the number of slices and the method. The rule uses this coefficient, in closed form and exact at this order for a kick :math:`\theta` in a principal plane of the gradient and equal slices: the error is the quadrature error of the kicks of the method on a product of trigonometric and hyperbolic functions of :math:`\sqrt{u}`. It is the error of the matrix for the element and all its slices, over the entries :math:`R_{11}, R_{12}/l, R_{21}l, R_{22}` of the two planes. The largest coefficient for :math:`\theta\to 0` (:math:`\theta=5` mrad, :math:`l=1`, protons of 6.5 TeV on axis) measured against a Runge-Kutta integration of the equations of motion and of their variational equations, independent of MAD-NG, is:
 
 	.. list-table::
 	   :header-rows: 1
@@ -373,7 +373,71 @@ Body maps
 	     - 6.7e-8
 	     - 6.5e-6
 
-	A quadrupole with an :literal:`angle` and :literal:`fastmap=true` (see :ref:`Elements <sec.dynmap.elements>`) uses instead the paraxial thick map at :math:`\delta=0` with the focusing :math:`k_1+h k_0` and the dispersion linear in :math:`p_t`, as the matrices of PTC (:literal:`GETMAT7R`), the chromatic focusing being in the kicks through the residual of the exact drift, hence it converges with the slices. A quadrupole with :literal:`k0`, :literal:`k0s` and without gradient is a straight drift with kicks.
+	A quadrupole with :literal:`angle`, gradient and :literal:`straight_field=true` (default) uses the same exact map, with its dipole terms, along the chord :math:`l_c` of the arc, between the pole faces and the fringe fields of the straight :var:`rbend` (rotations by :literal:`e1+angle/2` and :literal:`e2+angle/2`), the reference time running along the arc. It becomes the quadrupole without angle when the angle vanishes, and an angle only bends the reference. The residual of the exact drift acts along the orbit, which enters the body with :math:`p_0=\sin(\alpha/2)` for an angle :math:`\alpha`, i.e. :math:`p(s)=p_0 C(s)-\theta S(s)/l` with :math:`\theta=k_0l` and :math:`C`, :math:`S` the functions of the gradient. The rule of the method above is applied to this orbit: the estimate of the error is the quadrature of :math:`\frac{3}{2}p^2` in the plane of the kick and :math:`\frac{1}{2}p^2` in the other one. The error of the matrix of one slice of method 2 (reference particle, :math:`l=1`, protons of 450 GeV, no fringe field, :math:`e_1=e_2=0`) is :math:`\alpha^2` times the coefficient below, at :math:`\alpha=5` mrad, measured against a Runge-Kutta integration of the straight Hamiltonian along the chord, independent of MAD-NG. The last column is the angle up to which the rule keeps the method 2 (0.1 mrad steps):
+
+	.. list-table::
+	   :header-rows: 1
+	   :widths: 20 25 25 30
+
+	   * - :math:`k_1` [m\ :math:`^{-2}`]
+	     - :math:`k_0l/\alpha`
+	     - coefficient
+	     - method 2 up to [mrad]
+	   * - :const:`0.5`
+	     - :const:`1`
+	     - :const:`0.1107`
+	     - :const:`16.4`
+	   * -
+	     - :const:`0`
+	     - :const:`0.0228`
+	     - :const:`36.2`
+	   * - :const:`-0.5`
+	     - :const:`1`
+	     - :const:`0.1356`
+	     - :const:`14.8`
+	   * -
+	     - :const:`0`
+	     - :const:`0.0425`
+	     - :const:`26.5`
+
+	The largest difference of :math:`x`, :math:`p_x`, :math:`y` and :math:`p_y` at the exit of the element with the default settings (one slice, the same element with :math:`k_0l=\alpha`), over the starting points :math:`0` and :math:`(x,p_x,y,p_y)=(10^{-3}, 2\cdot 10^{-4}, -10^{-3}, 10^{-4})` with :math:`p_t=0` and :math:`10^{-3}`, from the same integration is:
+
+	.. list-table::
+	   :header-rows: 1
+	   :widths: 20 25 25 30
+
+	   * - :math:`k_1` [m\ :math:`^{-2}`]
+	     - :math:`\alpha` [mrad]
+	     - method of the rule
+	     - largest difference
+	   * - :const:`0.5`
+	     - :const:`1`
+	     - :const:`2`
+	     - :const:`3.8e-11`
+	   * -
+	     - :const:`20`
+	     - :const:`4`
+	     - :const:`2.3e-8`
+	   * -
+	     - :const:`100`
+	     - :const:`6`
+	     - :const:`2.0e-8`
+	   * - :const:`-0.5`
+	     - :const:`1`
+	     - :const:`2`
+	     - :const:`1.6e-11`
+	   * -
+	     - :const:`20`
+	     - :const:`4`
+	     - :const:`1.9e-8`
+	   * -
+	     - :const:`100`
+	     - :const:`6`
+	     - :const:`1.8e-8`
+
+	With 16 slices of method 8, the difference is at most :const:`1.7e-15`, for these and for :math:`l=0.7`, :math:`k_1=0.161` at the same angles. For a gradient or a kick that is not in the plane of the angle (:literal:`k1s`, :literal:`k0s`), the estimate is an upper bound, hence the method can be higher than needed.
+
+	A quadrupole with an :literal:`angle`, :literal:`straight_field=false` and :literal:`fastmap=true` (see :ref:`Elements <sec.dynmap.elements>`) uses instead the paraxial thick map at :math:`\delta=0` with the focusing :math:`k_1+h k_0` and the dispersion linear in :math:`p_t`, as the matrices of PTC (:literal:`GETMAT7R`), the chromatic focusing being in the kicks through the residual of the exact drift, hence it converges with the slices. A quadrupole with :literal:`k0`, :literal:`k0s` and without gradient is a straight drift with kicks.
 
 **solenoid**
 	The exact map of the solenoid field :literal:`ks` (with the integrated field :literal:`ksi`), the multipoles being in the kicks.
@@ -407,7 +471,7 @@ The scheme and the maps of an element depend on its kind, its attributes and the
 	The model :literal:`'TKT'` uses the exact map of the bending magnet (curved for :var:`sbend`, straight for :var:`rbend` with :literal:`straight_field=true`) with the Yoshida scheme and the multipoles as kicks, or one thick map per slice if the element has only its dipole field or no field. The model :literal:`'DKD'` uses the exact curved (resp. straight) drift and puts the dipole field and the multipoles in the kicks. A weak or zero field and a small curvature do not change the model, because the exact body is regular (map of D. Sagan below :math:`10^{-3}` of bending angle per step, :math:`10^{-5}` for the straight body, and the exact drift without field, see :var:`sbend` in :ref:`Body maps <sec.dynmap.body>`): without multipoles the method does not matter, and with multipoles the rules of the other bends apply. With a multipole of order :math:`\geq 2` (gradient or higher, errors included), the multipoles are integrated by the kicks of the Yoshida scheme and the numerical order of the command is raised to :const:`4` at least (linear optics exact in the body), then according to the phase of their local gradient, see the attribute :literal:`method` of :doc:`track <mad_cmd_track>`. A bending magnet requires a positive length (an error is raised otherwise). An :var:`sbend` with a zero :literal:`angle` is a straight magnet, and an :var:`rbend` without :literal:`straight_field` is tracked as an :var:`sbend` with the pole faces :literal:`e1+angle/2` and :literal:`e2+angle/2`.
 
 **quadrupole**
-	The model :literal:`'TKT'` uses the thick map of the quadrupole with the Yoshida scheme: normal (:literal:`k1`), skew (:literal:`k1` and :literal:`k1s` in the frame rotated by :math:`-\frac{1}{2}\tan^{-1}(k1s/k1)`) or combined function (with :literal:`angle`). The dipole fields :literal:`k0` and :literal:`k0s` are in the normal and skew thick maps. The model :literal:`'DKD'`, or a quadrupole without :literal:`k1`, :literal:`k1s` and :literal:`angle`, uses the straight drift and the kicks. In the thick maps, the dipole fields raise a numerical method of the command to :const:`4`, :const:`6` or :const:`8`, see :ref:`Body maps <sec.dynmap.body>`. Without gradient, the rule of the dipole kicks applies (:const:`6` above 1 mrad per slice). With :literal:`'DKD'` and a gradient, a quadrupole without sextupole or higher component keeps the method of the command. A quadrupole with :literal:`angle` is tracked as a bending magnet in the model :literal:`'DKD'`, for :literal:`straight_field=true`, for :literal:`fastmap=false`, or for damaps of order :math:`> 2`. With a sextupole or higher component, a numerical order of the command is raised to :const:`4` at least, then according to the phase of the local gradient of the kicks plus the focusing :math:`k_1` of the thick map, which does not commute with the kicks, the own gradient being exact in the thick map.
+	The model :literal:`'TKT'` uses the thick map of the quadrupole with the Yoshida scheme: normal (:literal:`k1`), skew (:literal:`k1` and :literal:`k1s` in the frame rotated by :math:`-\frac{1}{2}\tan^{-1}(k1s/k1)`) or combined function (with :literal:`angle`). The dipole fields :literal:`k0` and :literal:`k0s` are in the normal and skew thick maps. The model :literal:`'DKD'`, or a quadrupole without :literal:`k1`, :literal:`k1s` and :literal:`angle`, uses the straight drift and the kicks. In the thick maps, the dipole fields raise a numerical method of the command to :const:`4`, :const:`6` or :const:`8`, see :ref:`Body maps <sec.dynmap.body>`. Without gradient, the rule of the dipole kicks applies (:const:`6` above 1 mrad per slice). With :literal:`'DKD'` and a gradient, a quadrupole without sextupole or higher component keeps the method of the command. A quadrupole with :literal:`angle` and a gradient (:literal:`k1` or :literal:`k1s`), for :literal:`straight_field=true` (default) in the model :literal:`'TKT'`, uses the exact thick map with its dipole terms along the chord between the pole faces of the straight :var:`rbend`, see :ref:`Body maps <sec.dynmap.body>` (an error is raised for :math:`|e+\text{angle}/2|\geq\pi/2` at a face). Without gradient, in the model :literal:`'DKD'`, or with :literal:`e1` or :literal:`e2` set to :const:`false` (parallel faces), it is tracked as a straight :var:`rbend`. For :literal:`straight_field=false`, it is tracked as an :var:`sbend`, except for :literal:`fastmap=true` with the model :literal:`'TKT'` and particles or damaps of order :math:`\leq 2`, tracked with the paraxial map of :ref:`Body maps <sec.dynmap.body>`. With a sextupole or higher component, a numerical order of the command is raised to :const:`4` at least, then according to the phase of the local gradient of the kicks plus the focusing :math:`k_1` of the thick map, which does not commute with the kicks, the own gradient being exact in the thick map.
 
 **sextupole**, **octupole**, **decapole**, **dodecapole**
 	The straight drift and the kicks with the Yoshida scheme, where a numerical order given by the command is raised to :const:`4` at least and on the local gradient of the kicks (see the attribute :literal:`method` of :doc:`track <mad_cmd_track>`), or a single kick for a zero length. With a non-zero :literal:`angle`, they are tracked as bending magnets.
