@@ -65,7 +65,7 @@ The :var:`errors` command supports the following attributes:
 **info**, **debug**
     A *number* specifying the information and the debugging levels. (default: :const:`nil`).
 
-The operations take place in the order: clear, load, assign :literal:`align`, :literal:`fcomp` and :literal:`mrerr`, then save. The elements with a name starting by :literal:`$` are skipped. The attributes :literal:`align`, :literal:`fcomp` and :literal:`mrerr` can contain deferred expressions evaluated for each element, e.g. :expr:`align={dx:=1e-4*randn()}` gives a different random :literal:`dx` to each element, while a *callable* computes the errors from the element, e.g. :expr:`fcomp=\e -> {dknl={0, 1e-3*e.k1}}` for a relative quadrupole error. The functions :literal:`randseed` and :literal:`randtn` of the :doc:`random <mad_mod_randnum>` module give reproducible and truncated Gaussian errors.
+The operations take place in the order: clear, load, assign :literal:`align`, :literal:`fcomp` and :literal:`mrerr`, then save. The elements with a name starting by :literal:`$` are skipped. The attributes :literal:`align`, :literal:`fcomp` and :literal:`mrerr` can contain deferred expressions evaluated for each element, e.g. :expr:`align={dx:=1e-4*randn()}` gives a different random :literal:`dx` to each element, while a *callable* computes the errors from the element, e.g. :expr:`fcomp=\e -> {dknl={0, 1e-3*e.k1*e.l}}` for a relative quadrupole error. The functions :literal:`randseed` and :literal:`randtn` of the :doc:`random <mad_mod_randnum>` module give reproducible and truncated Gaussian errors.
 
 The alignment errors belong to each occurrence of an element in the sequence, even when the same element object is reused, while the field and the monitor errors are attributes of the element shared by its occurrences: the method :literal:`unique` of the sequences gives independent elements.
 
@@ -112,7 +112,7 @@ The following example assigns random alignment errors and relative field errors:
     }
     randseed(1)
     errors { sequence=seq, select={pattern='^q'}, align={dx:=1e-4*randn()},
-             fcomp=\e -> {dknl={0, 1e-3*e.k1}} }
+             fcomp=\e -> {dknl={0, 1e-3*e.k1*e.l}} }
     print(seq:ealign(seq.qf).dx ~= seq:ealign(seq.qd).dx) -- true
     print(seq.qf.dknl[2], seq.qd.dknl[2])                 -- 0.0003 -0.0003
 
