@@ -63,10 +63,58 @@ Verified properties
 
 The maps of the misalignments were checked against exact properties (proton of 2 GeV at :math:`(x, p_x, y, p_y, t, p_t) = (2\cdot 10^{-3}, -3\cdot 10^{-4}, 10^{-3}, 2\cdot 10^{-4}, 10^{-3}, 10^{-3})`, :literal:`misalign=true`):
 
-- **Field-free element:** a particle moves on a straight line whatever the placement of a field-free element, hence a misaligned drift of 2 m must give a plain drift. It does to :math:`6\cdot 10^{-16}` for each of :literal:`dx`, :literal:`dy`, :literal:`dz`, :literal:`dtheta`, :literal:`dphi` and :literal:`dpsi` (:math:`10^{-3}` to :math:`0.3`), for the six together, and for :literal:`dir=-1`.
+- **Field-free element:** a particle moves on a straight line whatever the placement of a field-free element, hence a misaligned drift of 2 m must give a plain drift. It does to :math:`1.1\cdot 10^{-15}` on the six coordinates (in m and rad) for each of :literal:`dx`, :literal:`dy`, :literal:`dz`, :literal:`dtheta`, :literal:`dphi` and :literal:`dpsi` from :math:`10^{-3}` to :math:`0.3`, for the six together from :math:`10^{-3}` to :math:`0.2`, and for :literal:`dir=-1`. With the six together at :math:`0.3`, the particle is further than 1 m from the axis of the element and is lost.
 - **Translation:** a quadrupole displaced by :math:`(dx, dy)` gives exactly the map :math:`M(X-d)+d` of the quadrupole :math:`M` centred on the displaced axis.
 - **Roll:** the roll :literal:`dpsi` of a straight element gives exactly its :literal:`tilt` of the same angle.
-- **Closed orbit of a displaced quadrupole:** in a ring of eight FODO cells with bends (protons of 20 GeV, tunes 2.883 and 1.869), a thin quadrupole of strength :literal:`knl[2]` :math:`=k_1l=0.02` displaced by :literal:`dx` (:literal:`dy`) gives the closed orbit :math:`\theta\sqrt{\beta\beta_0}\cos(|\mu-\mu_0|-\pi Q)/(2\sin\pi Q)` of the dipole kick :math:`\theta = k_1l\,dx` (:math:`-k_1l\,dy`) of the field centred on the displaced axis, at all the elements of the ring: to :math:`10^{-10}` relative vertically for :math:`dy=10^{-4}` (scales as :math:`dy^2`, kinematic terms of the exact maps). Horizontally the relative difference is :math:`1.3\cdot 10^{-5}` for :math:`dx=10^{-4}` (:math:`2.8\cdot 10^{-10}` m on an orbit of :math:`2.2\cdot 10^{-5}` m): it is not an error of the maps but the second order orbit due to the geometric nonlinearity of the sector bends, proportional to :math:`dx` times the curvature, i.e. :math:`8.3\cdot 10^{-7}` and :math:`7.3\cdot 10^{-8}` with the angles of the bends divided by 10 and 100, and :math:`1.8\cdot 10^{-10}` (as :math:`dx^2`) without bends.
-- **Rolled bend:** a thin bend of angle :math:`\alpha` (:var:`multipole` with :literal:`knl[1]` and :literal:`angle` equal to :math:`\alpha`) rolled by :literal:`dpsi` gives in the same ring the closed orbit of the vertical kick :math:`-\alpha\,\text{dpsi}`, i.e. the deflection :math:`-\alpha` along :math:`x` rotates with the magnet, to :math:`5\cdot 10^{-5}` relative for :math:`\alpha=0.02` and :math:`5\cdot 10^{-7}` for :math:`\alpha=0.002` (scales as :math:`\alpha^2`, splitting of the thin bend, see :doc:`Dynamic Maps <mad_phy_dynmap>`), independently of :literal:`dpsi` (:math:`10^{-4}` and :math:`10^{-3}`).
+- **Displaced quadrupole:** the closed orbits below are those of a ring of eight cells of 9 m (protons of 20 GeV, tunes 2.444 and 1.800), with quadrupoles of 0.5 m, :math:`k_1=\pm 0.6`, sector bends of 2 m and :math:`2\pi/16`, drifts of 1 m, and the thin element at the end of the last cell. The closed orbit of :var:`twiss` is compared at all the elements with the orbit :math:`x = \theta\sqrt{\beta\beta_0}\cos(2\pi|\mu-\mu_0|-\pi Q)/(2\sin\pi Q)` of a kick :math:`\theta`, computed from the optics without misalignment. A thin quadrupole of strength :literal:`knl[2]` :math:`=k_1l=0.02` displaced by :literal:`dx` (:literal:`dy`) is the quadrupole centred on the displaced axis, i.e. its closed orbit is the one of the kick :math:`\theta = k_1l\,dx` (:math:`-k_1l\,dy`) in the optics with the quadrupole. The table gives the largest difference relative to the largest orbit, also with the angle of all the bends divided by 10 and 100:
+
+  .. list-table:: Closed orbit of a displaced thin quadrupole versus the formula of the kick.
+     :header-rows: 1
+     :widths: 34 30 36
+
+     * - Displacement
+       - Angle of the bends
+       - Largest relative difference
+     * - :math:`dx=10^{-4}` m
+       - 1
+       - 2.7e-6
+     * -
+       - 1/10
+       - 4.5e-7
+     * -
+       - 1/100
+       - 4.4e-8
+     * - :math:`dx=10^{-3}` m
+       - 1
+       - 2.7e-5
+     * - :math:`dy=10^{-4}` m
+       - 1
+       - 7.6e-12
+     * - :math:`dy=10^{-3}` m
+       - 1
+       - 7.6e-10
+
+  The horizontal difference is the second order orbit due to the geometric nonlinearity of the sector bends: it is proportional to :math:`dx` and vanishes with the curvature. The vertical one grows as :math:`dy^2` (kinematic terms of the exact maps).
+- **Rolled bend:** a thin bend of angle :math:`\alpha` (:var:`multipole` with :literal:`knl[1]` and :literal:`angle` equal to :math:`\alpha`) rolled by :literal:`dpsi` gives, in the same ring, the closed orbit of the vertical kick :math:`\theta=-\alpha\,\text{dpsi}`, i.e. the deflection :math:`-\alpha` along :math:`x` rotates with the magnet. The difference grows as :math:`\alpha^2` (splitting of the thin bend, see :doc:`Dynamic Maps <mad_phy_dynmap>`):
+
+  .. list-table:: Closed orbit of a rolled thin bend versus the formula of the kick.
+     :header-rows: 1
+     :widths: 34 30 36
+
+     * - :math:`\alpha` [rad]
+       - dpsi [rad]
+       - Largest relative difference
+     * - 0.02
+       - 1e-4
+       - 5.0e-5
+     * -
+       - 1e-3
+       - 5.0e-5
+     * - 0.002
+       - 1e-4
+       - 5.0e-7
+     * -
+       - 1e-3
+       - 6.7e-7
 
 The continuity of the global ray between :var:`survey` and :var:`track` through the misaligned elements, the tilts and the patches is checked in :doc:`Geometric Maps <mad_phy_geomap>`.

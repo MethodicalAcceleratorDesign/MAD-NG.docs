@@ -84,6 +84,20 @@ The command :var:`match` varies knobs to satisfy constraints. Here it varies fou
             status, ncall, v.kqf, v.kqd, v.ksf, v.ksd)
                    -- FMIN 16 kqf=0.286897 kqd=-0.290635 ksf=0.234387 ksd=-0.304375
 
+Geometry and output files
+-------------------------
+
+The command :var:`survey` computes the geometry of the reference orbit in the global frame. The ring must close: the end of the sequence is at the origin and the direction :math:`\theta` has turned by :math:`2\pi`, negatively since a positive angle bends toward :math:`-x`. The tables of the commands are written in TFS files by the method :literal:`write`, with the name of the file (the extension :literal:`.tfs` is added) and the list of the columns wanted.
+
+.. code-block:: mad
+
+    local survey in MAD
+    local sv = survey { sequence=ring }
+    local n  = #sv
+    printf("closure: %.0e m, theta=%.6f\n", math.abs(sv.x[n])+math.abs(sv.z[n]), sv.theta[n])
+                              -- closure: 9e-14 m, theta=-6.283185
+    twiss { sequence=ring }:write('ring', {'name', 'kind', 's', 'beta11', 'beta22', 'dx'})
+
 Amplitude detuning and RDTs
 ---------------------------
 
@@ -155,7 +169,7 @@ The command :var:`track` follows particles through the same maps. The next examp
                   -- x0=1.0e-03 tracked=0.40020120 predicted=0.40020115 diff=5.67e-08
                   -- x0=2.0e-03 tracked=0.40080499 predicted=0.40080459 diff=4.02e-07
 
-The tune without detuning is 0.4, i.e. the octupoles shift it by :math:`5.0\cdot 10^{-5}`, :math:`2.0\cdot 10^{-4}` and :math:`8.0\cdot 10^{-4}`. The difference between the tracked and the predicted tunes grows by 8.4 and 7.1 when :math:`x_0` doubles, about as :math:`x_0^3`: it contains the terms of higher order, which are not in the detuning of first order nor in the linear action :math:`\gamma_x x_0^2`.
+The tune without detuning is 0.4, i.e. the octupoles shift it by :math:`5.0\cdot 10^{-5}`, :math:`2.0\cdot 10^{-4}` and :math:`8.0\cdot 10^{-4}`. The difference between the tracked and the predicted tunes is at most :math:`1.3\cdot 10^{-4}`, :math:`2.8\cdot 10^{-4}` and :math:`5.0\cdot 10^{-4}` of this shift and grows about as :math:`x_0^3`: the matched sextupoles distort the action, linear in :math:`x_0` relative to :math:`J_x`. It changes its sign with :math:`x_0`: for :math:`-x_0`, the differences are :math:`-8.2\cdot 10^{-9}`, :math:`-7.2\cdot 10^{-8}` and :math:`-6.3\cdot 10^{-7}`. With the sextupoles off, it is :math:`1.3\cdot 10^{-9}` at :math:`x_0=10^{-3}` and :math:`-4.5\cdot 10^{-8}` at :math:`2\cdot 10^{-3}`.
 
 Errors and orbit correction
 ---------------------------

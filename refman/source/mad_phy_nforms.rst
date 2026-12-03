@@ -65,7 +65,7 @@ term of order :math:`p` in the knobs                                            
 
 For example, a map of order 3 gives the chromaticities of order 2, the first order detuning and the RDTs of degree 3 (sextupoles), and a map of order 4 the RDTs of degree 4 (octupoles) and the chromatic detuning :math:`\partial^2 q_1/\partial J_x\partial p_t`. The RDTs of degree :math:`n` are determined by the map of order :math:`n-1`, but the generating function is stored with the order of the map, hence the order :math:`n`. The default total order :expr:`to=mo+po` of a damap with knobs satisfies the rule of the knobs, while :expr:`to=mo` keeps the knob terms of order :math:`p` only for the quantities of order :math:`\leq` :literal:`mo` :math:`-\,p`, e.g. for :expr:`mo=3` the first order knob terms of the tunes but not those of the detuning nor of :math:`h_{3000}`. A damap with orders per variable, :expr:`damap{xy=n, pt=m}`, needs :math:`m \leq n` (:var:`track` warns otherwise, and the chromaticities are wrong), and :math:`m` bounds the orders in :math:`p_t`, e.g. :expr:`damap{xy=5, pt=1}` gives the detuning of order 2 and the first order chromatic detuning, but not the chromaticity of order 2.
 
-These rules were checked on a ring of four cells with sextupoles and bends against the tunes of the order-1 maps of :var:`twiss` at five values of :literal:`deltap`, fitted by a polynomial in :math:`p_t`: the chromaticities of order 1, 2 and 3 agree to 10, 9 and 5 digits (the limit of the finite difference). With knobs on a quadrupole and an octupole, the first and second order tune coefficients agree with two and five twiss to :math:`10^{-9}`, the knob coefficient of the octupole detuning with :math:`\beta_x^2/(32\pi)` to 12 digits, and the knob coefficient of :math:`h_{3000}` of a sextupole with :math:`\beta_x^{3/2}/48` to 13 digits.
+These rules were checked on the ring of four cells with sextupoles and bends of the example below. The chromaticities of order 1, 2 and 3 of the map of order 4 are compared with the derivatives at zero of the polynomial of degree 6 in :math:`p_t` through the tunes of the order-1 maps of :var:`twiss` at seven values of :literal:`deltap` (multiples of :math:`h=10^{-3}`): the relative differences are :math:`2.7\cdot 10^{-10}`, :math:`6.5\cdot 10^{-10}` and :math:`5\cdot 10^{-6}`, and decrease with :math:`h` as the finite differences (:math:`h^6`, :math:`h^6` and :math:`h^4`). With a knob on the strengths of the four focusing quadrupoles, the first order tune coefficient agrees with the Richardson extrapolation of the centred differences of the tunes to :math:`3\cdot 10^{-10}`. In a FODO cell, the knob coefficient of the octupole detuning agrees with :math:`\beta_x^2/(32\pi)` and the one of :math:`h_{3000}` and :math:`h_{1020}` of a sextupole with :math:`\beta_x^{3/2}/48` and :math:`\beta_x^{1/2}\beta_y/16` to :math:`10^{-12}`.
 
 Radiating Maps
 --------------
@@ -84,7 +84,50 @@ where :math:`\alpha_k T_0` is the damping decrement per turn of the mode :math:`
 
 with the partition numbers :math:`J_x = 1 - I_4/I_2`, :math:`J_y = 1`, :math:`J_\epsilon = 2 + I_4/I_2` of the synchrotron radiation integrals and the energy lost per turn :math:`U_0/E = C_\gamma\beta^3E^3 I_2/(2\pi)`, :math:`C_\gamma = 4\pi r_e/(3(m_ec^2)^3)`, hence their sum is :math:`2U_0/E` (Robinson theorem, :math:`\sum J_k = 4`).
 
-These properties were checked on the ring of four cells with an RF cavity of the example of :doc:`Emittances <mad_cmd_emit>` (positrons of 1 GeV, :math:`U_0/E = 1.736961\cdot 10^{-5}`): with 32 slices per element, the decrements given by the moduli of the eigenvalues of the order-1 map are :const:`3.558601e-6`, :const:`8.684808e-6` and :const:`2.249582e-5`, i.e. the vertical one equals :math:`U_0/(2E)` to :math:`2\cdot 10^{-7}`, their sum equals :math:`2U_0/E` to :math:`2.4\cdot 10^{-7}` (:math:`1.6\cdot 10^{-6}` with one slice), and the horizontal and longitudinal ones equal :math:`J_xU_0/(2E)` and :math:`J_\epsilon U_0/(2E)` of the integrals to :math:`-6.4\cdot 10^{-5}` and :math:`10^{-5}`, while one slice per element moves :math:`5\%` of the horizontal damping to the longitudinal mode, as for the emittances. The tunes of :func:`normal` are the phases of the eigenvalues, equal to those of :var:`twiss` to all printed digits, e.g. :math:`q_3 = 0.0027205` instead of :const:`0.0027414` without radiation, since the RF phase moves to compensate the losses. The energy offset of the closed orbit after the cavity is :math:`p_t = 8.684859\cdot 10^{-6} = U_0/(2E)` to :math:`6\cdot 10^{-6}`, i.e. the energy sawtooth of these uniform losses is centred on the reference energy, as required at first order by the periodicity of the time of flight.
+These properties were checked on the ring of four cells with an RF cavity of the example of :doc:`Emittances <mad_cmd_emit>` (positrons of 1 GeV, :math:`U_0/E = 1.736962\cdot 10^{-5}` from :math:`I_2`). The table gives the decrements :math:`-\ln|\lambda_k|` of the order-1 map of :var:`cofind` with :literal:`radiate=true`, their relative differences to :math:`J_kU_0/(2E)`, with the integrals of :var:`twiss`, and of their sum to :math:`2U_0/E`:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 16 28 28 28
+
+   * - Slices
+     - Decrement
+     - Value
+     - Relative difference
+   * - 1
+     - x
+     - 3.556868e-6
+     - -5.5e-4
+   * -
+     - y
+     - 8.684817e-6
+     - 9.5e-7
+   * -
+     - t
+     - 2.249759e-5
+     - 8.9e-5
+   * -
+     - sum
+     -
+     - 1.2e-6
+   * - 32
+     - x
+     - 3.558779e-6
+     - -1.4e-5
+   * -
+     - y
+     - 8.684808e-6
+     - -9.8e-8
+   * -
+     - t
+     - 2.249564e-5
+     - 2.1e-6
+   * -
+     - sum
+     -
+     - -1.5e-7
+
+The tunes of :func:`normal` are the phases of the eigenvalues, equal to those of :var:`twiss`, e.g. :math:`q_3 = 0.0027205` instead of :const:`0.0027414` without radiation, since the RF phase moves to compensate the losses. The energy offset of the closed orbit after the cavity is :math:`p_t = 8.684859\cdot 10^{-6} = U_0/(2E)` to :math:`6\cdot 10^{-6}` (32 slices), i.e. the energy sawtooth of these uniform losses is centred on the reference energy, as required at first order by the periodicity of the time of flight.
 
 Resonance Driving Terms
 -----------------------

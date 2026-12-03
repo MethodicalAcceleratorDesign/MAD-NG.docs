@@ -90,9 +90,9 @@ where :math:`h` is the curvature of the reference orbit, :math:`q` the charge of
    * - electrostatic separator
      - :math:`-\sqrt{(1/\beta_0+p_t+e_xx+e_yy)^2-1/(\beta_0\gamma_0)^2-p_x^2-p_y^2}`
    * - RF cavity
-     - :math:`-p_z - (V/l\omega P_0c)\cos(\phi-\omega t)`
+     - :math:`-p_z - (V/l\omega P_0c)\cos[\phi-\omega t+\omega(s-l/2)/\beta_0]`
 
-where :math:`(e_x, e_y) = e(E_x, E_y)/(P_0c)` is the normalized electric field, and :math:`V`, :math:`l`, :math:`\omega=2\pi f/c` and :math:`\phi=2\pi\,\text{lag}` are the voltage, length, frequency and phase of the cavity. The canonical momenta differ from the kinetic momenta only inside the solenoids, and the energy :math:`p_t` includes the electrostatic potential inside the separators. The bodies whose Hamiltonian is solved exactly (drift, dipole, solenoid, separator) use this solution. The others are split into exact parts composed by a symplectic scheme, see :doc:`Dynamic Maps <mad_phy_dynmap>` and :doc:`Integrators <mad_phy_integrators>`.
+where :math:`(e_x, e_y) = e(E_x, E_y)/(P_0c)` is the normalized electric field, and :math:`V`, :math:`l`, :math:`\omega=2\pi f/c` and :math:`\phi=2\pi\,\text{lag}` are the voltage, length, frequency and phase of the cavity, and :math:`s` is measured from its entry: the time runs in the body (total path) and the reference particle sees the phase :math:`\phi` at the centre. With :literal:`no_cavity_totalpath=true`, the phase is :math:`\phi-\omega t`. The canonical momenta differ from the kinetic momenta only inside the solenoids, and the energy :math:`p_t` includes the electrostatic potential inside the separators. The bodies whose Hamiltonian is solved exactly (drift, dipole, solenoid, separator) use this solution. The others are split into exact parts composed by a symplectic scheme, see :doc:`Dynamic Maps <mad_phy_dynmap>` and :doc:`Integrators <mad_phy_integrators>`.
 
 .. _sec.phy.signs:
 
@@ -119,7 +119,7 @@ Hence, for a positive charge:
 - a positive :literal:`k1s` gives a positive :math:`p_y` to a particle at :math:`x>0`;
 - a positive :literal:`kick` of an :var:`hkicker` (:var:`vkicker`) increases :math:`p_x` (:math:`p_y`);
 - a positive :literal:`ex` (:literal:`ey`) of an :var:`elseparator` increases :math:`p_x` (:math:`p_y`);
-- a cavity gives :math:`\Delta p_t = qV\sin(2\pi\,\text{lag}-\omega t)/(P_0c)`.
+- a thin cavity gives :math:`\Delta p_t = qV\sin(2\pi\,\text{lag}-\omega t)/(P_0c)`.
 
 All these effects change sign with the charge, e.g. an electron in the lattice of a proton beam is bent away from the reference orbit by a positive :literal:`angle` whose field :literal:`k0` follows the angle. The angle itself, i.e. the geometry, does not depend on the beam. For the lattices written with the strengths seen by the beam (MAD-X), see :literal:`nocharge` in :doc:`beam <mad_gen_beam>`. The directions of tracking and of the sequences are described in :ref:`Directions and misalignments <sec.elm.directions>`.
 
@@ -141,6 +141,7 @@ The maps rely on the following hypotheses:
 Verified properties
 -------------------
 
+- **Equations of motion:** the Hamiltonians of the table, integrated numerically from the coordinates :math:`(2\cdot 10^{-3}, -3\cdot 10^{-3}, 10^{-3}, 2\cdot 10^{-3}, 10^{-2}, 5\cdot 10^{-3})` by a fourth order Runge-Kutta scheme (protons of 2 GeV, 2000 steps, 4000 for the cavity), give the coordinates of :var:`track` (:literal:`nslice=100`, order 8, no fringe fields) within :math:`4\cdot 10^{-13}` (m or rad) after a drift of 2 m, and 1 m of a quadrupole with :math:`k_1=0.5` and :math:`k_{1s}=0.3`, a sextupole with :math:`k_2=50` and :math:`k_{2s}=20`, a sector bend of 0.1 rad with :math:`k_0=0.11`, a solenoid with :math:`k_s=0.7`, a separator of 3 and -2 MV/m, and a cavity of 5 MV, 400 MHz and lag 0.1.
 - **Local system:** along a survey with tilted bends and rotations starting from :math:`(\theta, \phi, \psi) = (0.5, 0.1, -0.2)`, the columns of :math:`W` satisfy :math:`x \times y = s` to :math:`3.3\cdot 10^{-16}`, i.e. :math:`(x, y, s)` is right-handed. The direction of the motion in the drifts equals the column :math:`s` to :math:`3.3\cdot 10^{-16}`.
 - **Orientation of x:** the middle of a bend of 2 m and angle 0.4 is at :math:`x = -0.0997` m of its entry frame. The orbit bends toward :math:`-x` and the centre of curvature is at :math:`-x`, i.e. :math:`x` points outward of a ring of positive angles.
 - **Angles:** :math:`\theta` increases toward :math:`+X` and :math:`\phi` is positive for a reference orbit going up (:math:`+Y`). The matrices :math:`R_y(\theta)`, :math:`R_x(-\phi)` and :math:`R_z(\psi)` are the matrices :math:`\Theta`, :math:`\Phi` and :math:`\Psi` of MAD-X (section Conventions of its user guide), see also the signs in :doc:`Geometric Maps <mad_phy_geomap>`.
