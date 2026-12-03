@@ -6,13 +6,7 @@
 Random Numbers
 **************
 
-The module :mod:`gmath` provides few Pseudo-Random Number Generators (PRNGs). The default implementation is the *Xoshiro256\*\** (XOR/shift/rotate) variant of the `XorShift <https://en.wikipedia.org/wiki/Xorshift>`_ PRNG family [XORSHFT03]_, an all-purpose, rock-solid generator with a period of :math:`2^{256}-1` that supports long jumps of period :math:`2^{128}`. This PRNG is also the default implementation of recent versions of Lua (not LuaJIT, see below) and GFortran. See https://prng.di.unimi.it for details about Xoshiro/Xoroshiro PRNGs.
-
-The module :mod:`math` of LuaJIT provides an implementation of the *Tausworthe* PRNG [TAUSWTH96]_, which has a period of :math:`2^{223}` but doesn't support long jumps, and hence uses a single global PRNG.
-
-The module :mod:`gmath` also provides an implementation of the simple global PRNG of MAD-X for comparison.
-
-It's worth mentioning that none of these PRNG are cryptographically secure generators, they are nevertheless superior to the commonly used *Mersenne Twister* PRNG [MERTWIS98]_, with the exception of the MAD-X PRNG.
+The module :mod:`gmath` provides Pseudo-Random Number Generators (PRNGs) with uniform, gaussian, truncated gaussian and Poisson distributions, see `Generators`_ for their algorithms. They are used e.g. by the :doc:`errors <mad_cmd_errors>` command and by the quantum radiation.
 
 All PRNG *functions* (except constructors) are wrappers around PRNG *methods* with the same name, and expect an optional PRNG :obj:`prng_` as first parameter. If this optional PRNG :obj:`prng_` is omitted, i.e. not provided, these functions will use the current global PRNG by default.
 
@@ -107,15 +101,70 @@ Iterators
 
    Return an :type:`ipairs` iterator suitable for generic :const:`for` loops. The generated values are those returned by :func:`prng:rand()`. 
 
+Generators
+==========
+
+The default PRNG of the module :mod:`gmath` is the *Xoshiro256\*\** (XOR/shift/rotate) variant of the `XorShift <https://en.wikipedia.org/wiki/Xorshift>`_ PRNG family [XORSHFT03]_, an all-purpose, rock-solid generator with a period of :math:`2^{256}-1` that supports long jumps of period :math:`2^{128}`. This PRNG is also the default implementation of recent versions of Lua (not LuaJIT, see below) and GFortran. See https://prng.di.unimi.it for details about Xoshiro/Xoroshiro PRNGs.
+
+The module :mod:`math` of LuaJIT provides an implementation of the *Tausworthe* PRNG [TAUSWTH96]_, which has a period of :math:`2^{223}` but doesn't support long jumps, and hence uses a single global PRNG.
+
+The module :mod:`gmath` also provides an implementation of the simple global PRNG of MAD-X for comparison.
+
+It's worth mentioning that none of these PRNG are cryptographically secure generators, they are nevertheless superior to the commonly used *Mersenne Twister* PRNG [MERTWIS98]_, with the exception of the MAD-X PRNG.
+
 Verified properties
 ===================
 
-For :math:`10^6` draws of one generator, the moments agree with the distributions within the statistical errors:
+For :math:`10^6` draws of the generator :expr:`randnew():randseed(1)`, the moments agree with the distributions within the statistical errors:
 
-- :func:`randn`: mean 0.0001, variance 1.0002, skewness 0.0010 and kurtosis 2.9936, against 0, 1, 0 and 3 within :math:`10^{-3}`, :math:`1.4\cdot 10^{-3}`, :math:`3.9\cdot 10^{-3}` and :math:`9.8\cdot 10^{-3}`.
-- :func:`rand`: mean 0.5000 and variance 0.08339, against :math:`1/2` and :math:`1/12`.
-- :func:`randp` with :math:`\lambda = 3.7` (photons of the quantum radiation): mean 3.6986 and variance 3.6937.
-- :func:`randtn` with the cut 2 (errors): no draw beyond the cut, and a variance of 0.7736, against :math:`1 - 2c\,\varphi(c)/(2\Phi(c)-1) = 0.7737` for the truncated normal distribution.
+.. list-table::
+   :header-rows: 1
+   :widths: 30 20 25 25
+
+   * - Distribution
+     - Moment
+     - Measured
+     - Exact (statistical error)
+   * - :func:`randn`
+     - mean
+     - 0.0005
+     - 0 (0.0010)
+   * -
+     - variance
+     - 0.9996
+     - 1 (0.0014)
+   * -
+     - skewness
+     - -0.0009
+     - 0 (0.0024)
+   * -
+     - kurtosis
+     - 2.9924
+     - 3 (0.0049)
+   * - :func:`rand`
+     - mean
+     - 0.50014
+     - :math:`1/2` (0.00029)
+   * -
+     - variance
+     - 0.08334
+     - :math:`1/12` (0.00007)
+   * - :func:`randp`, :math:`\lambda=3.7`
+     - mean
+     - 3.7008
+     - 3.7 (0.0019)
+   * -
+     - variance
+     - 3.7028
+     - 3.7 (0.0056)
+   * - :func:`randtn`, cut 2
+     - variance
+     - 0.7741
+     - :math:`1-2c\,\varphi(c)/(2\Phi(c)-1)=0.7737` (0.0009)
+   * -
+     - largest value
+     - 1.99999
+     - 2
 
 References
 ==========

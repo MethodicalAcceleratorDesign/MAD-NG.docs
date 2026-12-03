@@ -112,7 +112,7 @@ In the following methods, :var:`r_` is an optional result GTPSA, and the methods
 Sizes and Indexing
 ------------------
 
-- :literal:`tpsa:nv()`, :literal:`tpsa:np()`, :literal:`tpsa:maxord()` and :literal:`tpsa:maxlen()` return the number of variables, the number of parameters, the maximum order and the number of coefficients of the descriptor.
+- :literal:`tpsa:nv()` and :literal:`tpsa:np()` return the number of variables and the number of parameters (followed by their order :var:`po`) of the descriptor, :literal:`tpsa:maxord()` its maximum order, and :literal:`tpsa:maxlen([mo])` the number of coefficients up to the order :var:`mo` (default: :literal:`tpsa.mo`).
 - :literal:`tpsa:mord([hi])` returns the working order of the GTPSA, or its current polynomial order if :var:`hi` is :const:`true`, and :literal:`tpsa:mlen([hi])` the number of coefficients through that order.
 - :literal:`tpsa:desc()` returns the descriptor, :literal:`tpsa:nam()` and :literal:`tpsa:setnam(s)` get and set the name of the GTPSA.
 - :literal:`tpsa:isnul()` returns :const:`true` if all the coefficients are zero, :literal:`tpsa:isval()` if the GTPSA is a constant, and :literal:`tpsa:isvalid()` if it is consistent.
@@ -127,7 +127,7 @@ Getters and Setters
 - :literal:`tpsa:clear()` sets all the coefficients to zero, :literal:`tpsa:setval(v0)` sets the GTPSA to the constant :var:`v0`, :literal:`tpsa:setvar(v0, iv, [scl])` to :math:`v_0 + \text{scl}\,\delta x_{iv}` (the variable :var:`iv`), :literal:`tpsa:setprm(v0, ip)` to :math:`v_0` plus the parameter :var:`ip` (the allocated order must be at least 1), and :literal:`tpsa:fill(v)` fills all the coefficients with :var:`v`.
 - :literal:`tpsa:totable([prm])` returns a *table* mapping the monomials (as strings) to the coefficients, and :literal:`tpsa:fromtable(t)` sets the GTPSA from such a *table*.
 - :literal:`tpsa:cpy(m, r)` and :literal:`tpsa:cpy_sparse(sm, r)` copy the coefficient of the monomial :var:`m` (or of the sparse monomial :var:`sm`) to :var:`r`.
-- :literal:`tpsa:iter([m], [i])` iterates over the non-zero coefficients, e.g. :expr:`for i,c,m in t:iter(m) do ... end`, where :literal:`i` is the index of the coefficient (from :const:`1`, as :literal:`get_idx`), :literal:`c` the coefficient and :literal:`m` the monomial filled when given.
+- :literal:`tpsa:iter([m], [i])` iterates over the non-zero coefficients, see `Iterators`_.
 
 Orders
 ------
@@ -158,7 +158,7 @@ Algebra Methods
 - :literal:`tpsa:deriv(iv|m)` and :literal:`tpsa:integ(iv)` return the derivative by the variable :var:`iv` (or the monomial :var:`m`) and the integral by the variable :var:`iv`.
 - :literal:`tpsa:poisbra(t2, [nv])` returns the Poisson bracket with :var:`t2`.
 - :literal:`tpsa:eval(x)` returns the value at the deviations :var:`x` (a *list* or a *vector*) from the expansion point.
-- :literal:`tpsa:abs([r_])` returns :math:`|x|` as :math:`x` or :math:`-x` following the sign of the constant term (including :math:`-0`), :literal:`tpsa:norm()` returns the sum of the absolute values of the coefficients, :literal:`tpsa:dif(t2)` their relative difference with :var:`t2`, and :literal:`tpsa:divc(t2, [r_], [tol])` the division with a check of the constant term.
+- :literal:`tpsa:abs([r_])` returns :math:`|x|` as :math:`x` or :math:`-x` following the sign of the constant term (including :math:`-0`), :literal:`tpsa:norm()` returns the sum of the absolute values of the coefficients, :literal:`tpsa:dif(t2, [r_])` the GTPSA of the relative differences :math:`(t_i - t_{2,i})/\max(|t_i|,1)` of the coefficients, and :literal:`tpsa:divc(t2, [r_], [tol])` the division with a check of the constant term.
 - :literal:`tpsa:scl(v, [r_])` returns :math:`v\,t` (in :var:`r_`), and :literal:`tpsa:acc([v], r)` accumulates :math:`v\,t` in :var:`r`, i.e. :math:`r \mathrel{+}= v\,t`.
 - The fused operations :literal:`axpb` (:math:`a x + b`), :literal:`axpbypc` (:math:`a x + b y + c`), :literal:`axypb` (:math:`a x y + b`), :literal:`axypbzpc`, :literal:`axypbvwpc`, :literal:`ax2pby2pcz2` (:math:`a x^2 + b y^2 + c z^2`), :literal:`axpsqrtbpcx2` (:math:`a x + \sqrt{b + c x^2}`), :literal:`logaxpsqrtbpcx2` and :literal:`logxdy` (:math:`\log(x/y)`) avoid temporaries.
 - The generic functions of the :doc:`gmath <mad_mod_functions>` module apply to the GTPSA, e.g. :literal:`inv`, :literal:`invsqrt`, :literal:`sqrt`, :literal:`exp`, :literal:`log`, :literal:`sin`, :literal:`cos`, :literal:`tan`, :literal:`cot`, :literal:`sinh`, :literal:`cosh`, :literal:`tanh`, :literal:`coth`, :literal:`asin`, :literal:`acos`, :literal:`atan`, :literal:`acot`, :literal:`asinh`, :literal:`acosh`, :literal:`atanh`, :literal:`acoth`, :literal:`sinc`, :literal:`sinhc`, :literal:`asinc`, :literal:`asinhc`, :literal:`erf`, :literal:`erfc`, :literal:`erfcx`, :literal:`erfi`, :literal:`wf`, :literal:`hypot`, :literal:`hypot3`, :literal:`atan2`, :literal:`sincos`, :literal:`sincosh` and the functions of square roots :literal:`sincosq`, etc. The results are allocated at the order of the input by default: to retain higher nonlinear orders of a parameter, supply a result with that order, e.g. :expr:`sin(p, p:same(nil, 4))`. An error "invalid domain" is raised when the constant term is outside the domain of the function or at a singular point of its derivatives, e.g. :literal:`log`, :literal:`sqrt` and :literal:`invsqrt` of a real constant term :math:`\leq 0`, :literal:`inv` of :math:`0`, :literal:`asin` and :literal:`acos` at :math:`\pm 1`, :literal:`atan`, :literal:`acot` and :literal:`asinh` of a *ctpsa* at :math:`\pm i`, and for :expr:`num ^ tpsa` with :math:`num \leq 0`, respectively :expr:`num ^ ctpsa` with :math:`num = 0`. The coefficients of the functions are computed to a relative error of a few :math:`10^{-15}` up to high orders (e.g. :literal:`atan` of :math:`3+x` up to the order :const:`60`, :literal:`sinc` and :literal:`sinhc` for constant terms from :math:`10^{-9}` to :math:`100`, :literal:`tanh` and :literal:`coth` up to :math:`19`), and to a few :math:`10^{-14}` for the functions of square roots :literal:`sincosq`, :literal:`sincoshq`, :literal:`sincosmq`, :literal:`sincoshmq` at large constant terms (:math:`|a_0|` from :const:`100` to :const:`1000`), with two limits:
@@ -174,7 +174,7 @@ Complex Methods
 Input and Output
 ----------------
 
-- :literal:`tpsa:print([name], [eps], [nohdr])` and :literal:`tpsa:write(file, [name], [eps])` print the coefficients larger than :var:`eps` (default: :literal:`MAD.option.prteps`), and :literal:`tpsa:read(file)` returns the *tpsa* or *ctpsa* read from :var:`file`.
+- :literal:`tpsa:print([name], [eps], [nohdr])` and :literal:`tpsa:write([file], [name], [eps], [nohdr])` print the coefficients larger than :var:`eps` (default: :literal:`MAD.option.prteps`), and :literal:`tpsa:read(file)` returns the *tpsa* or *ctpsa* read from :var:`file`.
 
 Operators
 =========
@@ -227,7 +227,7 @@ Iterators
 .. function:: tpsa:iter([m_,] [i_])
               ipairs(tpsa)
 
-   Return an iterator over the non-zero coefficients of the GTPSA in the order of their indexes, returning the index of the coefficient (as :literal:`get_idx`) and its value, and the *monomial* :var:`m_` filled with the exponents of the coefficient if it is given (a *monomial* or its size). The optional index :var:`i_` (default: :const:`1`) starts the iteration at this coefficient.
+   Return an iterator over the non-zero coefficients of the GTPSA in the order of their indexes, returning the index of the coefficient (as :literal:`get_idx`) and its value, and the *monomial* :var:`m_` filled with the exponents of the coefficient if it is given (a *monomial* or its initial value, e.g. :expr:`'00'`). The optional index :var:`i_` (default: :const:`1`) starts the iteration at this coefficient, i.e. :expr:`t:iter(i)` with a single number starts at the coefficient :literal:`i`.
 
    Example: :expr:`for _,v in t:iter(m) do print(m:tostring(), v) end`.
 

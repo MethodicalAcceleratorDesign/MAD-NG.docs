@@ -10,7 +10,7 @@ This chapter describes :type:`range` and :type:`logrange` objects that are usefu
 Examples
 ========
 
-The following example creates ranges and logarithmic ranges by step or by number of points, and applies operators to them, where the multiplication scales the stop and the step, i.e. keeps the number of points:
+The following example creates ranges and logarithmic ranges by step or by number of points, and applies operators to them, where the multiplication scales the stop and the step but not the start, hence the number of points can change:
 
 .. code-block:: mad
 
@@ -21,6 +21,10 @@ The following example creates ranges and logarithmic ranges by step or by number
     local l = nlogrange(1, 1000, 4)                       -- 1, 10, 100, 1000
     print(#l, l[3])                                       -- 4 100
     print((r+1)[1], (-r)[2], (2*r):last())               -- 2 -4 19 (2*r: stop and step scaled)
+    local s = range(5, 10)
+    print(#s, #(2*s))                                    -- 6 8 (2*s: 5, 7, ..., 19)
+    s = 2*(s-s.start) + 2*s.start                        -- 10, 12, ..., 20
+    print(#s, s[1], s:last())                            -- 6 10 20
 
 Constructors
 ============
@@ -141,7 +145,7 @@ Unless specified, the object :var:`rng` that owns the methods represents either 
    
    The maximum adjustment is :expr:`step = step * (1-eps)^2`, beyond this value it is the user responsibility to provide better inputs.
 
-   The input is consistent when :var:`stop` is the floating point value of :expr:`start + (size-1)*step`, e.g. the properties hold for the 10000 ranges of 37 values with :var:`start` in :math:`[-9.9, 10]` by 0.1 and :var:`step` in :math:`[0.01, 0.5]` by 0.01. Decimal or irrational inputs may be inconsistent by one unit in the last place, then the size is still right but the last value differs from :var:`stop`, e.g. :expr:`range(1e-3, 1e-2, 1e-3):last()` is :const:`0.0099999999999999985` and :expr:`range(0, 2*pi, pi/50):last()` is :math:`2\pi` minus one unit in the last place, while :expr:`nrange(0, 0.3, 4).step` is not :const:`0.1` since :expr:`3*0.1 ~= 0.3`. Hence the last value of a range must be compared to :var:`stop` with a tolerance.
+   The input is consistent when :var:`stop` is the floating point value of :expr:`start + (size-1)*step`, e.g. for the 10000 ranges of 37 values with :var:`start` in :math:`[-9.9, 10]` by 0.1 and :var:`step` in :math:`[0.01, 0.5]` by 0.01, the first and the last properties always hold, and the second one to 7 :const:`eps` (relative), exactly for 6097 of them. The three properties hold exactly for binary rational inputs, e.g. for the 10000 ranges with :var:`start` in :math:`[-99, 100]/16` by 1/16 and :var:`step` in :math:`[1, 50]/128` by 1/128. Decimal or irrational inputs may be inconsistent by one unit in the last place, then the size is still right but the last value differs from :var:`stop`, e.g. :expr:`range(1e-3, 1e-2, 1e-3):last()` is :const:`0.0099999999999999985` and :expr:`range(0, 2*pi, pi/50):last()` is :math:`2\pi` minus one unit in the last place, while :expr:`nrange(0, 0.3, 4).step` is not :const:`0.1` since :expr:`3*0.1 ~= 0.3`. Hence the last value of a range must be compared to :var:`stop` with a tolerance.
 
 .. function:: rng:bounds()
 
@@ -173,11 +177,11 @@ Unless specified, the object :var:`rng` that owns the methods represents either 
 
 .. function:: rng:mul(num)
 
-   Return a range with :var:`stop` and :var:`step` scaled by :expr:`num`.
+   Return a range with :var:`stop` and :var:`step` scaled by :expr:`num`, the :var:`start` being unchanged (on the logarithmic scale for a :type:`logrange`).
 
 .. function:: rng:div(num)
 
-   Return a range with :var:`stop` and :var:`step` scaled by :expr:`1/num`.
+   Return a range with :var:`stop` and :var:`step` scaled by :expr:`1/num`, the :var:`start` being unchanged.
 
 .. function:: rng:tostring()
 

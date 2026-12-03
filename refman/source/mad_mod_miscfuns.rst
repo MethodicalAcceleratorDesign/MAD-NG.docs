@@ -161,7 +161,7 @@ Tables Functions
 
 .. function:: clearkeys (a, pred_)
 
-   Return :var:`a` after removing its keys of the *set* part, or only those selected by the predicate :var:`pred_`.
+   Return :var:`a` after removing its keys of the *set* part, or only the keys :literal:`k` such that :expr:`pred_(k)` is :const:`true`.
 
 .. function:: setkeys (a, k_, i_, j_)
 

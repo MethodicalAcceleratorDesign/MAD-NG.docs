@@ -108,6 +108,8 @@ Functions
 Methods
 =======
 
+In this section, the notation :literal:`a..b` denotes the indexes given by :expr:`range(a,b)`, see :doc:`Numerical Ranges <mad_mod_numrange>` (the operator :literal:`..` applied to numbers in a script is the concatenation).
+
 Special Constructors
 --------------------
 
@@ -284,7 +286,7 @@ Getters and Setters
 
 .. function:: mat:getdiag ([k_,] r_)
 
-   Return a column vector of length :expr:`min(nrow, ncol)-abs(k)` or :var:`r` containing the values of the elements on the :math:`k`-th diagonal of the real, complex or integer matrix :var:`mat` using :expr:`mat:getvec()`. Default: as :func:`mat:getdidx()`.
+   Return a column vector of length :expr:`min(nrow, ncol-k)` for :expr:`k >= 0` or :expr:`min(nrow+k, ncol)` for :expr:`k < 0`, or :var:`r`, containing the values of the elements on the :math:`k`-th diagonal of the real, complex or integer matrix :var:`mat` using :expr:`mat:getvec()`. Default: as :func:`mat:getdidx()`.
 
 .. function:: mat:setdiag (a, [k_,] p_, s_)
 
@@ -435,7 +437,7 @@ Mapping and Folding
 
 .. function:: mat:filter_out ([ij_,] p, r_)
 
-   Equivalent to :expr:`map:filter(ij_, compose(lnot,p), r_)`, where the functions :func:`compose()` and :func:`lnot()` are provided by the module :mod:`MAD.gfunc`.
+   Equivalent to :expr:`mat:filter(ij_, compose(lnot,p), r_)`, where the functions :func:`compose()` and :func:`lnot()` are provided by the module :mod:`MAD.gfunc`.
 
 .. function:: mat:map ([ij_,] f, r_)
 
@@ -546,7 +548,6 @@ Functions                   Equivalent Mapping
 :func:`mat:carg(r_)`        :expr:`mat:map(carg,r_)`
 :func:`mat:conj(r_)`        :expr:`mat:map(conj,r_)`
 :func:`mat:cplx(im_,r_)`    :expr:`mat:map2(im_, cplx, r_)`
-:func:`mat:fabs(r_)`        :expr:`mat:map(fabs,r_)`
 :func:`mat:imag(r_)`        :expr:`mat:map(imag,r_)`
 :func:`mat:polar(r_)`       :expr:`mat:map(polar,r_)`
 :func:`mat:proj(r_)`        :expr:`mat:map(proj,r_)`
@@ -597,8 +598,8 @@ The following table lists the methods built from the application of :func:`mat:f
 ==========================  ===============================
 Functions                   Equivalent Folding
 ==========================  ===============================
-:func:`mat:all(p,d_,r_)`    :expr:`mat:foldl(all(p),false,d_,r_)`
-:func:`mat:any(p,d_,r_)`    :expr:`mat:foldl(any(p),true,d_,r_)`
+:func:`mat:all(p,d_,r_)`    :expr:`mat:foldl(all(p),true,d_,r_)`
+:func:`mat:any(p,d_,r_)`    :expr:`mat:foldl(any(p),false,d_,r_)`
 :func:`mat:min(d_,r_)`      :expr:`mat:foldl(min,nil,d_,r_)`
 :func:`mat:max(d_,r_)`      :expr:`mat:foldl(max,nil,d_,r_)`
 :func:`mat:sum(d_,r_)`      :expr:`mat:foldl(add,nil,d_,r_)`
@@ -609,7 +610,7 @@ Functions                   Equivalent Folding
 :func:`mat:maxabs(d_,r_)`   :expr:`mat:foldl(maxabsl,0,d_,r_)`
 ==========================  ===============================
 
-Where :func:`any()` and :func:`all()` are functions that bind the predicate :var:`p` to the propagation of the logical AND and the logical OR respectively, that can be implemented like:
+Where :func:`all()` and :func:`any()` are functions that bind the predicate :var:`p` to the propagation of the logical AND and the logical OR respectively, that can be implemented like:
 
    - :expr:`all = \\p -> \\r,x -> lbool(land(r, p(x)))`
    - :expr:`any = \\p -> \\r,x -> lbool(lor (r, p(x)))`
@@ -783,7 +784,7 @@ Special Methods
 
 .. function:: mat:minmax (abs_)
 
-   Return the minimum and maximum values of the elements of the real, complex or integer matrix :var:`mat`, and their difference. If :expr:`abs = true`, it returns the minimum and maximum absolute values of the elements. Default: :expr:`abs_ = false`.
+   Return the minimum and maximum values of the elements of the real, complex or integer matrix :var:`mat`, and their difference. If :expr:`abs = true`, it returns the elements of minimum and maximum absolute values, with their signs, e.g. :expr:`vector{-3,1,2}:minmax(true)` returns :const:`1`, :const:`-3` and :const:`-4`. The elements of a :type:`cmatrix` are always compared by their modulus. Default: :expr:`abs_ = false`.
 
 .. function:: mat:iminmax (abs_)
 
@@ -867,19 +868,19 @@ Solvers and Decompositions
 
 .. function:: mat:pcacnd (ns_, rcond_)
 
-   Return the integer column vector :var:`ic` containing the indexes of the columns to remove from the real or complex :math:`[ m \times n ]` matrix :var:`mat` using the Principal Component Analysis. The argument :var:`ns` is the maximum number of singular values to consider and :var:`rcond` is the conditioning number used to select the singular values versus the largest one, i.e. consider the :var:`ns` larger singular values :math:`\sigma_i` such that :math:`\sigma_i > \sigma_{\max}\times`:var:`rcond`. This method also returns the real :math:`[ \min(m,n) \times 1 ]` vector of singular values. Default: :expr:`ns_ = ncol`, :expr:`rcond_ = eps`.
+   Return the integer column vector :var:`ic` (:const:`nil` if empty) containing the indexes of the columns to remove from the real or complex :math:`[ m \times n ]` matrix :var:`mat` using the Principal Component Analysis. The argument :var:`ns` is the maximum number of singular values to consider and :var:`rcond` is the conditioning number used to select the singular values versus the largest one, i.e. consider the :var:`ns` larger singular values :math:`\sigma_i` such that :math:`\sigma_i > \sigma_{\max}\times`:var:`rcond`. This method also returns the real :math:`[ \min(m,n) \times 1 ]` vector of singular values. Default: :expr:`ns_ = ncol`, :expr:`rcond_ = eps`.
 
 .. function:: mat:svdcnd (ns_, rcond_, tol_)
 
-   Return the integer column vector :var:`ic` containing the indexes of the columns to remove from the real or complex :math:`[ m \times n ]` matrix :var:`mat` based on the analysis of the right matrix :math:`V` from the SVD decomposition :math:`U S V`. The argument :var:`ns` is the maximum number of singular values to consider and :var:`rcond` is the conditioning number used to select the singular values versus the largest one, i.e. consider the :var:`ns` larger singular values :math:`\sigma_i` such that :math:`\sigma_i > \sigma_{\max}\times`:var:`rcond`. The argument :var:`tol` is a threshold similar to :var:`rcond` used to reject components in :math:`V` that have similar or opposite effect than components already encountered. This method also returns the real :math:`[ \min(m,n) \times 1 ]` vector of singular values. Default: :expr:`ns_ = 5` (at most :expr:`min(nrow,ncol)`, all if :expr:`ns <= 0`), :expr:`rcond_ = eps`, :expr:`tol_ = 0.02`.
+   Return the integer column vector :var:`ic` (:const:`nil` if empty) containing the indexes of the columns to remove from the real or complex :math:`[ m \times n ]` matrix :var:`mat` based on the analysis of the right matrix :math:`V` from the SVD decomposition :math:`U S V^*`. The argument :var:`ns` is the maximum number of singular values to consider and :var:`rcond` is the conditioning number used to select the singular values versus the largest one, i.e. consider the :var:`ns` larger singular values :math:`\sigma_i` such that :math:`\sigma_i > \sigma_{\max}\times`:var:`rcond`. The argument :var:`tol` is a threshold similar to :var:`rcond` used to reject components in :math:`V` that have similar or opposite effect than components already encountered. This method also returns the real :math:`[ \min(m,n) \times 1 ]` vector of singular values. Default: :expr:`ns_ = 5` (at most :expr:`min(nrow,ncol)`, all if :expr:`ns <= 0`), :expr:`rcond_ = eps`, :expr:`tol_ = 0.02`.
 
 .. function:: mat:svd ()
 
-   Return the real vector of the singular values and the two real or complex matrices resulting from the `SVD factorisation <https://en.wikipedia.org/wiki/Singular_value_decomposition>`_ of the real or complex matrix :var:`mat`, followed by the status :var:`info`. The singular values are positive and sorted in decreasing order of values, i.e. largest first.
+   Return the real vector :math:`S` of the singular values and the two real or complex square matrices :math:`U` and :math:`V` of the `SVD factorisation <https://en.wikipedia.org/wiki/Singular_value_decomposition>`_ :math:`A = U\,\text{diag}(S)\,V^*` of the real or complex matrix :var:`mat`, followed by the status :var:`info`. The singular values are positive and sorted in decreasing order of values, i.e. largest first.
 
 .. function:: mat:eigen (vr_, vl_)
 
-   Return the complex vector filled with the eigenvalues followed by the status :var:`info` and the two optional real or complex matrices :var:`vr` and :var:`vl` containing the right and the *transposed* left eigenvectors resulting from the `Eigen Decomposition <https://en.wikipedia.org/wiki/Eigendecomposition_of_a_matrix>`_ of the real or complex square matrix :var:`mat`. The eigenvectors are normalized to have unit Euclidean norm and their largest component real, and satisfy :math:`A v_r = \lambda v_r` and :math:`v_l^\tau A = \lambda v_l^\tau`.
+   Return the complex vector filled with the eigenvalues followed by the status :var:`info` and the matrices :var:`vr` and :var:`vl`, resulting from the `Eigen Decomposition <https://en.wikipedia.org/wiki/Eigendecomposition_of_a_matrix>`_ of the real or complex square matrix :var:`mat`. If they are provided, the matrices :var:`vr` and :var:`vl`, of the type and sizes of :var:`mat`, are filled by columns with the right and the left eigenvectors. The eigenvectors are normalized to have unit Euclidean norm and their largest component real, and satisfy :math:`A v_r = \lambda v_r` and :math:`v_l^* A = \lambda v_l^*` (conjugate transpose). For a real matrix, a pair of complex conjugate eigenvalues of indexes :math:`j` and :math:`j+1` has the eigenvectors :math:`v_j \pm i\,v_{j+1}`, where :math:`v_j` and :math:`v_{j+1}` are the columns :math:`j` and :math:`j+1` of :var:`vr` (resp. :var:`vl`).
 
 .. function:: mat:det ()
 
@@ -925,15 +926,15 @@ The methods described is this section are based on the `FFTW <https://fftw.org>`
 
 .. function:: mat:conv ([y_,] [d_], r_)
 
-   Return the real or complex vector, matrix or :var:`r` resulting from the 1D or 2D `Convolution <https://en.wikipedia.org/wiki/Convolution>`_ between the compatible real or complex vectors or matrices :var:`mat` and :var:`y` respectively. See :func:`mat:fft()` for the direction :var:`d`. Default: :expr:`y = mat`.
+   Return the real or complex vector, matrix or :var:`r` resulting from the 1D or 2D linear `Convolution <https://en.wikipedia.org/wiki/Convolution>`_ between the compatible real or complex vectors or matrices :var:`mat` and :var:`y` respectively, computed with zero padding, e.g. for two vectors of sizes :math:`n` and :math:`m` a row vector of size :math:`n+m-1`. See :func:`mat:fft()` for the direction :var:`d`. Default: :expr:`y = mat`.
 
 .. function:: mat:corr ([y_,] [d_], r_)
 
-   Return the real or complex vector, matrix or :var:`r` resulting from the 1D or 2D `Correlation <https://en.wikipedia.org/wiki/Cross-correlation>`_ between the compatible real or complex vectors or matrices :var:`mat` and :var:`y` respectively. See :func:`mat:fft()` for the direction :var:`d`. Default: :expr:`y = mat`.
+   Return the real or complex vector, matrix or :var:`r` resulting from the 1D or 2D linear `Correlation <https://en.wikipedia.org/wiki/Cross-correlation>`_ between the compatible real or complex vectors or matrices :var:`mat` and :var:`y` respectively, i.e. for two vectors of size :math:`n` the row vector of the :math:`2n-1` sums :math:`\sum_i x_i^*\,y_{i+k}` for the lags :math:`k=1-n,\dots,n-1`. See :func:`mat:fft()` for the direction :var:`d`. Default: :expr:`y = mat`.
 
 .. function:: mat:covar ([y_,] [d_,] r_)
 
-   Return the real or complex vector, matrix or :var:`r` resulting from the 1D or 2D `Covariance <https://en.wikipedia.org/wiki/Covariance>`_ between the compatible real or complex vectors or matrices :var:`mat` and :var:`y` respectively. See :func:`mat:fft()` for the direction :var:`d`. Default: :expr:`y = mat`.
+   Return the real or complex vector, matrix or :var:`r` resulting from the 1D or 2D `Covariance <https://en.wikipedia.org/wiki/Covariance>`_ between the compatible real or complex vectors or matrices :var:`mat` and :var:`y` respectively, i.e. the correlation :func:`mat:corr()` of the centered data, without normalization by the size. See :func:`mat:fft()` for the direction :var:`d`. Default: :expr:`y = mat`.
 
 .. function:: mat:zpad (nr, nc, d_)
 
@@ -963,21 +964,21 @@ This section describe methods dealing with 2D and 3D rotations (see `Rotation Ma
 
 .. function:: mat:rotxy (ax, ay, inv_)
               mat:rotxz (ax, az, inv_)
-              mat:rotyx (ay, ax, inv_)
+              mat:rotyx (ax, ay, inv_)
               mat:rotyz (ay, az, inv_)
-              mat:rotzx (az, ax, inv_)
-              mat:rotzy (az, ay, inv_)
+              mat:rotzx (ax, az, inv_)
+              mat:rotzy (ay, az, inv_)
 
-   Return the :math:`[3\times 3]` real :type:`matrix` :var:`mat` filled with a 3D rotation of the first angle argument :var:`ax`, :var:`ay` or :var:`az` around the x-axis, y-axis or z-axis respectively *followed* by another 3D rotation of the second angle argument :var:`ax`, :var:`ay` or :var:`az` around the x-axis, y-axis or z-axis respectively of the frame rotated by the first rotation. If :var:`inv` is true, the returned matrix is the inverse rotation, i.e. the transposed matrix.
+   Return the :math:`[3\times 3]` real :type:`matrix` :var:`mat` filled with the product of two 3D rotations around the fixed axes, where the name of the method gives the order of the rotations from the first to the last, e.g. :func:`rotxy` is a rotation of angle :var:`ax` around the x-axis *followed* by a rotation of angle :var:`ay` around the y-axis, i.e. :math:`R = R_y(a_y) R_x(a_x)`. The angles are always given in the order :var:`ax`, :var:`ay`, :var:`az`, whatever the order of the rotations. If :var:`inv` is true, the returned matrix is the inverse rotation, i.e. the transposed matrix.
 
 .. function:: mat:rotxyz (ax, ay, az, inv_)
-              mat:rotxzy (ax, az, ay, inv_)
-              mat:rotyxz (ay, ax, az, inv_)
-              mat:rotyzx (ay, az, ax, inv_)
-              mat:rotzxy (az, ax, ay, inv_)
-              mat:rotzyx (az, ay, ax, inv_)
+              mat:rotxzy (ax, ay, az, inv_)
+              mat:rotyxz (ax, ay, az, inv_)
+              mat:rotyzx (ax, ay, az, inv_)
+              mat:rotzxy (ax, ay, az, inv_)
+              mat:rotzyx (ax, ay, az, inv_)
 
-   Return the :math:`[3\times 3]` real :type:`matrix` :var:`mat` filled with a 3D rotation of the first angle argument :var:`ax`, :var:`ay` or :var:`az` around the x-axis, y-axis or z-axis respectively *followed* by another 3D rotation of the second angle argument :var:`ax`, :var:`ay` or :var:`az` around the x-axis, y-axis or z-axis respectively of the frame rotated by the first rotation, and *followed* by a last 3D rotation of the third angle argument :var:`ax`, :var:`ay` or :var:`az` around the x-axis, y-axis or z-axis respectively of the frame already rotated by the two first rotations. If :var:`inv` is true, the returned matrix is the inverse rotations, i.e. the transposed matrix.
+   Return the :math:`[3\times 3]` real :type:`matrix` :var:`mat` filled with the product of three 3D rotations around the fixed axes, in the order given by the name of the method, e.g. :func:`rotxyz` is :math:`R_z(a_z) R_y(a_y) R_x(a_x)` and :func:`rotzxy` is :math:`R_y(a_y) R_x(a_x) R_z(a_z)`. The angles are always given in the order :var:`ax`, :var:`ay`, :var:`az`, whatever the order of the rotations. The orientation of the frame of :doc:`survey <mad_cmd_survey>` is :expr:`matrix(3):rotzxy(-phi, theta, psi)`, see :ref:`Global reference system <sec.phy.grs>`. If :var:`inv` is true, the returned matrix is the inverse rotations, i.e. the transposed matrix.
 
 .. function:: mat:torotxyz (inv_)
               mat:torotxzy (inv_)
@@ -1013,7 +1014,7 @@ Conversions
 
 .. function:: mat:totable ([d_,] r_)
 
-   Return the table or :var:`r` containing the real, complex or integer matrix converted to tables, i.e. one per row unless :var:`mat` is a vector or the direction :expr:`d = 'vec'`.  
+   Return the table or :var:`r` containing the elements of the real, complex or integer matrix :var:`mat`, as a single *list* in row-major order if :expr:`d = 'vec'` or if :var:`mat` is a column vector, otherwise as a list of one table per row, e.g. with :expr:`d = 'row'`. Default: :expr:`d_ = 'vec'`.  
 
 Input and Output
 ----------------
@@ -1223,7 +1224,7 @@ Left Operand Type  Right Operand Type  Result Type
 Verified properties
 ===================
 
-For a random real :math:`8\times 6` matrix and right-hand side, the singular values of :func:`svd` and the least squares solution of :func:`solve` agree with numpy to :math:`5.6\cdot 10^{-16}` (relative, respectively absolute for a solution of size 0.7). The eigenvalues of :func:`eigen` of a random real :math:`4\times 4` matrix agree with numpy to :math:`4.6\cdot 10^{-16}`. The response matrix of :doc:`correct <mad_cmd_correct>` solved by the least squares agrees with numpy to :math:`2\cdot 10^{-20}`, and the Mais-Ripken functions of :var:`twiss`, from the eigenvectors, to :math:`8\cdot 10^{-14}` (see :ref:`Optics <sec.optics.verif>`).
+For a random real :math:`8\times 6` matrix and right-hand side, of normally distributed elements, the singular values of :func:`svd` (largest 4.3) and the least squares solution of :func:`solve` (largest 1.3) agree with numpy to :math:`1.8\cdot 10^{-15}` and :math:`1.3\cdot 10^{-15}` (absolute). The eigenvalues of :func:`eigen` of a random real :math:`4\times 4` matrix (largest 2.2) agree with numpy to :math:`2\cdot 10^{-15}`, and :math:`A v_r - \lambda v_r` and :math:`v_l^* A - \lambda v_l^*` are below :math:`10^{-15}`. The response matrix of :doc:`correct <mad_cmd_correct>` solved by the least squares agrees with numpy to :math:`2\cdot 10^{-20}`, and the Mais-Ripken functions of :var:`twiss`, from the eigenvectors, to :math:`8\cdot 10^{-14}` (see :ref:`Optics <sec.optics.verif>`).
 
 References
 ==========
