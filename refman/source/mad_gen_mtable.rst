@@ -88,7 +88,7 @@ The :literal:`mtable` object provides the following methods:
 	 A *method*	:literal:`(a, [ref], [dir])` returning a *number* corresponding to the positive index of the row determined by the first argument or :const:`nil`. If :literal:`a` is a *number* (or a *string* representing a *number*), it is interpreted as the index of the row and returned as a second *number*. If :literal:`a` is a *string*, it is interpreted as the (mangled) *value* of the row in the reference column as returned by :literal:`:name_of`. Finally, :literal:`a` can be a *reference* to an element to search for **if** the mtable has both, an attached sequence, and a column named :literal:`'eidx'` mapping the indexes of the elements to the attached sequence. [#f1]_ The argument :literal:`ref` (default: :const:`nil`) specifies the reference row determined by :literal:`:index_of(ref)` to use for relative indexes, for decoding mangled values with relative counts, or as the reference row to start searching from. A positive relative count :literal:`{n}` counts the rows of that *value* from the reference included, i.e. :literal:`{1}` is the first at or after the reference, and a negative count :literal:`{-n}` counts them strictly before the reference, i.e. :literal:`{-1}` is the first before it, the row on the reference being excluded. The same rule applies to :literal:`:range_of` with a reference. The argument :literal:`dir` specifies the direction of the search with values :const:`1` (forward), :literal:`-1` (backward), or :const:`0` (no direction), which correspond respectively to the rounding methods :literal:`ceil`, :literal:`floor` and :literal:`round` from the lua math module for non-integer *numbers* (default: :const:`0`, and :const:`1` for the mangled values).
 
 **range_of**
-	 A *method*	:literal:`([rng], [ref], [dir])` returning three *number*\ s corresponding to the positive indexes *start* and *end* of the range and its direction *dir* (default: :const:`1`), or :const:`nil` for an empty range. If :literal:`rng` is omitted, it returns :const:`1`, :literal:`#self`, :const:`1`, or :literal:`#self`, :const:`1`, :literal:`-1` if :literal:`dir` is negative. If :literal:`rng` is a *number* or a *string* with no :literal:`'/'` separator, it is interpreted as *start* and *end*, both determined by :literal:`:index_of`. If :literal:`rng` is a *string* containing the separator :literal:`'/'`, it is split in two *string*\ s interpreted as *start* and *end*, both determined by :literal:`:index_of`. If :literal:`rng` is a *list*, it will be interpreted as { *start*, *end*, :literal:`[ref]`, :literal:`[dir]` }, both determined by :literal:`:index_of`. If :literal:`rng` is a *range*, its start and stop are determined by :literal:`:index_of` and its step gives the default direction. The arguments :literal:`ref` and :literal:`dir` are forwarded to all invocations of :literal:`:index_of` with a higher precedence than ones in the *list* :literal:`rng`, and a runtime error is raised if the method returns :const:`nil`, i.e. to disambiguate between a valid empty range and an invalid range.
+	 A *method*	:literal:`([rng], [ref], [dir])` returning three *number*\ s corresponding to the positive indexes *start* and *end* of the range and its direction *dir* (default: :const:`1`), or :const:`nil` for an empty range (e.g. the numbers 2.4 and 2.6, with no row between them). If the row *end* is before the row *start* in the direction *dir*, the range continues over the end of the mtable, e.g. :literal:`'c/b'` with :literal:`c` after :literal:`b` takes the rows from :literal:`c` to the last one, then from the first one to :literal:`b`. If :literal:`rng` is omitted, it returns :const:`1`, :literal:`#self`, :const:`1`, or :literal:`#self`, :const:`1`, :literal:`-1` if :literal:`dir` is negative. If :literal:`rng` is a *number* or a *string* with no :literal:`'/'` separator, it is interpreted as *start* and *end*, both determined by :literal:`:index_of`. If :literal:`rng` is a *string* containing the separator :literal:`'/'`, it is split in two *string*\ s interpreted as *start* and *end*, both determined by :literal:`:index_of`. If :literal:`rng` is a *list*, it will be interpreted as { *start*, *end*, :literal:`[ref]`, :literal:`[dir]` }, both determined by :literal:`:index_of`. If :literal:`rng` is a *range*, its start and stop are determined by :literal:`:index_of` and its step gives the default direction. The arguments :literal:`ref` and :literal:`dir` are forwarded to all invocations of :literal:`:index_of` with a higher precedence than ones in the *list* :literal:`rng`, and a runtime error is raised if the method returns :const:`nil`, i.e. to disambiguate between a valid empty range and an invalid range.
 
 **length_of**
 	 A *method*	:literal:`([rng], [ntrn], [dir])` returning a *number* specifying the length of the range over :literal:`ntrn` turns (default: :const:`1`), and calculated from the indexes returned by :literal:`:range_of([rng], nil, [dir])`.
@@ -142,7 +142,7 @@ The :literal:`mtable` object provides the following methods:
 	 A *method*	:literal:`()` returning the mtable itself after clearing all the rows, i.e. :literal:`#self == 0`, with an opportunity for new columns specialization.
 
 **iter**
-	 A *method*	:literal:`([rng], [ntrn], [dir])` returning an iterator over the mtable rows. The optional range is determined by :literal:`:range_of([rng], [dir])`, optionally running over :literal:`ntrn` turns (default: :const:`1`). The optional direction :literal:`dir` specifies the forward :const:`1` or the backward :literal:`-1` direction of the iterator. When used with a generic :literal:`for` loop, the iterator returns at each rows the index and the row *mappable* (proxy).
+	 A *method*	:literal:`([rng], [ntrn], [dir])` returning an iterator over the mtable rows. The optional range is determined by :literal:`:range_of([rng], nil, [dir])`, optionally running over :literal:`ntrn` turns (default: :const:`1`). The optional direction :literal:`dir` specifies the forward :const:`1` or the backward :literal:`-1` direction of the iterator. When used with a generic :literal:`for` loop, the iterator returns at each rows the index and the row *mappable* (proxy).
 
 **foreach**
 	 A *method*	:literal:`(act, [rng], [sel], [not])` returning the mtable itself after applying the action :literal:`act` on the selected rows. If :literal:`act` is a *set* representing the arguments in the packed form, the missing arguments will be extracted from the attributes :literal:`action`, :literal:`range`, :literal:`select` and :literal:`default`. The action :literal:`act` must be a *callable* :literal:`(row, idx)` applied to a row passed as first argument and its index as second argument. The optional range is used to generate the loop iterator :literal:`:iter([rng])`. The optional selector :literal:`sel` is a *callable* :literal:`(row, idx)` predicate selecting eligible rows for the action from the row itself passed as first argument and its index as second argument. The selector :literal:`sel` can be specified in other ways, see :ref:`row selections <sec.tbl.rowsel>` for details. The optional *logical* :literal:`not` (default: :const:`false`) indicates how to interpret default selection, as *all* or *none*, depending on the semantic of the action. [#f2]_
@@ -229,7 +229,7 @@ The row selection in mtable use predicates in combination with iterators. The mt
 	 A *string* specifying the name of the column to use in place of the reference column of the mtable for the selections :literal:`pattern`, :literal:`list` and :literal:`table`.
 
 **pattern**
-	 A *string* interpreted as a pattern to match the *string* in the reference column, which must exist, using :literal:`string.match` from the standard library, see `Lua 5.2 <http://github.com/MethodicalAcceleratorDesign/MADdocs/blob/master/lua52-refman-madng.pdf>`_ §6.4 for details. If the reference column does not exist, it can be built using the :meth:`make_dict` method.
+	 A *string* interpreted as a pattern to match the *string* in the reference column, which must exist, using :literal:`string.match` from the standard library, see `Lua 5.2 <https://github.com/MethodicalAcceleratorDesign/MAD-NG.docs/blob/master/lua52-refman-madng.pdf>`_ §6.4 for details. If the reference column does not exist, it can be built using the :meth:`make_dict` method.
 
 **list**
 	 An *iterable* interpreted as a *list* used to build a *set* and select the rows by their value in the reference column, i.e. the built predicate will use :literal:`tbl[row[refcol]]` as a *logical*, meaning that the reference column must exist. An alternate column name can be provided through the key :literal:`colname`, i.e. used as :literal:`tbl[row[colname]]`. If the *iterable* is a single item, e.g. a *string*, it will be converted first to a *list*.
@@ -334,11 +334,11 @@ The following example shows how the :var:`track` command, i.e. :literal:`self` h
 	
 	local header = { -- extra attributes to save in track headers
 	  'direction', 'observe', 'implicit', 'misalign',
-	  'radiate', 'particle', 'energy', 'deltap', 'lost' }
+	  'radiate', 'totalpath', 'particle', 'energy', 'deltap', 'lost' }
 
 	local function make_mtable (self, range)
 	  local range, nturn, dir, observe, reserve, implicit, misalign, radiate, taper,
-	        deltap, savemap in self
+	        deltap, savemap, totalpath in self
 	  local sequ = self.sequence
 	  local beam = self.beam or sequ.beam
 	  local nrow = reserve > 0 and reserve or
@@ -347,8 +347,9 @@ The following example shows how the :var:`track` command, i.e. :literal:`self` h
 	  local mtbl = mtable(sequ.name, { -- keep column order!
 	    type='track', header=header,
 	    direction=dir, observe=observe, implicit=implicit, misalign=misalign,
-	    radiate=radiate, taper=taper, particle=beam.particle, energy=beam.energy,
-	    deltap=deltap, lost=0, range=range, reserve=nrow, __seq=sequ,
+	    radiate=radiate, taper=taper, totalpath=totalpath,
+	    particle=beam.particle, energy=beam.energy, deltap=deltap, lost=0,
+	    range=range, reserve=nrow, __seq=sequ, __beam=beam,
 	    {'name'}, 'kind', 's', 'l', 'id', 'x','px','y','py','t','pt', 'pc', 'ktap',
 	    'slc', 'turn', 'tdir', 'eidx', 'sidx', 'status', savemap and '__map' or nil })
 	  -- add ename for direct access to column 'name'
@@ -429,9 +430,9 @@ Fortunately, the :doc:`physics <mad_mod_gphys>` module provides the *function* :
 Verified properties
 -------------------
 
-A :var:`twiss` *mtable* of a ring (74 rows, with the complex RDT columns :literal:`f3000` and :literal:`f2100`) written to a TFS file and read back with :literal:`mtable:read` gives:
+A :var:`twiss` *mtable* of a ring of 8 FODO cells of 10 m (quadrupoles of 1 m with :math:`k_1=\pm 0.3`, sextupoles of 0.2 m with :math:`k_2=0.5`, sector bends of 2 m and :math:`\pi/8`, protons of 20 GeV, 82 rows with the complex RDT columns :literal:`f3000` and :literal:`f2100`) written to a TFS file and read back with :literal:`mtable:read` gives:
 
-- **Default format** (:literal:`MAD.option.numfmt` :math:`=` :literal:`"% -.10g"`): the numbers keep 10 significant digits. The real columns, the complex columns and the header (e.g. :literal:`q1`) differ by up to :math:`4.6\cdot 10^{-10}` (relative), i.e. the rounding of the format.
+- **Default format** (:literal:`MAD.option.numfmt` :math:`=` :literal:`"% -.10g"`): the numbers keep 10 significant digits. The columns, real and complex, differ by up to :math:`4.7\cdot 10^{-10}` and the header by up to :math:`2.4\cdot 10^{-10}` (relative), i.e. the rounding of the format.
 - **Full precision** (:expr:`colfmt = { numfmt='%.17g' }`): the real columns, the complex columns and the header are read back bit for bit.
 
 Hence the TFS files written with the default format are not suited to restart a computation at the precision of the tracking, e.g. a :doc:`beta0 <mad_gen_beta0>` block built from a row read back. The format :literal:`%.17g` is needed for that.

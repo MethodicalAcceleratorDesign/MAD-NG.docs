@@ -407,7 +407,7 @@ The root :literal:`object` provides the following methods:
 	 A *method*	:literal:`()` returning :literal:`self` after closing the environment linked to it. Closing an environment twice is safe.
 
 **load_env**
-	 A *method*	:literal:`(loader)` returning :literal:`self` after calling the :literal:`loader`, i.e. a compiled chunk, using :literal:`self` as its environment. If the loader is a *string*, it is interpreted as the filename of a script to load, see functions :literal:`load` and :literal:`loadfile` in `Lua 5.2 <http://github.com/MethodicalAcceleratorDesign/MADdocs/blob/master/lua52-refman-madng.pdf>`_ §6.1 for details.
+	 A *method*	:literal:`(loader)` returning :literal:`self` after calling the :literal:`loader`, i.e. a compiled chunk, using :literal:`self` as its environment. If the loader is a *string*, it is interpreted as the filename of a script to load, see functions :literal:`load` and :literal:`loadfile` in `Lua 5.2 <https://github.com/MethodicalAcceleratorDesign/MAD-NG.docs/blob/master/lua52-refman-madng.pdf>`_ §6.1 for details.
 
 **dump_env**
 	 A *method*	:literal:`()` returning :literal:`self` after dumping its content on the terminal in the raw form of pairs (*key*, *value*), including content of table and object *value*, useful for debugging environments.
@@ -445,7 +445,7 @@ Operators
 The root :literal:`object` defines the behavior of the following operators and functions for all objects:
 
 **#obj**
-	 The length operator returns the size of the *list* part of the object.
+	 The length operator returns the size of the *list* part of the object, or of its first parent that has one if the object has none.
 
 **obj([name], tbl)**
 	 The call operator creates an instance of the object from the optional *string* :literal:`name` and the *table* :literal:`tbl`, i.e. the object is used as a constructor, see :ref:`Creation <ch.gen.obj>`. The parent may finalize the new instance before it is returned, e.g. the commands run their :meth:`:exec()` *method*.
@@ -457,7 +457,7 @@ The root :literal:`object` defines the behavior of the following operators and f
 	 The assignment operator sets the attribute :literal:`key` to :literal:`val` in the object itself, see :ref:`Writing attributes <ch.gen.obj>`.
 
 **pairs(obj)**, **ipairs(obj)**
-	 The functions :literal:`pairs` and :literal:`ipairs` iterate over the non-private attributes of the object and over its *list* part, respectively.
+	 The functions :literal:`pairs` and :literal:`ipairs` iterate over the attributes set in the object itself with *string* or *number* keys (private attributes and *list* part included) and over its *list* part, respectively, without inheritance lookup nor evaluation of the functions. Use :meth:`:get_varkeys` to list the public attributes.
 
 **tostring(obj)**
 	 The function :literal:`tostring` returns a *string* describing succinctly the object, i.e. its kind (:literal:`object` or e.g. the kind of an element), its name and its address.
@@ -477,7 +477,7 @@ Environments
 ------------
 
 The object model allows to transform an object into an environment; in other words, a global workspace for a given context, i.e. scope. Objects-as-environments are managed by the methods :literal:`open_env`, :literal:`close_env`, :literal:`load_env`, :literal:`dump_env` and :func:`is_open_env`.
-Things defined in this workspace will be stored in the object, and accessible from outside using the standard ways to access object attributes:
+Things defined in this workspace will be stored in the object, and accessible from outside using the standard ways to access object attributes. The global variables of MAD are not visible in the environment unless the object provides them (e.g. :literal:`print` must be a local variable or an attribute):
 
 .. code-block::
 	

@@ -102,7 +102,7 @@ The :var:`sequence` object provides the following methods:
    both determined by :literal:`:index_of`, unless :literal:`ref` equals :literal:`'idx'` then both are determined by :literal:`:index` (i.e. a *number* is interpreted as an 
    index instead of a :math:`s`-position). The arguments :literal:`ref` (default: :const:`nil`) and :literal:`dir` (default: :const:`1`) are forwarded to all invocations 
    of :literal:`:index_of` with a higher precedence than ones in the *list* :literal:`rng`, and a runtime error is raised if the method returns :const:`nil`, i.e. 
-   to disambiguate between a valid empty range and an invalid range. If :literal:`rng` is a *range*, its start and stop are determined by :literal:`:index_of` and its step gives the default direction.
+   to disambiguate between a valid empty range and an invalid range. If :literal:`rng` is a *range*, its start and stop are determined by :literal:`:index_of` and its step gives the default direction. If the element *end* is before the element *start* in the direction *dir*, the range continues over the end of the sequence, as around a ring.
 
 **length_of**
    A *method* :literal:`([rng], [ntrn], [dir]`) returning a *number* specifying the length of the range over :literal:`ntrn` turns (default: :const:`1`), 
@@ -110,7 +110,7 @@ The :var:`sequence` object provides the following methods:
 
 **iter**
    A *method* :literal:`([rng], [ntrn], [dir])` returning an iterator over the sequence elements. The optional range is determined by 
-   :meth:`:range_of(rng, [dir])`, over :literal:`ntrn` turns (default: :const:`1`, i.e. a positive *integer*). The optional direction :literal:`dir` specifies the forward :const:`1` 
+   :literal:`:range_of([rng], nil, [dir])`, over :literal:`ntrn` turns (default: :const:`1`, i.e. a positive *integer*). The optional direction :literal:`dir` specifies the forward :const:`1` 
    or the backward :const:`-1` direction of the iterator. The iterator ignores the element set by :literal:`:cycle`. When used with a generic :literal:`for` loop, the iterator returns at each element: its index, 
    the element itself, its :math:`s`-position over the running loop and its signed length depending on the direction.
 
@@ -193,7 +193,7 @@ The :var:`sequence` object provides the following methods:
    The optional :literal:`fmt` must be a *callable* :literal:`(name, cnt, idx)` that returns the mangled name of the new instance build from the element :literal:`name`,
    its count :literal:`cnt` and its index :literal:`idx` in the sequence. If the optional :literal:`fmt` is a *string*, the mangling *callable* is built by binding :literal:`fmt` 
    as first argument to the function :literal:`string.format` from the standard library, see 
-   `Lua 5.2 <http://github.com/MethodicalAcceleratorDesign/MADdocs/blob/master/lua52-refman-madng.pdf>`_ §6.4 for details.
+   `Lua 5.2 <https://github.com/MethodicalAcceleratorDesign/MAD-NG.docs/blob/master/lua52-refman-madng.pdf>`_ §6.4 for details.
 
 **publish**
    A *method* :literal:`([opt])` returning the sequence after publishing its elements in its environment :literal:`__env` (none if :literal:`nopub` is :const:`true`), except the markers :literal:`$start` and :literal:`$end`. The elements already present in the environment are not overridden, and if the *logical* :literal:`opt.keep_pos` is
@@ -304,7 +304,7 @@ the selector predicate :literal:`sel` can be built from different types of infor
 
 **pattern**
    A *string* interpreted as a pattern to match the element name using :literal:`string.find` from the standard library, see
-   `Lua 5.2 <http://github.com/MethodicalAcceleratorDesign/MADdocs/blob/master/lua52-refman-madng.pdf>`_ §6.4 for details.
+   `Lua 5.2 <https://github.com/MethodicalAcceleratorDesign/MAD-NG.docs/blob/master/lua52-refman-madng.pdf>`_ §6.4 for details.
 
 **class**
    An *element* interpreted as a *class* to pass to the element method :literal:`:is_instanceOf`.
@@ -611,8 +611,8 @@ Verified properties
 ===================
 
 - **Positions:** a quadrupole of length 2 m placed at :literal:`at=10` has its entry at 9, 10 and 8 m for :literal:`refer` = :literal:`"centre"`, :literal:`"entry"` and :literal:`"exit"`. Placed at :literal:`at=3` :literal:`from` a marker at 5 m (the centre of the reference element), its entry is at 7 m. Placed at :literal:`at=-8` in a sequence of 30 m (i.e. from the end), its entry is at 21 m.
-- **Cycle:** a ring of 8 FODO cells cycled at the third occurrence of a marker (:expr:`ring:cycle 'mk[3]'`) has the same tunes to :math:`2\cdot 10^{-16}`, its first row is the marker, and :literal:`beta11` there equals the one of the marker in the original ring to :math:`1.4\cdot 10^{-14}`.
-- **Reflect:** the reflected ring (:func:`reflect`) has the same tunes to :math:`4\cdot 10^{-16}`. Its optics is the mirror image of the original one, :math:`\beta_r(C-s) = \beta(s)` and :math:`\alpha_r(C-s) = -\alpha(s)`, to :math:`7\cdot 10^{-14}` at all the rows.
+- **Cycle:** a ring of 8 FODO cells of 10 m (a marker :literal:`mk` per cell, quadrupoles of 1 m with :math:`k_1=\pm 0.3`, sector bends of 2 m and :math:`\pi/8`, protons of 20 GeV) cycled at the third occurrence of the marker (:expr:`ring:cycle 'mk[3]'`) has the same tunes bit for bit, its first row is the marker, and :literal:`beta11` there equals the one of the marker in the original ring to :math:`1.0\cdot 10^{-15}` (relative).
+- **Reflect:** the reflected ring (:func:`reflect`) has the same tunes to :math:`4.4\cdot 10^{-16}`. Its optics is the mirror image of the original one, :math:`\beta_r(C-s) = \beta(s)` and :math:`\alpha_r(C-s) = -\alpha(s)`, to :math:`1.3\cdot 10^{-14}` at all the rows (relative for :math:`\beta`, absolute for :math:`\alpha`).
 - **Unique:** after :func:`unique`, the repeated occurrences are distinct elements, and the tracking over 5 turns is identical bit for bit, i.e. the physics is unchanged while the attributes, e.g. :literal:`ktap` of :doc:`taper <mad_cmd_taper>`, can then differ between the occurrences.
 
 .. rubric:: Footnotes

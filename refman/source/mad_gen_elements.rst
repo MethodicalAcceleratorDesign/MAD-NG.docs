@@ -148,7 +148,7 @@ The :var:`element` *object* provides the following attributes:
 	 A *number* specifying the integration order 1 to 8 (odd orders rounded to the next even order), or a *string* specifying a special method, to use when tracking through the element and overriding the command attribute, see the :doc:`track <mad_cmd_track>` command for details. (default: :const:`false`, i.e. :literal:`cmd.method`).
 
 **nslice**
-	 A *number* specifying the number of slices or a *list* of increasing relative positions or a *callable* :literal:`(elm, mflw, lw)` returning one of the two previous kind of positions specification to use when tracking through the element and overriding the command attribute, see the :doc:`survey <mad_cmd_survey>` or the :doc:`track <mad_cmd_track>` commands for details. (default: :const:`false`, i.e. :literal:`cmd.nslice`).
+	 A *number* specifying the number of slices (of equal lengths), or a *list* of the fractions of the length of the slices, of sum 1, or a *callable* :literal:`(elm, mflw, lw)` returning one of the two previous specifications, to use when tracking through the element and overriding the command attribute, see the :doc:`survey <mad_cmd_survey>` or the :doc:`track <mad_cmd_track>` commands for details. (default: :const:`false`, i.e. :literal:`cmd.nslice`).
 
 **secnmul**
 	 A *number* specifying the number of curved multipoles of the bending elements or a strategy (:const:`-1` or :const:`-2`), overriding the command attribute, see the :doc:`track <mad_cmd_track>` command for details. (default: :const:`false`, i.e. :literal:`cmd.secnmul`).
@@ -179,7 +179,7 @@ The :var:`drift_element`, :var:`patch_element`, :var:`extrn_element` and :var:`s
 	 A *list* specifying respectively the normal and skew multipolar integrated strengths of the element [m\ :math:`^{-i+1}`]. (default: :const:`{}`).
 
 **dknl, dksl**
-	 A *list* specifying respectively the multipolar and skew integrated strengths errors of the element [m\ :math:`^{-i+1}`]. (default: :const:`{}`).
+	 A *list* specifying respectively the normal and skew errors of the multipolar integrated strengths of the element [m\ :math:`^{-i+1}`]. (default: :const:`{}`).
 
 **e1, e2**
 	 A *number* specifying respectively the horizontal angle of the pole faces at entry and exit of the element [rad]. A positive angle goes toward inside the element, see :numref:`figsbend` and :numref:`figrbend`. A pole face parallel to the beam lets no particle pass, hence :var:`track` raises an error when it enters a bending element with an effective angle :math:`|e| \geq \pi/2`, i.e. :literal:`e1+angle/2` and :literal:`e2+angle/2` for the :var:`rbend` with a curved geometry, e.g. an :var:`rbend` of angle 0.1 is refused for :literal:`e1` of 88 degrees and accepted for 80 degrees. The check is done when the element is tracked, as its attributes can be deferred expressions. (default: :const:`0`).
@@ -305,13 +305,13 @@ The :var:`sbend` element is a sector bending magnet with a curved reference syst
 	(default: :expr:`k0 = \\s -> s.angle/s.l`). [#f5]_ [#f6]_
 
 **k0s**
-	 A *number* specifying the dipolar skew strength of the element [m\ :math:`^{-1}`]. (default: :const:`0`).
+	 A *number* specifying the skew dipolar strength of the element [m\ :math:`^{-1}`]. (default: :const:`0`).
 
 **k1, k1s**
-	 A *number* specifying respectively the quadrupolar and skew strengths of the element [m\ :math:`^{-2}`]. (default: :const:`0`).
+	 A *number* specifying respectively the normal and skew quadrupolar strengths of the element [m\ :math:`^{-2}`]. (default: :const:`0`).
 
 **k2, k2s**
-	 A *number* specifying respectively the sextupolar and skew strengths of the element [m\ :math:`^{-3}`]. (default: :const:`0`).
+	 A *number* specifying respectively the normal and skew sextupolar strengths of the element [m\ :math:`^{-3}`]. (default: :const:`0`).
 
 **fringe**
 	 Set to flag :literal:`fringe.bend` to activate the fringe fields by default, see :ref:`Flags <sec.elm.flgs>` for details.
@@ -332,13 +332,13 @@ The :var:`rbend` element is a rectangular bending magnet with a straight referen
 	(default: :expr:`k0 = \\s -> s.angle/s.l`). [#f5]_ [#f6]_
 
 **k0s**
-	 A *number* specifying the dipolar skew strength of the element [m\ :math:`^{-1}`]. (default: :const:`0`).
+	 A *number* specifying the skew dipolar strength of the element [m\ :math:`^{-1}`]. (default: :const:`0`).
 
 **k1, k1s**
-	 A *number* specifying respectively the quadrupolar and skew strengths of the element [m\ :math:`^{-2}`]. (default: :const:`0`).
+	 A *number* specifying respectively the normal and skew quadrupolar strengths of the element [m\ :math:`^{-2}`]. (default: :const:`0`).
 
 **k2, k2s**
-	 A *number* specifying respectively the sextupolar and skew strengths of the element [m\ :math:`^{-3}`]. (default: :const:`0`).
+	 A *number* specifying respectively the normal and skew sextupolar strengths of the element [m\ :math:`^{-3}`]. (default: :const:`0`).
 
 **fringe**
 	 Set to flag :literal:`fringe.bend` to activate the fringe fields by default, see :ref:`Flags <sec.elm.flgs>` for details.
@@ -361,13 +361,13 @@ Quadrupole
 The :var:`quadrupole` element is a straight focusing element, also with a non-zero :literal:`angle`, which bends the reference but not the field (:literal:`straight_field=true`). Its tracking is described in :ref:`Elements <sec.dynmap.elements>` and compared with lines of thin elements in :ref:`Lines of thin elements <sec.dynmap.thinlines>` of the chapter :doc:`Dynamic Maps <mad_phy_dynmap>`. It defines the following attributes. With a zero length, it is tracked as a thin kick of its integrated strengths :literal:`knl` and :literal:`ksl`, identical to a :var:`multipole` and as the other straight magnets, while its strengths :literal:`k0`, :literal:`k1`, :literal:`k2` and their skew counterparts are ignored with a warning:
 
 **k0, k0s**
-	 A *number* specifying respectively the dipolar and skew strengths of the element [m\ :math:`^{-1}`]. (default: :const:`0`).
+	 A *number* specifying respectively the normal and skew dipolar strengths of the element [m\ :math:`^{-1}`]. (default: :const:`0`).
 
 **k1, k1s**
-	 A *number* specifying respectively the quadrupolar and skew strengths of the element [m\ :math:`^{-2}`]. (default: :const:`0`).
+	 A *number* specifying respectively the normal and skew quadrupolar strengths of the element [m\ :math:`^{-2}`]. (default: :const:`0`).
 
 **k2, k2s**
-	 A *number* specifying respectively the sextupolar and skew strengths of the element [m\ :math:`^{-3}`]. (default: :const:`0`).
+	 A *number* specifying respectively the normal and skew sextupolar strengths of the element [m\ :math:`^{-3}`]. (default: :const:`0`).
 
 
 Sextupole
@@ -376,7 +376,7 @@ Sextupole
 The :var:`sextupole` element is a straight element and defines the following attributes:
 
 **k2, k2s**
-	 A *number* specifying respectively the sextupolar and skew strengths of the element [m\ :math:`^{-3}`]. (default: :const:`0`).
+	 A *number* specifying respectively the normal and skew sextupolar strengths of the element [m\ :math:`^{-3}`]. (default: :const:`0`).
 
 
 Octupole
@@ -385,7 +385,7 @@ Octupole
 The :var:`octupole` element is a straight element and defines the following attributes:
 
 **k3, k3s**
-	 A *number* specifying respectively the octupolar and skew strengths of the element [m\ :math:`^{-4}`]. (default: :const:`0`).
+	 A *number* specifying respectively the normal and skew octupolar strengths of the element [m\ :math:`^{-4}`]. (default: :const:`0`).
 
 
 Decapole
@@ -394,7 +394,7 @@ Decapole
 The :var:`decapole` element is a straight element and defines the following attributes:
 
 **k4, k4s**
-	 A *number* specifying respectively the decapolar and skew strength of the element [m\ :math:`^{-5}`]. (default: :const:`0`).
+	 A *number* specifying respectively the normal and skew decapolar strengths of the element [m\ :math:`^{-5}`]. (default: :const:`0`).
 
 
 Dodecapole
@@ -403,7 +403,7 @@ Dodecapole
 The :var:`dodecapole` element is a straight element and defines the following attributes:
 
 **k5, k5s**
-	 A *number* specifying respectively the dodecapolar and skew strength of the element [m\ :math:`^{-6}`]. (default: :const:`0`).
+	 A *number* specifying respectively the normal and skew dodecapolar strengths of the element [m\ :math:`^{-6}`]. (default: :const:`0`).
 
 
 Solenoid
@@ -427,10 +427,10 @@ Multipole
 The :var:`multipole` element is a thin element, tracked as a marker when it has no strength, i.e. :literal:`knl`, :literal:`ksl`, :literal:`dknl`, :literal:`dksl`, :literal:`ksi` and :literal:`angle` are all zero, and defines the following attributes: 
 
 **knl, ksl**
-	 A *list* specifying respectively the multipolar and skew integrated strengths of the element [m\ :math:`^{-i+1}`]. (default: :literal:`{}`).
+	 A *list* specifying respectively the normal and skew multipolar integrated strengths of the element [m\ :math:`^{-i+1}`]. (default: :literal:`{}`).
 
 **dknl, dksl**
-	 A *list* specifying respectively the multipolar and skew integrated strengths errors of the element [m\ :math:`^{-i+1}`]. (default: :literal:`{}`).
+	 A *list* specifying respectively the normal and skew errors of the multipolar integrated strengths of the element [m\ :math:`^{-i+1}`]. (default: :literal:`{}`).
 
 **ksi**
 	 A *number* specifying the integrated strength of a thin solenoid [rad]. (default: :const:`0`).
@@ -523,7 +523,7 @@ The :var:`rfmultipole` element is the :var:`rfcavity` element with another name:
 
    p_x + ip_y \leftarrow p_x + ip_y - \frac{q}{P_0c}\sum_n (\text{knl}_n\cos\varphi_n - i\,\text{ksl}_n\cos\psi_n)\,(x+iy)^{n-1}/(n-1)!,
 
-with :math:`\varphi_n = 2\pi\,\text{pnl}[n] - \omega t` and :math:`\psi_n = 2\pi\,\text{psl}[n] - \omega t`, i.e. the kick of the static :var:`multipole` for the phases :const:`0`, and by default :literal:`pnl` = :literal:`psl` = :literal:`lag` + 1/2 for all the orders, i.e. the opposite sign of the static multipole for :math:`\cos(2\pi\,\text{lag}-\omega t) = 1`, as PTC. The longitudinal kick, proportional to the sines, derives from the same potential (Panofsky-Wenzel theorem, symplectic to :math:`2\cdot 10^{-16}`). Inside a thick element the phases follow the shift of the phase of the voltage by the transit time. These rules were checked for a proton of 450 GeV at 400 MHz: by default the element equals the :literal:`ptc_track` of MAD-X 5.09.01 to all the printed digits (e.g. :literal:`knl={0, 1e-3}` at :math:`x=10^{-3}`: :math:`\Delta p_x = 2.222227053\cdot 10^{-9}` at :math:`t=0`, :math:`1.486002105\cdot 10^{-9}` and :math:`\Delta p_t = -6.925923786\cdot 10^{-12}` at :math:`t=0.1` m), the :var:`rfcavity` with the same attributes gives the same particle bit for bit, a phase :literal:`pnl` gives the kick :math:`-\text{knl}_2\,x\cos(2\pi\,\text{pnl}[2]-\omega t)/P_0c` to all the digits, and :expr:`rfmultipole{knl={0, pc*k}, pnl={}}` at :math:`t=0` equals :expr:`multipole{knl={0, k}}` bit for bit. With :expr:`knorm=true`, phases :literal:`pnl`, :literal:`psl` per order and normal and skew strengths of orders 1 to 3, the element equals the :literal:`track` of MAD-X 5.09.01 to the 10 printed digits on the six coordinates, see :doc:`Differences <mad_phy_differences>`.
+with :math:`\varphi_n = 2\pi\,\text{pnl}[n] - \omega t` and :math:`\psi_n = 2\pi\,\text{psl}[n] - \omega t`, i.e. the kick of the static :var:`multipole` for the phases :const:`0`, and by default :literal:`pnl` = :literal:`psl` = :literal:`lag` + 1/2 for all the orders, i.e. the opposite sign of the static multipole for :math:`\cos(2\pi\,\text{lag}-\omega t) = 1`, as PTC. The longitudinal kick, proportional to the sines, derives from the same potential (Panofsky-Wenzel theorem, symplectic to the rounding). Inside a thick element the phases follow the shift of the phase of the voltage by the transit time. These rules were checked for a proton of 450 GeV at 400 MHz: by default the element equals the :literal:`ptc_track` of MAD-X 5.09.01 to all the printed digits (e.g. :literal:`knl={0, 1e-3}` at :math:`x=10^{-3}`: :math:`\Delta p_x = 2.222227053\cdot 10^{-9}` at :math:`t=0`, :math:`1.486002105\cdot 10^{-9}` and :math:`\Delta p_t = -6.925923786\cdot 10^{-12}` at :math:`t=0.1` m), the :var:`rfcavity` with the same attributes gives the same particle bit for bit, a phase :literal:`pnl` gives the kick :math:`-\text{knl}_2\,x\cos(2\pi\,\text{pnl}[2]-\omega t)/P_0c` to all the digits, and :expr:`rfmultipole{knl={0, pc*k}, pnl={}}` at :math:`t=0` equals :expr:`multipole{knl={0, k}}` to the rounding. With :expr:`knorm=true`, phases :literal:`pnl`, :literal:`psl` per order and normal and skew strengths of orders 1 to 3, the element equals the :literal:`track` of MAD-X 5.09.01 to the 10 printed digits on the six coordinates, see :doc:`Differences <mad_phy_differences>`.
 
 The :var:`crabcavity` element is the same RF element with the dipolar strength :literal:`knl[1]` given by its voltage :literal:`volt` [MV], no accelerating voltage, and the phase shifted by :math:`-\pi/2`, i.e. :expr:`crabcavity{volt=V, lag=a}` is :expr:`rfmultipole{knl={V*1e-3}, pnl={a+1/4}}` (to :math:`10^{-21}`), and with :expr:`lag=0` the kick
 
@@ -563,7 +563,7 @@ The :var:`wiggler` element is a single body of length :literal:`l` made of :lite
 
    M_{43} = -\int k_0^2\,ds, \qquad k_0 = w_j\,\text{hkick}\,\text{npole}/l \text{ in the pole } j,
 
-with :math:`w_j` the weights of :literal:`wpole`, e.g. :math:`M_{43} = -2.8999\cdot 10^{-4}` m\ :sup:`-1` instead of :math:`-2.9\cdot 10^{-4}` for electrons of 3 GeV, :math:`l=1`, :literal:`npole=10` and :literal:`hkick=2e-3`, equal to a chain of 10 straight :var:`rbend` of the same angles to :math:`8.6\cdot 10^{-7}` (and :math:`M_{33}` to 10 digits), symplectic to :math:`3\cdot 10^{-16}`. Its default :literal:`fringe` is :literal:`fringe.bend`, :expr:`fringe=0` removes the faces (no vertical focusing), :literal:`hgap` and :literal:`fint` (:literal:`fintx` at the exit) give the finite width of all the edges and reduce the focusing (:math:`-2.674\cdot 10^{-4}` for :math:`4\,\text{hgap}\cdot\text{fint} = 4` mm), and :literal:`kill_ent_fringe`, :literal:`kill_exi_fringe` act on the entry and exit faces only, which do not focus when the orbit is parallel to the axis there. The body is integrated at the order of the method, raised to :const:`6` when the kick of a pole per slice exceeds 1 mrad, which gives the lengthening of the path :math:`\int p_x^2/2\,ds` (:math:`1.33333\cdot 10^{-7}` m in the example above, against :math:`3.75\cdot 10^{-7}` m with the order 2 and 1 slice per pole). The field is the hard-edge model of MAD-NG, not the wiggler model of D. Sagan of PTC (fpp_book, :literal:`Sg_sagan_wiggler.f90`). It defines the following attributes:
+with :math:`w_j` the weights of :literal:`wpole`, e.g. :math:`M_{43} = -2.8999\cdot 10^{-4}` m\ :sup:`-1` instead of :math:`-2.9\cdot 10^{-4}` for electrons of 3 GeV, :math:`l=1`, :literal:`npole=10` and :literal:`hkick=2e-3`, equal to a chain of 10 straight :var:`rbend` of the same angles to :math:`2\cdot 10^{-16}` in relative (and :math:`M_{33}` to 12 digits), symplectic to :math:`3\cdot 10^{-16}`. Its default :literal:`fringe` is :literal:`fringe.bend`, :expr:`fringe=0` removes the faces (no vertical focusing), :literal:`hgap` and :literal:`fint` (:literal:`fintx` at the exit) give the finite width of all the edges and reduce the focusing (:math:`-2.674\cdot 10^{-4}` for :math:`4\,\text{hgap}\cdot\text{fint} = 4` mm), and :literal:`kill_ent_fringe`, :literal:`kill_exi_fringe` act on the entry and exit faces only, which do not focus when the orbit is parallel to the axis there. The body is integrated at the order of the method, raised to :const:`6` when the kick of a pole per slice exceeds 1 mrad, which gives the lengthening of the path :math:`\int p_x^2/2\,ds` (:math:`1.33333\cdot 10^{-7}` m in the example above, against :math:`3.75\cdot 10^{-7}` m with the order 2 and 1 slice per pole). The field is the hard-edge model of MAD-NG, not the wiggler model of D. Sagan of PTC (fpp_book, :literal:`Sg_sagan_wiggler.f90`). It defines the following attributes:
 
 **hkick, vkick**
 	 A *number* specifying respectively the horizontal and vertical kicks of a full pole [rad]. The sign alternates from pole to pole. (default: :const:`0`).
@@ -578,7 +578,7 @@ with :math:`w_j` the weights of :literal:`wpole`, e.g. :math:`M_{43} = -2.8999\c
 	 A *list* specifying the normal and skew integrated multipolar strengths of a pole, the same in all the poles (only the dipolar field has the ramps and the alternating sign). (default: :const:`{}`).
 
 **model, method, nslice**
-	 The integration model, method and number of slices of each pole. (default: :literal:`'DKD'`, :const:`2`, :const:`1`).
+	 The integration model, method and number of slices of each pole. (default: :literal:`'DKD'`, :const:`false`, i.e. :literal:`cmd.method`, :const:`1`).
 
 BeamBeam
 """"""""
@@ -639,7 +639,7 @@ The :var:`wire` element gives the kick of a current carrying wire parallel to th
 	 A *logical* enabling the orbit kick as for the :var:`beambeam` element. (default: :const:`nil`).
 
 **model, method, nslice**
-	 The integration model, method and number of slices of the element. (default: :literal:`'DKD'`, :const:`2`, :const:`1`).
+	 The integration model, method and number of slices of the element. (default: :literal:`'DKD'`, :const:`false`, i.e. :literal:`cmd.method`, :const:`1`).
 
 ACKicker
 """"""""
@@ -659,7 +659,7 @@ The :var:`ackicker` element is an AC dipole driving the beam at the tune :litera
 	 A *number* specifying the beta function at the element to model the AC dipole by its equivalent quadrupole of gradient :math:`2(\cos 2\pi Q_d - \cos 2\pi Q)/(\beta \sin 2\pi Q)` (adiabatic driving), instead of the time dependent kick. (default: :const:`false`).
 
 **model, method, nslice**
-	 The integration model, method and number of slices of the element. (default: :literal:`'DKD'`, :const:`2`, :const:`1`).
+	 The integration model, method and number of slices of the element. (default: :literal:`'DKD'`, :const:`false`, i.e. :literal:`cmd.method`, :const:`1`).
 
 NLLens
 """"""
@@ -861,7 +861,7 @@ All the apertures are *mappable* defined by the following attributes in the tilt
 **xoff, yoff**
 	 A *number* specifying the transverse :math:`x,y`\ -offset of the aperture centre [m] in the frame of the element. (default: :const:`0`).
 
-The aperture shape is rotated by :literal:`tilt` around its centre placed at the offsets, as in SixTrack and Xsuite, i.e. the particle position :math:`(x,y)` in the tilted frame of the element is first shifted by the offsets, then rotated by :literal:`-tilt`, before the check against the shape:
+The aperture shape is rotated by :literal:`tilt` around its centre placed at the offsets, i.e. the particle position :math:`(x,y)` in the tilted frame of the element is first shifted by the offsets, then rotated by :literal:`-tilt`, before the check against the shape:
 
 .. math::
 
@@ -1093,7 +1093,7 @@ Verified properties
 
 The conventions of the strengths were checked against their formulas (protons of 10 GeV); the maps of the bodies are checked in :ref:`Verification <sec.dynmap.verif>` of :doc:`Dynamic Maps <mad_phy_dynmap>`:
 
-- **Thin multipole:** with :literal:`knl` and :literal:`ksl` up to the decapole, at :math:`(x,y) = (3, -2)` mm, the kick is :math:`p_x \leftarrow p_x - \mathrm{Re}\,B` and :math:`p_y \leftarrow p_y + \mathrm{Im}\,B` with :math:`B = \sum_n (\text{knl}[n+1] + i\,\text{ksl}[n+1])(x+iy)^n/n!` to :math:`3\cdot 10^{-20}`.
+- **Thin multipole:** with :literal:`knl` and :literal:`ksl` up to the decapole, at :math:`(x,y) = (3, -2)` mm, the kick is :math:`p_x \leftarrow p_x - \mathrm{Re}\,B` and :math:`p_y \leftarrow p_y + \mathrm{Im}\,B` with :math:`B = \sum_n (\text{knl}[n+1] + i\,\text{ksl}[n+1])(x+iy)^n/n!` to the rounding (difference 0 for :math:`\Delta p_x` and :math:`\Delta p_y` of :math:`10^{-3}`).
 - **Kickers:** :var:`hkicker` and :var:`vkicker` add :literal:`kick` to :math:`p_x`, respectively :math:`p_y`, and :var:`kicker` adds :literal:`hkick` to :math:`p_x` and :literal:`vkick` to :math:`p_y`, with their signs.
 - **RF cavity:** a thin :var:`rfcavity` gives at :math:`t=0` the energy :math:`p_t = qV\sin(2\pi\,\text{lag})/(P_0c)` exactly.
 

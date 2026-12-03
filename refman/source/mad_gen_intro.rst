@@ -7,7 +7,7 @@ Presentation
 
 The Methodical Accelerator Design -- Next Generation application is an all-in-one standalone versatile tool for particle accelerator design, modeling, and optimization, and for beam dynamics and optics studies. Its general purpose scripting language is based on the simple yet powerful Lua programming language (with a few extensions) and embeds the state-of-the-art Just-In-Time compiler LuaJIT. Its physics is based on symplectic integration of differential maps made out of GTPSA (Generalized Truncated Power Series Algebra). The physics of the transport maps and the normal form analysis were both strongly inspired by the PTC/FPP library from E. Forest. MAD-NG development started in 2016 by the author as a side project of MAD-X, hence MAD-X users should quickly become familiar with its ecosystem, e.g. lattice definitions.
 
-MAD-NG is free open-source software, distributed under the GNU General Public License v3.\ [#f1]_ The source code, unit tests\ [#f5]_, integration tests, and examples are all available on its Github `repository <https://github.com/MethodicalAcceleratorDesign/MAD>`_, including the `documentation <https://github.com/MethodicalAcceleratorDesign/MADdocs>`_ and its LaTeX source. For convenience, the binaries and few examples are also made available from the `releases repository <http://cern.ch/mad/releases/madng/>`_ located on the AFS shared file system at CERN.
+MAD-NG is free open-source software, distributed under the GNU General Public License v3.\ [#f1]_ The source code, unit tests\ [#f5]_, integration tests, and examples are all available on its Github `repository <https://github.com/MethodicalAcceleratorDesign/MAD-NG>`_, the `documentation <https://github.com/MethodicalAcceleratorDesign/MAD-NG.docs>`_ and its sources having their own repository. For convenience, the binaries and few examples are also made available from the `releases repository <http://cern.ch/mad/releases/madng/>`_ at CERN.
 
 Installation
 ------------
@@ -48,7 +48,7 @@ MAD-NG releases are tagged on the Github repository and use mangled binary names
 Interactive Mode
 ----------------
 
-To run MAD-NG in interactive mode, just type its name at the shell prompt like any command-line tool. It is recommended to wrap MAD-NG with the `readline wrapper <http://github.com/hanslub42/rlwrap>`_ :literal:`rlwrap` in interactive mode for easier use and commands history:
+To run MAD-NG in interactive mode, just type its name at the shell prompt like any command-line tool. It is recommended to wrap MAD-NG with the `readline wrapper <https://github.com/hanslub42/rlwrap>`_ :literal:`rlwrap` in interactive mode for easier use and commands history:
 
 .. code-block:: console
 
@@ -180,8 +180,8 @@ Complementary to the :literal:`help` function, the function :literal:`show` disp
 
 .. rubric:: Footnotes
 
-.. [#f1] MAD-NG embeds the libraries `FFTW <http://github.com/FFTW>`_ `NFFT <http://github.com/NFFT>`_ and `NLopt <http://github.com/stevengj/nlopt>`_ released under GNU (L)GPL too.
-.. [#f5] MAD-NG has few thousands unit tests that do few millions checks, and it is constantly growing.
+.. [#f1] MAD-NG embeds the libraries `FFTW <https://github.com/FFTW>`_ `NFFT <https://github.com/NFFT>`_ and `NLopt <https://github.com/stevengj/nlopt>`_ released under GNU (L)GPL too.
+.. [#f5] MAD-NG has more than 2500 unit tests, and their number is constantly growing.
 .. [#f2] Note that sending :literal:`Ctrl+D` twice from the MAD-NG prompt will quit both MAD-NG and its parent Shell...
-.. [#f3] A chunk is the unit of execution in Lua (see `Lua 5.2 <http://github.com/MethodicalAcceleratorDesign/MADdocs/blob/master/lua52-refman-madng.pdf>`_ §3.3.2).
+.. [#f3] A chunk is the unit of execution in Lua (see `Lua 5.2 <https://github.com/MethodicalAcceleratorDesign/MAD-NG.docs/blob/master/lua52-refman-madng.pdf>`_ §3.3.2).
 .. [#f4] The online help is completed, updated and revised as the application evolves, its examples run as is.

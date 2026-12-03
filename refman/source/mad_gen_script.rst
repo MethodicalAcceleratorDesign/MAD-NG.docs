@@ -22,7 +22,7 @@ MAD-NG embeds a patched version of LuaJIT 2.1, a very efficient implementation o
 Learning Lua is easy and can be achieved within a few hours. The following links should help to quickly become familiar with Lua and LuaJIT:
 
 	*	 `Lua <http://www.lua.org>`_ website.
-	*	 `Lua 5.2 <http://github.com/MethodicalAcceleratorDesign/MADdocs/blob/master/lua52-refman-madng.pdf>`_ manual for MAD-NG (30 p. PDF).
+	*	 `Lua 5.2 <https://github.com/MethodicalAcceleratorDesign/MAD-NG.docs/blob/master/lua52-refman-madng.pdf>`_ manual for MAD-NG (30 p. PDF).
 	*	 `Lua 5.0 <http://www.lua.org/pil/contents.html>`_ free online book (old).
 	*	 `LuaJIT <http://luajit.org>`__ website.
 	*	 `LuaJIT <http://wiki.luajit.org/Home>`__ wiki.
@@ -200,7 +200,7 @@ The block form requires the :literal:`end` keyword to close syntactically the *l
 Deferred expression
 """""""""""""""""""
 
-The deferred expression operator :literal:`:=` is semantically equivalent to a *lambda* function without argument. It is syntactically valid only inside *table* constructors (see `Lua 5.2 <http://github.com/MethodicalAcceleratorDesign/MADdocs/blob/master/lua52-refman-madng.pdf>`_ §3.4.8): [#f5]_
+The deferred expression operator :literal:`:=` is semantically equivalent to a *lambda* function without argument. It is syntactically valid only inside *table* constructors (see `Lua 5.2 <https://github.com/MethodicalAcceleratorDesign/MAD-NG.docs/blob/master/lua52-refman-madng.pdf>`_ §3.4.8): [#f5]_
 
 .. code-block::
 	
@@ -250,8 +250,8 @@ Ranges are *iterable* and *lengthable* so the following code excerpt is valid:
 
 More details on ranges can be found in the :doc:`Range <mad_mod_numrange>` module, especially about the :mod:`range` and :mod:`logrange` constructors that may adjust :var:`step` to ensure precise loops and iterators behaviors with floating-point numbers.
 
-Lua syntax and extensions
-"""""""""""""""""""""""""
+Precedence and function calls
+"""""""""""""""""""""""""""""
 
 The operator precedence (see `Lua 5.2`_ §3.4.7) is recapped and extended in :numref:`tbl-opprec` with their precedence level (on the left) from lower to higher priority and their associativity (on the right).
 

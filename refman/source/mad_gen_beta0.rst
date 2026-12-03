@@ -104,4 +104,26 @@ The following example computes the periodic optics of a FODO cell, then uses its
 Verified properties
 -------------------
 
-A :var:`beta0` block from a row of the periodic :var:`twiss` of a ring of 8 FODO cells, used as :literal:`X0` of :var:`twiss` on the ring as a line, gives back the periodic optics. With :func:`fromrow`, the agreement is :math:`3.7\cdot 10^{-14}` for the ring coupled by a thin skew quadrupole per cell, from the first row over the ring, and :math:`4.8\cdot 10^{-14}` from the third occurrence of a marker (:literal:`'mk[3]'`) to the end, the phases restarting from :const:`0`. Built by hand from :literal:`beta11` to :literal:`dpy`, the uncoupled block agrees to :math:`7\cdot 10^{-15}`. A coupled block, with :literal:`beta12` or :literal:`beta21` non zero, needs :literal:`ev1`, :literal:`ev2` and :literal:`kpa` (or :literal:`gama11`), and agrees then to :math:`1.1\cdot 10^{-14}`. Without :literal:`kpa` and :literal:`gama11`, the error :literal:`invalid coupled beta0 block (kpa or gama11 expected)` is raised, as the uncoupled relation for :literal:`gama11` would give a wrong optics.
+A :var:`beta0` block from a row of the periodic :var:`twiss` of a ring, used as :literal:`X0` of :var:`twiss` on the ring as a line, gives back the periodic optics. The ring has 8 FODO cells of 10 m (quadrupoles of 1 m with :math:`k_1=\pm 0.3` at 0 and 5 m, sector bends of 2 m and :math:`\pi/8` at 1.5 and 6.5 m, a marker :literal:`mk` at 4.5 m, protons of 20 GeV), coupled by a thin skew quadrupole :literal:`ksl={0, 0.02}` per cell at 4 m. The largest difference of the optical functions :literal:`beta11` to :literal:`alfa21` and of the dispersions, relative to the function (absolute below 1), is:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 25 25
+
+   * - Block
+     - Range
+     - Largest difference
+   * - :func:`fromrow` of the first row, :literal:`coupling=true`
+     - ring
+     - 8e-15
+   * - :func:`fromrow` of the row :literal:`'mk[3]'`, :literal:`coupling=true`
+     - :literal:`'mk[3]'` to the end
+     - 3e-15
+   * - by hand: orbit, :literal:`beta11` to :literal:`alfa21`, dispersions, :literal:`kpa`, :literal:`ev1`, :literal:`ev2`
+     - ring
+     - 8e-15
+   * - by hand: orbit, :literal:`beta11`, :literal:`alfa11`, :literal:`beta22`, :literal:`alfa22`, dispersions (without skew quadrupole)
+     - ring
+     - 1e-15
+
+A coupled block, with :literal:`beta12` or :literal:`beta21` non zero, needs :literal:`ev1`, :literal:`ev2` and :literal:`kpa` (or :literal:`gama11`). Without :literal:`kpa` and :literal:`gama11`, the error :literal:`invalid coupled beta0 block (kpa or gama11 expected)` is raised, as the uncoupled relation for :literal:`gama11` would give a wrong optics.
