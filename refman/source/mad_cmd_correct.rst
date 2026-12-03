@@ -38,7 +38,7 @@ The :var:`correct` command (i.e. orbit correction) provides a simple interface t
 Command synopsis
 ----------------
 
-The :var:`correct` command format is summarized in :numref:`fig-correct-synop`, including the default setup of the attributes. The command collects the monitors and the correctors (kickers) of the sequences that are not disabled, builds the linear response matrix of the monitors readings to the kicks of the correctors from the optical functions of the model, and solves the system to cancel the difference between the orbit and the target at the monitors. The monitors of the plane :math:`x` are the elements of kind :literal:`monitor` and :literal:`hmonitor`, and its correctors are the elements of kind :literal:`kicker` and :literal:`hkicker`, while the plane :math:`y` uses the kinds :literal:`monitor`, :literal:`vmonitor`, :literal:`kicker` and :literal:`vkicker`. The correctors shared by several sequences (same name) are corrected once.
+The :var:`correct` command format is summarized in :numref:`fig-correct-synop`, including the default setup of the attributes. The command collects the monitors and the correctors (kickers) of the sequences that are not disabled, builds the linear response matrix of the monitors readings to the kicks of the correctors from the optical functions of the model, and solves the system to cancel the difference between the orbit and the target at the monitors. The monitors of the plane :math:`x` are the elements of kind :literal:`monitor` and :literal:`hmonitor`, and its correctors are the elements of kind :literal:`kicker` and :literal:`hkicker`, while the plane :math:`y` uses the kinds :literal:`monitor`, :literal:`vmonitor`, :literal:`kicker` and :literal:`vkicker`. The correctors of the same name share one strength, in a sequence or between several sequences, e.g. the copies of a repeated cell: they are one unknown and receive the same correction. To correct them separately, give them distinct names, e.g. :expr:`seq:unique('%s.%d')`.
 
 The :var:`correct` command supports the following attributes:
 
@@ -201,7 +201,7 @@ The core of the *mtable* contains one row per monitor and per corrector, with th
 **vkick**
 	The predicted total vertical kick of the corrector after correction [rad].
 **shared**
-	A *logical* indicating if the element is shared with another sequence.
+	A *logical* indicating if the corrector shares its strength with a previous one of the same name.
 **eidx**
 	The index of the element in the sequence.
 
