@@ -79,11 +79,6 @@ The :var:`beta0` object provides the following methods:
 **fromrow**
 	 A *method*	:literal:`(tbl, [key], [ref])` setting the block from the row :literal:`key` (index or name, default :const:`1`, :literal:`ref` as for :literal:`mtable:getrow`) of the :var:`twiss` *mtable* :literal:`tbl`, with all the attributes of the block present as columns, plus :literal:`ev1` and :literal:`ev2`, and returning the block. It restarts the optics at any row, also coupled, e.g. :expr:`twiss { sequence=seq, range={name, '#e'}, coupling=true, X0=beta0{}:fromrow(tw, name) }`. The phases :literal:`mu1`, :literal:`mu2`, :literal:`mu3` restart from :const:`0`. An error is raised if :literal:`tbl` is not a :var:`twiss` *mtable*, if it was converted by :literal:`dpder`, or if the row is not valid.
 
-Verified properties
--------------------
-
-A :var:`beta0` block from a row of the periodic :var:`twiss` of a ring of 8 FODO cells, used as :literal:`X0` of :var:`twiss` on the ring as a line, gives back the periodic optics. With :func:`fromrow`, the agreement is :math:`3.7\cdot 10^{-14}` for the ring coupled by a thin skew quadrupole per cell, from the first row over the ring, and :math:`4.8\cdot 10^{-14}` from the third occurrence of a marker (:literal:`'mk[3]'`) to the end, the phases restarting from :const:`0`. Built by hand from :literal:`beta11` to :literal:`dpy`, the uncoupled block agrees to :math:`7\cdot 10^{-15}`. A coupled block, with :literal:`beta12` or :literal:`beta21` non zero, needs :literal:`ev1`, :literal:`ev2` and :literal:`kpa` (or :literal:`gama11`), and agrees then to :math:`1.1\cdot 10^{-14}`. Without :literal:`kpa` and :literal:`gama11`, the error :literal:`invalid coupled beta0 block (kpa or gama11 expected)` is raised, as the uncoupled relation for :literal:`gama11` would give a wrong optics.
-
 Examples
 --------
 
@@ -105,3 +100,8 @@ The following example computes the periodic optics of a FODO cell, then uses its
     local tw0 = twiss { sequence=seq, X0=b0 }              -- transfer line
     printf("%.6f %.6f\n", tw0.beta11[#tw0], tws.beta11[#tws])
                                                       -- 15.383765 15.383765
+
+Verified properties
+-------------------
+
+A :var:`beta0` block from a row of the periodic :var:`twiss` of a ring of 8 FODO cells, used as :literal:`X0` of :var:`twiss` on the ring as a line, gives back the periodic optics. With :func:`fromrow`, the agreement is :math:`3.7\cdot 10^{-14}` for the ring coupled by a thin skew quadrupole per cell, from the first row over the ring, and :math:`4.8\cdot 10^{-14}` from the third occurrence of a marker (:literal:`'mk[3]'`) to the end, the phases restarting from :const:`0`. Built by hand from :literal:`beta11` to :literal:`dpy`, the uncoupled block agrees to :math:`7\cdot 10^{-15}`. A coupled block, with :literal:`beta12` or :literal:`beta21` non zero, needs :literal:`ev1`, :literal:`ev2` and :literal:`kpa` (or :literal:`gama11`), and agrees then to :math:`1.1\cdot 10^{-14}`. Without :literal:`kpa` and :literal:`gama11`, the error :literal:`invalid coupled beta0 block (kpa or gama11 expected)` is raised, as the uncoupled relation for :literal:`gama11` would give a wrong optics.

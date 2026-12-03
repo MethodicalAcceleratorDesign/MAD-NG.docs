@@ -124,7 +124,6 @@ All the classes above define the attributes :expr:`kind = name` and :func:`is_na
 	print(seq.is_extrn_element)  -- display: true
 	print(seq.is_thick_element)  -- display: nil (not defined = false)
 
-
 Attributes
 ----------
 
@@ -221,7 +220,6 @@ The :var:`drift_element`, :var:`patch_element`, :var:`extrn_element` and :var:`s
 **straight_field**
 	 A *logical* specifying if the field (and the coils) of the element are straight (:const:`true`) or follow the curved reference of its :var:`angle` (:const:`false`): a thick multipole with an :var:`angle` is tracked and surveyed as a straight :var:`rbend` or as a :var:`sbend` respectively, with its own strengths, except a :var:`quadrupole` with a gradient in the model :literal:`'TKT'` with :literal:`straight_field=true`, tracked between the faces of the straight :var:`rbend` with its exact map. (default: :const:`true`, :const:`false` for :var:`sbend`, :var:`true_rbend` for :var:`rbend`).
 
-
 Methods
 -------
 
@@ -260,7 +258,6 @@ The :var:`drift_element` and :var:`thick_element` objects provide the following 
 **remove_sat**
 	 A *method*	:literal:`(sat)` returning the removed sub-element found at the index determined by :literal:`:index_sat(sat)`, or :const:`nil`.
 
-
 Operators
 ---------
 
@@ -282,7 +279,6 @@ The :var:`element` object provides the following operators:
 	 The function :literal:`tostring` returns a *string* built from the element information, e.g. :literal:`print(monitor 'bpm' {})` displays the *string* :literal:`"monitor: 'bpm' memory-address"`.
 
 The operators overloading of elements allows to unify sequence and beamline definitions in a consistent and simple way, noting that :var:`sequence` and :var:`bline` are (external) elements too.
-
 
 Elements
 --------
@@ -1013,15 +1009,6 @@ The transverse axes :math:`x` and :math:`y` are shared by both element direction
 
 	Displacements in the :math:`(x, y)` plane.
 
-Verified properties
--------------------
-
-The conventions of the strengths were checked against their formulas (protons of 10 GeV); the maps of the bodies are checked in :ref:`Verification <sec.dynmap.verif>` of :doc:`Dynamic Maps <mad_phy_dynmap>`:
-
-- **Thin multipole:** with :literal:`knl` and :literal:`ksl` up to the decapole, at :math:`(x,y) = (3, -2)` mm, the kick is :math:`p_x \leftarrow p_x - \mathrm{Re}\,B` and :math:`p_y \leftarrow p_y + \mathrm{Im}\,B` with :math:`B = \sum_n (\text{knl}[n+1] + i\,\text{ksl}[n+1])(x+iy)^n/n!` to :math:`3\cdot 10^{-20}`.
-- **Kickers:** :var:`hkicker` and :var:`vkicker` add :literal:`kick` to :math:`p_x`, respectively :math:`p_y`, and :var:`kicker` adds :literal:`hkick` to :math:`p_x` and :literal:`vkick` to :math:`p_y`, with their signs.
-- **RF cavity:** a thin :var:`rfcavity` gives at :math:`t=0` the energy :math:`p_t = qV\sin(2\pi\,\text{lag})/(P_0c)` exactly.
-
 Examples
 --------
 
@@ -1100,6 +1087,15 @@ The following example uses a :var:`genmap` of zero length to build the first ord
     print(mm[1].px:get'000001')     -- 0.013712601909996 (kn/beta)
 
 The off-momentum particle gets :math:`p_x = k_n\delta` and :math:`p_y = -k_s\delta`, and the damap :math:`\partial p_x/\partial p_t = k_n/\beta` at :math:`p_t=0`.
+
+Verified properties
+-------------------
+
+The conventions of the strengths were checked against their formulas (protons of 10 GeV); the maps of the bodies are checked in :ref:`Verification <sec.dynmap.verif>` of :doc:`Dynamic Maps <mad_phy_dynmap>`:
+
+- **Thin multipole:** with :literal:`knl` and :literal:`ksl` up to the decapole, at :math:`(x,y) = (3, -2)` mm, the kick is :math:`p_x \leftarrow p_x - \mathrm{Re}\,B` and :math:`p_y \leftarrow p_y + \mathrm{Im}\,B` with :math:`B = \sum_n (\text{knl}[n+1] + i\,\text{ksl}[n+1])(x+iy)^n/n!` to :math:`3\cdot 10^{-20}`.
+- **Kickers:** :var:`hkicker` and :var:`vkicker` add :literal:`kick` to :math:`p_x`, respectively :math:`p_y`, and :var:`kicker` adds :literal:`hkick` to :math:`p_x` and :literal:`vkick` to :math:`p_y`, with their signs.
+- **RF cavity:** a thin :var:`rfcavity` gives at :math:`t=0` the energy :math:`p_t = qV\sin(2\pi\,\text{lag})/(P_0c)` exactly.
 
 .. rubric:: Footnotes
 

@@ -10,7 +10,7 @@ The MAD Sequences are objects convenient to describe accelerators lattices built
 The :var:`sequence` object is the *root object* of sequences that store information relative to lattices.
 
 The :var:`sequence` module extends the :doc:`typeid <mad_mod_types>` module with the :func:`is_sequence` function, which returns :const:`true` if its argument is a :var:`sequence` object, :const:`false` otherwise.
- 
+
 Attributes
 ==========
 
@@ -51,7 +51,6 @@ The :var:`sequence` object provides the following attributes:
    A *reference* to the element registered with the :literal:`:cycle` method. (default: :const:`nil`)
 
 Elements can also be accessed by indexing the sequence: :literal:`seq[i]` returns the element at the index :literal:`i`, and :literal:`seq.name` (or :literal:`seq[name]`) the element of that name if no attribute has this name, or an *iterable* on the elements with the same name when the name is not unique. [#f4]_ Writing an element by index or by name raises the error :literal:`"invalid sequence write access (use replace method)"`. The length operator :literal:`#seq` returns the number of elements, including the :literal:`$start` and :literal:`$end` markers.
-
 
 Methods
 =======
@@ -223,7 +222,6 @@ The :var:`sequence` object provides the following methods:
 
 The methods :literal:`read` and :literal:`write` are not yet implemented and raise an error, and the methods :literal:`is_selected`, :literal:`insert`, :literal:`sort`, :literal:`bsearch`, :literal:`lsearch` and :literal:`clear_array` inherited from :var:`object` are disabled, i.e. raise an error.
 
-
 Sequences creation
 ==================
 
@@ -291,7 +289,6 @@ A sequence looks at the following attributes of an element, including sub-sequen
 
 **Warning:** The :literal:`at` and :literal:`from` attributes are not considered as intrinsic properties of the elements and are used only once during installation.
 Any reuse of these attributes is the responsibility of the user, including the consistency between :literal:`at` and :literal:`from` after updates.
-
 
 Element selections
 ==================
@@ -428,14 +425,6 @@ The following example shows how to access to the elements with the :literal:`:fo
    --          df       5    false
    --          mk       6    true
    --          $end     nil  true
-
-Verified properties
-===================
-
-- **Positions:** a quadrupole of length 2 m placed at :literal:`at=10` has its entry at 9, 10 and 8 m for :literal:`refer` = :literal:`"centre"`, :literal:`"entry"` and :literal:`"exit"`. Placed at :literal:`at=3` :literal:`from` a marker at 5 m (the centre of the reference element), its entry is at 7 m. Placed at :literal:`at=-8` in a sequence of 30 m (i.e. from the end), its entry is at 21 m.
-- **Cycle:** a ring of 8 FODO cells cycled at the third occurrence of a marker (:expr:`ring:cycle 'mk[3]'`) has the same tunes to :math:`2\cdot 10^{-16}`, its first row is the marker, and :literal:`beta11` there equals the one of the marker in the original ring to :math:`1.4\cdot 10^{-14}`.
-- **Reflect:** the reflected ring (:func:`reflect`) has the same tunes to :math:`4\cdot 10^{-16}`. Its optics is the mirror image of the original one, :math:`\beta_r(C-s) = \beta(s)` and :math:`\alpha_r(C-s) = -\alpha(s)`, to :math:`7\cdot 10^{-14}` at all the rows.
-- **Unique:** after :func:`unique`, the repeated occurrences are distinct elements, and the tracking over 5 turns is identical bit for bit, i.e. the physics is unchanged while the attributes, e.g. :literal:`ktap` of :doc:`taper <mad_cmd_taper>`, can then differ between the occurrences.
 
 Examples
 ========
@@ -618,6 +607,13 @@ Display:
    0017 drift          0   df4                     1.000        0      9.000      9.000   0.000
    0018 marker         4   $end                    0.000        0     10.000     10.000   0.000
 
+Verified properties
+===================
+
+- **Positions:** a quadrupole of length 2 m placed at :literal:`at=10` has its entry at 9, 10 and 8 m for :literal:`refer` = :literal:`"centre"`, :literal:`"entry"` and :literal:`"exit"`. Placed at :literal:`at=3` :literal:`from` a marker at 5 m (the centre of the reference element), its entry is at 7 m. Placed at :literal:`at=-8` in a sequence of 30 m (i.e. from the end), its entry is at 21 m.
+- **Cycle:** a ring of 8 FODO cells cycled at the third occurrence of a marker (:expr:`ring:cycle 'mk[3]'`) has the same tunes to :math:`2\cdot 10^{-16}`, its first row is the marker, and :literal:`beta11` there equals the one of the marker in the original ring to :math:`1.4\cdot 10^{-14}`.
+- **Reflect:** the reflected ring (:func:`reflect`) has the same tunes to :math:`4\cdot 10^{-16}`. Its optics is the mirror image of the original one, :math:`\beta_r(C-s) = \beta(s)` and :math:`\alpha_r(C-s) = -\alpha(s)`, to :math:`7\cdot 10^{-14}` at all the rows.
+- **Unique:** after :func:`unique`, the repeated occurrences are distinct elements, and the tracking over 5 turns is identical bit for bit, i.e. the physics is unchanged while the attributes, e.g. :literal:`ktap` of :doc:`taper <mad_cmd_taper>`, can then differ between the occurrences.
 
 .. rubric:: Footnotes
 

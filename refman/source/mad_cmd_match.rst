@@ -7,6 +7,39 @@ Match
 
 The :literal:`match` command provides a unified interface to several optimizers. It can be used to match optics parameters (its main purpose), to fit data sets with parametric functions in the least-squares sense, or to find local or global minima of non-linear problems. Most local methods support bounds, equalities and inequalities constraints. The *least-squares* methods are custom variant of the Newton-Raphson and the Gauss-Newton algorithms implemented by the :ref:`LSopt <sec.match.lsopt>` module. The local and global *non-linear* methods rely on the :ref:`NLopt <sec.match.nlopt>` module, which interfaces the embedded `NLopt <https://nlopt.readthedocs.io/en/latest/>`_ library that implements a dozen of well-known algorithms.
 
+A first example
+---------------
+.. _sec.match.first:
+
+The knobs :literal:`v.kf` and :literal:`v.kd` are the strengths of the two quadrupoles of a FODO cell, through the deferred expressions of :literal:`k1`. They are varied until the two tunes of the cell are 0.23 and 0.21:
+
+.. code-block:: mad
+
+	local sequence, beam, twiss, match in MAD
+	local quadrupole in MAD.element
+	local printf in MAD.utility
+	local v = { kf=0.3, kd=-0.3 }                        -- knobs
+	local seq = sequence 'fodo' { l=10, refer='entry', beam=beam { particle='proton', energy=450 },
+	  quadrupole 'qf' { at=0, l=1, k1=\ -> v.kf }, quadrupole 'qd' { at=5, l=1, k1=\ -> v.kd } }
+
+	local status, fmin, ncall = match {
+	  command   := twiss { sequence=seq, observe=1 },
+	  variables  = { { var='v.kf' }, { var='v.kd' } },
+	  equalities = { { expr=\t -> t.q1-0.23, name='q1' },
+	                 { expr=\t -> t.q2-0.21, name='q2' } },
+	  objective  = { fmin=1e-12 }, maxcall=50,
+	}
+	local tw = twiss { sequence=seq }
+	printf("%s %d %.8f %.8f %.6f %.6f\n", status, ncall, tw.q1, tw.q2, v.kf, v.kd)
+
+The command is run at each step, the object that it returns (here the mtable of :var:`twiss`) is given to the expressions :literal:`expr`, and an equality is fulfilled when its expression is zero. A variable is identified by the *string* name of a variable of the script, here the fields of the local table :var:`v`. The last line prints:
+
+.. code-block:: none
+
+	FMIN 10 0.23000000 0.21000000 0.280470 -0.267800
+
+i.e. the search stopped by the objective :literal:`fmin`, after 10 calls of :var:`twiss`.
+
 Command synopsis
 ----------------
 .. _sec.match.synop:
@@ -187,7 +220,6 @@ The :literal:`match` command creates a matching environment, which is passed as 
 **weights**
 	 The :literal:`weights` attribute of the :literal:`match` command or :literal:`{}`.
 
-
 Command
 -------
 .. _sec.match.cmd:
@@ -213,7 +245,6 @@ where the function :literal:`mchklost` surrounding the :var:`twiss` command chec
 	mchklost = \mt -> mt.lost == 0 and mt or nil
 
 The function :literal:`mchklost` [#f2]_ is useful to avoid that all constraints do the check individually.
-
 
 Jacobian
 --------
@@ -502,6 +533,7 @@ Example: :expr:`weights = { q1=100, q2=100, mykind=3 }`.
 	+---------------+-------------+-------------+-------------+-------------+-------------+----------------+
 	|:var:`dq1`     |:const:`1`   |:var:`dq2`   |:const:`1`   |:var:`dq3`   |:const:`1`   |:var:`dq`       |   
 	+---------------+-------------+-------------+-------------+-------------+-------------+----------------+
+
 .. _sec.match.obj:
 
 Objective
@@ -999,12 +1031,6 @@ The NLopt (Non-Linear optimization) module provides a simple interface to the al
 	| :var:`G_MLSL_LDS`         | n   | n   | Idem :var:`G_MLSL` with low-discrepancy scan sequence.                                                                     |
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
  
-.. _sec.match.xmp:
-
-Verified properties
--------------------
-
-The matching of the phase advance of a FODO cell of thin quadrupoles (:literal:`knl[2]` :math:`=\pm k`, half cell :math:`L=5` m) was checked against the analytic solution :math:`k = 2\sin(\pi\mu)/L` of the thin-lens cell, :math:`\mu` being in units of :math:`2\pi`. For :math:`\mu = 0.25` and :math:`0.15`, :var:`match` (default method, :literal:`rtol=1e-12`, :literal:`fmin=1e-14`) reaches :literal:`FMIN` in 9 calls of :var:`twiss`, with :math:`k` equal to the analytic value to :math:`7\cdot 10^{-16}` and the tune equal to its target to :math:`3\cdot 10^{-16}`.
 
 Examples
 --------
@@ -1234,3 +1260,10 @@ This example can also be solved with the least squares methods by replacing :lit
 .. [#f3] MAD-X matching corresponds to :literal:`bstra=0`.
 .. [#f5] The :ref:`LSopt <sec.match.lsopt>` module sets the values of valid inequalities to zero, i.e. :math:`\vec{c}^{\leq} = 0` if :math:`\vec{c}^{\leq} \leq\vec{c}^{\leq}_{\text{tol}}`.
 .. [#f6] This example is taken from the NLopt `documentation <https://nlopt.readthedocs.io/en/latest/NLopt_Tutorial>`_.
+
+.. _sec.match.xmp:
+
+Verified properties
+-------------------
+
+The matching of the phase advance of a FODO cell of thin quadrupoles (:literal:`knl[2]` :math:`=\pm k`, half cell :math:`L=5` m) was checked against the analytic solution :math:`k = 2\sin(\pi\mu)/L` of the thin-lens cell, :math:`\mu` being in units of :math:`2\pi`. For :math:`\mu = 0.25` and :math:`0.15`, :var:`match` (default method, :literal:`rtol=1e-12`, :literal:`fmin=1e-14`) reaches :literal:`FMIN` in 9 calls of :var:`twiss`, with :math:`k` equal to the analytic value to :math:`7\cdot 10^{-16}` and the tune equal to its target to :math:`3\cdot 10^{-16}`.

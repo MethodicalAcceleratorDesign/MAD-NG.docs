@@ -139,7 +139,6 @@ The :var:`beam` *object* also implements a special protect-and-update mechanism 
 
 When a beam is created or updated with several attributes, they are processed in a fixed order: first :literal:`particle` (and the new particle definition if :literal:`mass` is given), then :literal:`emrad`, :literal:`aphot`, :literal:`energy`, :literal:`pc`, :literal:`beta`, :literal:`gamma`, :literal:`betgam`, :literal:`brho`, :literal:`ex`, :literal:`ey`, :literal:`et`, :literal:`exn`, :literal:`eyn`, :literal:`etn`, :literal:`nbunch`, :literal:`npart`, :literal:`sigt`, :literal:`sige`, and finally the other attributes. Hence the last quantity of this list wins when several of them define the energy, e.g. :expr:`beam { energy=10, pc=20 }` gives :expr:`pc=20`.
 
-
 Methods
 -------
 
@@ -153,7 +152,6 @@ The :var:`beam` object provides the following methods:
 
 **showdb**
 	 A *method*	:literal:`([file])` displaying the content of the particles database (name, mass [GeV], charge and spin) to :literal:`file` (default: :literal:`io.stdout`). It returns :literal:`self`.
-
 
 Creation and update
 -------------------
@@ -192,7 +190,6 @@ The particles database can be displayed with the :func:`showdb` method at any ti
 	
 	beam:showdb()  -- check that both, mymuon and pb208 are in the database.
 
-
 Particle charges
 ----------------
 
@@ -224,11 +221,6 @@ E.g. for the ions :math:`^{208}\mathrm{Pb}^{82+}`, the beam of the ions with the
 
 This approach ensures consistency of beams behavior during their entire lifetime. [#f2]_ 
 
-Verified properties
--------------------
-
-For electrons, protons, muons and deuterons at :math:`\gamma = 1.001, 2, 480, 7460`, the attributes :literal:`pc`, :literal:`gamma`, :literal:`beta`, :literal:`betgam` and :literal:`brho` agree with :math:`pc=\sqrt{E^2-m^2}`, :math:`\gamma=E/m`, :math:`\beta=pc/E`, :math:`\beta\gamma=pc/m` and :math:`B\rho = pc/(c\,|q|)` to :math:`4\cdot 10^{-14}`, the cancellation of :math:`E^2-m^2` of the reference at :math:`\gamma=1.001`. The conversions :func:`dp2pt`, :func:`pt2dp` and :func:`pt2beta` of :doc:`gphys <mad_mod_gphys>` agree with :math:`p_t = \sqrt{(1+\delta)^2 + 1/(\beta_0\gamma_0)^2} - 1/\beta_0` and :math:`\beta = \beta_0(1+\delta)/(1+\beta_0 p_t)` to :math:`2.2\cdot 10^{-16}` for :math:`\delta` from :math:`-0.1` to :math:`0.3`. The radiation constants derive from :const:`epsilon0` of CODATA 2018: :literal:`emrad` of the electron equals :const:`eradius` to :math:`6\cdot 10^{-12}` (and scales as :math:`q^2/m` for the other particles), and :literal:`aphot` equals :math:`\frac{5}{2\sqrt{3}}\alpha\,\beta\gamma` with :const:`alphaem` to :math:`7\cdot 10^{-11}`. The option :literal:`nocharge` is verified in the section Particle charges above.
-
 Examples
 --------
 
@@ -254,6 +246,10 @@ The following code snippet creates the LHC lead beams made of bare nuclei :math:
 	-- display: 1  1  82  2.3620384146341  6800
 	print(pbx.charge, pbx.echarge, pbx.nchg, pbx.mass, pbx.energy)
 
+Verified properties
+-------------------
+
+For electrons, protons, muons and deuterons at :math:`\gamma = 1.001, 2, 480, 7460`, the attributes :literal:`pc`, :literal:`gamma`, :literal:`beta`, :literal:`betgam` and :literal:`brho` agree with :math:`pc=\sqrt{E^2-m^2}`, :math:`\gamma=E/m`, :math:`\beta=pc/E`, :math:`\beta\gamma=pc/m` and :math:`B\rho = pc/(c\,|q|)` to :math:`4\cdot 10^{-14}`, the cancellation of :math:`E^2-m^2` of the reference at :math:`\gamma=1.001`. The conversions :func:`dp2pt`, :func:`pt2dp` and :func:`pt2beta` of :doc:`gphys <mad_mod_gphys>` agree with :math:`p_t = \sqrt{(1+\delta)^2 + 1/(\beta_0\gamma_0)^2} - 1/\beta_0` and :math:`\beta = \beta_0(1+\delta)/(1+\beta_0 p_t)` to :math:`2.2\cdot 10^{-16}` for :math:`\delta` from :math:`-0.1` to :math:`0.3`. The radiation constants derive from :const:`epsilon0` of CODATA 2018: :literal:`emrad` of the electron equals :const:`eradius` to :math:`6\cdot 10^{-12}` (and scales as :math:`q^2/m` for the other particles), and :literal:`aphot` equals :math:`\frac{5}{2\sqrt{3}}\alpha\,\beta\gamma` with :const:`alphaem` to :math:`7\cdot 10^{-11}`. The option :literal:`nocharge` is verified in the section Particle charges above.
 
 .. rubric:: Footnotes
 

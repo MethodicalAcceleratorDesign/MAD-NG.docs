@@ -58,7 +58,6 @@ The :literal:`mtable` object provides the following attributes:
 
 Columns and rows are also accessible by indexing the mtable: :literal:`tbl[i]` returns the row (proxy) at the index :literal:`i`, :literal:`tbl.x` (or :literal:`tbl['x']`) returns the column :literal:`x` if no attribute has this name, otherwise :literal:`tbl.name` returns the row (proxy) whose value in the reference column is :literal:`name`, or an *iterable* on the rows (proxies) holding this non-unique value. [#f4]_ Writing a row or a column by indexing raises the error :literal:`"invalid mtable write access (use 'set' methods)"`, while the row proxies and the reference column proxy accept to write their cells, e.g. :literal:`tbl[i].x = 1`, updating the dictionary for the reference column. The length operator :literal:`#tbl` returns the number of rows, and the operator :literal:`tbl + row` appends the row :literal:`row` at the end of the mtable and returns it, as the method :literal:`:addrow`.
 
-
 Methods
 -------
 
@@ -192,7 +191,6 @@ The :literal:`mtable` object provides the following methods:
 
 The methods :literal:`is_selected`, :literal:`move`, :literal:`bsearch`, :literal:`lsearch` and :literal:`clear_array` inherited from :var:`object` are disabled, i.e. raise an error.
 
-
 MTables creation
 ----------------
 .. _sec.tbl.create:
@@ -324,17 +322,6 @@ The following example shows how to access to the rows with the :literal:`:foreac
 	--           p13   3.2   nil
 	--           p11   4.2   true
 
-
-Verified properties
--------------------
-
-A :var:`twiss` *mtable* of a ring (74 rows, with the complex RDT columns :literal:`f3000` and :literal:`f2100`) written to a TFS file and read back with :literal:`mtable:read` gives:
-
-- **Default format** (:literal:`MAD.option.numfmt` :math:`=` :literal:`"% -.10g"`): the numbers keep 10 significant digits. The real columns, the complex columns and the header (e.g. :literal:`q1`) differ by up to :math:`4.6\cdot 10^{-10}` (relative), i.e. the rounding of the format.
-- **Full precision** (:expr:`colfmt = { numfmt='%.17g' }`): the real columns, the complex columns and the header are read back bit for bit.
-
-Hence the TFS files written with the default format are not suited to restart a computation at the precision of the tracking, e.g. a :doc:`beta0 <mad_gen_beta0>` block built from a row read back. The format :literal:`%.17g` is needed for that.
-
 Examples
 --------
 
@@ -439,6 +426,15 @@ Fortunately, the :doc:`physics <mad_mod_gphys>` module provides the *function* :
 	    'beta11', 'beta22', 'alfa11', 'alfa22', 'mu1', 'mu2', 'dx', 'dpx',
 	    'k1l', 'k2l', 'k3l', 'k4l', 'k1sl', 'k2sl', 'k3sl', 'k4sl'})
 
+Verified properties
+-------------------
+
+A :var:`twiss` *mtable* of a ring (74 rows, with the complex RDT columns :literal:`f3000` and :literal:`f2100`) written to a TFS file and read back with :literal:`mtable:read` gives:
+
+- **Default format** (:literal:`MAD.option.numfmt` :math:`=` :literal:`"% -.10g"`): the numbers keep 10 significant digits. The real columns, the complex columns and the header (e.g. :literal:`q1`) differ by up to :math:`4.6\cdot 10^{-10}` (relative), i.e. the rounding of the format.
+- **Full precision** (:expr:`colfmt = { numfmt='%.17g' }`): the real columns, the complex columns and the header are read back bit for bit.
+
+Hence the TFS files written with the default format are not suited to restart a computation at the precision of the tracking, e.g. a :doc:`beta0 <mad_gen_beta0>` block built from a row read back. The format :literal:`%.17g` is needed for that.
 
 .. rubric:: Footnotes
 

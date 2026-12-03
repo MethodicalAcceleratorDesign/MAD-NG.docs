@@ -439,7 +439,6 @@ The root :literal:`object` provides the following methods:
 **dumpobj**
 	 A *method*	:literal:`([fname], [cls], [patt], [noeval])` return :literal:`self` after dumping its non-private attributes in file :literal:`fname` (default: :literal:`stdout`) in a hierarchical form down to :literal:`cls`. If the *string* :literal:`patt` is provided, it filters the names of the attributes to dump. If :literal:`fname == '-'`, the dump is returned as a *string* in place of :literal:`self`. The *logical* :literal:`noeval` prevents the evaluation the deferred expressions and reports the functions addresses instead. In the output, :literal:`self` and its parents are displayed indented according to their inheritance level, and preceded by a :literal:`+` sign. The attributes overridden through the inheritance are tagged with :math:`n` :literal:`*` signs, where :math:`n` corresponds to the number of overrides since the first definition.
 
-
 Operators
 ---------
 
@@ -474,15 +473,6 @@ The flags of objects are managed by the methods :meth:`:get_flags`, :meth:`:set_
 
 From the technical point of view, flags are encoded into a 32-bit integer and the object model uses the protected bits 29-31, hence bits 0-28 are free of use. Object flags can be used and extended by other modules introducing their own flags, like the :var:`element` module that relies on bits 0-5 used by many commands. In practice, the bit index does not need to be known and should not be used directly but through its name to abstract its value.
 
-Verified properties
--------------------
-
-The attributes used as strengths by the commands follow the rules of the objects, checked on a FODO cell (protons of 10 GeV):
-
-- **Deferred expressions:** a quadrupole of the family :expr:`qf = quadrupole 'qf' { l=1, k1 := v.kf }` follows the knob. After :expr:`v.kf = 0.31`, :var:`twiss` gives the same tune as a quadrupole with :literal:`k1=0.31` bit for bit, without rebuilding the sequence. This is what :var:`match` relies on.
-- **Inheritance:** a child of the family takes the value of the knob (0.29 after :expr:`v.kf = 0.29`), while a child with its own :literal:`k1=0.25` keeps it. Setting a number on the family, e.g. :expr:`qf.k1 = 0.28`, replaces its expression: the children without their own value take 0.28 and no longer follow the knob.
-- **Functions:** a *lambda* attribute is evaluated with the object that reads it, e.g. :expr:`k1 = \s -> 0.1/s.l` gives 0.05 for the parent with :literal:`l=2` and 0.025 for a child with :literal:`l=4`.
-
 Environments
 ------------
 
@@ -511,6 +501,15 @@ Uncommenting the line :literal:`local a = 1` would change the last displayed col
 
 The :doc:`MADX <mad_gen_madx>` environment is an object that relies on this feature to load MAD-X lattices, their settings and their "business logic", and provides functions, constants and elements to mimic the behavior of the global workspace of MAD-X.
 
+Verified properties
+-------------------
+
+The attributes used as strengths by the commands follow the rules of the objects, checked on a FODO cell (protons of 10 GeV):
+
+- **Deferred expressions:** a quadrupole of the family :expr:`qf = quadrupole 'qf' { l=1, k1 := v.kf }` follows the knob. After :expr:`v.kf = 0.31`, :var:`twiss` gives the same tune as a quadrupole with :literal:`k1=0.31` bit for bit, without rebuilding the sequence. This is what :var:`match` relies on.
+- **Inheritance:** a child of the family takes the value of the knob (0.29 after :expr:`v.kf = 0.29`), while a child with its own :literal:`k1=0.25` keeps it. Setting a number on the family, e.g. :expr:`qf.k1 = 0.28`, replaces its expression: the children without their own value take 0.28 and no longer follow the knob.
+- **Functions:** a *lambda* attribute is evaluated with the object that reads it, e.g. :expr:`k1 = \s -> 0.1/s.l` gives 0.05 for the parent with :literal:`l=2` and 0.025 for a child with :literal:`l=4`.
+
 .. rubric:: Footnotes
 
 .. [#f1] Objects are not clones of prototypes, they share states and behaviors with their parents but do not hold copies.
@@ -518,4 +517,3 @@ The :doc:`MADX <mad_gen_madx>` environment is an object that relies on this feat
 .. [#f3] This feature is used to setup a command from another command, e.g. :var:`track` from :var:`twiss`
 .. [#f4] This approach is safer than the volatile option :literal:`RBARC` of MAD-X.
 .. [#f5] :literal:`bsearch` and :literal:`lsearch` stand for binary (ordered) search and linear (unordered) search respectively.
-
