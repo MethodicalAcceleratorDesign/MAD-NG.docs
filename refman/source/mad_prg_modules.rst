@@ -3,35 +3,67 @@
 Modules
 =======
 
-A module is a file of Lua or MAD code returning a *table* of the components it provides, e.g. functions, objects or commands, loaded with :literal:`require` or imported into the :literal:`MAD` environment with :literal:`import`, see :doc:`MAD environment <mad_prg_mad>`.
+A module is a file of MAD or Lua code returning the components it provides, e.g. functions, sequences, elements or commands, to share them between scripts.
 
-Adding Modules
---------------
+Writing and Loading a Module
+----------------------------
 
-A user module is a script, e.g. :file:`mymod.mad`, returning a *table* of named components, here the *table* :literal:`mymod`:
+The following file :file:`mymod.mad` provides a function that creates a FODO cell:
 
 .. code-block:: mad
 
     -- file mymod.mad
+    local sequence, beam in MAD
+    local quadrupole in MAD.element
+    local M = {}
+
+    function M.fodo (kf, kd)
+      return sequence 'fodo' { l=10, refer='entry', beam=beam { particle='proton', energy=450 },
+        quadrupole 'qf' { at=0, l=1, k1=kf }, quadrupole 'qd' { at=5, l=1, k1=kd } }
+    end
+
+    return M
+
+It is loaded in a script by :literal:`require` with the name of the file without its extension:
+
+.. code-block:: mad
+
+    local twiss in MAD
+    local fodo in require 'mymod'
+    local tw = twiss { sequence=fodo(0.3, -0.28) }
+    print(string.format("%.8f %.8f", tw.q1, tw.q2))       -- 0.25095791 0.21988593
+
+The file is searched in the current directory, i.e. the directory where MAD is started and not the directory of the script, then in :file:`~/.mad`, then in the directory of the application, and in the other directories of :literal:`package.path`. A directory is added by:
+
+.. code-block:: mad
+
+    package.path = "/my/dir/?.mad;"..package.path
+
+A module is executed once, the next :literal:`require` return the same value. Nothing is added to the environment, hence the names of the module cannot conflict with those of MAD.
+
+Adding Components to MAD
+------------------------
+
+Components that should be found in the :literal:`MAD` environment as the native ones are added by :literal:`import`. The module returns a *table* whose keys are the new names in :literal:`MAD`, here a file :file:`mytools.mad`:
+
+.. code-block:: mad
+
+    -- file mytools.mad
     local M = {}
     M.twice = \x -> 2*x
     M.hello = \s -> "hello "..s
-    return { mymod = M }
-
-It is loaded from a script in the same directory (or in the path of :literal:`package.path`) with :literal:`require`, or with :literal:`import`, which loads the module and adds each pair (*key*, *value*) of the returned *table* to the :literal:`MAD` environment (an error is raised if a key already exists with another value, unless :literal:`override` is :const:`true`, and a module already imported is not imported again):
+    return { mytools = M }
 
 .. code-block:: mad
 
     local import in MAD
-    import 'mymod'                                  -- MAD.mymod is now defined
-    print(MAD.mymod.twice(21), MAD.mymod.hello('MAD')) -- 42 hello MAD
-    local m = require 'mymod'                       -- the same table
-    print(m.mymod == MAD.mymod)                     -- true
-    import 'mymod'                                  -- already imported: nothing done
+    import 'mytools'                                      -- MAD.mytools is defined
+    print(MAD.mytools.twice(21), MAD.mytools.hello 'MAD') -- 42 hello MAD
+    local twice in MAD.mytools                            -- use as the native modules
 
-The function :literal:`import` looks for the module :literal:`madl_name` first, then :literal:`name`. The components of the modules should be retrieved in local variables with the :literal:`local ... in` syntax for speed and readability, e.g. :expr:`local twice in MAD.mymod`.
+An error is raised, and nothing is added, if a name already exists with another value (see :literal:`import` in :doc:`MAD environment <mad_prg_mad>` for the details).
 
-Embedding Modules
------------------
+Adding a Module to the Sources
+------------------------------
 
-The modules of the MAD-NG application are the files :file:`src/madl_*.mad` (and :file:`*.lua`) of the source repository, loaded by :file:`src/madl_main.mad` at startup and embedded in the executable when it is built. A module embedded in the application follows the same rules as a user module: it returns a *table* of components that are imported in the :literal:`MAD` environment, and it can extend the :doc:`typeid <mad_mod_types>` module with the identification functions of its new types.
+The modules of the application are the files :file:`src/madl_*.mad` of the source repository, loaded at startup by :file:`src/madl_main.mad` and embedded in the executable when it is built. Such a module returns a *table* as for :literal:`import`, its help is the file :file:`src/madh_*.mad` of the same name, and its tests are added to :file:`tests/utests`, see :doc:`Tests <mad_prg_tests>`.
