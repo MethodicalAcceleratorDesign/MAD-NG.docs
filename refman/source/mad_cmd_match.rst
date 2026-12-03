@@ -238,11 +238,11 @@ A typical :literal:`command` definition for matching optics is a function that c
 
 	command := mchklost( twiss { twiss-attributes } )
 
-where the function :literal:`mchklost` surrounding the :var:`twiss` command checks if the returned :literal:`mtable` (i.e. the twiss table) has lost particles and returns :const:`nil`\ instead:
+where the function :literal:`mchklost` surrounding the :var:`twiss` command checks if the returned :literal:`mtable` (i.e. the twiss table) is missing (:var:`twiss` not completed) or has lost particles and returns :const:`nil`\ instead, i.e. in short:
 
 .. code-block::
 
-	mchklost = \mt -> mt.lost == 0 and mt or nil
+	mchklost = \mt -> mt and mt.lost == 0 and mt or nil
 
 The function :literal:`mchklost` [#f2]_ is useful to avoid that all constraints do the check individually.
 
@@ -659,26 +659,25 @@ Most global optimization algorithms explore the variables domain with methods be
 
 .. _ref.algo.linesearch:
 
-Most local optimization algorithms with derivatives are variants of the Newton iterative method suitable for finding local minima of nonlinear vector-valued function :math:`\vec{f}(\vec{x})`, i.e. searching for stationary points. The iteration steps :math:`\vec{h}` are given by the minimization :math:`\vec{h}=-\alpha(\nabla^2\vec{f})^{-1}\nabla\vec{f}`, coming from the local approximation of the function at the point :math:`\vec{x}+\vec{h}` by its Taylor series truncated at second order :math:`\vec{f}(\vec{x}+\vec{h})\approx \vec{f}(\vec{x})+\vec{h}^T\nabla\vec{f}(\vec{x})+\frac{1}{2}\vec{h}^T\nabla^2\vec{f}(\vec{x})\vec{h}`,
-and solved for :math:`\nabla_{\vec{h}}\vec{f}=0`. The factor :math:`\alpha>0` is part of the line search strategy, which is sometimes replaced or combined with a trust region strategy like in the Levenberg-Marquardt algorithm. The local (:literal:`L`) optimization algorithms, with (:literal:`D`) or without (:literal:`N`) derivatives, are listed in :numref:`tbl.match.mthd` for least squares methods and in :numref:`tbl.match.lmthd` for non-linear methods, and can be grouped by family of algorithms:
+Most local optimization algorithms with derivatives are variants of the Newton iterative method, which searches for the stationary points of the objective function :math:`f(\vec{x})`. The iteration step :math:`\vec{h}=-\alpha(\nabla^2 f)^{-1}\nabla f` comes from the Taylor series of the function truncated at second order, :math:`f(\vec{x}+\vec{h})\approx f(\vec{x})+\vec{h}^T\nabla f(\vec{x})+\frac{1}{2}\vec{h}^T\nabla^2 f(\vec{x})\,\vec{h}`, solved for :math:`\nabla_{\vec{h}} f=0`. For the least squares, :math:`f=\frac{1}{2}\|\vec{c}\|^2` where :math:`\vec{c}(\vec{x})` are the residuals and :math:`J=\partial\vec{c}/\partial\vec{x}` their Jacobian. The factor :math:`\alpha>0` is part of the line search strategy, which is sometimes replaced or combined with a trust region strategy like in the Levenberg-Marquardt algorithm. The local (:literal:`L`) optimization algorithms, with (:literal:`D`) or without (:literal:`N`) derivatives, are listed in :numref:`tbl.match.mthd` for least squares methods and in :numref:`tbl.match.lmthd` for non-linear methods, and can be grouped by family of algorithms:
 
 **Newton**
-	An iterative method to solve nonlinear systems that uses iteration step given by the minimization :math:`\vec{h}=-\alpha(\nabla^2\vec{f})^{-1}\nabla\vec{f}`.
+	Minimization of :math:`f` by the steps :math:`\vec{h}=-\alpha(\nabla^2 f)^{-1}\nabla f`.
 
 **Newton-Raphson**
-	An iterative method to solve nonlinear systems that uses iteration step given by the minimization :math:`\vec{h}=-\alpha(\nabla\vec{f})^{-1}\vec{f}`.
+	Solution of the nonlinear system :math:`\vec{c}(\vec{x})=0` by the steps :math:`\vec{h}=-\alpha J^{-1}\vec{c}`, the least squares solution for a rectangular system.
 
 **Gradient-Descent**
-	An iterative method to solve nonlinear systems that uses iteration step given by :math:`\vec{h}=-\alpha\nabla\vec{f}`.
+	Minimization of :math:`f` by the steps :math:`\vec{h}=-\alpha\nabla f`.
 
 **Quasi-Newton**
-	A variant of the Newton method that uses BFGS approximation of the Hessian :math:`\nabla^2\vec{f}` or its inverse :math:`(\nabla^2\vec{f})^{-1}`, based on values from past iterations.
+	A variant of the Newton method that uses the BFGS approximation of the Hessian :math:`\nabla^2 f` or of its inverse, based on values from past iterations.
 
-**Gauss-Newton** 
-	A variant of the Newton method for *least-squares* problems that uses iteration step given by the minimization :math:`\vec{h}=-\alpha(\nabla\vec{f}^T\nabla\vec{f})^{-1}(\nabla\vec{f}^T\vec{f})`, where the Hessian :math:`\nabla^2\vec{f}` is approximated by :math:`\nabla\vec{f}^T\nabla\vec{f}` with :math:`\nabla\vec{f}` being the Jacobian of the residuals :math:`\vec{f}`.
+**Gauss-Newton**
+	A variant of the Newton method for *least-squares* problems that uses the steps :math:`\vec{h}=-\alpha(J^TJ)^{-1}J^T\vec{c}`, where the Hessian :math:`\nabla^2 f` is approximated by :math:`J^TJ`, i.e. without the second derivatives of the residuals.
 
 **Levenberg-Marquardt**
-	A hybrid G-N and G-D method for *least-squares* problems that uses iteration step given by the minimization :math:`\vec{h}=-\alpha(\nabla\vec{f}^T\nabla\vec{f}+\mu\vec{D})^{-1}(\nabla\vec{f}^T\vec{f})`, where :math:`\mu>0` is the damping term selecting the method G-N (small :math:`\mu`) or G-D (large :math:`\mu`), and :math:`\vec{D}=\mathrm{diag}(\nabla\vec{f}^T\nabla\vec{f})`.
+	A hybrid of the Gauss-Newton and the Gradient-Descent methods for *least-squares* problems that uses the steps :math:`\vec{h}=-\alpha(J^TJ+\mu D^2)^{-1}J^T\vec{c}`, where :math:`\mu>0` is the damping term selecting the Gauss-Newton (small :math:`\mu`) or the scaled Gradient-Descent (large :math:`\mu`), and :math:`D^2=\mathrm{diag}(J^TJ)`.
 
 **Simplex**
 	A linear programming method (simplex method) working without using any derivatives.
@@ -713,10 +712,10 @@ The :literal:`match` command will stop the iteration of the algorithm and return
 	:literal:`MAXCALL`
 		Check :literal:`env.ncall >= maxcall` if :literal:`maxcall > 0`.
 
-	For a non feasible point (:math:`c_{\text{fail}} > 0`), the criteria :literal:`FTOL`, :literal:`XTOL` and :literal:`ROUNDOFF` stop the command only when the Jacobian is fresh, otherwise (e.g. after a Broyden update) the Jacobian is recomputed first and the criteria are checked again.
-
 	:literal:`MAXTIME`
 		Check :literal:`env.dtime >= maxtime` if :literal:`maxtime > 0`.
+
+For a non feasible point (:math:`c_{\text{fail}} > 0`), the criteria :literal:`FTOL`, :literal:`XTOL` and :literal:`ROUNDOFF` stop the command only when the Jacobian is fresh, otherwise (e.g. after a Broyden update) the Jacobian is recomputed first and the criteria are checked again.
 
 .. _sec.match.fun:
 
@@ -775,11 +774,11 @@ where the :math:`\min` term is used only if :math:`\|J_i\| > 0` (:math:`h_i = d_
 Hence the approximation of the Jacobian will need an extra evaluation of the objective function per variable. If this evaluation has a heavy cost, e.g. like a :var:`twiss` command, it is possible to approximate the Jacobian evolution by a Broyden's rank-1 update with the :literal:`broyden` attribute:
 
 .. math:: 
-    \vec{J}_{k+1} = \vec{J}_{k} + \frac{\vec{f}(\vec{x}_{k+1}) - \vec{f}(\vec{x}_{k}) - \vec{J}_{k}\,\vec{h}_{k}}{\|\vec{h}_{k}\|^2}\,\vec{h}^T_k \quad ; \quad \vec{h}_{k} = \vec{x}_{k+1}-\vec{x}_{k}
+    J_{k+1} = J_{k} + \frac{\vec{c}(\vec{x}_{k+1}) - \vec{c}(\vec{x}_{k}) - J_{k}\,\vec{h}_{k}}{\|\vec{h}_{k}\|^2}\,\vec{h}^T_k \quad ; \quad \vec{h}_{k} = \vec{x}_{k+1}-\vec{x}_{k}
 
 The columns of the redundant variables without effect, i.e. in excess of the rank of the Jacobian and with projections on its principal components :math:`P_j = \sum_k \sigma_k |V_{jk}|` (rows normalized by the constraints tolerances) below :math:`10^{-2}` of the largest, are also reused by the next finite difference approximation, all columns being recomputed every 5 Jacobians or after a step that increased the objective function. :literal:`LD_LMDIF` fixes these variables for the current step if it moves them by more than 100%, as the Marquardt scaling favors them.
 
-The update replaces the finite difference only if the linear model predicted very well the last step, i.e. :math:`\rho = (\|\vec{f}_k\|^2-\|\vec{f}_{k+1}\|^2) / (\|\vec{f}_k\|^2-\|\vec{f}_k+\vec{J}_k\vec{h}_k\|^2) \geq 0.75`, the active set of the inequalities did not change, and the system has no more constraints than variables (the update is poor for least squares), like in the hybrid method of Powell. Otherwise the Jacobian is approximated by finite difference.
+The update replaces the finite difference only if the linear model predicted very well the last step, i.e. :math:`\rho = (\|\vec{c}_k\|^2-\|\vec{c}_{k+1}\|^2) / (\|\vec{c}_k\|^2-\|\vec{c}_k+J_k\vec{h}_k\|^2) \geq 0.75`, the active set of the inequalities did not change, and the system has no more constraints than variables (the update is poor for least squares), like in the hybrid method of Powell. Otherwise the Jacobian is approximated by finite difference.
 
 .. _sec.match.conso:
 
@@ -798,7 +797,7 @@ The bottom line of the *intermediate summary* displays in order:
 
 The bottom line of the *final summary* displays the same information but for the best case found, as well as the final status returned by the :literal:`match` command. The number in square brackets right after :literal:`fbst` is the evaluation number of the best case.
 
-The :ref:`LSopt <sec.match.lsopt>` module adds the sign :literal:`#` to mark the *adjusted* variables and the sign :literal:`*` to mark the *rejected* variables and constraints on the right of the *intermediate summary* tables to qualify the behavior of the constraints and the variables during the optimization process. If these signs appear in the *final summary* too, it means that they were always adjusted or rejected during the matching, which is useful to tune your study e.g. by removing the useless constraints.
+The :ref:`LSopt <sec.match.lsopt>` module adds the sign :literal:`#` to mark the *adjusted* variables and the sign :literal:`*` to mark the *rejected* variables and constraints on the right of the *intermediate summary* tables to qualify the behavior of the constraints and the variables during the optimization process. If these signs appear in the *final summary* too, it means that they were always adjusted or rejected during the matching, which is useful to tune your study e.g. by removing the useless constraints. The values and the times of these listings only illustrate the format.
 
 .. _code.match.info1:
 
@@ -1032,6 +1031,8 @@ The NLopt (Non-Linear optimization) module provides a simple interface to the al
 	+---------------------------+-----+-----+----------------------------------------------------------------------------------------------------------------------------+
  
 
+.. _sec.match.xmp:
+
 Examples
 --------
 
@@ -1135,7 +1136,7 @@ The following example shows how to fit data with a non-linear model using the le
 	d(x) = a \sin(x f_1) \cos(x f_2), \quad \text{with} \quad a=5, f1=3, f2=7, \text{ and } x\in[0,\pi).
 
 
-The least squares minimization is performed by the small code below starting from the values :math:`a=1`, :math:`f_1=2.5`, and :math:`f_2=6.5`, where the residuals :math:`d(x_i)-m(x_i)` of the data and the model at the :math:`n` points are given by :literal:`equalities.exec`, the model being computed in place by :literal:`command`, and :literal:`grad=true` requests the Jacobian by finite difference. The :literal:`'LD_JACOBIAN'` and :literal:`'LD_LMDIF'` methods find the exact values :math:`a=5`, :math:`f_1=3`, and :math:`f_2=7` with the status :literal:`"FMIN"` in 29 calls. The data and the model are plotted in the :numref:`fig.match.fit`. The problem has many local minima, e.g. starting from :math:`a=f_1=f_2=1` stops in a local minimum on the bound of :math:`f_1`.
+The least squares minimization is performed by the small code below starting from the values :math:`a=1`, :math:`f_1=2.5`, and :math:`f_2=6.5`, where the residuals :math:`d(x_i)-m(x_i)` of the data and the model at the :math:`n` points are given by :literal:`equalities.exec`, the model being computed in place by :literal:`command`, and :literal:`grad=true` requests the Jacobian by finite difference. The :literal:`'LD_JACOBIAN'` and :literal:`'LD_LMDIF'` methods find the exact values :math:`a=5`, :math:`f_1=3`, and :math:`f_2=7` with the status :literal:`"FMIN"` in 29 calls. The data and the model are plotted in the :numref:`fig.match.fit`. The problem has many local minima, e.g. starting from :math:`a=f_1=f_2=1` stops at once in a local minimum on the lower bounds.
 
 .. _fig.match.fit:
 
@@ -1164,7 +1165,7 @@ The least squares minimization is performed by the small code below starting fro
 	}
 	print(status, ncall, p.a, p.f1, p.f2)                   -- FMIN 29 5 3 7
 
-The same least squares minimization can be achieved on noisy data by adding a Gaussian noise truncated at :math:`2\sigma` to the data generator, i.e. :literal:`noise=2`. The penalty cannot reach :literal:`fmin` anymore, and the methods stop at the noise level with the status :literal:`"ROUNDOFF"`: the :literal:`'LD_JACOBIAN'` method finds the values :math:`a=5.00857`, :math:`f_1=3.00682`, and :math:`f_2=6.98659` in 48 calls (51 for :literal:`'LD_LMDIF'`). The data and the model are plotted in :numref:`fig.match.fitnoise`.
+The same least squares minimization can be achieved on noisy data by adding a Gaussian noise truncated at :math:`2\sigma` to the data generator, i.e. :literal:`noise=2`. The penalty cannot reach :literal:`fmin` anymore, and the methods stop at the noise level with the status :literal:`"ROUNDOFF"`: the :literal:`'LD_JACOBIAN'` method finds the values :math:`a=5.00857`, :math:`f_1=3.00682`, and :math:`f_2=6.98659` in 43 calls (48 for :literal:`'LD_LMDIF'`). The data and the model are plotted in :numref:`fig.match.fitnoise`.
 
 .. _fig.match.fitnoise:
 
@@ -1255,15 +1256,15 @@ for the parameters :math:`a_1=2, b_1=0, a_2=-1` and :math:`b_2=1`. The minimum o
 This example can also be solved with the least squares methods by replacing :literal:`method='LD_MMA'` by :literal:`'LD_JACOBIAN'` or :literal:`'LD_LMDIF'`, which find the minimum in 8 evaluations with a precision of :math:`\pm 10^{-16}`.
 
 
+Verified properties
+-------------------
+
+The matching of the phase advance of a FODO cell of thin quadrupoles (:literal:`knl[2]` :math:`=\pm k`, half cell :math:`L=5` m) was checked against the analytic solution :math:`k = 2\sin(\pi\mu)/L` of the thin-lens cell, :math:`\mu` being in units of :math:`2\pi`. For :math:`\mu = 0.25` and :math:`0.15`, :var:`match` (default method, :literal:`rtol=1e-12`, :literal:`fmin=1e-14`, starting from :math:`k=0.1` m\ :sup:`-1`) stops on :literal:`FMIN` in 11 and 9 calls of :var:`twiss`, with :math:`k` equal to the analytic value to :math:`3\cdot 10^{-17}` and the tune to its target to :math:`1.1\cdot 10^{-16}`.
+
+.. rubric:: Footnotes
+
 .. [#f1] Here, the function (i.e. the deferred expression) ignores the matching environment passed as first argument.
 .. [#f2] The function :literal:`mchklost` is provided by the :doc:`GPhys module. <mad_mod_gphys>` 
 .. [#f3] MAD-X matching corresponds to :literal:`bstra=0`.
 .. [#f5] The :ref:`LSopt <sec.match.lsopt>` module sets the values of valid inequalities to zero, i.e. :math:`\vec{c}^{\leq} = 0` if :math:`\vec{c}^{\leq} \leq\vec{c}^{\leq}_{\text{tol}}`.
 .. [#f6] This example is taken from the NLopt `documentation <https://nlopt.readthedocs.io/en/latest/NLopt_Tutorial>`_.
-
-.. _sec.match.xmp:
-
-Verified properties
--------------------
-
-The matching of the phase advance of a FODO cell of thin quadrupoles (:literal:`knl[2]` :math:`=\pm k`, half cell :math:`L=5` m) was checked against the analytic solution :math:`k = 2\sin(\pi\mu)/L` of the thin-lens cell, :math:`\mu` being in units of :math:`2\pi`. For :math:`\mu = 0.25` and :math:`0.15`, :var:`match` (default method, :literal:`rtol=1e-12`, :literal:`fmin=1e-14`) reaches :literal:`FMIN` in 9 calls of :var:`twiss`, with :math:`k` equal to the analytic value to :math:`7\cdot 10^{-16}` and the tune equal to its target to :math:`3\cdot 10^{-16}`.
