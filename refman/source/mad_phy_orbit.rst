@@ -30,28 +30,6 @@ The radiation is restricted to the damping model during the search, i.e. :litera
 
 At the end, each object gets the status :literal:`"stable"` (converged, also for a rank deficient :math:`R-I` with a residual below :literal:`cotol`), :literal:`"singular"` (rank deficient :math:`R-I` with a larger residual, with a warning), :literal:`"unstable"` (not converged in :literal:`coitr` iterations, with a warning) or :literal:`"lost"` (lost during the search, with a warning), with its number of iterations in :literal:`coitr` and the rank of :math:`R-I` in :literal:`rank`. The objects are sorted by status, then by :literal:`id`.
 
-Verified properties
--------------------
-
-The closed orbits of :doc:`cofind <mad_cmd_cofind>` were checked against formulas independent of the search. The ring is made of 20 FODO cells with 40 sector bends of 2 m and :math:`\pi/20`, and quadrupoles of 0.5 m with :math:`k_1=\pm 0.6`, whose optics was checked against analytic matrices (see :ref:`Optics <sec.optics.verif>`):
-
-- **Orbit of a kicker:** a thin kick :math:`\theta = 10^{-6}` gives the closed orbit
-
-  .. math::
-
-     x(s) = \theta\sqrt{\beta(s)\beta_k}\cos(2\pi|\mu(s)-\mu_k| - \pi Q)/(2\sin\pi Q)
-
-  at all the rows to :math:`6.5\cdot 10^{-7}` (relative to the largest :math:`x=1.1\cdot 10^{-5}` m, kick at the end of the ring, protons of 2 GeV), growing linearly with :math:`\theta` (:math:`6.5\cdot 10^{-6}` for :math:`10^{-5}`), i.e. the second order in the kick.
-- **Off momentum:** the orbit for :literal:`deltap` equals the dispersion times :math:`p_t` at all the rows, with a largest deviation of :math:`1.2\cdot 10^{-12}` m for :math:`\delta=10^{-6}` and :math:`1.2\cdot 10^{-8}` m for :math:`10^{-4}`, i.e. growing as :math:`\delta^2` (dispersion of order 2).
-- **Energy loss:** with :literal:`radiate=true` and one RF cavity, the energy given by the cavity on the 6D closed orbit equals the energy lost per turn of Sands :math:`U_0 = C_\gamma E^4 I_2/2\pi` to :math:`2.7\cdot 10^{-6}` with one slice per element, and :math:`6.6\cdot 10^{-7}` with 8 slices (positrons of 3 GeV, cavity of 3 MV with :literal:`harmon=1` and :literal:`lag=0.5`, :math:`U_0 = 0.563` MeV).
-- **RF frequency shift:** the momentum of the closed orbit for :literal:`rfdf` equals :math:`p_t = -\beta_0\,\text{rfdf}/\eta` with the slip factor :math:`\eta` = :literal:`alfap` :math:`-1/\gamma_0^2` of :var:`twiss`, to :math:`1.2\cdot 10^{-6}` (relative) for :math:`\text{rfdf}=10^{-7}` and :math:`1.2\cdot 10^{-5}` for :math:`10^{-6}` (protons of 2 GeV, thin cavity of 0.1 or 1 MV with :literal:`harmon=10` and :literal:`lag=0.5`), i.e. the deviation of order 2 grows linearly with the shift.
-- **Synchronous phase:** in the ring of four cells with one RF cavity of the example of :doc:`Emittances <mad_cmd_emit>` (positrons of 1 GeV, :literal:`harmon=1`, :literal:`radiate=true`, 8 slices), the phase :math:`\phi_s = 2\pi\,\text{lag} - \omega t` seen by the 6D closed orbit at the cavity satisfies :math:`qV\sin\phi_s = U_0` of Sands to :math:`2.6\cdot 10^{-7}` (relative), with :math:`\phi_s = \pi - \arcsin(U_0/qV)` (stable phase above the transition) for :math:`V = 0.1` and :math:`0.5` MV, whatever :literal:`lag` (:const:`0.4` or :const:`0.45`): the lag of a single cavity only moves the time :math:`t` of the closed orbit, i.e. the position of the bunch. The momentum of the closed orbit after the cavity is :math:`p_t = U_0/(2E)` to :math:`6\cdot 10^{-6}`, i.e. the energy sawtooth of the uniform losses is centred on the reference energy.
-
-Orbit Correction
-----------------
-
-The :doc:`correct <mad_cmd_correct>` command computes the kicks of the correctors that minimize the orbit (or the trajectory) at the monitors from the response matrix built from the optics of a :var:`twiss` *mtable*, with the methods :literal:`'LSQ'` (least squares), :literal:`'SVD'` (singular value decomposition) or :literal:`'MICADO'` (best corrector selection) of the :doc:`linear algebra <mad_mod_linalg>` module, see its chapter for the attributes and the options.
-
 Examples
 --------
 
@@ -82,3 +60,63 @@ The following example searches the closed orbit of a small ring with an orbit co
     printf("x(dp=1e-3)=% .6e pt=% .6e\n", mflw4[1].x:get0(), mflw4[1].pt:get0())
                          -- x(dp=1e-3)= 2.982157e-03 pt= 9.999999e-04
 
+Dependence on the knobs
+-----------------------
+
+The closed orbit is searched for the nominal values of the knobs (parameters of the damaps). Its dependence on the knobs, as its dependence on :math:`p_t` (the dispersion), is given by the closed form :math:`\mathcal{A}_0` of the :doc:`normal form <mad_phy_nforms>` of the one-turn map tracked around it, to the order of the map. E.g. with the ring of the example above and the kick of its corrector as the knob:
+
+.. code-block:: mad
+
+    local track, damap in MAD
+    local normal in MAD.gphys
+    local X0 = damap { nv=6, mo=3, np=1, po=1, pn={'kk'} }
+    seq.hk.kick = 0 + X0.kk                  -- the kick is a knob, nominal value 0
+    local _, m = track { sequence=seq, X0=X0, observe=1 }
+    local a0 = normal(m[1]).a_0:real()
+    printf("dx/dk=%.6f dpx/dk=%.6f\n", a0.x:get'0000001', a0.px:get'0000001')
+                                             -- dx/dk=-10.901327 dpx/dk=-1.165751
+    seq.hk.kick = 1e-4                       -- restore the number
+
+The centred differences of the closed orbits of :var:`cofind` for kicks of :math:`\pm h` give :const:`-10.9013173` for :math:`h=10^{-4}` and :const:`-10.9013248` for :math:`h=5\cdot 10^{-5}`, i.e. the limit :const:`-10.9013273` (:math:`h^2` law), the value of the normal form.
+
+When the closed orbit depends on a knob, the terms of the map of higher order in the variables contribute to the terms in the knob. Hence the coefficients beyond the order of the variables are inexact, and a warning gives this order.
+
+Orbit Correction
+----------------
+
+The :doc:`correct <mad_cmd_correct>` command computes the kicks :math:`\theta_j` of the correctors that minimize the orbit :math:`x_i` read at the monitors, i.e. :math:`\|x + R\,\theta\|`. The response matrix :math:`R` is built from the optical functions of a model (the *mtable* of :var:`twiss`), in the plane of the correction. For a ring of tune :math:`Q`,
+
+.. math::
+
+   R_{ij} = \frac{\sqrt{\beta_i\beta_j}}{2\sin\pi Q}\cos(2\pi|\mu_i-\mu_j| - \pi Q),
+
+and for a line, a corrector acts on the monitors downstream only,
+
+.. math::
+
+   R_{ij} = \sqrt{\beta_i\beta_j}\sin 2\pi(\mu_i-\mu_j), \qquad \mu_i > \mu_j.
+
+The system is solved by one of the methods of the :doc:`linear algebra <mad_mod_linalg>` module:
+
+- :literal:`'LSQ'`, the least squares with all the correctors;
+- :literal:`'SVD'`, the singular value decomposition, where the small singular values can be cut to limit the strengths of the correctors;
+- :literal:`'MICADO'`, the selection of the few most efficient correctors (default).
+
+The response is linear and uncoupled. It ignores the dispersion (change of the energy or of the RF frequency by the correctors), the coupling between the planes and the nonlinear part of the response, hence a large orbit, or a strong coupling, needs a few iterations of :var:`twiss` and :var:`correct`. See the attributes and an example in :doc:`Correct <mad_cmd_correct>`, and a machine with errors in the :doc:`Guide <mad_gen_guide>`.
+
+Verified properties
+-------------------
+
+The closed orbits of :doc:`cofind <mad_cmd_cofind>` were checked against formulas independent of the search. The ring is made of 20 FODO cells with 40 sector bends of 2 m and :math:`\pi/20`, and quadrupoles of 0.5 m with :math:`k_1=\pm 0.6`, whose optics was checked against analytic matrices (see :ref:`Optics <sec.optics.verif>`):
+
+- **Orbit of a kicker:** a thin kick :math:`\theta = 10^{-6}` gives the closed orbit
+
+  .. math::
+
+     x(s) = \theta\sqrt{\beta(s)\beta_k}\cos(2\pi|\mu(s)-\mu_k| - \pi Q)/(2\sin\pi Q)
+
+  at all the rows to :math:`6.5\cdot 10^{-7}` (relative to the largest :math:`x=1.1\cdot 10^{-5}` m, kick at the end of the ring, protons of 2 GeV), growing linearly with :math:`\theta` (:math:`6.5\cdot 10^{-6}` for :math:`10^{-5}`), i.e. the second order in the kick.
+- **Off momentum:** the orbit for :literal:`deltap` equals the dispersion times :math:`p_t` at all the rows, with a largest deviation of :math:`1.2\cdot 10^{-12}` m for :math:`\delta=10^{-6}` and :math:`1.2\cdot 10^{-8}` m for :math:`10^{-4}`, i.e. growing as :math:`\delta^2` (dispersion of order 2).
+- **Energy loss:** with :literal:`radiate=true` and one RF cavity, the energy given by the cavity on the 6D closed orbit equals the energy lost per turn of Sands :math:`U_0 = C_\gamma E^4 I_2/2\pi` to :math:`2.7\cdot 10^{-6}` with one slice per element, and :math:`6.6\cdot 10^{-7}` with 8 slices (positrons of 3 GeV, cavity of 3 MV with :literal:`harmon=1` and :literal:`lag=0.5`, :math:`U_0 = 0.563` MeV).
+- **RF frequency shift:** the momentum of the closed orbit for :literal:`rfdf` equals :math:`p_t = -\beta_0\,\text{rfdf}/\eta` with the slip factor :math:`\eta` = :literal:`alfap` :math:`-1/\gamma_0^2` of :var:`twiss`, to :math:`1.2\cdot 10^{-6}` (relative) for :math:`\text{rfdf}=10^{-7}` and :math:`1.2\cdot 10^{-5}` for :math:`10^{-6}` (protons of 2 GeV, thin cavity of 0.1 or 1 MV with :literal:`harmon=10` and :literal:`lag=0.5`), i.e. the deviation of order 2 grows linearly with the shift.
+- **Synchronous phase:** in the ring of four cells with one RF cavity of the example of :doc:`Emittances <mad_cmd_emit>` (positrons of 1 GeV, :literal:`harmon=1`, :literal:`radiate=true`, 8 slices), the phase :math:`\phi_s = 2\pi\,\text{lag} - \omega t` seen by the 6D closed orbit at the cavity satisfies :math:`qV\sin\phi_s = U_0` of Sands to :math:`2.6\cdot 10^{-7}` (relative), with :math:`\phi_s = \pi - \arcsin(U_0/qV)` (stable phase above the transition) for :math:`V = 0.1` and :math:`0.5` MV, whatever :literal:`lag` (:const:`0.4` or :const:`0.45`): the lag of a single cavity only moves the time :math:`t` of the closed orbit, i.e. the position of the bunch. The momentum of the closed orbit after the cavity is :math:`p_t = U_0/(2E)` to :math:`6\cdot 10^{-6}`, i.e. the energy sawtooth of the uniform losses is centred on the reference energy.

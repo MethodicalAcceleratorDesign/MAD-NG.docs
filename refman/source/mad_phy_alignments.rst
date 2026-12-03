@@ -41,19 +41,6 @@ The elements of the assembly are inserted in the sequence between two occurrence
 
 An assembly can hold a *list* of elements per sequence, named by the name of the sequence, e.g. :expr:`assembly 'mb' { l=15, lhcb1={...}, lhcb2={...} }`, to share the same assembly between several sequences. The attribute :literal:`misalign` of such a named list gives the position of this line in the frame of the assembly, e.g. the horizontal offset of a beam in a twin aperture magnet, such that the misalignments of the assembly (e.g. a roll :literal:`dpsi`) act around the axis of the assembly.
 
-Verified properties
--------------------
-
-The maps of the misalignments were checked against exact properties (proton of 2 GeV at :math:`(x, p_x, y, p_y, t, p_t) = (2\cdot 10^{-3}, -3\cdot 10^{-4}, 10^{-3}, 2\cdot 10^{-4}, 10^{-3}, 10^{-3})`, :literal:`misalign=true`):
-
-- **Field-free element:** a particle moves on a straight line whatever the placement of a field-free element, hence a misaligned drift of 2 m must give a plain drift. It does to :math:`6\cdot 10^{-16}` for each of :literal:`dx`, :literal:`dy`, :literal:`dz`, :literal:`dtheta`, :literal:`dphi` and :literal:`dpsi` (:math:`10^{-3}` to :math:`0.3`), for the six together, and for :literal:`dir=-1`.
-- **Translation:** a quadrupole displaced by :math:`(dx, dy)` gives exactly the map :math:`M(X-d)+d` of the quadrupole :math:`M` centred on the displaced axis.
-- **Roll:** the roll :literal:`dpsi` of a straight element gives exactly its :literal:`tilt` of the same angle.
-- **Closed orbit of a displaced quadrupole:** in a ring of eight FODO cells with bends (protons of 20 GeV, tunes 2.883 and 1.869), a thin quadrupole of strength :literal:`knl[2]` :math:`=k_1l=0.02` displaced by :literal:`dx` (:literal:`dy`) gives the closed orbit :math:`\theta\sqrt{\beta\beta_0}\cos(|\mu-\mu_0|-\pi Q)/(2\sin\pi Q)` of the dipole kick :math:`\theta = k_1l\,dx` (:math:`-k_1l\,dy`) of the field centred on the displaced axis, at all the elements of the ring: to :math:`10^{-10}` relative vertically for :math:`dy=10^{-4}` (scales as :math:`dy^2`, kinematic terms of the exact maps). Horizontally the relative difference is :math:`1.3\cdot 10^{-5}` for :math:`dx=10^{-4}` (:math:`2.8\cdot 10^{-10}` m on an orbit of :math:`2.2\cdot 10^{-5}` m): it is not an error of the maps but the second order orbit due to the geometric nonlinearity of the sector bends, proportional to :math:`dx` times the curvature, i.e. :math:`8.3\cdot 10^{-7}` and :math:`7.3\cdot 10^{-8}` with the angles of the bends divided by 10 and 100, and :math:`1.8\cdot 10^{-10}` (as :math:`dx^2`) without bends.
-- **Rolled bend:** a thin bend of angle :math:`\alpha` (:var:`multipole` with :literal:`knl[1]` and :literal:`angle` equal to :math:`\alpha`) rolled by :literal:`dpsi` gives in the same ring the closed orbit of the vertical kick :math:`-\alpha\,\text{dpsi}`, i.e. the deflection :math:`-\alpha` along :math:`x` rotates with the magnet, to :math:`5\cdot 10^{-5}` relative for :math:`\alpha=0.02` and :math:`5\cdot 10^{-7}` for :math:`\alpha=0.002` (scales as :math:`\alpha^2`, splitting of the thin bend, see :doc:`Dynamic Maps <mad_phy_dynmap>`), independently of :literal:`dpsi` (:math:`10^{-4}` and :math:`10^{-3}`).
-
-The continuity of the global ray between :var:`survey` and :var:`track` through the misaligned elements, the tilts and the patches is checked in :doc:`Geometric Maps <mad_phy_geomap>`.
-
 Examples
 --------
 
@@ -70,3 +57,16 @@ The following example misaligns an assembly and shows the positions of its eleme
     local t = survey { sequence=seq, misalign=true }
     for i=1,#t do print(t:getcol'name'[i], t.s[i], t.x[i]) end
     -- g 3 0.001 (entry), q1 4 0.001, m 4.5 0.001, g 5 0 (exit), ...
+
+Verified properties
+-------------------
+
+The maps of the misalignments were checked against exact properties (proton of 2 GeV at :math:`(x, p_x, y, p_y, t, p_t) = (2\cdot 10^{-3}, -3\cdot 10^{-4}, 10^{-3}, 2\cdot 10^{-4}, 10^{-3}, 10^{-3})`, :literal:`misalign=true`):
+
+- **Field-free element:** a particle moves on a straight line whatever the placement of a field-free element, hence a misaligned drift of 2 m must give a plain drift. It does to :math:`6\cdot 10^{-16}` for each of :literal:`dx`, :literal:`dy`, :literal:`dz`, :literal:`dtheta`, :literal:`dphi` and :literal:`dpsi` (:math:`10^{-3}` to :math:`0.3`), for the six together, and for :literal:`dir=-1`.
+- **Translation:** a quadrupole displaced by :math:`(dx, dy)` gives exactly the map :math:`M(X-d)+d` of the quadrupole :math:`M` centred on the displaced axis.
+- **Roll:** the roll :literal:`dpsi` of a straight element gives exactly its :literal:`tilt` of the same angle.
+- **Closed orbit of a displaced quadrupole:** in a ring of eight FODO cells with bends (protons of 20 GeV, tunes 2.883 and 1.869), a thin quadrupole of strength :literal:`knl[2]` :math:`=k_1l=0.02` displaced by :literal:`dx` (:literal:`dy`) gives the closed orbit :math:`\theta\sqrt{\beta\beta_0}\cos(|\mu-\mu_0|-\pi Q)/(2\sin\pi Q)` of the dipole kick :math:`\theta = k_1l\,dx` (:math:`-k_1l\,dy`) of the field centred on the displaced axis, at all the elements of the ring: to :math:`10^{-10}` relative vertically for :math:`dy=10^{-4}` (scales as :math:`dy^2`, kinematic terms of the exact maps). Horizontally the relative difference is :math:`1.3\cdot 10^{-5}` for :math:`dx=10^{-4}` (:math:`2.8\cdot 10^{-10}` m on an orbit of :math:`2.2\cdot 10^{-5}` m): it is not an error of the maps but the second order orbit due to the geometric nonlinearity of the sector bends, proportional to :math:`dx` times the curvature, i.e. :math:`8.3\cdot 10^{-7}` and :math:`7.3\cdot 10^{-8}` with the angles of the bends divided by 10 and 100, and :math:`1.8\cdot 10^{-10}` (as :math:`dx^2`) without bends.
+- **Rolled bend:** a thin bend of angle :math:`\alpha` (:var:`multipole` with :literal:`knl[1]` and :literal:`angle` equal to :math:`\alpha`) rolled by :literal:`dpsi` gives in the same ring the closed orbit of the vertical kick :math:`-\alpha\,\text{dpsi}`, i.e. the deflection :math:`-\alpha` along :math:`x` rotates with the magnet, to :math:`5\cdot 10^{-5}` relative for :math:`\alpha=0.02` and :math:`5\cdot 10^{-7}` for :math:`\alpha=0.002` (scales as :math:`\alpha^2`, splitting of the thin bend, see :doc:`Dynamic Maps <mad_phy_dynmap>`), independently of :literal:`dpsi` (:math:`10^{-4}` and :math:`10^{-3}`).
+
+The continuity of the global ray between :var:`survey` and :var:`track` through the misaligned elements, the tilts and the patches is checked in :doc:`Geometric Maps <mad_phy_geomap>`.

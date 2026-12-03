@@ -15,15 +15,7 @@ With :literal:`radiate=true`, the header attributes :literal:`ex`, :literal:`ey`
 
 [m] with :math:`\lambda_k^2` the squared moduli of the eigenvalues of the mode :math:`k` of the radiating one-turn map (the damping per turn) and :math:`\langle\Delta J_k\rangle` the excitation of the invariant of the mode accumulated over one turn by the variance of the photons energy at each radiation kick of the tracking. They are :const:`0` for an undamped mode. Any value of :literal:`radiate` considered as true selects the :literal:`'damping'` radiation of the damaps, the quantum excitation being computed separately. The RF cavities must be present (6D) for the longitudinal emittance :literal:`et`. The radiating one-turn map is not symplectic and its symplectic deviation is printed when its normal form is computed.
 
-The excitation of each radiation kick is computed over its half slice with the linear body model used for excitation, including the reference curvature :math:`h`, its focusing term :math:`h^2` and the normal gradient :math:`k_1`. Let :math:`\ell=l/2` be the half-slice length, :math:`G_s` the body generator with the sign appropriate to the side of the kick, and :math:`d` the recoil vector for a unit change in :math:`p_t`. The transverse components of :math:`d` account for the slopes of the orbit. With :math:`y(u)=e^{G_s u}d`, the covariance per unit variance density is
-
-.. math::
-
-   W = \int_0^\ell y(u)\,y(u)^T\,du.
-
-The mode excitation is one half of the trace of the corresponding two-coordinate block of :math:`A_1^{-1} W A_1^{-T}`, multiplied by the variance density. Here :math:`A_1` is the linear part of the normalization map at the kick. For :math:`(h^2+|k_1|)l^2 < 1.2\cdot10^{-5}`, the native implementation uses the quartic Euler–Maclaurin formula for weak focusing, through the term :math:`l^4/720\,[F''']`. This formula integrates the quartic drift-like model exactly and neglects higher-order focusing terms. Otherwise the native implementation evaluates the exponential acting on the recoil vector with a polynomial of degree seven and integrates its squared modal components with eight-point Gauss–Legendre quadrature. The quadrature is exact for the squared polynomial. The solver uses Van Loan when the Taylor tail bound is exceeded or the modal solve has incomplete rank. In the Van Loan method, writing :math:`E=\exp(\ell\left[\begin{smallmatrix}-G_s&dd^T\\0&G_s^T\end{smallmatrix}\right])`, the covariance is :math:`W=E_{22}^T E_{12}`.
-
-The damping end correction is applied in the elements with a dipole or solenoid field on the orbit when its significance criterion is met. It is applied at body ends and at interfaces between unequal slices. The corrected quadrature has fourth-order slicing error at first order in the radiation. The trapezoidal rule remains second order with :literal:`noradcor=true`. See :doc:`Radiation <mad_phy_radiation>`.
+The excitation and the damping are integrated along the bodies, see :ref:`Integration of the excitation <sec.emit.adv>`.
 
 The equilibrium emittance :literal:`ex` is compared below with the emittance of Sands :math:`C_q\gamma^2 I_5/(J_x I_2)`, computed with the integrals :literal:`synch_2`, :literal:`synch_5` and :literal:`jx` of the same table (:literal:`radint=true`), for a ring of 20 FODO cells with 40 sector bends of 2 m and :math:`\pi/20` each (quadrupoles of 0.5 m with :math:`k_1=\pm 0.6`, drifts of 1 m, ring of 180 m), positrons of 3 GeV and one RF cavity of 3 MV with :literal:`harmon=1` and :literal:`lag=0.5` (:math:`q_3=0.0028`):
 
@@ -149,3 +141,22 @@ The following example computes the equilibrium emittances, the damping partition
     printf("%.6e %.6e\n", tws.sigx[1], tws.sigt[1]) -- 7.540528e-03 3.685308e-01
 
 The bends of this ring are strongly curved (:math:`\pi/4` over 4 m), hence the default single slice gives :literal:`ex` :math:`5.6\cdot 10^{-4}` above the emittance of Sands :math:`C_q\gamma^2 I_5/(J_x I_2)`, with :literal:`synch_2` and :literal:`synch_5` of the same table, and :literal:`nslice` = 2, 4, 8 and 16 give :math:`5.2\cdot 10^{-5}`, :math:`2.1\cdot 10^{-5}`, :math:`1.9\cdot 10^{-5}` and :math:`1.9\cdot 10^{-5}` (order 4, the remaining error being the damping), while :literal:`noradcor=true` gives 5.5%, 1.3%, 0.32%, 0.082% and 0.022% for 1 to 16 slices (order 2, the damping by trapezoids). For the same slicings, :literal:`sigpt` reaches the energy spread of Sands :math:`\sqrt{C_q\gamma^2 I_3/(J_\epsilon I_2)}` to :math:`-1.8\cdot 10^{-5}` (1 slice) and :math:`2.5\cdot 10^{-5}` (2 to 32 slices), and with :literal:`noradcor=true` to :math:`-0.41\%` (1 slice) and :math:`-3.8\cdot 10^{-5}` (8 slices). For every slicing, :literal:`sigx` equals :math:`\sqrt{\epsilon_x\beta_{11} + (D_x\,\sigma_{p_t})^2}` to :math:`4.3\cdot 10^{-6}` (largest over the rows), :literal:`et` equals :literal:`sigt` :math:`\times` :literal:`sigpt` to :math:`5\cdot 10^{-5}` at the start (small correlation), and :literal:`ey` is below :math:`10^{-34}` without coupling.
+
+.. _sec.emit.adv:
+
+Advanced: integration of the excitation
+---------------------------------------
+
+The excitation of each radiation kick is integrated over its half slice with the linear model of the body, which includes the reference curvature :math:`h`, its focusing :math:`h^2` and the normal gradient :math:`k_1`. With :math:`\ell=l/2` the length of the half slice, :math:`G_s` the generator of the body (of sign given by the side of the kick) and :math:`d` the change of the coordinates for a unit change of :math:`p_t` (including the slopes of the orbit), the covariance per unit of variance density is
+
+.. math::
+
+   W = \int_0^\ell y(u)\,y(u)^T\,du, \qquad y(u)=e^{G_s u}\,d.
+
+The excitation of a mode is one half of the trace of its block of :math:`A_1^{-1} W A_1^{-T}` times the variance density of the energy of the photons, with :math:`A_1` the linear part of the normalizing map at the kick. The integral is computed:
+
+- for :math:`(h^2+|k_1|)\,l^2 < 1.2\cdot10^{-5}`, by the Euler-Maclaurin formula up to the term :math:`l^4/720\,[F''']`, exact for the quartic of a body without focusing;
+- otherwise by a polynomial of degree 7 for the exponential and the Gauss-Legendre quadrature with 8 points, exact for this polynomial;
+- by the matrix exponential of Van Loan when the bound of the truncation of the polynomial is exceeded, or when the modes cannot be solved at full rank.
+
+The damping is integrated with its end correction at the order 4 in the slices, and by the trapezoidal rule of order 2 with :literal:`noradcor=true`, see :ref:`Integration of the damping <sec.radia.cor>`.
