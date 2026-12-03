@@ -233,7 +233,7 @@ Accuracy in the RF elements
 
 The number :math:`N` of kicks per sub-step is the smallest number of nodes of the quadrature whose error of quadrature of :math:`e^{i\theta s}`, computed exactly, times a bound of the kick :math:`|q|(|V| + \sum|k_n|+|k_{sn}|)/(P_0c)` is below :math:`10^{-16}` on :math:`p_t`, and :math:`N=1` is the Yoshida scheme (same coefficients, bitwise), e.g. for a cavity with :literal:`no_cavity_totalpath=true` (no phase).
 
-The following table gives the largest error of the coordinates at the exit of one slice of a cavity of 10 MV/m at 400 MHz, :literal:`lag=0.1`, for the reference proton, the length of the cavity in wavelengths :math:`\beta\lambda` and the method. The reference is an integration of the longitudinal equations of motion independent of MAD-NG (Runge-Kutta of order 4, 4000 steps), which the order 8 with 256 slices reproduces to :math:`10^{-15}` (relative) on :math:`p_t`:
+The following table gives the largest error of the coordinates at the exit of one slice of a cavity of 10 MV/m at 400 MHz, :literal:`lag=0.1`, for the reference proton, the length of the cavity in wavelengths :math:`\beta\lambda` and the method. The reference is an integration of the longitudinal equations of motion independent of MAD-NG (Runge-Kutta of order 4, 4000 steps), which the order 8 with 256 slices reproduces to :math:`1.4\cdot 10^{-14}` (relative) on :math:`p_t`:
 
 .. list-table::
    :header-rows: 1
