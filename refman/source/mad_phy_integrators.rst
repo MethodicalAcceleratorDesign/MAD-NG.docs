@@ -60,7 +60,7 @@ A numerical order given by the command is raised per element when the splitting 
      - :math:`\phi = \sqrt{|G|\,l}\,w`, error of the linear map of a slice :math:`3\cdot 10^{-5}` at the bounds
    * - :math:`\phi > 0.7`
      - 8 and a warning
-     - The splitting does not converge, the remedy is a larger :literal:`nslice`
+     - The splitting does not converge, the warning recommends :math:`\text{nslice}=\lceil\sqrt{|G|\,l}/0.7\rceil` for the element
    * - Dipole kick above 1 mrad per slice (straight elements, wiggler poles, AC dipole)
      - 6
      - Path length: :math:`\theta^2l/12` at order 2, :math:`0.04\,\theta^4l` at order 4
