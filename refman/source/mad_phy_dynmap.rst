@@ -59,7 +59,13 @@ Body maps
 
 	A quadrupole with :literal:`angle`, gradient and :literal:`straight_field=true` (default) uses the same exact map along the chord of the arc, between the pole faces and the fringe fields of the straight :var:`rbend` (rotations by :literal:`e1+angle/2` and :literal:`e2+angle/2`), the reference time running along the arc. It becomes the quadrupole without angle when the angle vanishes, and an angle only bends the reference.
 
-	A quadrupole with an :literal:`angle`, :literal:`straight_field=false` and :literal:`fastmap=true` (see :ref:`Elements <sec.dynmap.elements>`) uses the paraxial thick map at :math:`\delta=0` with the focusing :math:`k_1+h k_0` and the dispersion linear in :math:`p_t`, as the matrices of PTC (:literal:`GETMAT7R`), the chromatic focusing being in the kicks through the residual of the exact drift, hence it converges with the slices. It is limited to the dipole and quadrupole fields: with a sextupole or a higher component, the map is not symplectic, e.g. the deviation from symplecticity of the Jacobian (method :literal:`symperr` of the matrix) is :math:`3.6\cdot 10^{-7}` with :literal:`fastmap=true` and :math:`8\cdot 10^{-16}` without, for :math:`l=1`, an angle of 0.01, :math:`k_1=0.5`, :literal:`knl[3]=3`, a proton of 450 GeV and a damap of order 1 around :math:`x=10^{-3}`, :math:`y=2\cdot 10^{-3}`. A quadrupole with :literal:`k0`, :literal:`k0s` and without gradient is a straight drift with kicks.
+	A quadrupole with an :literal:`angle` and :literal:`straight_field=false` has a curved field: it is either tracked as an :var:`sbend`, the gradient being in the kicks, or with the fast map, where the quadratic part of the Hamiltonian in the curved frame,
+
+	.. math::
+
+	   \frac{p_x^2+p_y^2}{2(1+\delta)} + \big(q k_0 - h(1+\delta)\big)x + \frac{1}{2}q(k_1+hk_0)x^2 - \frac{1}{2}q k_1y^2,
+
+	is solved exactly at the momentum of each particle, with its time of flight (:math:`h` is the curvature of the reference and :math:`q` the charge). The kicks contain the residual of the exact drift, the curvature term :math:`-hx\,(p_z-(1+\delta))` of the kinetic part by generating functions, and the field of the curved multipoles (as the :var:`sbend`, see :literal:`secnmul`) beyond its quadratic part. The map is symplectic and reversible with any multipole, and both maps converge with the slices to the same solution, see :ref:`Curved quadrupole <sec.dynmap.quadh>` for the choice between them and the measurements. PTC takes its matrix at :math:`\delta=0` (:literal:`GETMAT7R`) and puts the momentum dependence in the kicks. A quadrupole with :literal:`k0`, :literal:`k0s` and without gradient is a straight drift with kicks.
 
 **solenoid**
 	The exact map of the solenoid field :literal:`ks` (with the integrated field :literal:`ksi`), the multipoles being in the kicks.
@@ -86,7 +92,7 @@ Body maps
 	The thin kicks of an AC dipole or quadrupole with ramps, of a current carrying wire, of a Gaussian opposite bunch, and of a nonlinear lens, see :doc:`Elements <mad_gen_elements>`. They change only :math:`p_x` and :math:`p_y` by the gradient of a potential that depends only on :math:`x` and :math:`y` (and on the turn for the AC kickers), hence they are symplectic and do not depend on :math:`p_t`.
 
 	- The :var:`wire` kick is the Biot-Savart field of a straight wire segment of length :literal:`l_phy` integrated over the length :literal:`l_int`, attractive for a current parallel to the motion of particles of positive charge. For :math:`l_{\text{phy}}\gg l_{\text{int}}, r`, it is :math:`\mu_0 I l_{\text{int}}/(2\pi r B\rho)`: the relative difference is :math:`10^{-2}`, :math:`2.0\cdot 10^{-6}` and :math:`2.0\cdot 10^{-10}` for :literal:`l_phy` of 1, 10 and :math:`10^3` m, with :math:`l_{\text{int}}=1` m and :math:`r=1` cm.
-	- The :var:`beambeam` kick is the field of a Gaussian bunch (round below :literal:`sigtol`), with the velocity factor of the force at the reference velocity. The round head-on kick is :math:`2N r_p (1-e^{-r^2/2\sigma^2})/(\gamma r)\cdot(1+\beta^2)/(2\beta^2)`, reproduced to :const:`6e-12` (relative, the rounding of the constants) for protons of 7 TeV. The 6D kick (:literal:`bb6D`) is not yet implemented.
+	- The :var:`beambeam` kick is the field of a Gaussian bunch (round below :literal:`sigtol`), with the velocity factor of the force at the reference velocity. The round head-on kick is :math:`2N r_p (1-e^{-r^2/2\sigma^2})/(\gamma r)\cdot(1+\beta^2)/(2\beta^2)`, reproduced to :const:`6e-12` (relative, the rounding of the constants) for protons of 7 TeV. The kicks of :literal:`bbdir=-1` and :literal:`bbdir=1` agree with :math:`2N r_p q_bF\,(1-e^{-r^2/2\sigma^2})/(\gamma\beta r)`, :math:`F` being the velocity factor of :doc:`Elements <mad_gen_elements>` and :math:`r_p` computed from the constants of MAD-NG, to :math:`4\cdot10^{-16}` (relative), for protons of 7 GeV at :math:`r=5` mm, :math:`\sigma=1` mm, :math:`N=10^{11}`, :math:`q_b=\pm 1` and bunches of 7 and, for :literal:`bbdir=1`, 5 GeV. The 6D kick (:literal:`bb6D`) is not yet implemented.
 	- The :var:`nllens` kick is the gradient of the Danilov-Nagaitsev potential, analytic inside the cut :math:`|x|<c_\text{nll}` at :math:`y=0`. Its linear part is a thin quadrupole of integrated strength :math:`2k_\text{nll}/c_\text{nll}^2`, focusing horizontally for a positive charge.
 
 	Without :literal:`kckorbit`, the :var:`wire` and the :var:`beambeam` leave the particles unchanged and remove the constant part of the kick of the damaps, i.e. only the optics changes.
@@ -140,7 +146,7 @@ The scheme and the maps of an element depend on its kind, its attributes and the
 	The model :literal:`'TKT'` uses the exact map of the bending magnet (curved for :var:`sbend`, straight for :var:`rbend` with :literal:`straight_field=true`) with the Yoshida scheme and the multipoles as kicks, or one thick map per slice if the element has only its dipole field or no field. The model :literal:`'DKD'` uses the exact curved (resp. straight) drift and puts the dipole field and the multipoles in the kicks. A weak or zero field and a small curvature do not change the model, because the exact body is regular (map of D. Sagan below :math:`10^{-3}` of bending angle per step, :math:`10^{-5}` for the straight body, and the exact drift without field, see :var:`sbend` in :ref:`Body maps <sec.dynmap.body>`): without multipoles the method does not matter, and with multipoles the rules of the other bends apply. With a multipole of order :math:`\geq 2` (gradient or higher, errors included), the multipoles are integrated by the kicks of the Yoshida scheme and the numerical order of the command is raised to :const:`4` at least (linear optics exact in the body), then according to the phase of their local gradient, see the attribute :literal:`method` of :doc:`track <mad_cmd_track>`. A bending magnet requires a positive length (an error is raised otherwise). An :var:`sbend` with a zero :literal:`angle` is a straight magnet, and an :var:`rbend` without :literal:`straight_field` is tracked as an :var:`sbend` with the pole faces :literal:`e1+angle/2` and :literal:`e2+angle/2`.
 
 **quadrupole**
-	The model :literal:`'TKT'` uses the thick map of the quadrupole with the Yoshida scheme: normal (:literal:`k1`), skew (:literal:`k1` and :literal:`k1s` in the frame rotated by :math:`-\frac{1}{2}\tan^{-1}(k1s/k1)`) or combined function (with :literal:`angle`). The dipole fields :literal:`k0` and :literal:`k0s` are in the normal and skew thick maps. The model :literal:`'DKD'`, or a quadrupole without :literal:`k1`, :literal:`k1s` and :literal:`angle`, uses the straight drift and the kicks. In the thick maps, the dipole fields raise a numerical method of the command to :const:`4`, :const:`6` or :const:`8`, see :ref:`Quadrupole with a dipole field <sec.dynmap.quadk0>`. Without gradient, the rule of the dipole kicks applies (:const:`6` above 1 mrad per slice). With :literal:`'DKD'` and a gradient, a quadrupole without sextupole or higher component keeps the method of the command. A quadrupole with :literal:`angle` and a gradient (:literal:`k1` or :literal:`k1s`), for :literal:`straight_field=true` (default) in the model :literal:`'TKT'`, uses the exact thick map with its dipole terms along the chord between the pole faces of the straight :var:`rbend`, see :ref:`Body maps <sec.dynmap.body>` (an error is raised for :math:`|e+\text{angle}/2|\geq\pi/2` at a face). Without gradient, in the model :literal:`'DKD'`, or with :literal:`e1` or :literal:`e2` set to :const:`false` (parallel faces), it is tracked as a straight :var:`rbend`. For :literal:`straight_field=false`, it is tracked as an :var:`sbend`, except for :literal:`fastmap=true` with the model :literal:`'TKT'` and particles or damaps of order :math:`\leq 2`, tracked with the paraxial map of :ref:`Body maps <sec.dynmap.body>`. With a sextupole or higher component, a numerical order of the command is raised to :const:`4` at least, then according to the phase of the local gradient of the kicks plus the focusing :math:`k_1` of the thick map, which does not commute with the kicks, the own gradient being exact in the thick map.
+	The model :literal:`'TKT'` uses the thick map of the quadrupole with the Yoshida scheme: normal (:literal:`k1`), skew (:literal:`k1` and :literal:`k1s` in the frame rotated by :math:`-\frac{1}{2}\tan^{-1}(k1s/k1)`) or combined function (with :literal:`angle`). The dipole fields :literal:`k0` and :literal:`k0s` are in the normal and skew thick maps. The model :literal:`'DKD'`, or a quadrupole without :literal:`k1`, :literal:`k1s` and :literal:`angle`, uses the straight drift and the kicks. In the thick maps of a straight field, the dipole fields raise a numerical method of the command to :const:`4`, :const:`6` or :const:`8`, or keep the method :const:`2` with its kicks at the nodes of Simpson, see :ref:`Quadrupole with a dipole field <sec.dynmap.quadk0>`. Without gradient, the rule of the dipole kicks applies (:const:`6` above 1 mrad per slice). With :literal:`'DKD'` and a gradient, a quadrupole without sextupole or higher component keeps the method of the command. A quadrupole with :literal:`angle` and a gradient (:literal:`k1` or :literal:`k1s`), for :literal:`straight_field=true` (default) in the model :literal:`'TKT'`, uses the exact thick map with its dipole terms along the chord between the pole faces of the straight :var:`rbend`, see :ref:`Body maps <sec.dynmap.body>` (an error is raised for :math:`|e+\text{angle}/2|\geq\pi/2` at a face). Without gradient, in the model :literal:`'DKD'`, or with :literal:`e1` or :literal:`e2` set to :const:`false` (parallel faces), it is tracked as a straight :var:`rbend`. For :literal:`straight_field=false`, it is tracked as an :var:`sbend` or with the fast map of :ref:`Body maps <sec.dynmap.body>`, according to its attribute :literal:`fastmap`: :const:`nil` (default) chooses the fast map when it is faster and at least as accurate, :const:`true` asks for it, :const:`false` never uses it. The model :literal:`'DKD'` and the damaps whose variables have an order above 2 (the order of the parameters does not count) always use the :var:`sbend`, see :ref:`Curved quadrupole <sec.dynmap.quadh>`. With a sextupole or higher component, a numerical order of the command is raised to :const:`4` at least, then according to the phase of the local gradient of the kicks plus the focusing :math:`k_1` of the thick map, which does not commute with the kicks, the own gradient being exact in the thick map.
 
 **sextupole**, **octupole**, **decapole**, **dodecapole**
 	The straight drift and the kicks with the Yoshida scheme, where a numerical order given by the command is raised to :const:`4` at least and on the local gradient of the kicks (see the attribute :literal:`method` of :doc:`track <mad_cmd_track>`), or a single kick for a zero length. With a non-zero :literal:`angle`, they are tracked as bending magnets.
@@ -247,11 +253,13 @@ Quadrupole with a dipole field
 
 This section gives the error of the integration of a quadrupole with :literal:`k0`, :literal:`k0s` or :literal:`angle`, and the rule that chooses its method from it.
 
-The quadratic part of the Hamiltonian is solved exactly with the dipole fields, see :ref:`Body maps <sec.dynmap.body>`. The residual of the exact drift then acts along the orbit bent by the dipole. A dipole kick :math:`\theta = k_0l` leaves with one slice of method 2, for :math:`k_1\to 0`, the errors :math:`-\theta^2l/8` on :math:`R_{12}` and :math:`-\theta^2l/24` on :math:`R_{34}` (measured against 32 slices of method 8, :math:`l=1`, :math:`k_1=10^{-6}`, :math:`\theta=2\cdot10^{-3}`: :math:`-5.000\cdot10^{-7}` and :math:`-1.667\cdot10^{-7}`), and with one slice of method 4 the error :math:`-0.0186\,\theta^4l` on :math:`R_{12}`.
+The quadratic part of the Hamiltonian is solved exactly with the dipole fields, see :ref:`Body maps <sec.dynmap.body>`. The residual of the exact drift then acts along the orbit bent by the dipole. A dipole kick :math:`\theta = k_0l` leaves with one slice of method 2 set on the element (one kick in the middle of the slice), for :math:`k_1\to 0`, the errors :math:`-\theta^2l/8` on :math:`R_{12}` and :math:`-\theta^2l/24` on :math:`R_{34}` (measured against 32 slices of method 8, :math:`l=1`, :math:`k_1=10^{-6}`, :math:`\theta=2\cdot10^{-3}`: :math:`-5.000\cdot10^{-7}` and :math:`-1.667\cdot10^{-7}`), and with one slice of method 4 the error :math:`-0.0186\,\theta^4l` on :math:`R_{12}` (measured at :math:`\theta=20` mrad).
 
-With the gradient, the error of the matrix is, at the first order in the residual of the exact drift, :math:`\theta^2` times a coefficient that depends on :math:`u=|k_1|l^2` of the element, the plane of the dipole, the number of slices and the method. The rule uses this coefficient, in closed form and exact at this order for a kick :math:`\theta` in a principal plane of the gradient and equal slices: the error is the quadrature error of the kicks of the method on a product of trigonometric and hyperbolic functions of :math:`\sqrt{u}`. It is the error of the matrix for the element and all its slices, over the entries :math:`R_{11}, R_{12}/l, R_{21}l, R_{22}` of the two planes.
+When the rule below keeps the method 2 of the command, the kicks are at the nodes of Simpson, i.e. at the two ends and the middle of each slice with the weights :math:`\frac{1}{6}, \frac{4}{6}, \frac{1}{6}`. The quadrature of the residual is then of order 4 and the error of the matrix is the one of the method 4 or below, for three kicks and two thick maps per slice (the kicks of the ends are shared by the neighbour slices). For :math:`k_1\to 0` with one slice, the error left on :math:`R_{12}` is :math:`\theta^4l/64` (quadrature of :math:`\frac{15}{8}p^4`; measured as above, :math:`1.547\cdot10^{-10}` at :math:`\theta=10` mrad for :math:`1.563\cdot10^{-10}`). A method 2 set on the element keeps the kick in the middle.
 
-The largest coefficient for :math:`\theta\to 0` (:math:`\theta=5` mrad, :math:`l=1`, protons of 6.5 TeV on axis) measured against a Runge-Kutta integration of the equations of motion and of their variational equations, independent of MAD-NG, is:
+With the gradient, the error of the matrix is, at the first order in the residual of the exact drift, :math:`\theta^2` times a coefficient that depends on :math:`u=|k_1|l^2` of the element, the plane of the dipole, the number of slices and the method. The rule uses this coefficient, in closed form and exact at this order for a kick :math:`\theta` in a principal plane of the gradient and equal slices: the error is the quadrature error of the kicks of the method on a product of trigonometric and hyperbolic functions of :math:`\sqrt{u}`. For the method 2, it is the one of the kick in the middle of the slices, which is larger than the error with the nodes of Simpson, the latter being at most :math:`7.2\cdot10^{-6}` for the kicks of the focusing plane that keep the method 2 at :math:`k_1=4`, :math:`2.1\cdot10^{-6}` at :math:`k_1=0.5` and :math:`1.7\cdot10^{-6}` at :math:`k_1=-0.5` (:math:`l=1`, one slice, 0.1 mrad steps, against 32 slices of method 8). It is the error of the matrix for the element and all its slices, over the entries :math:`R_{11}, R_{12}/l, R_{21}l, R_{22}` of the two planes.
+
+The largest coefficient for :math:`\theta\to 0` (:math:`\theta=5` mrad, :math:`l=1`, protons of 6.5 TeV on axis) measured against a Runge-Kutta integration of the equations of motion and of their variational equations, independent of MAD-NG, is, for the methods set on the element and for the method 2 kept by the rule (default, nodes of Simpson):
 
 .. list-table::
    :header-rows: 1
@@ -269,6 +277,11 @@ The largest coefficient for :math:`\theta\to 0` (:math:`\theta=5` mrad, :math:`l
      - 0.0157
    * -
      -
+     - 2 (Simpson)
+     - 5.3e-3
+     - 2.7e-4
+   * -
+     -
      - 4
      - 6.6e-3
      - 3.2e-4
@@ -282,6 +295,11 @@ The largest coefficient for :math:`\theta\to 0` (:math:`\theta=5` mrad, :math:`l
      - 2
      - 0.113
      - 0.0197
+   * -
+     -
+     - 2 (Simpson)
+     - 1.25e-2
+     - 5.0e-4
    * -
      -
      - 4
@@ -299,6 +317,11 @@ The largest coefficient for :math:`\theta\to 0` (:math:`\theta=5` mrad, :math:`l
      - 0.0321
    * -
      -
+     - 2 (Simpson)
+     - 8.2e-2
+     - 2.8e-3
+   * -
+     -
      - 4
      - 0.125
      - 3.6e-3
@@ -314,6 +337,11 @@ The largest coefficient for :math:`\theta\to 0` (:math:`\theta=5` mrad, :math:`l
      - 0.0608
    * -
      -
+     - 2 (Simpson)
+     - 1.22e-2
+     - 8.9e-4
+   * -
+     -
      - 4
      - 1.40e-2
      - 1.05e-3
@@ -327,6 +355,11 @@ The largest coefficient for :math:`\theta\to 0` (:math:`\theta=5` mrad, :math:`l
      - 2
      - 0.326
      - 0.103
+   * -
+     -
+     - 2 (Simpson)
+     - 3.4e-2
+     - 2.8e-3
    * -
      -
      - 4
@@ -353,9 +386,9 @@ The largest coefficient for :math:`\theta\to 0` (:math:`\theta=5` mrad, :math:`l
      - 9.2e-2
      - 3.8e-3
 
-The limit :math:`u\to 0` of method 2 is :math:`1/(8n^2)` for :math:`n` slices. For a kick tilted from the principal planes, or unequal slices, the rule uses an upper bound (leading term, kick in the defocusing plane, longest slice), hence a method higher than needed in some cases. The next order in the angle is estimated. A numerical method of the command is raised to the first of :const:`2`, :const:`4`, :const:`6` and :const:`8` with an estimate below :math:`3\cdot 10^{-5}`. If none is, the one of smallest estimated error is taken (not always :const:`8`, whose far kicks are worse in strong gradients), and a warning is emitted once, the remedy being a larger :literal:`nslice`.
+The limit :math:`u\to 0` of method 2 set on the element is :math:`1/(8n^2)` for :math:`n` slices. For a kick tilted from the principal planes, or unequal slices, the rule uses an upper bound (leading term, kick in the defocusing plane, longest slice), hence a method higher than needed in some cases. The next order in the angle is estimated. A numerical method of the command is raised to the first of :const:`2`, :const:`4`, :const:`6` and :const:`8` with an estimate below :math:`3\cdot 10^{-5}`. If none is, the one of smallest estimated error is taken (not always :const:`8`, whose far kicks are worse in strong gradients), and a warning is emitted once, the remedy being a larger :literal:`nslice`.
 
-For :math:`l=1` and a kick in a principal plane, the method of the default is (largest kick in mrad; :math:`u\to 0`: :math:`k_1=10^{-6}`):
+For :math:`l=1` and a kick in a principal plane, the method of the rule is, the method 2 with the nodes of Simpson (largest kick in mrad; :math:`u\to 0`: :math:`k_1=10^{-6}`):
 
 .. list-table::
    :header-rows: 1
@@ -417,7 +450,7 @@ For :math:`l=1` and a kick in a principal plane, the method of the default is (l
      - 2.7
      - 5.0
 
-The following table gives the largest error of the matrix (all elements, lengths in m) of the default against the same integration, over 11 kicks of 2 to 60 mrad of the element (:math:`l=1`, protons of 6.5 TeV on axis). It stays below :math:`3\cdot 10^{-5}`, except without any method below it:
+The following table gives the largest error of the matrix (all elements, lengths in m) of the default against the same integration, over 11 kicks of 2 to 60 mrad of the element (:math:`l=1`, protons of 6.5 TeV on axis). It stays below :math:`3\cdot 10^{-5}`, except without any method below it (the method 2 is the one with the nodes of Simpson):
 
 .. list-table::
    :header-rows: 1
@@ -430,11 +463,11 @@ The following table gives the largest error of the matrix (all elements, lengths
    * - 0.5
      - 1
      - horizontal (focusing)
-     - 2.9e-5
+     - 2.4e-5
    * -
      - 2
      -
-     - 2.5e-5
+     - 1.2e-6
    * - -0.5
      - 1
      - horizontal (defocusing)
@@ -442,7 +475,7 @@ The following table gives the largest error of the matrix (all elements, lengths
    * -
      - 2
      -
-     - 2.4e-5
+     - 3.8e-6
    * - 1
      - 1
      - horizontal (focusing)
@@ -450,7 +483,7 @@ The following table gives the largest error of the matrix (all elements, lengths
    * -
      - 2
      -
-     - 1.8e-5
+     - 2.2e-6
    * - -1
      - 1
      - horizontal (defocusing)
@@ -458,15 +491,15 @@ The following table gives the largest error of the matrix (all elements, lengths
    * -
      - 2
      -
-     - 2.3e-5
+     - 1.2e-5
    * - 2
      - 1
      - horizontal (focusing)
-     - 2.9e-5
+     - 2.8e-5
    * -
      - 2
      -
-     - 2.0e-5
+     - 1.9e-6
    * - -2
      - 1
      - horizontal (defocusing)
@@ -482,7 +515,7 @@ The following table gives the largest error of the matrix (all elements, lengths
    * -
      - 2
      -
-     - 2.9e-5
+     - 1.3e-5
    * - -4
      - 1
      - horizontal (defocusing)
@@ -492,7 +525,7 @@ The following table gives the largest error of the matrix (all elements, lengths
      -
      - 2.6e-5
 
-With 400 random tilted kicks of 2 to 52 mrad (:math:`|k_1|\leq 2`, :math:`|k_{1s}|\leq 1`, 1, 2, 4 or unequal slices), the error is at most :math:`2.3\cdot 10^{-5}` and the method is higher than needed in 117 cases.
+With 400 random tilted kicks of 2 to 52 mrad (:math:`|k_1|\leq 2`, :math:`|k_{1s}|\leq 1`, 1, 2, 4 or unequal slices), the error of the default against the same integration is at most :math:`1.6\cdot 10^{-5}`, and the method of the rule is higher than needed (than the smallest method set on the element with an error below :math:`3\cdot 10^{-5}`) in 117 cases.
 
 In the strong gradient, e.g. for :math:`k_1=-4`, :math:`k_0=0.05` (:math:`l=1`, the same particle), the error of the matrix against the same integration is:
 
@@ -531,29 +564,33 @@ The following table gives the largest absolute difference between the transverse
      - 7.8e-12
      - 6.7e-9
    * - :math:`k_1=0.5`, :math:`k_0=5\cdot10^{-4}`
-     - default (method 2)
-     - 4.3e-11
-     - 3.7e-8
+     - default (method 2, nodes of Simpson)
+     - 2.3e-12
+     - 2.0e-9
    * -
      - 4 slices
-     - 2.4e-12
-     - 2.1e-9
+     - 7.2e-15
+     - 6.3e-12
    * - :math:`k_1=0.5`, :math:`k_0=10^{-2}`
-     - default (method 2)
+     - default (method 2, nodes of Simpson)
+     - 2.7e-9
+     - 2.9e-7
+   * -
+     - 4 slices
+     - 8.5e-12
+     - 9.0e-10
+   * -
+     - method 2 set on the element
      - 5.4e-8
      - 5.7e-6
-   * -
-     - 4 slices
-     - 2.8e-9
-     - 3.0e-7
    * -
      - method 6 set on the element
      - 1.9e-11
      - 2.0e-9
    * - :math:`k_1=0.5`, :math:`k_0=2\cdot10^{-2}`
-     - default (method 2)
-     - 4.1e-7
-     - 2.2e-5
+     - default (method 2, nodes of Simpson)
+     - 2.1e-8
+     - 1.1e-6
    * -
      - method 4 set on the element
      - 2.6e-8
@@ -567,20 +604,20 @@ The following table gives the largest absolute difference between the transverse
      - 3.2e-9
      - 5.8e-8
    * - :math:`k_1=0.5`, :math:`k_{0s}=10^{-2}`
-     - default (method 2)
-     - 6.8e-8
-     - 6.5e-6
+     - default (method 2, nodes of Simpson)
+     - 3.2e-9
+     - 3.1e-7
    * - :math:`k_{1s}=0.5`, :math:`k_0=10^{-2}`
-     - default (method 2)
-     - 6.7e-8
-     - 6.5e-6
+     - default (method 2, nodes of Simpson)
+     - 2.3e-9
+     - 2.2e-7
 
 With an angle
 ~~~~~~~~~~~~~
 
 In a quadrupole with an :literal:`angle` and a straight field, the residual of the exact drift acts along the orbit, which enters the body with :math:`p_0=\sin(\alpha/2)` for an angle :math:`\alpha`, i.e. :math:`p(s)=p_0 C(s)-\theta S(s)/l` with :math:`\theta=k_0l` and :math:`C`, :math:`S` the functions of the gradient. The rule of the method above is applied to this orbit: the estimate of the error is the quadrature of :math:`\frac{3}{2}p^2` in the plane of the kick and :math:`\frac{1}{2}p^2` in the other one.
 
-The error of the matrix of one slice of method 2 (reference particle, :math:`l=1`, protons of 450 GeV, no fringe field, :math:`e_1=e_2=0`) is :math:`\alpha^2` times the coefficient below, at :math:`\alpha=5` mrad, measured against a Runge-Kutta integration of the straight Hamiltonian along the chord, independent of MAD-NG. The last column is the angle up to which the rule keeps the method 2 (0.1 mrad steps):
+The error of the matrix of one slice of method 2 set on the element (reference particle, :math:`l=1`, protons of 450 GeV, no fringe field, :math:`e_1=e_2=0`) is :math:`\alpha^2` times the coefficient below, at :math:`\alpha=5` mrad, measured against a Runge-Kutta integration of the straight Hamiltonian along the chord, independent of MAD-NG. The last column is the angle up to which the rule keeps the method 2, with the nodes of Simpson (0.1 mrad steps):
 
 .. list-table::
    :header-rows: 1
@@ -619,8 +656,8 @@ The largest difference of :math:`x`, :math:`p_x`, :math:`y` and :math:`p_y` at t
      - largest difference
    * - :const:`0.5`
      - :const:`1`
-     - :const:`2`
-     - :const:`3.8e-11`
+     - :const:`2` (Simpson)
+     - :const:`8.0e-12`
    * -
      - :const:`20`
      - :const:`4`
@@ -631,8 +668,8 @@ The largest difference of :math:`x`, :math:`p_x`, :math:`y` and :math:`p_y` at t
      - :const:`2.0e-8`
    * - :const:`-0.5`
      - :const:`1`
-     - :const:`2`
-     - :const:`1.6e-11`
+     - :const:`2` (Simpson)
+     - :const:`2.1e-12`
    * -
      - :const:`20`
      - :const:`4`
@@ -643,6 +680,137 @@ The largest difference of :math:`x`, :math:`p_x`, :math:`y` and :math:`p_y` at t
      - :const:`1.8e-8`
 
 With 16 slices of method 8, the difference is at most :const:`1.7e-15`, for these and for :math:`l=0.7`, :math:`k_1=0.161` at the same angles. For a gradient or a kick that is not in the plane of the angle (:literal:`k1s`, :literal:`k0s`), the estimate is an upper bound, hence the method can be higher than needed.
+
+.. _sec.dynmap.quadh:
+
+Curved quadrupole
+~~~~~~~~~~~~~~~~~
+
+A quadrupole with an :literal:`angle` and :literal:`straight_field=false` is tracked as an :var:`sbend` or with the fast map (see :ref:`Body maps <sec.dynmap.body>`), according to its attribute :literal:`fastmap`:
+
+- :const:`nil` (default): the fast map is used if, without :literal:`method` on the element and for an even numerical method of the command, the quadrupole has no skew component and no component beyond the gradient, the :var:`sbend` needs a method at least two methods above the one of the fast map (:const:`6` or :const:`8`, i.e. a phase :math:`\sqrt{|k_1|\,l}\,w` above 0.18 or 0.5 with :math:`w` the weight of the longest slice, see :ref:`Minimum order <sec.intrg.minorder>`), and the estimated error of the fast map is below the one of the :var:`sbend` on its matrix and on its second order (chromaticity). The estimate is the quadrature error of the terms left to the kicks, at the reference amplitude of 1 mm and for a momentum deviation of :math:`10^{-3}`. With the method :const:`2` of the command, the method of the fast map is :const:`2` for a phase between 0.18 and 0.5 (small angles only), and the first of :const:`2` and :const:`4` above 0.5. The choice is the same for the particles and for the damaps of order 1 and 2;
+- :const:`true`: the fast map is used, with the method of the command or of the element, with a numerical method of the command raised to :const:`4` at least for the damaps of order 2 and by the multipoles, see :literal:`method` in :doc:`track <mad_cmd_track>`;
+- :const:`false`: the :var:`sbend` is used.
+
+The model :literal:`'DKD'` and the damaps with variables of order above 2 always use the :var:`sbend`.
+
+The following table gives the largest difference of :math:`x, p_x, y, p_y` at the exit and of the elements of the linear map of the axis (:math:`l=1`, :math:`k_0=\alpha/l`, protons of 450 GeV, no fringe fields, :math:`e_1=e_2=0`, one slice, command of method 2, over :math:`p_t=0` and :math:`10^{-3}`, the particles starting at :math:`x=10^{-3}`, :math:`p_x=10^{-4}`, :math:`y=2\cdot10^{-3}`, :math:`p_y=-10^{-4}`, the linear map with damaps of order 1) to a Runge-Kutta integration, independent of MAD-NG, of the equations of motion in the curved frame with the field that satisfies the Maxwell equations with :math:`B_y=k_0+k_1x+\frac{1}{2}k_2x^2` in the midplane:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 18 14 36 16 16
+
+   * - :math:`k_1` [m\ :math:`^{-2}`]
+     - :math:`\alpha` [rad]
+     - Body
+     - coordinates
+     - linear map
+   * - 0.4
+     - 0.01
+     - default (fast map, method 4)
+     - 2.2e-12
+     - 4.5e-10
+   * -
+     -
+     - :literal:`fastmap=true` (method 2)
+     - 1.5e-10
+     - 1.8e-8
+   * -
+     -
+     - :literal:`fastmap=false` (sbend, method 8)
+     - 1.5e-8
+     - 1.5e-5
+   * - -0.4
+     - 0.01
+     - default (fast map, method 4)
+     - 4.2e-12
+     - 5.1e-10
+   * -
+     -
+     - :literal:`fastmap=true` (method 2)
+     - 2.0e-10
+     - 2.3e-8
+   * -
+     -
+     - :literal:`fastmap=false` (sbend, method 8)
+     - 8.4e-9
+     - 1.5e-5
+   * - 0.25
+     - 0.001
+     - default (fast map, method 2)
+     - 5.6e-12
+     - 1.9e-10
+   * -
+     -
+     - :literal:`fastmap=false` (sbend, method 6)
+     - 4.6e-8
+     - 3.6e-5
+   * - -0.25
+     - 0.001
+     - default (fast map, method 2)
+     - 1.9e-11
+     - 2.2e-10
+   * -
+     -
+     - :literal:`fastmap=false` (sbend, method 6)
+     - 4.1e-8
+     - 3.6e-5
+   * - 0.2
+     - 0.01
+     - default (sbend, method 6)
+     - 1.9e-8
+     - 1.8e-5
+   * -
+     -
+     - :literal:`fastmap=true` (method 2)
+     - 3.6e-11
+     - 2.0e-8
+   * - 0.4, :math:`k_2=3`
+     - 0.01
+     - default (sbend, method 8)
+     - 1.5e-8
+     - 1.5e-5
+   * -
+     -
+     - :literal:`fastmap=true` (method 8)
+     - 1.6e-11
+     - 8.7e-10
+
+With many slices, the :var:`sbend` (32 slices of method 8) and the fast map (16 slices of method 6) agree with this integration to :math:`5.8\cdot10^{-17}` on the coordinates, and to :math:`7.1\cdot10^{-14}` on the linear map (precision of its differentiation), with and without :math:`k_2`.
+
+A ring of 200 such quadrupoles (:math:`l=1`, :math:`\alpha=2\pi/200`, :math:`k_1=\pm 0.5` alternating, protons of 450 GeV, :var:`twiss` with :literal:`chrom=true`, one slice, derivatives per :math:`p_t`) gives:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 15 15 15 15
+
+   * - Body
+     - :literal:`q1`
+     - :literal:`q2`
+     - :literal:`dq1`
+     - :literal:`dq2`
+   * - default (fast map, method 4)
+     - 4.717262
+     - 4.609130
+     - -3.61193
+     - -4.32349
+   * - :literal:`fastmap=false` (sbend, method 8)
+     - 4.719386
+     - 4.611294
+     - -3.61894
+     - -4.33311
+   * - :literal:`fastmap=false`, 8 slices of method 8
+     - 4.717262
+     - 4.609130
+     - -3.61215
+     - -4.32345
+   * - :literal:`fastmap=true`, 8 slices of method 8
+     - 4.717262
+     - 4.609130
+     - -3.61215
+     - -4.32345
+
+The fast map is symplectic to rounding with any multipole: the method :literal:`symperr` of its linear map gives at most :math:`8.1\cdot 10^{-16}`, and :math:`2.4\cdot 10^{-15}` for the :var:`sbend` (:math:`l=1`, :math:`\alpha=0.01`, :math:`k_1=0.5`, :literal:`knl[3]` of 0 and 3, the latter also with :literal:`k1s=0.1`, two slices, protons of 450 GeV, damap of order 1 around :math:`x=10^{-3}`, :math:`y=2\cdot 10^{-3}`).
 
 .. _sec.dynmap.thinlines:
 

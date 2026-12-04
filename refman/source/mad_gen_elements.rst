@@ -360,14 +360,20 @@ Quadrupole
 
 The :var:`quadrupole` element is a straight focusing element, also with a non-zero :literal:`angle`, which bends the reference but not the field (:literal:`straight_field=true`). Its tracking is described in :ref:`Elements <sec.dynmap.elements>` and compared with lines of thin elements in :ref:`Lines of thin elements <sec.dynmap.thinlines>` of the chapter :doc:`Dynamic Maps <mad_phy_dynmap>`. It defines the following attributes. With a zero length, it is tracked as a thin kick of its integrated strengths :literal:`knl` and :literal:`ksl`, identical to a :var:`multipole` and as the other straight magnets, while its strengths :literal:`k0`, :literal:`k1`, :literal:`k2` and their skew counterparts are ignored with a warning:
 
-**k0, k0s**
-	 A *number* specifying respectively the normal and skew dipolar strengths of the element [m\ :math:`^{-1}`]. (default: :const:`0`).
+**k0**
+	 A *number* specifying the normal dipolar strength of the element [m\ :math:`^{-1}`]. The default is the field that bends the reference particle of charge one along the arc, as for the bending magnets, and an explicit :const:`0` gives a bent reference without dipole field. The multipoles from the :var:`sextupole` have no default :literal:`k0`: with an :literal:`angle`, their dipole field must be given, e.g. by :literal:`knl`. (default: :literal:`angle/l`, i.e. :const:`0` without :literal:`angle` or length).
+
+**k0s**
+	 A *number* specifying the skew dipolar strength of the element [m\ :math:`^{-1}`]. (default: :const:`0`).
 
 **k1, k1s**
 	 A *number* specifying respectively the normal and skew quadrupolar strengths of the element [m\ :math:`^{-2}`]. (default: :const:`0`).
 
 **k2, k2s**
 	 A *number* specifying respectively the normal and skew sextupolar strengths of the element [m\ :math:`^{-3}`]. (default: :const:`0`).
+
+**fastmap**
+	 A *logical* selecting the body of a quadrupole with an :literal:`angle` and a curved field (:literal:`straight_field=false`) for the particles and the damaps of order 1 and 2: :const:`nil` chooses the fast map if it is faster and at least as accurate as the body of the :var:`sbend`, :const:`true` asks for the fast map and :const:`false` for the :var:`sbend`, see :ref:`Curved quadrupole <sec.dynmap.quadh>`. (default: :const:`nil`).
 
 
 Sextupole
@@ -583,7 +589,7 @@ with :math:`w_j` the weights of :literal:`wpole`, e.g. :math:`M_{43} = -2.8999\c
 BeamBeam
 """"""""
 
-The :var:`beambeam` element is a thin element giving the kick of a Gaussian bunch of the opposite beam. The velocity factor :math:`(1+\beta\beta_b)/(\beta+\beta_b)` of the force is evaluated at the reference :math:`\beta` of the tracked beam, i.e. the kick does not depend on :math:`p_t` (4D kick, symplectic in 6D). It is tracked only if :literal:`enabled` is :const:`true` (it is a marker otherwise), and defines the following attributes:
+The :var:`beambeam` element is a thin element giving the kick of a Gaussian bunch of the opposite beam, repulsive for charges of the same sign. The velocity factor of the force, :math:`(1+\beta\beta_b)/(\beta+\beta_b)` for a bunch moving in the opposite direction (:literal:`bbdir=-1`) and :math:`(1-\beta\beta_b)/\beta` in the same direction (:literal:`bbdir=1`, where the electric and magnetic forces nearly cancel), as in MAD-X, is evaluated at the reference :math:`\beta` of the tracked beam, i.e. the kick does not depend on :math:`p_t` (4D kick, symplectic in 6D). It is tracked only if :literal:`enabled` is :const:`true` (it is a marker otherwise), and defines the following attributes:
 
 **enabled**
 	 A *logical* enabling the kick of the element. (default: :const:`false`).
@@ -607,7 +613,7 @@ The :var:`beambeam` element is a thin element giving the kick of a Gaussian bunc
 	 A *number* specifying the charge of the particles of the opposite bunch, overridden by :literal:`bbeam`. (default: :const:`1`).
 
 **bbdir**
-	 A *number* specifying the direction of the opposite bunch, :const:`-1` for head-on collisions. (default: :const:`-1`).
+	 A *number* specifying the direction of the bunch that gives the kick, :const:`-1` for the opposite direction (head-on collisions) and :const:`1` for the same direction. (default: :const:`-1`).
 
 **bbeam**
 	 A *beam* of the opposite bunch, giving its :literal:`npart`, :literal:`charge` and velocity. (default: :const:`false`).

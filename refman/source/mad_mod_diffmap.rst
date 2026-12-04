@@ -129,7 +129,7 @@ Attributes
 
 .. constant:: damap.x, damap.px, damap.y, damap.py, damap.t, damap.pt
 
-   The GTPSA of the variables, also accessible by index, e.g. :expr:`m[1]`, and the parameters by their index or their name. Assigning a number to a variable resets it to this value plus its own first order monomial and clears its other coefficients, i.e. :expr:`m.x = 1e-3` sets the orbit of an identity component, while assigning a GTPSA copies it, e.g. :expr:`m.x = m.x + 0.5*m.px`. Assigning another value to a new key attaches an extra field, a GTPSA being kept with the components. The length operator :expr:`#m` returns the number of variables.
+   The GTPSA of the variables, also accessible by index, e.g. :expr:`m[1]`, and the parameters by their index or their name. Assigning a number to a variable resets it to this value plus its own first order monomial and clears its other coefficients, i.e. :expr:`m.x = 1e-3` sets the orbit of an identity component, while assigning a GTPSA copies it, e.g. :expr:`m.x = m.x + 0.5*m.px`. The same holds for a parameter: :expr:`m.k1 = 0.5` (or by its index) sets its value and keeps its own monomial. Assigning another value to a new key attaches an extra field, a GTPSA being kept with the components. The length operator :expr:`#m` returns the number of variables.
 
 .. constant:: damap.status
 
