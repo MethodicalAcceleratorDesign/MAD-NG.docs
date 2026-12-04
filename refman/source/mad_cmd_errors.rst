@@ -125,26 +125,4 @@ A field error :literal:`fcomp={dknl={0, dk}}` assigned to the quadrupole :litera
 
    \Delta Q_1 = \frac{dk}{4\pi l}\int\beta_{11}\,ds
 
-(Simpson's rule on 100 slices) to :math:`2.7\cdot 10^{-6}` for :math:`dk=10^{-5}` and :math:`2.7\cdot 10^{-5}` for :math:`10^{-4}`, i.e. the deviation of order 2 grows linearly with the error. The dipole errors are verified by the closed orbit of a thin kick at the end of the ring of eight FODO cells (protons of 20 GeV) described in :doc:`Misalignments <mad_phy_alignments>`, with the errors assigned to a thin multipole. The table gives the largest difference at all the elements to the closed orbit formula of the kick, relative to the largest orbit (:math:`6\cdot 10^{-6}` m for a kick of :math:`10^{-6}`). The kick of :literal:`dknl[1]` is :math:`-` its value on :math:`p_x`, i.e. toward :math:`-x` as a positive bending angle, and the kick of :literal:`dksl[1]` is :math:`+` its value on :math:`p_y`, as for the strengths :literal:`knl` and :literal:`ksl`:
-
-.. list-table::
-   :header-rows: 1
-   :widths: 30 30 40
-
-   * - Error
-     - Value
-     - Largest relative difference
-   * - :literal:`dknl[1]`
-     - 1e-6
-     - 1.3e-6
-   * -
-     - 1e-5
-     - 1.3e-5
-   * - :literal:`dksl[1]`
-     - 1e-6
-     - 2.1e-12
-   * -
-     - 1e-5
-     - 2.1e-10
-
-The difference of :literal:`dknl[1]` is the second order orbit of the bends, proportional to the kick. The alignment errors are verified in :doc:`Misalignments <mad_phy_alignments>`.
+(Simpson's rule on 100 slices), the relative deviation, of order 2, growing linearly with the error. The dipole errors are verified by the closed orbit of a thin kick at the end of the ring of eight FODO cells (protons of 20 GeV) described in :doc:`Misalignments <mad_phy_alignments>`, with the errors assigned to a thin multipole: the closed orbit at all the elements agrees with the closed orbit formula of the kick, up to the second order effects given below. The kick of :literal:`dknl[1]` is :math:`-` its value on :math:`p_x`, i.e. toward :math:`-x` as a positive bending angle, and the kick of :literal:`dksl[1]` is :math:`+` its value on :math:`p_y`, as for the strengths :literal:`knl` and :literal:`ksl`. The largest difference relative to the largest orbit grows linearly with the kick for :literal:`dknl[1]`, as the second order orbit of the bends, and is much smaller for :literal:`dksl[1]`. The alignment errors are verified in :doc:`Misalignments <mad_phy_alignments>`.

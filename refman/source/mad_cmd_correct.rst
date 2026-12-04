@@ -250,8 +250,8 @@ On the ring of the example above with the horizontal kicks :math:`10^{-5}` in :l
 
 and the least squares solution of numpy:
 
-- **Correctors:** the kicks of the 8 horizontal correctors agree with the solution of numpy to :math:`4\cdot 10^{-20}`, for kicks of :math:`2\cdot 10^{-5}`.
-- **Corrected orbit:** the rms orbit at the 16 monitors decreases from :math:`7.6\cdot 10^{-5}` m to :math:`3.0\cdot 10^{-9}` m (:var:`twiss` after the correction). The linear prediction gives :math:`1.2\cdot 10^{-10}` m, the difference being the nonlinear part of the orbit response.
+- **Correctors:** the kicks of the 8 horizontal correctors agree with the solution of numpy to rounding.
+- **Corrected orbit:** the rms orbit at the 16 monitors (:var:`twiss` after the correction) decreases by orders of magnitude, down to a residual above the linear prediction, the difference being the nonlinear part of the orbit response.
 
 .. rubric:: Footnotes
 

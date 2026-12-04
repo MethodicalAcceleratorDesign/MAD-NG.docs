@@ -2,7 +2,7 @@ Guide
 =====
 .. _ch.gen.guide:
 
-This chapter follows the design of a small ring, from the lattice to the radiation, one command at a time. Each section explains what is computed and why, then gives the code and its output. The sections are the parts of a single script, i.e. each one uses the variables of the previous ones, which runs as is in a few seconds. Save it in a file, e.g. :file:`guide.mad`, and run :literal:`mad guide.mad`. The outputs are given in comments.
+This chapter follows the design of a small ring, from the lattice to the radiation, one command at a time. Each section explains what is computed and why, then gives the code and its output. The sections are the parts of a single script, which runs as is: each one uses the variables of the previous ones. Save it in a file, e.g. :file:`guide.mad`, and run :literal:`mad guide.mad`. The outputs are given in comments.
 
 Lattice
 -------
@@ -169,7 +169,7 @@ The command :var:`track` follows particles through the same maps. The next examp
                   -- x0=1.0e-03 tracked=0.40020120 predicted=0.40020115 diff=5.67e-08
                   -- x0=2.0e-03 tracked=0.40080499 predicted=0.40080459 diff=4.02e-07
 
-The tune without detuning is 0.4, i.e. the octupoles shift it by :math:`5.0\cdot 10^{-5}`, :math:`2.0\cdot 10^{-4}` and :math:`8.0\cdot 10^{-4}`. The difference between the tracked and the predicted tunes is at most :math:`1.3\cdot 10^{-4}`, :math:`2.8\cdot 10^{-4}` and :math:`5.0\cdot 10^{-4}` of this shift and grows about as :math:`x_0^3`: the matched sextupoles distort the action, linear in :math:`x_0` relative to :math:`J_x`. It changes its sign with :math:`x_0`: for :math:`-x_0`, the differences are :math:`-8.2\cdot 10^{-9}`, :math:`-7.2\cdot 10^{-8}` and :math:`-6.3\cdot 10^{-7}`. With the sextupoles off, it is :math:`1.3\cdot 10^{-9}` at :math:`x_0=10^{-3}` and :math:`-4.5\cdot 10^{-8}` at :math:`2\cdot 10^{-3}`.
+The tune without detuning is 0.4, i.e. the octupoles shift it by :math:`5.0\cdot 10^{-5}`, :math:`2.0\cdot 10^{-4}` and :math:`8.0\cdot 10^{-4}`. The difference between the tracked and the predicted tunes is a small fraction of this shift and grows about as :math:`x_0^3`: the matched sextupoles distort the action, linear in :math:`x_0` relative to :math:`J_x`. It changes its sign with :math:`x_0`, and it is smaller with the sextupoles off.
 
 Errors and orbit correction
 ---------------------------
@@ -197,7 +197,7 @@ The command :var:`errors` assigns random errors to the elements, here misalignme
 RF cavity
 ---------
 
-An RF cavity makes the motion 6D, and :var:`twiss` gives the synchrotron tune :literal:`q3`. Here the cavity is thin and placed after the 16 cells, which are those of the first section, without errors. The attribute :literal:`lag` is in units of :math:`2\pi`, and :literal:`lag=0.5` is the stable phase above transition. In 6D, the longitudinal position oscillates and the chromaticities of the normal form are :const:`0`: :literal:`chrom="6D"` gives the chromaticities measured by a shift of the RF frequency. The command prints the deviation from symplecticity of the two maps used, about :const:`1.2e-10`, since they are built at first order in the shift and then symplectified.
+An RF cavity makes the motion 6D, and :var:`twiss` gives the synchrotron tune :literal:`q3`. Here the cavity is thin and placed after the 16 cells, which are those of the first section, without errors. The attribute :literal:`lag` is in units of :math:`2\pi`, and :literal:`lag=0.5` is the stable phase above transition. In 6D, the longitudinal position oscillates and the chromaticities of the normal form are :const:`0`: :literal:`chrom="6D"` gives the chromaticities measured by a shift of the RF frequency. The command prints the deviation from symplecticity of the two maps used, small but above the rounding, since they are built at first order in the shift and then symplectified.
 
 .. code-block:: mad
 

@@ -611,8 +611,8 @@ Verified properties
 ===================
 
 - **Positions:** a quadrupole of length 2 m placed at :literal:`at=10` has its entry at 9, 10 and 8 m for :literal:`refer` = :literal:`"centre"`, :literal:`"entry"` and :literal:`"exit"`. Placed at :literal:`at=3` :literal:`from` a marker at 5 m (the centre of the reference element), its entry is at 7 m. Placed at :literal:`at=-8` in a sequence of 30 m (i.e. from the end), its entry is at 21 m.
-- **Cycle:** a ring of 8 FODO cells of 10 m (a marker :literal:`mk` per cell, quadrupoles of 1 m with :math:`k_1=\pm 0.3`, sector bends of 2 m and :math:`\pi/8`, protons of 20 GeV) cycled at the third occurrence of the marker (:expr:`ring:cycle 'mk[3]'`) has the same tunes bit for bit, its first row is the marker, and :literal:`beta11` there equals the one of the marker in the original ring to :math:`1.0\cdot 10^{-15}` (relative).
-- **Reflect:** the reflected ring (:func:`reflect`) has the same tunes to :math:`4.4\cdot 10^{-16}`. Its optics is the mirror image of the original one, :math:`\beta_r(C-s) = \beta(s)` and :math:`\alpha_r(C-s) = -\alpha(s)`, to :math:`1.3\cdot 10^{-14}` at all the rows (relative for :math:`\beta`, absolute for :math:`\alpha`).
+- **Cycle:** a ring of 8 FODO cells of 10 m (a marker :literal:`mk` per cell, quadrupoles of 1 m with :math:`k_1=\pm 0.3`, sector bends of 2 m and :math:`\pi/8`, protons of 20 GeV) cycled at the third occurrence of the marker (:expr:`ring:cycle 'mk[3]'`) has the same tunes bit for bit, its first row is the marker, and :literal:`beta11` there equals the one of the marker in the original ring to rounding.
+- **Reflect:** the reflected ring (:func:`reflect`) has the same tunes to rounding. Its optics is the mirror image of the original one, :math:`\beta_r(C-s) = \beta(s)` and :math:`\alpha_r(C-s) = -\alpha(s)`, to rounding at all the rows.
 - **Unique:** after :func:`unique`, the repeated occurrences are distinct elements, and the tracking over 5 turns is identical bit for bit, i.e. the physics is unchanged while the attributes, e.g. :literal:`ktap` of :doc:`taper <mad_cmd_taper>`, can then differ between the occurrences.
 
 .. rubric:: Footnotes

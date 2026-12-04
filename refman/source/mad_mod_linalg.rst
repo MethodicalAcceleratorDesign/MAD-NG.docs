@@ -1224,7 +1224,7 @@ Left Operand Type  Right Operand Type  Result Type
 Verified properties
 ===================
 
-For a random real :math:`8\times 6` matrix and right-hand side, of normally distributed elements, the singular values of :func:`svd` (largest 4.3) and the least squares solution of :func:`solve` (largest 1.3) agree with numpy to :math:`1.8\cdot 10^{-15}` and :math:`1.3\cdot 10^{-15}` (absolute). The eigenvalues of :func:`eigen` of a random real :math:`4\times 4` matrix (largest 2.2) agree with numpy to :math:`2\cdot 10^{-15}`, and :math:`A v_r - \lambda v_r` and :math:`v_l^* A - \lambda v_l^*` are below :math:`10^{-15}`. The response matrix of :doc:`correct <mad_cmd_correct>` solved by the least squares agrees with numpy to :math:`2\cdot 10^{-20}`, and the Mais-Ripken functions of :var:`twiss`, from the eigenvectors, to :math:`8\cdot 10^{-14}` (see :ref:`Optics <sec.optics.verif>`).
+For a random real :math:`8\times 6` matrix and right-hand side, of normally distributed elements, the singular values of :func:`svd` and the least squares solution of :func:`solve` agree with numpy to rounding. The eigenvalues of :func:`eigen` of a random real :math:`4\times 4` matrix agree with numpy to rounding, and :math:`A v_r - \lambda v_r` and :math:`v_l^* A - \lambda v_l^*` vanish to rounding. The response matrix of :doc:`correct <mad_cmd_correct>` solved by the least squares agrees with numpy to rounding, and so do the Mais-Ripken functions of :var:`twiss`, from the eigenvectors (see :ref:`Optics <sec.optics.verif>`).
 
 References
 ==========

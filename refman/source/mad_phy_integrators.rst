@@ -30,9 +30,9 @@ A scheme integrates one slice of length :math:`l` by a symmetric sequence of thi
 	The Newton-Cotes (Boole's rule) schemes with kicks at both ends of the thick maps, i.e. kick-thick-kick, with the weights of the quadratures of orders :const:`2` to :const:`12` (M. Abramowitz and I. Stegun, 25.4), kept in the module for the integrators of the users, the elements using the Yoshida schemes (electrostatic separator) or a thin lens (generic map). The name :literal:`'collim'` is the scheme of order :const:`2`, i.e. two half kicks at the ends of the slice. The weights give the order of the quadrature of the kicks, not the order of the splitting: all the steps being positive, the theorem of Sheng and Suzuki limits the splitting to the order 2. Hence a field in the kicks converges as :math:`1/\text{nslice}^2` for every method, the higher methods only reducing the constant.
 
 **Teapot**
-	The schemes of the TEAPOT code (H. Burkhardt et al., IPAC 2013) with :const:`2`, :const:`3` and :const:`4` equally spaced kicks per slice, named :literal:`'teapot2'`, :literal:`'teapot3'` and :literal:`'teapot4'`, where the outer thick maps are shorter than the inner ones (e.g. :math:`1/6, 4/6, 1/6` for :literal:`'teapot2'`). They are of order 2 with a smaller constant than the method 2, i.e. the error on the positions is :math:`n^2-1` = 3, 8 and 15 times smaller with :math:`n` kicks for :literal:`'teapot2'`, :literal:`'teapot3'` and :literal:`'teapot4'`, and the leading error on the momenta cancels. On the sextupole below with one slice, the errors on :math:`x` are :math:`6.4\cdot 10^{-7}` (2), :math:`2.1\cdot 10^{-7}`, :math:`7.9\cdot 10^{-8}` and :math:`4.2\cdot 10^{-8}`, and the errors on :math:`p_x` are :math:`5.2\cdot 10^{-6}` (2), :math:`1.0\cdot 10^{-8}`, :math:`3.8\cdot 10^{-9}` and :math:`2.0\cdot 10^{-9}`.
+	The schemes of the TEAPOT code (H. Burkhardt et al., IPAC 2013) with :const:`2`, :const:`3` and :const:`4` equally spaced kicks per slice, named :literal:`'teapot2'`, :literal:`'teapot3'` and :literal:`'teapot4'`, where the outer thick maps are shorter than the inner ones (e.g. :math:`1/6, 4/6, 1/6` for :literal:`'teapot2'`). They are of order 2 with a smaller constant than the method 2, i.e. the error on the positions is :math:`n^2-1` = 3, 8 and 15 times smaller with :math:`n` kicks for :literal:`'teapot2'`, :literal:`'teapot3'` and :literal:`'teapot4'`, and the leading error on the momenta cancels.
 
-The observed orders were measured on a thick sextupole of 0.5 m with :math:`k_2=20` (model :literal:`'DKD'`, proton of 10 GeV at :math:`x=10^{-2}`, :math:`y=-5\cdot 10^{-3}`, :math:`p_t=10^{-2}`) against the integration of the Lorentz force (see :ref:`Verification <sec.dynmap.verif>` in :doc:`Dynamic Maps <mad_phy_dynmap>`), from 1 to 16 slices. The schemes of Yoshida give the orders 2.0, 4.0, 6.0 and 7.8 for the methods 2, 4, 6 and 8, the last one down to the rounding (:math:`1.4\cdot 10^{-16}` with 4 slices). The schemes of Teapot and :literal:`'collim'` give the order 2.0.
+The orders of the schemes are verified on a thick sextupole (model :literal:`'DKD'`) against the integration of the Lorentz force (see :ref:`Verification <sec.dynmap.verif>` in :doc:`Dynamic Maps <mad_phy_dynmap>`) by increasing the number of slices: the schemes of Yoshida give the orders of their methods, the method 8 down to the rounding, and the schemes of Teapot and :literal:`'collim'` give the order 2.
 
 The elements without thick map or without kick use single step schemes: a single kick (thin elements and patches), or one thick map per slice (drifts, bending magnets without multipoles in the model :literal:`'TKT'`, also of weak or zero field, elements without field).
 
@@ -71,63 +71,7 @@ A numerical order given by the command is raised per element when the splitting 
      - kept (multipoles: rules above on :math:`k_n/(P_0c)`, crab cavity: dipole kick)
      - Coupling of the drifts and the kicks with the slip :math:`1/(\beta\gamma)^2`, the RF phase being integrated by the Gauss-Legendre kicks
 
-The errors measured for one slice and protons, against the order 8 with many slices, are:
-
-.. list-table::
-   :header-rows: 1
-   :widths: 52 14 34
-
-   * - Case
-     - Order
-     - Error
-   * - sextupole of 1 m, :math:`k_2=0.01`, :math:`x=1` mm, relative to its kick on :math:`p_x`
-     - 2
-     - :math:`1.7\cdot 10^{-6}`
-   * -
-     - 4
-     - :math:`1.3\cdot 10^{-11}`
-   * - quadrupole of 1 m, :math:`k_1=0.1`, :math:`k_2=1`, 1 mm
-     - 2
-     - :math:`6.1\cdot 10^{-9}` (1.3% of the sextupole kick)
-   * -
-     - 6
-     - :math:`4.8\cdot 10^{-14}`
-   * - :var:`sbend` of 2 m, angle 0.1, :math:`k_1=0.05`, 1 mm
-     - 4
-     - :math:`5.4\cdot 10^{-7}`
-   * -
-     - 6
-     - :math:`6.2\cdot 10^{-9}`
-   * - LHC dipole of 14.3 m, :math:`k_1=0.01` (:math:`\phi=1.43`), 1 mm
-     - 8
-     - :math:`2.0\cdot 10^{-4}` (with the warning)
-   * - :var:`hkicker` of 1 m, :math:`\theta=10^{-3}`
-     - 2
-     - :math:`8.4\cdot 10^{-8}`
-   * -
-     - 4
-     - :math:`4.2\cdot 10^{-14}`
-   * - :var:`hkicker` of 1 m, :math:`\theta=2\cdot 10^{-3}`
-     - 6
-     - :math:`2.9\cdot 10^{-16}`
-   * - :math:`R_{12}` of a quadrupole, :math:`l=1`, :math:`k_1=10^{-6}`, :math:`\theta=10^{-2}`
-     - 2
-     - :math:`1.25\cdot 10^{-5}`
-   * -
-     - 4
-     - :math:`1.84\cdot 10^{-10}`
-   * - largest :math:`|\Delta R|`, quadrupole :math:`l=1`, :math:`k_1=0.5`, :math:`\theta=10^{-2}`
-     - 2
-     - :math:`7.3\cdot 10^{-6}`
-   * -
-     - 4
-     - :math:`6.6\cdot 10^{-7}`
-   * - same, :math:`k_1=-0.5`
-     - 2
-     - :math:`2.1\cdot 10^{-5}`
-   * -
-     - 4
-     - :math:`1.4\cdot 10^{-6}`
+The error laws of the table are verified for one slice against the order 8 with many slices.
 
 The consequence on the optics is visible in a ring of 10 FODO cells with sextupoles of 0.5 m (:math:`k_2` = 4 and -6, one slice): :math:`dq_1` is 46.15738 at the order 2, 46.2043161 at the order 4, and 46.2043163 at the orders 6 and 8, and at the order 8 with 16 slices. In a wiggler of 1 m with 10 poles of 2 mrad, the path length is :math:`3.75\cdot 10^{-7}` m at the order 2 and :math:`1.3333\cdot 10^{-7}` m at the order 6.
 
@@ -233,83 +177,9 @@ Accuracy in the RF elements
 
 The number :math:`N` of kicks per sub-step is the smallest number of nodes of the quadrature whose error of quadrature of :math:`e^{i\theta s}`, computed exactly, times a bound of the kick :math:`|q|(|V| + \sum|k_n|+|k_{sn}|)/(P_0c)` is below :math:`10^{-16}` on :math:`p_t`, and :math:`N=1` is the Yoshida scheme (same coefficients, bitwise), e.g. for a cavity with :literal:`no_cavity_totalpath=true` (no phase).
 
-The following table gives the largest error of the coordinates at the exit of one slice of a cavity of 10 MV/m at 400 MHz, :literal:`lag=0.1`, for the reference proton, the length of the cavity in wavelengths :math:`\beta\lambda` and the method. The reference is an integration of the longitudinal equations of motion independent of MAD-NG (Runge-Kutta of order 4, 4000 steps), which the order 8 with 256 slices reproduces to :math:`1.4\cdot 10^{-14}` (relative) on :math:`p_t`:
+The Gauss-Legendre kicks are verified on one slice of a cavity, for protons from 50 MeV to 450 GeV and several lengths of the cavity in wavelengths :math:`\beta\lambda`, against an integration of the longitudinal equations of motion independent of MAD-NG (Runge-Kutta of order 4): they remove the error of quadrature of the RF phase, which dominates the error of the Yoshida kicks (:literal:`nocavglk`) and grows with the length of the cavity in wavelengths.
 
-.. list-table::
-   :header-rows: 1
-
-   * - Proton
-     - Length
-     - Method
-     - Gauss-Legendre kicks
-     - Yoshida kicks (:literal:`nocavglk`)
-   * - 450 GeV
-     - 0.5 :math:`\beta\lambda`
-     - 6
-     - 3e-16
-     - 1.4e-9
-   * - 
-     - 1.46 :math:`\beta\lambda`
-     - 6
-     - 2e-16
-     - 1.3e-6
-   * - 1 GeV kinetic
-     - 1/16 :math:`\beta\lambda`
-     - 2
-     - 2.0e-11
-     - 9.1e-7
-   * - 
-     - 
-     - 6
-     - 2.7e-16
-     - 1.8e-13
-   * - 
-     - 0.5 :math:`\beta\lambda`
-     - 2
-     - 8.6e-10
-     - 4.1e-4
-   * - 
-     - 
-     - 6
-     - 1.0e-10
-     - 3.5e-7
-   * - 
-     - 1.46 :math:`\beta\lambda`
-     - 2
-     - 7.3e-9
-     - 4.0e-3
-   * - 
-     - 
-     - 4
-     - 1.3e-9
-     - 5.3e-3
-   * - 
-     - 
-     - 6
-     - 7.7e-10
-     - 3.1e-4
-   * - 50 MeV kinetic
-     - 0.5 :math:`\beta\lambda`
-     - 6
-     - 4.2e-9
-     - 1.8e-6
-   * - 
-     - 1.46 :math:`\beta\lambda`
-     - 2
-     - 8.1e-7
-     - 1.2e-2
-   * - 
-     - 
-     - 4
-     - 2.5e-7
-     - 3.1e-2
-   * - 
-     - 
-     - 6
-     - 5.6e-8
-     - 3.7e-3
-
-The remaining error is the coupling of the energy and the time, of the order of the method (the method is kept, see :literal:`method` of :doc:`track <mad_cmd_track>`), e.g. :math:`1.9\cdot 10^{-10}` for the method 6 with 4 slices at 50 MeV and 1.46 :math:`\beta\lambda`. One slice gives the transit time factor :math:`\sin\theta/\theta` = :const:`0.40881` of a cavity of 1 m at 200 MHz for protons of 10 GeV. The cost of a thick cavity grows with the number :math:`N` of kicks, and nothing changes for the thin cavities.
+The remaining error is the coupling of the energy and the time, of the order of the method (the method is kept, see :literal:`method` of :doc:`track <mad_cmd_track>`). One slice gives the transit time factor :math:`\sin\theta/\theta` = :const:`0.40881` of a cavity of 1 m at 200 MHz for protons of 10 GeV. The cost of a thick cavity grows with the number :math:`N` of kicks, and nothing changes for the thin cavities.
 
 Advanced: Runge-Kutta integrators
 ---------------------------------
@@ -363,8 +233,8 @@ The following example integrates a harmonic oscillator over a quarter of period 
 
 The example :literal:`ex-rk-edge` of MAD-NG uses :literal:`rkint.integrate` with a damap as the state, which gives the map to the order of the damap without finite differences, to validate the hard-edge models of the bends from first principles alone. The field of a soft edge of width :math:`w` is built from the Maxwell equations, :math:`B_y = (b + kx)\,F(d/w)` on the midplane with :math:`F=(1+\tanh)/2` and :math:`d` the distance to the rotated pole face, the off-midplane terms coming from the scalar potential. The damap is then integrated through it with the Lorentz force (order 8, :math:`40\,l/w` steps), and the residual of each order of the map against the native element must vanish with :math:`w`:
 
-- :literal:`wedge-law.mad`: the gradient in the wedge of a face rotated by :math:`e`, against the drift, the kick :math:`k\tan e\,(x^2-y^2)`, :math:`-2k\tan e\,xy` and the quadrupole of MAD-NG. The residuals of orders 1 and 2 vanish as :math:`w^2`, e.g. :const:`1.72e-4`, :const:`4.30e-5`, :const:`1.07e-5` for :math:`w = 0.02, 0.01, 0.005` at 10 degrees. With the small angle limit :math:`k e` of MAD8 and PTC, the residual of order 2 stays at :math:`2k(\tan e - e)`, i.e. :const:`3.6e-3`, :const:`0.108` and :const:`0.43` at 10, 30 and 45 degrees.
-- :literal:`bend-edge.mad`: the entry of an :var:`sbend` with :literal:`angle`, :literal:`k1`, :literal:`e1` and :literal:`fint` :math:`= w/(4\,\text{hgap})`, straight frame before the face and curved frame after it, for the maps of C++ and of Lua, which are identical. The residual of order 1 vanishes as :math:`w^2` (:const:`2.64e-4`, :const:`6.64e-5` for :math:`k_1=-0.11`, :math:`e_1=30` degrees). The residual of order 2 vanishes as :math:`w` with :literal:`k1` (:const:`1.413e-3`, :const:`7.099e-4`), because the hard edge has no finite extent for the fringe of the gradient, and as :math:`w^2` without :literal:`k1`.
+- :literal:`wedge-law.mad`: the gradient in the wedge of a face rotated by :math:`e`, against the drift, the kick :math:`k\tan e\,(x^2-y^2)`, :math:`-2k\tan e\,xy` and the quadrupole of MAD-NG. The residuals of orders 1 and 2 vanish as :math:`w^2`. With the small angle limit :math:`k e` of MAD8 and PTC, the residual of order 2 stays at :math:`2k(\tan e - e)`, i.e. :math:`3.6\cdot 10^{-3}\,k`, :math:`0.108\,k` and :math:`0.43\,k` at 10, 30 and 45 degrees.
+- :literal:`bend-edge.mad`: the entry of an :var:`sbend` with :literal:`angle`, :literal:`k1`, :literal:`e1` and :literal:`fint` :math:`= w/(4\,\text{hgap})`, straight frame before the face and curved frame after it, for the maps of C++ and of Lua, which are identical. The residual of order 1 vanishes as :math:`w^2`. The residual of order 2 vanishes as :math:`w` with :literal:`k1`, because the hard edge has no finite extent for the fringe of the gradient, and as :math:`w^2` without :literal:`k1`.
 
 The file :literal:`README.md` of the example derives the field and the equations of motion, and lists variants: other profiles (Enge), the exit edge, :literal:`e2`, the :var:`rbend`, the order 3 (fringe of the quadrupole, terms in :math:`y^3`), :literal:`k1s`, or a measured field map.
 

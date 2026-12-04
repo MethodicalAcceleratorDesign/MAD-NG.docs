@@ -115,56 +115,12 @@ It's worth mentioning that none of these PRNG are cryptographically secure gener
 Verified properties
 ===================
 
-For :math:`10^6` draws of the generator :expr:`randnew():randseed(1)`, the moments agree with the distributions within the statistical errors:
+For :math:`10^6` draws of the generator :expr:`randnew():randseed(1)`, the moments agree with the exact values within the statistical errors:
 
-.. list-table::
-   :header-rows: 1
-   :widths: 30 20 25 25
-
-   * - Distribution
-     - Moment
-     - Measured
-     - Exact (statistical error)
-   * - :func:`randn`
-     - mean
-     - 0.0005
-     - 0 (0.0010)
-   * -
-     - variance
-     - 0.9996
-     - 1 (0.0014)
-   * -
-     - skewness
-     - -0.0009
-     - 0 (0.0024)
-   * -
-     - kurtosis
-     - 2.9924
-     - 3 (0.0049)
-   * - :func:`rand`
-     - mean
-     - 0.50014
-     - :math:`1/2` (0.00029)
-   * -
-     - variance
-     - 0.08334
-     - :math:`1/12` (0.00007)
-   * - :func:`randp`, :math:`\lambda=3.7`
-     - mean
-     - 3.7008
-     - 3.7 (0.0019)
-   * -
-     - variance
-     - 3.7028
-     - 3.7 (0.0056)
-   * - :func:`randtn`, cut 2
-     - variance
-     - 0.7741
-     - :math:`1-2c\,\varphi(c)/(2\Phi(c)-1)=0.7737` (0.0009)
-   * -
-     - largest value
-     - 1.99999
-     - 2
+- :func:`randn`: mean 0, variance 1, skewness 0 and kurtosis 3;
+- :func:`rand`: mean :math:`1/2` and variance :math:`1/12`;
+- :func:`randp` with :math:`\lambda=3.7`: mean and variance 3.7;
+- :func:`randtn` with the cut 2: variance :math:`1-2c\,\varphi(c)/(2\Phi(c)-1)=0.7737`, and no value beyond the cut.
 
 References
 ==========

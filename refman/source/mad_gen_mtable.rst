@@ -432,7 +432,7 @@ Verified properties
 
 A :var:`twiss` *mtable* of a ring of 8 FODO cells of 10 m (quadrupoles of 1 m with :math:`k_1=\pm 0.3`, sextupoles of 0.2 m with :math:`k_2=0.5`, sector bends of 2 m and :math:`\pi/8`, protons of 20 GeV, 82 rows with the complex RDT columns :literal:`f3000` and :literal:`f2100`) written to a TFS file and read back with :literal:`mtable:read` gives:
 
-- **Default format** (:literal:`MAD.option.numfmt` :math:`=` :literal:`"% -.10g"`): the numbers keep 10 significant digits. The columns, real and complex, differ by up to :math:`4.7\cdot 10^{-10}` and the header by up to :math:`2.4\cdot 10^{-10}` (relative), i.e. the rounding of the format.
+- **Default format** (:literal:`MAD.option.numfmt` :math:`=` :literal:`"% -.10g"`): the numbers keep 10 significant digits. The columns, real and complex, and the header are read back to the rounding of the format.
 - **Full precision** (:expr:`colfmt = { numfmt='%.17g' }`): the real columns, the complex columns and the header are read back bit for bit.
 
 Hence the TFS files written with the default format are not suited to restart a computation at the precision of the tracking, e.g. a :doc:`beta0 <mad_gen_beta0>` block built from a row read back. The format :literal:`%.17g` is needed for that.

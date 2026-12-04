@@ -68,7 +68,7 @@ The kick is composed with the exact drift by a scheme of the module :literal:`MA
     local _, b = track { sequence=line(duo      'du' {k =200}          ), beam=bm, X0=X0 }
     printf("%.12e %.12e %.12e\n", a[1].px, b[1].px, a[1].px-b[1].px)
 
-The field of this example is the one of an octupole, such that the result can be compared with the native element. The comparison covers forward and backward tracking (:literal:`dir=1` and :literal:`-1`), the two directions of the sequence, a proton and an electron, with and without the compiled maps, for particles and damaps of order 4, with a tilt and with all the misalignments, i.e. 128 cases. The particles are identical, and the largest relative difference of the damaps is :math:`8.7\cdot 10^{-16}`, i.e. rounding. With :math:`k=0` instead, the differences are :math:`1.7\cdot 10^{-6}` for the particles and 1 for the damaps.
+The field of this example is the one of an octupole, such that the result can be compared with the native element. The comparison covers forward and backward tracking (:literal:`dir=1` and :literal:`-1`), the two directions of the sequence, a proton and an electron, with and without the compiled maps, for particles and damaps of order 4, with a tilt and with all the misalignments, i.e. 128 cases. The particles are identical, and the damaps agree to rounding. With :math:`k=0` instead, the particles and the damaps differ clearly, i.e. the comparison is sensitive to the field.
 
 The limits of this way are:
 
@@ -109,7 +109,7 @@ The element of zero length can be written with its own method :literal:`track`, 
     local lens = thin_element 'lens' { kind='lens', is_lens=true, kl=0 }
                                                     :set_methods { track=lens_track }
 
-The geometry of :var:`survey` is inherited from :literal:`thin_element`, i.e. a straight step. The tilt, the misalignments and the fringe fields are not applied, since they are part of the native methods. Compared with the native :expr:`multipole {knl={0,0,0,100}}`, over 16 cases (both directions of tracking and of the element, proton and electron, particles and damaps of order 4), the largest relative difference is :math:`2.1\cdot 10^{-16}`.
+The geometry of :var:`survey` is inherited from :literal:`thin_element`, i.e. a straight step. The tilt, the misalignments and the fringe fields are not applied, since they are part of the native methods. Compared with the native :expr:`multipole {knl={0,0,0,100}}`, over 16 cases (both directions of tracking and of the element, proton and electron, particles and damaps of order 4), the results agree to rounding.
 
 Adding an Element to the Sources
 --------------------------------

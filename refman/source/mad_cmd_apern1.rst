@@ -128,4 +128,4 @@ Without tolerances and dispersions (:literal:`cor=0`, :literal:`bbeat=1`, :liter
 
    n_1 = 6R/\max_k\sqrt{(8.4\cos a_k\,\sigma_x)^2 + (8.4\sin a_k\,\sigma_y)^2},
 
-with an analogous closed form for an elliptic pipe. On the FODO cell of the example above, :var:`aper_n1` agrees with these closed forms to :math:`4.8\cdot 10^{-4}` (circle of 2 cm) and :math:`8.5\cdot 10^{-4}` (ellipse of 3 cm by 1.5 cm). The deviation is the approximation of the pipe by a polygon, as in MAD-X: up to 19 apexes per quadrant, i.e. at most :math:`1-\cos(\pi/76) = 8.5\cdot 10^{-4}` between two apexes.
+with an analogous closed form for an elliptic pipe. On the FODO cell of the example above, :var:`aper_n1` agrees with these closed forms (circle of 2 cm, ellipse of 3 cm by 1.5 cm) within the approximation of the pipe by a polygon, as in MAD-X: up to 19 apexes per quadrant, i.e. at most :math:`1-\cos(\pi/76) = 8.5\cdot 10^{-4}` between two apexes.
