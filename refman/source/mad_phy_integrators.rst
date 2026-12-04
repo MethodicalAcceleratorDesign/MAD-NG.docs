@@ -65,7 +65,7 @@ A numerical order given by the command is raised per element when the splitting 
      - 6
      - Path length: :math:`\theta^2l/12` at order 2, :math:`0.04\,\theta^4l` at order 4
    * - :literal:`k0`, :literal:`k0s` of a quadrupole with gradient (exact map), without angle, or with angle and a straight field
-     - first of 2, 4, 6, 8 with an estimate below :math:`3\cdot 10^{-5}` for the element, else the best one and a warning
+     - first of 2 (with the kicks at the nodes of Simpson), 4, 6, 8 with an estimate below :math:`3\cdot 10^{-5}` for the element, else the best one and a warning
      - :math:`\theta^2` times a coefficient of :math:`u=|k_1|l^2`, of the slices and of the method, in closed form, see :ref:`Quadrupole with a dipole field <sec.dynmap.quadk0>`
    * - Thick RF elements
      - kept (multipoles: rules above on :math:`k_n/(P_0c)`, crab cavity: dipole kick)
