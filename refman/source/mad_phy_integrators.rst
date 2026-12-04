@@ -57,10 +57,10 @@ A numerical order given by the command is raised per element when the splitting 
      - Linear optics in the body: :math:`\beta` quadratic, :math:`D` linear in :math:`s`, integrands of degree 2 and 3 exact at the order 4; order 2: :math:`l^2(\beta D)''/(24\,\beta D)`
    * - Phase of the local gradient of the kicks plus the focusing of the exact map (quadrupole :math:`k_1`, solenoid :math:`(k_s/2)^2`)
      - first of 2, 4, 6, 8 with :math:`\phi \leq` 0.02, 0.18, 0.5, 0.7
-     - :math:`\phi = \sqrt{|G|\,l}\,w`, error of the linear map of a slice :math:`3\cdot 10^{-5}` at the bounds
+     - :math:`\phi = \sqrt{|G|}\,l\,w`, error of the linear map of a slice :math:`3\cdot 10^{-5}` at the bounds
    * - :math:`\phi > 0.7`
      - 8 and a warning
-     - The splitting does not converge, the warning recommends :math:`\text{nslice}=\lceil\sqrt{|G|\,l}/0.7\rceil` for the element
+     - The splitting does not converge, the warning recommends :math:`\text{nslice}=\lceil\sqrt{|G|}\,l/0.7\rceil` for the element
    * - Dipole kick above 1 mrad per slice (straight elements, wiggler poles, AC dipole)
      - 6
      - Path length: :math:`\theta^2l/12` at order 2, :math:`0.04\,\theta^4l` at order 4
@@ -73,7 +73,7 @@ A numerical order given by the command is raised per element when the splitting 
 
 The error laws of the table are verified for one slice against the order 8 with many slices.
 
-The consequence on the optics is visible in a ring of 10 FODO cells with sextupoles of 0.5 m (:math:`k_2` = 4 and -6, one slice): :math:`dq_1` is 46.15738 at the order 2, 46.2043161 at the order 4, and 46.2043163 at the orders 6 and 8, and at the order 8 with 16 slices. In a wiggler of 1 m with 10 poles of 2 mrad, the path length is :math:`3.75\cdot 10^{-7}` m at the order 2 and :math:`1.3333\cdot 10^{-7}` m at the order 6.
+The consequence on the optics is visible on the chromaticity of a ring with sextupoles of one slice: the order 2 misses a part of :math:`dq_1` that the orders 4, 6 and 8 agree on. In a wiggler of 1 m with 10 poles of 2 mrad (default :literal:`wpole`, one slice per pole), the lengthening of the path :math:`\int p_x^2/2\,ds` is :math:`3.75\cdot 10^{-7}` m at the order 2 and the exact :math:`1.3333\cdot 10^{-7}` m at the order 6.
 
 The :var:`survey` command uses one exact geometric map per slice (straight or curved), a single rotation for thin bending elements (e.g. a :var:`multipole` with an :literal:`angle`), and a single step for the patches, see :doc:`Geometric Maps <mad_phy_geomap>`.
 

@@ -209,7 +209,7 @@ An RF cavity makes the motion 6D, and :var:`twiss` gives the synchrotron tune :l
             t6.q1, t6.q2, t6.q3, t6.dq1, t6.dq2)
                    -- q1=2.410686 q2=1.862671 q3=0.093371 dq1=1.0206 dq2=0.9860
 
-The tunes of the same 161 m ring without the cavity are 2.412594 and 1.862671, i.e. the added drift of 1 m moves them from 2.40 and 1.85. The cavity changes only :math:`q_1`, by :math:`-1.9\cdot 10^{-3}`: it stands at a place where the dispersion is not zero, which couples the horizontal and the longitudinal motions.
+The added drift of 1 m moves the tunes slightly. The cavity changes only :math:`q_1`: it stands at a place where the dispersion is not zero, which couples the horizontal and the longitudinal motions.
 
 Radiation
 ---------

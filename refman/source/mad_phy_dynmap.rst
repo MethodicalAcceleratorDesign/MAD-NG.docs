@@ -84,7 +84,7 @@ Body maps
 
 	The attribute :literal:`rfdf` of the particles shifts the frequency by :math:`f(1+\text{rfdf})` keeping the absolute phase, e.g. for the chromaticity measured by an RF frequency shift. The time is the total path inside the body (unless :literal:`no_cavity_totalpath=true`) and the phase is shifted such that the reference particle sees the phase :math:`2\pi\,\text{lag}` at the center of the cavity. With the relative time (:literal:`totalpath=false`), this holds for every cavity whatever its position, i.e. the cavities are synchronous with the reference particle by construction, while with :literal:`totalpath=true` the phase follows the time from the start of the tracking.
 
-	The transit time factor is integrated by the Gauss-Legendre kicks of the body whatever the number of slices, see :doc:`Integrators <mad_phy_integrators>`, and :literal:`no_cavity_totalpath=true` removes it. E.g. the energy gain of a cavity of 1 m at 200 MHz, for a proton of 10 GeV, :math:`\phi=\pi/2` and one slice of method 2, is :const:`0.408815` times :math:`qV` by default, for :math:`\sin\theta/\theta = 0.408814` with :math:`\theta = \omega l/(2\beta)`. With the option :literal:`nocavglk` of :doc:`MAD <mad_prg_mad>`, the kicks are at the nodes of the method only, and the factor is integrated by the slices: :const:`1`, :const:`0.42831` and :const:`0.40889` for 1, 4 and 64 slices of method 2.
+	The transit time factor is integrated by the Gauss-Legendre kicks of the body whatever the number of slices, see :doc:`Integrators <mad_phy_integrators>`, and :literal:`no_cavity_totalpath=true` removes it. E.g. the energy gain of a cavity of 1 m at 200 MHz, for a proton of 10 GeV, :math:`\phi=\pi/2` and one slice of method 2, is :math:`qV\sin\theta/\theta = 0.408814\,qV` by default, with :math:`\theta = \omega l/(2\beta c)`. With the option :literal:`nocavglk` of :doc:`MAD <mad_prg_mad>`, the kicks are at the nodes of the method only, and the factor is integrated by the slices, i.e. it converges to this value only with many slices.
 
 	The energy kick has no transverse part: the transverse focusing of the cavity comes only from its fringe fields (flag :literal:`fringe.rfcav`, not set by default) and from the Bessel terms.
 
@@ -119,19 +119,19 @@ The fringe fields are applied at the ends of the body, in the tilted frame of th
 	The fringe field of the dipole field of finite extent :math:`2\,\text{hgap}\cdot\text{fint}` (resp. :literal:`fintx`, :literal:`fint` if :const:`false`), through second order in the field strength. The hard-edge part is exact in the angles, and the finite extent adds the term in :math:`y^4` of SAD with the coefficient :math:`k_0^2/(36\cdot 2\,\text{hgap}\cdot\text{fint}\,(1+\delta))`, which grows when the field integral decreases and is set to zero for :math:`|2\,\text{hgap}\cdot\text{fint}| \leq 10^{-10}` m (:literal:`minlen`, where it is undefined, also for a parameter), as in PTC for :math:`\text{fint}=0`. At a hard edge, i.e. :math:`|2\,\text{hgap}\cdot\text{fint}| \leq 10^{-10}` m (:literal:`minlen`) and not a parameter, the same map is evaluated without the trigonometric functions, through the exact identities :math:`\tan(\arctan u) = u` and :math:`1/\cos^2(\arctan u) = 1+u^2` (the maps of Lua and C++ are equal bitwise, damaps of order 3). At normal incidence its vertical focusing is :math:`k_0^2\,2\,\text{hgap}\cdot\text{fint}/(1+\delta)`, i.e. it varies as the inverse of the momentum, as given by the integration of the Lorentz force through a soft fringe. PTC (FPP) takes this term proportional to :math:`p_z` instead, i.e. both agree on momentum and differ by a relative :math:`2\delta` off momentum.
 
 **mult** (flag :literal:`fringe.mult`)
-	The hard-edge fringe fields of the multipoles up to the order :literal:`frngmax`, i.e. the map of PTC (:literal:`MULTIPOLE_FRINGE`) at first order in the strengths with the slopes :math:`p_{x,y}/(1+\delta)`, without the normal dipole when :literal:`fringe.bend` is set. The map is symplectic to rounding, and its inverse for the backward tracking is solved by three Newton iterations. The attribute :literal:`frngmax` of the command is :const:`2` by default (dipole and quadrupole), and a value set on the element takes precedence, hence the fringe of a sextupole needs :literal:`frngmax=3` on the command or on the element, e.g. :const:`-4.6e-9` on :math:`p_x` for :math:`l=0.5`, :math:`k_2=20` at :math:`x=10^{-2}`, :math:`y=5\cdot 10^{-3}` for a proton of :const:`10` GeV.
+	The hard-edge fringe fields of the multipoles up to the order :literal:`frngmax`, i.e. the map of PTC (:literal:`MULTIPOLE_FRINGE`) at first order in the strengths with the slopes :math:`p_{x,y}/(1+\delta)`, without the normal dipole when :literal:`fringe.bend` is set. The map is symplectic to rounding, and its inverse for the backward tracking is solved by three Newton iterations. The attribute :literal:`frngmax` of the command is :const:`2` by default (dipole and quadrupole), and a value set on the element takes precedence, hence the fringe of a sextupole needs :literal:`frngmax=3` on the command or on the element.
 
 **qsad** (flag :literal:`fringe.qsad`)
 	The quadrupole fringe field of SAD with the parameters :literal:`f1` and :literal:`f2` (Lee-Whiting formula); the flag includes the bit of :literal:`fringe.mult`.
 
 **wedge**
-	The rotation of the frame back to the reference of the body, with the exact dipole map of the wedge. For the bending elements with a quadrupole field and a pole face angle :math:`e`, it also applies the kick of the gradient in the corner between the straight pole face and the plane of the body. The kick is the hard-edge limit, exact in :math:`e`, of the field derived from the potential :math:`k_1[xy\,f(z-x\tan e) + \tan e\,y^3 f'/3]`, which satisfies the Maxwell equations up to terms that vanish with the extent of the edge. In the frame of the body it is :math:`p_x \leftarrow p_x + k_1\tan e\,(x^2-y^2)` and :math:`p_y \leftarrow p_y - 2k_1\tan e\,xy`, at the entry and at the exit, with or without fringe fields. It is applied in the frame of the face as :math:`k_1\sin e\,(\cos^2 e\,x^2 - y^2)` and :math:`-2k_1\sin e\,xy`. With :literal:`fringe.mult`, the multipole fringe already contains a quarter of the terms in :math:`\sin e`, hence the coefficients :math:`\cos^2 e+1/4` and :math:`3/4`. MAD8 and PTC use the small angle limit :math:`e` instead of :math:`\tan e`, i.e. they differ by :math:`O(e^3)`. E.g. for :math:`k_1=0.3` and :math:`e=0.5` at :math:`x=10^{-2}`, :math:`y=-5\cdot 10^{-3}`, the kick of the code equals :math:`k_1\tan e\,(x^2-y^2)` in the frame of the body to rounding. As in PTC, this kick is applied only to the bends with a curved body: it is missing for a bend without :literal:`angle` and for an :var:`rbend` with :literal:`straight_field=true` (e.g. with a field :math:`k_0=0.02` and :math:`l=1` for :math:`e_1=0.5`, :math:`k_1=0.3`, :math:`x=10^{-2}` and :math:`y=-5\cdot 10^{-3}`, :math:`1.04\cdot 10^{-5}` on :math:`p_x` at the exit between the angles :math:`0` and :math:`10^{-9}`). The example :literal:`ex-rk-edge` validates this law and the entry of an :var:`sbend` against a soft edge integrated from the Maxwell equations, see :doc:`Integrators <mad_phy_integrators>`.
+	The rotation of the frame back to the reference of the body, with the exact dipole map of the wedge. For the bending elements with a quadrupole field and a pole face angle :math:`e`, it also applies the kick of the gradient in the corner between the straight pole face and the plane of the body. The kick is the hard-edge limit, exact in :math:`e`, of the field derived from the potential :math:`k_1[xy\,f(z-x\tan e) + \tan e\,y^3 f'/3]`, which satisfies the Maxwell equations up to terms that vanish with the extent of the edge. In the frame of the body it is :math:`p_x \leftarrow p_x + k_1\tan e\,(x^2-y^2)` and :math:`p_y \leftarrow p_y - 2k_1\tan e\,xy`, at the entry and at the exit, with or without fringe fields. It is applied in the frame of the face as :math:`k_1\sin e\,(\cos^2 e\,x^2 - y^2)` and :math:`-2k_1\sin e\,xy`. With :literal:`fringe.mult`, the multipole fringe already contains a quarter of the terms in :math:`\sin e`, hence the coefficients :math:`\cos^2 e+1/4` and :math:`3/4`. MAD8 and PTC use the small angle limit :math:`e` instead of :math:`\tan e`, i.e. they differ by :math:`O(e^3)`. E.g. for :math:`k_1=0.3` and :math:`e=0.5` at :math:`x=10^{-2}`, :math:`y=-5\cdot 10^{-3}`, the kick of the code equals :math:`k_1\tan e\,(x^2-y^2)` in the frame of the body to rounding. As in PTC, this kick is applied only to the bends with a curved body: it is missing for a bend without :literal:`angle` and for an :var:`rbend` with :literal:`straight_field=true` (e.g. with a field :math:`k_0=0.02` and :math:`l=1` for :math:`e_1=0.5`, :math:`k_1=0.3`, :math:`x=10^{-2}` and :math:`y=-5\cdot 10^{-3}`, the exit :math:`p_x` jumps between the angles :math:`0` and :math:`10^{-9}`). The example :literal:`ex-rk-edge` validates this law and the entry of an :var:`sbend` against a soft edge integrated from the Maxwell equations, see :doc:`Integrators <mad_phy_integrators>`.
 
 **solen** (flag :literal:`fringe.solen`)
 	The fringe fields of the solenoid, hard-edge (identity in canonical coordinates) or soft-edge with :literal:`sol_fringe` (T. Gorlov), see the :var:`solenoid` element.
 
 **rfcav** (flag :literal:`fringe.rfcav`)
-	The transverse kicks, linear in :math:`x` and :math:`y`, and the energy change, quadratic in :math:`x` and :math:`y`, of the longitudinal field at the ends of the RF cavity, i.e. the transverse focusing of the cavity, e.g. :const:`3.5e-6` on :math:`p_x` at :math:`x=10^{-2}` for a cavity of :const:`5` MV, :const:`200` MHz and :const:`1` m, :literal:`lag=0.1` and a proton of :const:`10` GeV.
+	The transverse kicks, linear in :math:`x` and :math:`y`, and the energy change, quadratic in :math:`x` and :math:`y`, of the longitudinal field at the ends of the RF cavity, i.e. the transverse focusing of the cavity.
 
 The true parallel :var:`rbend` adds the displacement of its body relative to the chord at the ends.
 
@@ -235,67 +235,7 @@ With the gradient, the error of the matrix is, at the first order in the residua
 
 The limit :math:`u\to 0` of method 2 set on the element is :math:`1/(8n^2)` for :math:`n` slices. For a kick tilted from the principal planes, or unequal slices, the rule uses an upper bound (leading term, kick in the defocusing plane, longest slice), hence a method higher than needed in some cases. The next order in the angle is estimated. A numerical method of the command is raised to the first of :const:`2`, :const:`4`, :const:`6` and :const:`8` with an estimate below :math:`3\cdot 10^{-5}`. If none is, the one of smallest estimated error is taken (not always :const:`8`, whose far kicks are worse in strong gradients), with the warning "dipole kick integrated too coarsely", which recommends the smallest number of equal slices that brings the estimate of this element below :math:`3\cdot 10^{-5}`, to set on the element or on the command, see :literal:`method` in :doc:`Track <mad_cmd_track>`.
 
-For :math:`l=1` and a kick in a principal plane, the rule keeps the method 2 (with the nodes of Simpson) or chooses the method 4 up to the following largest kicks (in mrad; :math:`u\to 0`: :math:`k_1=10^{-6}`):
-
-.. list-table::
-   :header-rows: 1
-   :widths: 24 12 14 25 25
-
-   * - Plane of the dipole
-     - :math:`u`
-     - Slices
-     - Method 2 up to
-     - Method 4 up to
-   * - any
-     - 0
-     - 1
-     - 15.5
-     - 200.4
-   * -
-     -
-     - 2
-     - 31.0
-     - 400.8
-   * - focusing
-     - 0.5
-     - 1
-     - 20.2
-     - 66.4
-   * -
-     -
-     - 2
-     - 43.6
-     - 252.5
-   * -
-     - 1
-     - 1
-     - 16.3
-     - 43.2
-   * -
-     - 4
-     - 1
-     - 9.5
-     - 15.5
-   * - defocusing
-     - 0.5
-     - 1
-     - 11.9
-     - 46.0
-   * -
-     -
-     - 2
-     - 22.2
-     - > 120
-   * -
-     - 1
-     - 1
-     - 9.6
-     - 28.1
-   * -
-     - 4
-     - 1
-     - 2.7
-     - 5.0
+The kicks up to which the rule keeps the method 2 (with the nodes of Simpson) follow from these coefficients, e.g. :math:`\sqrt{8\cdot 3\cdot 10^{-5}}` = 15.5 mrad for one slice and :math:`u\to 0` (estimate :math:`\theta^2/8`), more in the focusing plane of the gradient and less in its defocusing plane.
 
 Against the same independent integration, the error of the matrix of the default stays below :math:`3\cdot 10^{-5}` for kicks in the principal planes, for tilted kicks and for unequal slices, except when no method is below it, where the warning is emitted. In a strong gradient, the method chosen by the rule can be more accurate than the method :const:`8` set on the element. The transverse coordinates at the exit of the element also agree with the integration of the Lorentz force (see :ref:`Verification <sec.dynmap.verif>`), and the difference decreases with the number of slices and the order of the method.
 
@@ -304,27 +244,7 @@ With an angle
 
 In a quadrupole with an :literal:`angle` and a straight field, the residual of the exact drift acts along the orbit, which enters the body with :math:`p_0=\sin(\alpha/2)` for an angle :math:`\alpha`, i.e. :math:`p(s)=p_0 C(s)-\theta S(s)/l` with :math:`\theta=k_0l` and :math:`C`, :math:`S` the functions of the gradient. The rule of the method above is applied to this orbit: the estimate of the error is the quadrature of :math:`\frac{3}{2}p^2` in the plane of the kick and :math:`\frac{1}{2}p^2` in the other one.
 
-The angle up to which the rule keeps the method 2, with the nodes of Simpson, is (:math:`l=1`, protons of 450 GeV, no fringe field, :math:`e_1=e_2=0`, 0.1 mrad steps):
-
-.. list-table::
-   :header-rows: 1
-   :widths: 30 30 40
-
-   * - :math:`k_1` [m\ :math:`^{-2}`]
-     - :math:`k_0l/\alpha`
-     - method 2 up to [mrad]
-   * - :const:`0.5`
-     - :const:`1`
-     - :const:`16.4`
-   * -
-     - :const:`0`
-     - :const:`36.2`
-   * - :const:`-0.5`
-     - :const:`1`
-     - :const:`14.8`
-   * -
-     - :const:`0`
-     - :const:`26.5`
+The angle up to which the rule keeps the method 2, with the nodes of Simpson, follows from the same estimate with this entry angle.
 
 The error of the matrix and the coordinates at the exit of the element with the default settings were verified against a Runge-Kutta integration of the straight Hamiltonian along the chord, independent of MAD-NG, to which the integration converges with the slices. For a gradient or a kick that is not in the plane of the angle (:literal:`k1s`, :literal:`k0s`), the estimate is an upper bound, hence the method can be higher than needed.
 
@@ -343,37 +263,7 @@ The model :literal:`'DKD'` and the damaps with variables of order above 2 always
 
 Both bodies were compared with a Runge-Kutta integration, independent of MAD-NG, of the equations of motion in the curved frame with the field that satisfies the Maxwell equations with :math:`B_y=k_0+k_1x+\frac{1}{2}k_2x^2` in the midplane, on the coordinates at the exit and on the linear map of the axis: both converge to it with the slices, with and without :math:`k_2`.
 
-A ring of 200 such quadrupoles (:math:`l=1`, :math:`\alpha=2\pi/200`, :math:`k_1=\pm 0.5` alternating, protons of 450 GeV, :var:`twiss` with :literal:`chrom=true`, one slice, derivatives per :math:`p_t`) gives:
-
-.. list-table::
-   :header-rows: 1
-   :widths: 40 15 15 15 15
-
-   * - Body
-     - :literal:`q1`
-     - :literal:`q2`
-     - :literal:`dq1`
-     - :literal:`dq2`
-   * - default (fast map, method 4)
-     - 4.717262
-     - 4.609130
-     - -3.61193
-     - -4.32349
-   * - :literal:`fastmap=false` (sbend, method 8)
-     - 4.719386
-     - 4.611294
-     - -3.61894
-     - -4.33311
-   * - :literal:`fastmap=false`, 8 slices of method 8
-     - 4.717262
-     - 4.609130
-     - -3.61215
-     - -4.32345
-   * - :literal:`fastmap=true`, 8 slices of method 8
-     - 4.717262
-     - 4.609130
-     - -3.61215
-     - -4.32345
+In a ring of 200 such quadrupoles (:math:`l=1`, :math:`\alpha=2\pi/200`, :math:`k_1=\pm 0.5` alternating, protons of 450 GeV, :var:`twiss` with :literal:`chrom=true`), the default (fast map, method 4, one slice) gives the tunes of the converged integration (8 slices of method 8, :var:`sbend` or fast map) to all the printed digits, and its chromaticities close to them, while one slice of the :var:`sbend` with method 8 differs from them in the third decimal of the tunes.
 
 The fast map, as the :var:`sbend`, is symplectic to rounding with any multipole (method :literal:`symperr` of its linear map).
 
@@ -393,8 +283,8 @@ The model :literal:`'DKD'` with :literal:`method=2` (no negative drift) composes
 **sbend**
 	The curved drift of the model :literal:`'DKD'` of the :var:`sbend` is the exact polar drift between two radial planes (SPROT of PTC), and its kick is the field of the multipoles weighted by :math:`1+hx`, with the curved fields of PTC for the multipoles beyond the dipole. A line of drifts and thin multipoles reproduces it only for a pure dipole field:
 
-	- the line :literal:`drift(l/2N)`, :literal:`multipole{knl={a}, angle=a, lrad=l/N}`, :literal:`drift(l/2N)` per slice (the slicing of MAD-X) is another splitting along a polygonal reference: the largest difference of the coefficients of its map decreases as :math:`N^{-2}`, and its exit point differs by :const:`1.7e-3` m along the reference for :math:`N=1`;
-	- the line :literal:`yrotation(-a/4)`, :literal:`drift(c)`, :literal:`yrotation(a/4)`, :literal:`multipole{knl={a}, angle=a, lrad=l/N}`, :literal:`yrotation(a/4)`, :literal:`drift(c)`, :literal:`yrotation(-a/4)` per slice, with the chord :math:`c = 2\rho\sin(a/4)` of a half slice, gives the map of the :var:`sbend` to the rounding and the same survey, since the polar drift is exactly a rotation, a straight drift of the chord and a rotation, and the term :math:`-\text{knl}_1^2 x/\text{lrad}` of the thin bend is the weight :math:`1+hx` of the dipole field. Only the constant part of :math:`t` differs, by the arc minus the chords, :math:`2.083\cdot 10^{-4}/\beta` for :math:`N=1`;
+	- the line :literal:`drift(l/2N)`, :literal:`multipole{knl={a}, angle=a, lrad=l/N}`, :literal:`drift(l/2N)` per slice (the slicing of MAD-X) is another splitting along a polygonal reference: the largest difference of the coefficients of its map decreases as :math:`N^{-2}`;
+	- the line :literal:`yrotation(-a/4)`, :literal:`drift(c)`, :literal:`yrotation(a/4)`, :literal:`multipole{knl={a}, angle=a, lrad=l/N}`, :literal:`yrotation(a/4)`, :literal:`drift(c)`, :literal:`yrotation(-a/4)` per slice, with the chord :math:`c = 2\rho\sin(a/4)` of a half slice, gives the map of the :var:`sbend` to the rounding and the same survey, since the polar drift is exactly a rotation, a straight drift of the chord and a rotation, and the term :math:`-\text{knl}_1^2 x/\text{lrad}` of the thin bend is the weight :math:`1+hx` of the dipole field. Only the constant part of :math:`t` differs, by the arc minus the chords divided by :math:`\beta`;
 	- with a gradient :math:`k_1=0.05`, no line of thin multipoles is equivalent, since the multipole weights only its dipole field by :math:`1+hx` and has straight fields: the orbits differ by an amount that does not vanish with :math:`N`, i.e. these are two different magnets at the orders 2 and 3, not a difference of slicing.
 
 The pole faces :literal:`e1` and :literal:`e2` of the bends (rotation of the frame and wedge, applied also without fringe fields) have no thin element equivalent.

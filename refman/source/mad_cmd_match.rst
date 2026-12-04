@@ -1136,7 +1136,7 @@ The following example shows how to fit data with a non-linear model using the le
 	d(x) = a \sin(x f_1) \cos(x f_2), \quad \text{with} \quad a=5, f1=3, f2=7, \text{ and } x\in[0,\pi).
 
 
-The least squares minimization is performed by the small code below starting from the values :math:`a=1`, :math:`f_1=2.5`, and :math:`f_2=6.5`, where the residuals :math:`d(x_i)-m(x_i)` of the data and the model at the :math:`n` points are given by :literal:`equalities.exec`, the model being computed in place by :literal:`command`, and :literal:`grad=true` requests the Jacobian by finite difference. The :literal:`'LD_JACOBIAN'` and :literal:`'LD_LMDIF'` methods find the exact values :math:`a=5`, :math:`f_1=3`, and :math:`f_2=7` with the status :literal:`"FMIN"` in 29 calls. The data and the model are plotted in the :numref:`fig.match.fit`. The problem has many local minima, e.g. starting from :math:`a=f_1=f_2=1` stops at once in a local minimum on the lower bounds.
+The least squares minimization is performed by the small code below starting from the values :math:`a=1`, :math:`f_1=2.5`, and :math:`f_2=6.5`, where the residuals :math:`d(x_i)-m(x_i)` of the data and the model at the :math:`n` points are given by :literal:`equalities.exec`, the model being computed in place by :literal:`command`, and :literal:`grad=true` requests the Jacobian by finite difference. The :literal:`'LD_JACOBIAN'` and :literal:`'LD_LMDIF'` methods find the exact values :math:`a=5`, :math:`f_1=3`, and :math:`f_2=7` with the status :literal:`"FMIN"`. The data and the model are plotted in the :numref:`fig.match.fit`. The problem has many local minima, e.g. starting from :math:`a=f_1=f_2=1` stops at once in a local minimum on the lower bounds.
 
 .. _fig.match.fit:
 
@@ -1165,7 +1165,7 @@ The least squares minimization is performed by the small code below starting fro
 	}
 	print(status, ncall, p.a, p.f1, p.f2)                   -- FMIN 29 5 3 7
 
-The same least squares minimization can be achieved on noisy data by adding a Gaussian noise truncated at :math:`2\sigma` to the data generator, i.e. :literal:`noise=2`. The penalty cannot reach :literal:`fmin` anymore, and the methods stop at the noise level with the status :literal:`"ROUNDOFF"`: the :literal:`'LD_JACOBIAN'` method finds the values :math:`a=5.00857`, :math:`f_1=3.00682`, and :math:`f_2=6.98659` in 43 calls (48 for :literal:`'LD_LMDIF'`). The data and the model are plotted in :numref:`fig.match.fitnoise`.
+The same least squares minimization can be achieved on noisy data by adding a Gaussian noise truncated at :math:`2\sigma` to the data generator, i.e. :literal:`noise=2`. The penalty cannot reach :literal:`fmin` anymore, and the methods stop at the noise level with the status :literal:`"ROUNDOFF"`: the :literal:`'LD_JACOBIAN'` method finds the values :math:`a=5.00857`, :math:`f_1=3.00682`, and :math:`f_2=6.98659` (similar values for :literal:`'LD_LMDIF'`). The data and the model are plotted in :numref:`fig.match.fitnoise`.
 
 .. _fig.match.fitnoise:
 
@@ -1227,7 +1227,7 @@ The following example [#f6]_ hereafter shows how to find the minimum of the func
 	x_2 \geq (a_2 x_1 + b_2)^3,
 	\end{cases}
 
-for the parameters :math:`a_1=2, b_1=0, a_2=-1` and :math:`b_2=1`. The minimum of the function is :math:`f_{\min} = \sqrt{\frac{8}{27}}` at the point :math:`\vec{x} = (\frac{1}{3}, \frac{8}{27})`, and found by the method :literal:`LD_MMA` with the status :literal:`"XTOL"` in 11 evaluations for a relative tolerance of :math:`10^{-4}` on the variables, starting at the arbitrary point :math:`\vec{x}_0=(1.234, 5.678)`.
+for the parameters :math:`a_1=2, b_1=0, a_2=-1` and :math:`b_2=1`. The minimum of the function is :math:`f_{\min} = \sqrt{\frac{8}{27}}` at the point :math:`\vec{x} = (\frac{1}{3}, \frac{8}{27})`, and found by the method :literal:`LD_MMA` with the status :literal:`"XTOL"` for a relative tolerance of :math:`10^{-4}` on the variables, starting at the arbitrary point :math:`\vec{x}_0=(1.234, 5.678)`.
 
 .. code-block:: mad
 
@@ -1253,7 +1253,7 @@ for the parameters :math:`a_1=2, b_1=0, a_2=-1` and :math:`b_2=1`. The minimum o
 		}
 
 
-This example can also be solved with the least squares methods by replacing :literal:`method='LD_MMA'` by :literal:`'LD_JACOBIAN'` or :literal:`'LD_LMDIF'`, which find the minimum in 8 evaluations with a precision of :math:`\pm 10^{-16}`.
+This example can also be solved with the least squares methods by replacing :literal:`method='LD_MMA'` by :literal:`'LD_JACOBIAN'` or :literal:`'LD_LMDIF'`, which find the minimum to the rounding.
 
 
 Verified properties
